@@ -1,0 +1,125 @@
+{
+ "230": {
+  "text": "$ node reset.js\nthe code sent in the email: TQzU2Sceo_YuFdYAg7G0e3u7jXXyySsp81kExwlS-Rs\nits length: 43 characters\nwhat gets stored in the database: 9eb20d5297100a1fa22ac14d… (64 characters)\nthe first use: accepted: you can change the password\nthe second use: refused: the code was used before\nan expired code: refused: the code's validity ended\nthe old code after a new request: refused: the code was used before\nan invented code: refused: the code is not known"
+ },
+ "231": {
+  "html": "A real output · 26 December 2026 · five cases: a sound code, a used code, an expired code, an old code, an invented code. Every one has a different answer, and the answer does not tell the user any extra detail."
+ },
+ "232": {
+  "title": "A detail that slips past all the tests",
+  "html": "If the message says “this email is not registered with us” on the “forgot the password” page, then anyone can know who has an account with you, email after email. The answer must always be one: “if this email is registered, a link will reach you”. Even if the email is not there, you send the same message."
+ },
+ "233": {
+  "text": "15.7.9 The request coming from another site"
+ },
+ "234": {
+  "html": "There is an attack named CSRF: another site pushes your browser to send a request to your site, and the browser puts the cookie automatically because the request is going to your site. The server sees a sound cookie, and thinks it was you who made the request. That is why the SameSite property exists: it tells the browser when to send the cookie with requests coming from another origin."
+ },
+ "235": {
+  "html": "The difference between a request from your site and a request from another site, and with every value of SameSite."
+ },
+ "236": {
+  "html": "<b>Strict</b>the cookie does not travel with any request from another origin, even a link click"
+ },
+ "237": {
+  "html": "←"
+ },
+ "238": {
+  "html": "<b>Lax</b>it travels with ordinary clicks (opening a link), and does not travel with POST requests from another site"
+ },
+ "239": {
+  "html": "←"
+ },
+ "240": {
+  "html": "<b>None</b>it travels with everything, and must come with Secure"
+ },
+ "241": {
+  "html": "Choose <code>Lax</code> as the default: it protects from most CSRF attacks, and leaves ordinary links working (the user coming in from a link in an email stays signed in). <code>Strict</code> is safer, but it throws the user out when they come from an outside link."
+ },
+ "242": {
+  "html": "And the full protection is not one property: SameSite prevents most cases, and after it, for the dangerous things (changing a password, transferring money, deleting) you add a random token in the form itself, and the server compares it with the one in the session. The attacker does not know this token, so they will not be able to send it."
+ },
+ "243": {
+  "text": "15.7.10 Sessions in a database: the shape that works in production"
+ },
+ "244": {
+  "html": "In the example we put the sessions in memory so the points become clear. In a real project, the session gets stored in a simple table, and by that it lives across a restart and works with more than one server copy:"
+ },
+ "245": {
+  "text": "CREATE TABLE sessions (\n  id          TEXT PRIMARY KEY,        -- the session id itself\n  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),\n  last_seen   TIMESTAMPTZ NOT NULL DEFAULT now(),\n  ip          INET,\n  user_agent  TEXT\n);\nCREATE INDEX sessions_user ON sessions(user_id);"
+ },
+ "246": {
+  "html": "This table gives you three things there is no way to do with memory: you see all the user's sessions and close them, you know when this session was last used (so the old ones get closed automatically), and you know if the same number is being used from two different places at the same time. And the cleanup is one line run every hour: delete the sessions whose last_seen is older than the limit."
+ },
+ "247": {
+  "items": [
+   "Store the sessions in a table, and do not leave them in memory unless the project is one copy and closes rarely.",
+   "Make last_seen update with every request (or every five minutes, so you do not add writing to the database).",
+   "Make a periodic cleanup command, and write it in the same place as the rest of the scheduled tasks.",
+   "If the user wants to see their sessions, show them the last use and the device, and do not give them the session id itself."
+  ]
+ },
+ "248": {
+  "text": "15.7.11 “Remember me”: the session that lives a month"
+ },
+ "249": {
+  "html": "Every site has a small “remember me” box. What happens inside it is one line: the cookie's life changes from 30 minutes to 30 days. And the difference between the two numbers is not a detail, it is the difference between an account that closes after half an hour and an account that stays open on a machine that may get stolen after a month."
+ },
+ "250": {
+  "text": "# without “remember me”\n$ curl -sk -D - -o /dev/null -X POST -d 'email=mona@shop.test&password=Shop%232026' https://localhost:3443/login | grep -i set-cookie\nSet-Cookie: sid=Azwrty_0DW6mMj5ZzmAqbDfk5S38IxRdrcNBHCN6A3s; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800\n\n# with “remember me”\n$ curl -sk -D - -o /dev/null -X POST -d 'email=mona@shop.test&password=Shop%232026&remember=1' https://localhost:3443/login | grep -i set-cookie\nSet-Cookie: sid=k5kjHyY_RhGax_m8e0ybY75Zuj5-6H3v7BsR-_K8O5M; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000"
+ },
+ "251": {
+  "html": "A real output · 26 December 2026 · the same server, the same user, and the difference in <code>Max-Age</code> only: 1800 seconds against 2592000 seconds (30 days)."
+ },
+ "252": {
+  "html": "And this difference must be on the server too, not in the cookie only. This long session must be in a table holding an expiry date, and you can cancel it from the user's account, and if the user changes the password it gets deleted. And if the cookie's life is 30 days and the session's life is 30 days, anyone who took the cookie once stays signed in a full month without knowing the password."
+ },
+ "253": {
+  "head": [
+   "The case",
+   "The cookie's life",
+   "What must be there"
+  ],
+  "rows": [
+   [
+    "an ordinary sign-in",
+    "30 minutes",
+    "a session in memory or the database, renewing with use"
+   ],
+   [
+    "“remember me”",
+    "30 days",
+    "a session in the database with an expiry date, and the ability to cancel from the account page"
+   ],
+   [
+    "a shared machine (office, café)",
+    "the session's life only",
+    "the cookie ends when the browser closes, and no “remember me”"
+   ],
+   [
+    "the admin panel",
+    "8 hours",
+    "an absolute limit, and extra verification on the dangerous operations"
+   ]
+  ]
+ },
+ "254": {
+  "title": "The mistake that repeats",
+  "html": "Many make “remember me” by making the cookie two years, and leaving the session in memory for half an hour. The result: the user comes back the next day and finds themselves out, and the old cookie is still in the browser for two years. The two numbers must move together: the cookie and the session the same life."
+ },
+ "255": {
+  "text": "15.7.12 The last measurement: why the slow hash is not a luxury"
+ },
+ "256": {
+  "html": "In 15.7.2 we measured scrypt's speed. The question that remains: what does “fast” mean? This measurement answers in numbers, on the same machine, in one second:"
+ },
+ "257": {
+  "text": "$ node -e \"// measuring sha256 against scrypt in one second\"\nsha256 in one second: 1,453,829 fingerprints\nscrypt N=2^14 in one second: 35 fingerprints\nthe difference: 41538 times"
+ },
+ "258": {
+  "html": "A real output · 26 December 2026 · the same machine, the same word. One million four hundred thousand fingerprints a second against thirty-five."
+ },
+ "259": {
+  "html": "Take this number and put it in the scenario that repeats: a database leaked holding 1000 users, and their passwords stored with sha256 with a salt. The attacker has one million four hundred thousand attempts every second, meaning all the users could be done in less than a second if their passwords are simple. If the same database were stored with scrypt at the recommended settings, the same attacker has 3 to 4 attempts a second, and those 1000 users become a project of years not a second."
+ }
+}
