@@ -1,0 +1,212 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "If you built a site reading straight from a database, the first time a thousand visitors come in the same minute you will discover that the slowest thing on the site is the thing computed from scratch every time. And if you make everything happen before you answer the client, they will sit waiting a minute to see a thank-you page. And if you accept files with no size limit, someone will upload a film and lock your server. And if you make the page ask the server every second “anything new?”, you will spend bandwidth on a question whose answer is “no”."
+ },
+ "2": {
+  "html": "The four tools in this chapter solve these four problems in order: the cache makes the ready answer arrive without being computed again, and the background job does the heavy work after you answered the client, and the files have storage and checking rules before they enter the server, and real time makes the server the one calling the browser when something new happens. Every one of them you will build with your own hands in the first layer, and see how the agent does it in the second, and see under the hood in the third."
+ },
+ "3": {
+  "title": "The shape is fixed",
+  "html": "Three layers in order: from scratch, at work, under the hood. And every subject holds a “by hand” line, and an “with the agent” line, and a line for “where the agent gets it wrong and how you verify”."
+ },
+ "4": {
+  "title": "The evidence is real",
+  "html": "Every number in this chapter was measured on 26 December 2026 on a running local server: real headers, and times in milliseconds, and a screenshot from the browser itself."
+ },
+ "5": {
+  "title": "No magic library",
+  "html": "The server in the example is one file in Node.js with no external library. The cache and the queue and the file upload and the real time are all written with http and crypto and zlib, which are there in any install."
+ },
+ "6": {
+  "title": "How to read this chapter",
+  "html": "If it is your first time hearing about caches and queues, read the whole first layer in order and do the steps on your machine. If you are a working developer and you have a site with a cache already, go to the third layer: it holds the cache-key fault that leaks one user's data to another, and the faults table, and the handoff list. If you are reviewing an agent's work, the second layer is what protects you."
+ },
+ "7": {
+  "text": "The chapter's map"
+ },
+ "8": {
+  "html": "Six sections. The section beside “from scratch” you read in order, and the one beside “under the hood” you open when you need it."
+ },
+ "9": {
+  "head": [
+   "The section",
+   "What it answers",
+   "The layer"
+  ],
+  "rows": [
+   [
+    "16.1",
+    "What is the difference between the thing that gets computed, and the one that gets stored, and the one that runs later?",
+    "from scratch"
+   ],
+   [
+    "16.2",
+    "The eight terms that will repeat through the chapter, before any code.",
+    "from scratch"
+   ],
+   [
+    "16.3",
+    "The practical example: nine steps from an empty server to a cache and a queue and files and a live stream, with evidence for every step.",
+    "from scratch"
+   ],
+   [
+    "16.4",
+    "The same four in 2026 with the agent: the request, and the check, and the expected mistake, and the verification.",
+    "at work"
+   ],
+   [
+    "16.5",
+    "The review table, and the tests, and exercises with their answers.",
+    "at work"
+   ],
+   [
+    "16.6",
+    "Under the hood: the meaning of the headers, and the cache-key fault, and retrying, and the files, and the live stream.",
+    "under the hood"
+   ]
+  ]
+ },
+ "10": {
+  "text": "Numbers from the example in the chapter"
+ },
+ "11": {
+  "html": "These numbers are measured on the server you will build in section 16.3, not from a book nor an article. Every number has where it was measured next to it."
+ },
+ "12": {
+  "items": [
+   {
+    "v": "36",
+    "l": "milliseconds for the first page request, with the cache empty"
+   },
+   {
+    "v": "0",
+    "l": "bytes downloaded in the conditional request returning 304"
+   },
+   {
+    "v": "340",
+    "l": "milliseconds the client waits in the synchronous request"
+   },
+   {
+    "v": "415",
+    "l": "the response that came back for an HTML file uploaded named as an image"
+   }
+  ]
+ },
+ "13": {
+  "title": "Before you start",
+  "html": "The example needs on your machine: node (version 20 or newer) and curl. You do not need a database nor an account nor the internet. The server runs on http://localhost:3555, and all the commands in the chapter are written complete so you copy them as they are."
+ },
+ "14": {
+  "text": "What you will do with your own hands, step by step"
+ },
+ "15": {
+  "html": "Section 16.3 is nine steps, and every step has an output you see with your own eyes before moving to the one after it. This table is the road map, and the time next to every step is the time it actually took me while doing it, not an estimate."
+ },
+ "16": {
+  "head": [
+   "#",
+   "The step",
+   "The time",
+   "What you will see at its end"
+  ],
+  "rows": [
+   [
+    "1",
+    "running the server",
+    "2 minutes",
+    "a line in the terminal: the server running on 3555"
+   ],
+   [
+    "2",
+    "the first request with the cache empty",
+    "3 minutes",
+    "the ETag and Cache-Control and X-Cache: MISS headers"
+   ],
+   [
+    "3",
+    "a second request from the copy",
+    "3 minutes",
+    "HIT, and the time dropped from 22 to 0.8 milliseconds"
+   ],
+   [
+    "4",
+    "the conditional request",
+    "4 minutes",
+    "a 304 response with zero bytes, and a hundred requests with zero bytes"
+   ],
+   [
+    "5",
+    "changing the price and invalidating the cache",
+    "3 minutes",
+    "a new fingerprint, and MISS after the write"
+   ],
+   [
+    "6",
+    "synchronous and asynchronous",
+    "4 minutes",
+    "340 milliseconds with the client waiting, or 202 in 1 millisecond"
+   ],
+   [
+    "7",
+    "the failure and the retry",
+    "5 minutes",
+    "200 then 400 then a success, or a dead state"
+   ],
+   [
+    "8",
+    "uploading the files",
+    "4 minutes",
+    "201 with the fingerprint, and 413, and 415, and 206 for a part"
+   ],
+   [
+    "9",
+    "the live stream",
+    "3 minutes",
+    "events every 400 milliseconds without the page asking"
+   ]
+  ]
+ },
+ "17": {
+  "html": "The order is not random: steps 2 to 5 are all cache, and 6 and 7 the queue, and 8 the files, and 9 the streaming. If your time is tight, do 1 and 2 and 6 only, and you will understand 80 percent of the chapter. The rest shows you the cases that make the difference in real work."
+ },
+ "18": {
+  "title": "On your machine",
+  "html": "Node.js 20 or newer, and curl, and jq if you like reading JSON responses. You do not need a database nor an account nor the internet."
+ },
+ "19": {
+  "title": "On paper",
+  "html": "One paper holding the four routes: the product page, and the order, and the upload, and the events. Next to every one write what reads it, and what changes it."
+ },
+ "20": {
+  "title": "In your head",
+  "html": "One question will repeat: what happens if this runs twice? The cache and the queue and the files all have an answer, and every answer has a number in the chapter."
+ },
+ "21": {
+  "text": "The example's files, and what every file does"
+ },
+ "22": {
+  "head": [
+   "The file",
+   "What it does"
+  ],
+  "rows": [
+   [
+    "server.js",
+    "the whole server in one file: a cache, and a queue, and file upload, and a live stream"
+   ],
+   [
+    "test16.sh",
+    "19 tests comparing the responses with numbers, and their output is what is in 16.5"
+   ]
+  ]
+ },
+ "23": {
+  "html": "The first layer · from scratch"
+ },
+ "24": {
+  "html": "The first answer: the dishes ordered a lot stay ready on the shelf. The order comes out in a second instead of ten minutes. That is the cache: a copy of the answer kept aside, delivered without being made again. And its problem is that the ready food ages, so you must know when to change it."
+ }
+}
