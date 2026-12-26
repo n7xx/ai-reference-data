@@ -1,0 +1,2984 @@
+{
+ "number": 20,
+ "slug": "20",
+ "title_ar": "تفضـــل شغـــال وإنت نايـــم، وتفهـــم الفاتـــورة",
+ "title_en": "Monitoring, incidents, backups and cost",
+ "running_head": "Chapter 20 · Monitoring, incidents, backups and cost",
+ "opener": {
+  "kicker": "المراقبة والحوادث والنسخ الاحتياطي والتكلفة",
+  "title": "تفضـــل شغـــال وإنت نايـــم، وتفهـــم الفاتـــورة",
+  "lead": "الموقع اللي بيشتغل وإنت صاحي مش إنجاز. الإنجاز إنه يفضل شغال وإنت نايم، وإنك تعرف إنه وقع قبل العميل، وإنك ترجع الداتا اللي ضاعت، وإنك تفهم الفاتورة قبل ما تدفعها. الفصل ده أربع حاجات: المراقبة، والحادثة، والنسخة الاحتياطية، والتكلفة. وكل واحدة اتعملت هنا فعلا على جهاز حقيقي."
+ },
+ "words": 9415,
+ "minutes": 50,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it is slow",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "There is a bitter truth in this work: the first person to know the site is down is usually not you. It is a client saying “the site won't open”, or a message from a friend, or you never find out at all and see the orders missing a week later. This chapter is about being the first one to know, and about having something in your hand to do the moment you know.",
+   "text": "There is a bitter truth in this work: the first person to know the site is down is usually not you. It is a client saying “the site won't open”, or a message from a friend, or you never find out at all and see the orders missing a week later. This chapter is about being the first one to know, and about having something in your hand to do the moment you know.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "Every number in this chapter comes from a real experiment run on 26 December 2026: a service was deliberately brought down, a monitor caught it in 6 seconds, 1,500 rows were erased from a database, and a backup brought them back in a second. The commands are written out, the outputs are real, and whatever I could not confirm I said so in its place.",
+   "text": "Every number in this chapter comes from a real experiment run on 26 December 2026: a service was deliberately brought down, a monitor caught it in 6 seconds, 1,500 rows were erased from a database, and a backup brought them back in a second. The commands are written out, the outputs are real, and whatever I could not confirm I said so in its place.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Monitoring",
+   "html": "Something that asks your site a question every so often, and tells you when the answer goes wrong. Without it, you find out from people.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The backup",
+   "html": "A file taken at a particular time, that has to be tried by restoring from it. A backup that has not been tried is not a backup, it is a hope.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The cost",
+   "html": "Not the plan's price. The total: requests, outgoing data, storage, backups, and limits that stop the work when they are exceeded.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you have a running site with no monitoring on it, start from 20.3 and set up the alert today before anything else. If you take backups and are not sure they work, go to 20.5 and try a restore into a separate file. If the bill is growing and you do not know from where, 20.8 and 20.9. As for 20.1 and 20.2, they are the foundation everything else stands on.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you will see with your own eyes in this chapter",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What was done",
+    "The tool",
+    "The real number"
+   ],
+   "rows": [
+    [
+     "a service deliberately brought down",
+     "stopping the process",
+     "it fell at 01:26:58"
+    ],
+    [
+     "a monitor asking every two seconds",
+     "a script + curl",
+     "the alert arrived 01:27:04, which is 6 seconds later"
+    ],
+    [
+     "a real backup",
+     "sqlite3 .backup",
+     "180,224 bytes in 6 milliseconds"
+    ],
+    [
+     "a data incident",
+     "deleting 1,500 rows",
+     "from 5,000 to 3,500, and the integrity check said “ok”"
+    ],
+    [
+     "a real restore",
+     "restore.sh",
+     "1,032 milliseconds, and the rows came back to 5,000"
+    ],
+    [
+     "reading real prices",
+     "official pages",
+     "Vercel · Cloudflare · Neon · DigitalOcean · R2"
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "About the numbers",
+   "html": "The numbers here were measured on one machine and one network on one day. What matters is not that you get the same numbers, it is that you know how to measure your own and read them. The numbers that change from company to company (such as prices) have their source and date written beside them.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The difference between “the page opens” and “the service works”",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "If you ask the browser for the home page, the answer that comes back may be a complete page. But the page may have been in the cache for an hour, or a server in between may be answering with an old copy, or the page itself may be static and open even when the database is down. So the page opening is not evidence.",
+   "text": "If you ask the browser for the home page, the answer that comes back may be a complete page. But the page may have been in the cache for an hour, or a server in between may be answering with an old copy, or the page itself may be static and open even when the database is down. So the page opening is not evidence.",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "The answer is an address made specifically for checking, commonly called /healthz. It shows no design and no content, it returns a small line: whether the process is running, which version, and since when. This is what was done on the site in this chapter:",
+   "text": "The answer is an address made specifically for checking, commonly called /healthz. It shows no design and no content, it returns a small line: whether the process is running, which version, and since when. This is what was done on the site in this chapter:",
+   "i": 13
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS http://127.0.0.1:8123/healthz\n{\"status\":\"ok\",\"release\":\"v1\",\"uptime_s\":2}",
+   "i": 14
+  },
+  {
+   "kind": "codecap",
+   "html": "The question and the answer. The line with braces is the answer the monitor reads, and it holds three pieces of information: the state, the version, and the uptime in seconds.",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "One line like that answers two questions at once: is the service running, and which version is running. The second question is the one that saves you at 3 in the morning, because the most famous confusion in incidents is: “I fixed the problem” while you are not sure the new version actually went out.",
+   "text": "One line like that answers two questions at once: is the service running, and which version is running. The second question is the one that saves you at 3 in the morning, because the most famous confusion in incidents is: “I fixed the problem” while you are not sure the new version actually went out.",
+   "i": 16
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A 200 answer does not mean everything is fine",
+   "id": "h17",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "Code 200 means “the request arrived, was understood, and the answer is fine”. It does not mean the answer holds correct information. There are many cases where the server answers 200 while showing an error message, or 200 with an empty list, or 200 while it cannot reach the database. That is why a serious check asks three questions, not one:",
+   "text": "Code 200 means “the request arrived, was understood, and the answer is fine”. It does not mean the answer holds correct information. There are many cases where the server answers 200 while showing an error message, or 200 with an empty list, or 200 while it cannot reach the database. That is why a serious check asks three questions, not one:",
+   "i": 18
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "How it is asked",
+    "When it shows"
+   ],
+   "rows": [
+    [
+     "is the process running?",
+     "the response code on /healthz",
+     "when the server is completely down, the code is 000"
+    ],
+    [
+     "is the answer right?",
+     "does the line hold \"status\":\"ok\" and the expected version",
+     "when an old version comes back, or a cached page"
+    ],
+    [
+     "is the data there?",
+     "a simple count: the row count in a core table",
+     "when the data is erased and the server is running normally"
+    ]
+   ],
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "The third question is the one most people miss, and the one that lets an incident live for days. The server is up, the page opens, the answer is 200, and the data the client is looking for is not there. In section 20.5 you will see an incident of exactly this kind: the data dropped by 1,500 rows, the integrity check said “ok”, and the service answered 200 the whole time.",
+   "text": "The third question is the one most people miss, and the one that lets an incident live for days. The server is up, the page opens, the answer is 200, and the data the client is looking for is not there. In section 20.5 you will see an incident of exactly this kind: the data dropped by 1,500 rows, the integrity check said “ok”, and the service answered 200 the whole time.",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "The second check is not done on the network, it is done on the data itself. One command against the database returns a number, and that number is what you compare with the expected one before deciding everything is fine:",
+   "text": "The second check is not done on the network, it is done on the data itself. One command against the database returns a number, and that number is what you compare with the expected one before deciding everything is fine:",
+   "i": 21
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ sqlite3 db/orders.db 'SELECT count(*) FROM orders;'\n5000\n$ sqlite3 db/orders.db 'PRAGMA integrity_check;'\nok",
+   "i": 22
+  },
+  {
+   "kind": "codecap",
+   "html": "Two commands against the database from the same experiment: the first returns the row count, and the second checks the file's integrity. The number 5,000 is what you compare with the expected one after any incident.",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "If both checks ran one after the other, you now have an answer to two questions, not one: the service answers, and the data inside it is what it should be. And if only one of them works, you know exactly where to look.",
+   "text": "If both checks ran one after the other, you now have an answer to two questions, not one: the service answers, and the data inside it is what it should be. And if only one of them works, you know exactly where to look.",
+   "i": 24
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · the path the check walks",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · The user</b> opens the link",
+     "text": "1 · The user opens the link"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The name</b> DNS returns an address",
+     "text": "2 · The name DNS returns an address"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The certificate</b> TLS opens a secure connection",
+     "text": "3 · The certificate TLS opens a secure connection"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · The server</b> answers the request",
+     "text": "4 · The server answers the request"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>5 · The data</b> the read returns rows",
+     "text": "5 · The data the read returns rows"
+    },
+    {
+     "k": "dnote",
+     "html": "When someone says “the site is down”, the check walks this chain in order. The first step that fails is where the problem is, not the last one.",
+     "text": "When someone says “the site is down”, the check walks this chain in order. The first step that fails is where the problem is, not the last one."
+    }
+   ],
+   "i": 25
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The answer also says which version is running",
+   "id": "h26",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "There is a small detail in the headers that saves a lot of time at incident time: a line saying which version of the code is answering right now. This is a real example from the same server, at a moment when the version was not set right:",
+   "text": "There is a small detail in the headers that saves a lot of time at incident time: a line saying which version of the code is answering right now. This is a real example from the same server, at a moment when the version was not set right:",
+   "i": 27
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS http://127.0.0.1:8123/healthz\n{\"status\":\"ok\",\"release\":\"unknown\",\"uptime_s\":1}\n$ curl -sS -D - -o /dev/null http://127.0.0.1:8123/\nHTTP/1.1 200 OK\nX-Release: unknown\nX-Resp-Ms: 1.95\nETag: \"fccafb33f4c61d37\"\nContent-Type: text/html; charset=utf-8\nCache-Control: public, max-age=60, must-revalidate\nContent-Length: 1049\nDate: Sat, 26 Dec 2026 01:21:48 GMT\nConnection: keep-alive\nKeep-Alive: timeout=5",
+   "i": 28
+  },
+  {
+   "kind": "codecap",
+   "html": "Note X-Release: unknown. The server is up and answering 200, but it cannot say which version it is. At incident time that is the first question you ask.",
+   "i": 29
+  },
+  {
+   "kind": "p",
+   "html": "That line alone says: the code runs, but the variable holding the version number is not set, meaning whoever did the deploy forgot something. No error, no outage, but a missing piece of information. And that is exactly the kind of thing that makes an incident last: you cannot see the running version with your own eyes, so you guess.",
+   "text": "That line alone says: the code runs, but the variable holding the version number is not set, meaning whoever did the deploy forgot something. No error, no outage, but a missing piece of information. And that is exactly the kind of thing that makes an incident last: you cannot see the running version with your own eyes, so you guess.",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "And in the same headers there are two useful things: X-Resp-Ms: 1.95 tells you how long the server computed this request in, and ETag ties the answer to the content's version for the cache. Neither is a luxury: the first shows you slowness before it becomes an outage, and the second stops an old copy from circulating among people.",
+   "text": "And in the same headers there are two useful things: X-Resp-Ms: 1.95 tells you how long the server computed this request in, and ETag ties the answer to the content's version for the cache. Neither is a luxury: the first shows you slowness before it becomes an outage, and the second stops an old copy from circulating among people.",
+   "i": 31
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What I could not confirm",
+   "html": "The site in this chapter ran on a local machine, meaning every number inside one network. I could not measure the effect of the outside network on response time, because the public link I tried (a tunnel) returned a warning page from the provider, and I did not want to publish a picture of a warning page and call it the moment of measurement. What I could not measure I said so, and that matters more than a missing number.",
+   "i": 32
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 33
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r44",
+     "html": "<b>By hand</b> you open one file holding the check's address, and write what the expected answer is, literally: code 200, and <code>\"status\":\"ok\"</code>, and the version number. And you add a third question: the row count in a core table, compared with an expected number. Three lines in a file, and they protect you from most of the confusion."
+    },
+    {
+     "id": "r45",
+     "html": "<b>With the agent in 2026</b> the agent writes the whole check endpoint in a minute: a path, an expected answer, a data check, and a script that compares. And it can explain every header field if you ask. That is clear mechanical work, so the agent is excellent at it."
+    },
+    {
+     "id": "r46",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent is comfortable that code 200 is enough, and writes a check that stops at “the server answered”. The result: a data incident sleeping for weeks. The check: open the check script yourself and read which conditions it compares. If you do not find a condition on the row count or on the version number, the check is incomplete. And confirm the check actually fails if the data drops, otherwise you are checking something that never fails."
+    }
+   ],
+   "i": 34
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl</code> from a local server on my machine, 26 December 2026 · the definition of status codes in RFC 9110 (HTTP Semantics), section 15 · the description of <code>ETag</code> in RFC 9110 section 8.8 · the description of <code>Cache-Control</code> in RFC 9111 (HTTP Caching) section 5.2.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The log is not text to read, it is rows of data",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "Every request that reaches the server is written into a line. The line holds: when, what the request was, which path, the response code, how many milliseconds, and which version. When you write it in a structured form (such as JSON on one line), you can count it and total it with simple tools, and get numbers out of it instead of a feeling.",
+   "text": "Every request that reaches the server is written into a line. The line holds: when, what the request was, which path, the response code, how many milliseconds, and which version. When you write it in a structured form (such as JSON on one line), you can count it and total it with simple tools, and get numbers out of it instead of a feeling.",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "status_codes:\n     84 200\n      4 404\nslowest_5:\n2.66 ms 200 /\n2.29 ms 200 /\n1.27 ms 200 /\n0.87 ms 200 /\n0.84 ms 200 /\npercentiles:\nn=88 p50=0.56 p95=0.77 max=2.66\npaths_404:\n      1 /p-1\n      1 /p-2\n      1 /p-3\n      1 /p-4\nraw_line:\n{\"ts\":\"2026-12-26T01:24:56.130Z\",\"method\":\"GET\",\"path\":\"/healthz\",\"status\":200,\"ms\":0.11,\"release\":\"v1\",\"ua\":\"curl/7.81.0\"}",
+   "i": 38
+  },
+  {
+   "kind": "codecap",
+   "html": "A real log from the server: 88 requests. At the top the codes, in the middle the five slowest requests, below that the percentiles and the paths that returned 404, and the last line is the raw line exactly as written in the file.",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "Take that raw line and break it apart, because every field in it answers a question:",
+   "text": "Take that raw line and break it apart, because every field in it answers a question:",
+   "i": 40
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The field",
+    "Its value in the line",
+    "What it says at incident time"
+   ],
+   "rows": [
+    [
+     "ts",
+     "01:24:56.130",
+     "the time in milliseconds, and that is what ties the log to an incident in the same second"
+    ],
+    [
+     "method",
+     "GET",
+     "the request type. POST requests at incident time tell a different story"
+    ],
+    [
+     "path",
+     "/healthz",
+     "the path. Grouping it exposes one path causing trouble"
+    ],
+    [
+     "status",
+     "200",
+     "the response code. 500 means a mistake on your side, 404 means a wrong link"
+    ],
+    [
+     "ms",
+     "0.11",
+     "the processing time. Not the network time, and that is an important difference"
+    ],
+    [
+     "release",
+     "v1",
+     "the version. It ties every request to the code version that answered it"
+    ]
+   ],
+   "i": 41
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Three numbers are enough in the first minute",
+   "id": "h42",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "You do not need to read 88 lines. You need three things, and all of them come out with one or two commands:",
+   "text": "You do not need to read 88 lines. You need three things, and all of them come out with one or two commands:",
+   "i": 43
+  },
+  {
+   "kind": "p",
+   "html": "First: the distribution of codes. 84 requests returned 200, and 4 returned 404. If the second number had been 500 instead of 404, that would have been the headline of the incident. The difference between 404 and 500 is not a detail: 404 means someone is looking for a page that does not exist (usually an old link or a bot probing), and 500 means your code fell over.",
+   "text": "First: the distribution of codes. 84 requests returned 200, and 4 returned 404. If the second number had been 500 instead of 404, that would have been the headline of the incident. The difference between 404 and 500 is not a detail: 404 means someone is looking for a page that does not exist (usually an old link or a bot probing), and 500 means your code fell over.",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "Second: the percentiles. The average lies. If 87 requests take a millisecond and one takes a second, the average comes out a number that describes no request that actually happened. That is why we read p50 (the middle: half the requests are faster than that) and p95 (95% are faster than that). Here p50 = 0.56 milliseconds, p95 = 0.77, and the maximum 2.66. Meaning there is no long tail, and the whole service is fast.",
+   "text": "Second: the percentiles. The average lies. If 87 requests take a millisecond and one takes a second, the average comes out a number that describes no request that actually happened. That is why we read p50 (the middle: half the requests are faster than that) and p95 (95% are faster than that). Here p50 = 0.56 milliseconds, p95 = 0.77, and the maximum 2.66. Meaning there is no long tail, and the whole service is fast.",
+   "i": 45
+  },
+  {
+   "kind": "p",
+   "html": "Third: the paths that returned 404. Four paths: /p-1 to /p-4. These look like names from a scan or a guessing attempt, not real visitors. When you find one path repeated hundreds of times, that is a bot, and that is a different subject (protection and request limits, not monitoring).",
+   "text": "Third: the paths that returned 404. Four paths: /p-1 to /p-4. These look like names from a scan or a guessing attempt, not real visitors. When you find one path repeated hundreds of times, that is a bot, and that is a different subject (protection and request limits, not monitoring).",
+   "i": 46
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why p95 matters more than the average",
+   "html": "The average hides things. If you have 100 requests: 99 at 10 ms and one at 5 seconds, the average is 60 ms and looks acceptable, but one user waited 5 seconds. p95 tells you: 95% of people waited less than that. And that describes a real experience, not a number on paper.",
+   "i": 47
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The log tells the story after the incident too",
+   "id": "h48",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "At incident time the log proves what happened, and afterwards it proves what got fixed. That second benefit is less famous and more important: if you fixed something and see no change in the log, then you did not fix it, or you fixed it somewhere other than where the requests are served. In chapter 19 there was an example of exactly that: an old version stored in the cache, the new deploy did happen, but what happens to the user is a third thing.",
+   "text": "At incident time the log proves what happened, and afterwards it proves what got fixed. That second benefit is less famous and more important: if you fixed something and see no change in the log, then you did not fix it, or you fixed it somewhere other than where the requests are served. In chapter 19 there was an example of exactly that: an old version stored in the cache, the new deploy did happen, but what happens to the user is a third thing.",
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "And there is something the log does not say: why the request failed. The log says 500 on this path at this second. The cause is written in another log (the error log), and the two have to be read together. If you have only one, you know there is pain and you do not know where.",
+   "text": "And there is something the log does not say: why the request failed. The log says 500 on this path at this second. The cause is written in another log (the error log), and the two have to be read together. If you have only one, you know there is pain and you do not know where.",
+   "i": 50
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · from the request to the line",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · The request arrives</b> the server receives it and starts counting time",
+     "text": "1 · The request arrives the server receives it and starts counting time"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The work happens</b> a read from the data, preparing the answer",
+     "text": "2 · The work happens a read from the data, preparing the answer"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The answer goes out</b> the code, the size and the time get computed",
+     "text": "3 · The answer goes out the code, the size and the time get computed"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · The line is written</b> JSON in a file, one line per request",
+     "text": "4 · The line is written JSON in a file, one line per request"
+    },
+    {
+     "k": "dnote",
+     "html": "If the writing itself is slow, or the file grows without limit, the log becomes the problem. That is why it rotates periodically, and nobody reads the whole file at once.",
+     "text": "If the writing itself is slow, or the file grows without limit, the log becomes the problem. That is why it rotates periodically, and nobody reads the whole file at once."
+    }
+   ],
+   "i": 51
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 52
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r73",
+     "html": "<b>By hand</b> you write one JSON line per request with six fields (time, method, path, code, time taken, version), and put the file somewhere that rotates daily or by size. And you read three numbers out of it: the distribution of codes, p95, and the paths returning 404 or 500."
+    },
+    {
+     "id": "r74",
+     "html": "<b>With the agent in 2026</b> this is one of the agent's best uses: give it the log file and ask for a summary. It will produce the codes, the percentiles and the slowest paths in seconds, and it writes out the commands it used so you can check them. And it can read a raw line and explain every field in it."
+    },
+    {
+     "id": "r75",
+     "html": "<b>Where it goes wrong, and how you check</b> the common mistake is that it computes an average and says “the site is fast”. Or it counts the lines and says “88 requests a day” while it does not know how many hours that file covers, so the number comes out completely wrong. Or it reads a log from a different file than the one the server is writing to right now. The check: ask it what period the file covers, ask for p50 and p95 rather than the average, and confirm the path it read is the same path in the server's settings. And if it says “no errors”, have it show you the count of codes from the file itself, not from memory."
+    }
+   ],
+   "i": 53
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> a log from a local server on my machine, 26 December 2026 (88 requests) · status codes and their meanings in RFC 9110 section 15 · the JSON format as defined in RFC 8259 · the method for computing percentiles by aggregating over sorted times.",
+   "i": 54
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The experiment: we stopped the service and watched what happens",
+   "id": "h55",
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "The idea is simple: a script that asks /healthz every two seconds. If the answer is not 200, it adds to a counter. If the counter reaches 3, it sends an alert. And if the service comes back, it sends a recovery message. So we would know the numbers, we stopped the process with our own hands, and logged everything with times.",
+   "text": "The idea is simple: a script that asks /healthz every two seconds. If the answer is not 200, it adds to a counter. If the counter reaches 3, it sends an alert. And if the service comes back, it sends a recovery message. So we would know the numbers, we stopped the process with our own hands, and logged everything with times.",
+   "i": 56
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "window_start=2026-12-26T01:26:53Z\ndown_at=2026-12-26T01:26:58Z\nrecovered_at=2026-12-26T01:27:28Z\nchecks_total=18\nchecks_failed=8\nlast_10_checks:\n2026-12-26T01:27:10Z code=000\n2026-12-26T01:27:12Z code=000\n2026-12-26T01:27:14Z code=000\n2026-12-26T01:27:16Z code=200\n2026-12-26T01:27:18Z code=200\n2026-12-26T01:27:20Z code=200\n2026-12-26T01:27:22Z code=200\n2026-12-26T01:27:24Z code=200\n2026-12-26T01:27:26Z code=200\n2026-12-26T01:27:28Z code=200\nwatchdog_log:\n2026-12-26T01:27:04Z ALERT sent {\"alert\":\"site_down\",\"url\":\"http://127.0.0.1:8123/healthz\",\"code\":\"000\",\"consecutive_failures\":3,\"at\":\"2026-12-26T01:27:04Z\"}\n2026-12-26T01:27:16Z RECOVERED\nalerts_received:\n2026-12-26T01:27:04Z {\"alert\":\"site_down\",\"url\":\"http://127.0.0.1:8123/healthz\",\"code\":\"000\",\"consecutive_failures\":3,\"at\":\"2026-12-26T01:27:04Z\"}\n2026-12-26T01:27:16Z {\"alert\":\"recovered\",\"url\":\"http://127.0.0.1:8123/healthz\",\"at\":\"2026-12-26T01:27:16Z\"}",
+   "i": 57
+  },
+  {
+   "kind": "codecap",
+   "html": "The measurement window, the moment it fell, the moment it came back, the number of checks, the last ten checks, the watcher's log, and the alerts that actually arrived. All of it to the second.",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "Read the numbers in this order, and it tells the whole story:",
+   "text": "Read the numbers in this order, and it tells the whole story:",
+   "i": 59
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The moment",
+    "The time",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "we started watching",
+     "01:26:53",
+     "the service was up and answering 200"
+    ],
+    [
+     "the service fell",
+     "01:26:58",
+     "from here the answer became code=000"
+    ],
+    [
+     "the alert went out",
+     "01:27:04",
+     "6 seconds after it fell, and after 3 failed checks"
+    ],
+    [
+     "the service came back",
+     "01:27:16",
+     "the first 200 after it fell, and the “recovered” message went out"
+    ],
+    [
+     "we closed the window",
+     "01:27:28",
+     "18 checks, of which 8 failed"
+    ]
+   ],
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "The important number here is not the 6 seconds. The important number is that 8 checks failed out of 18, and that the counter had to reach 3 before the alert. If we alerted on the first failure, we would have sent false alerts every time the network hiccuped for half a second, and a week later we would have turned the alerts off, and at that point the real incident would pass with nobody seeing it.",
+   "text": "The important number here is not the 6 seconds. The important number is that 8 checks failed out of 18, and that the counter had to reach 3 before the alert. If we alerted on the first failure, we would have sent false alerts every time the network hiccuped for half a second, and a week later we would have turned the alerts off, and at that point the real incident would pass with nobody seeing it.",
+   "i": 61
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The choking rule: too much signal = no signal",
+   "html": "An alert that fires all the time turns into noise, and noise gets learned and ignored. That is why the “3 failures in a row” rule is not complication, it is the condition for the alert to still mean something a month later. And every alert has to hold: what is down, what was checked, since when, and the consecutive failure count.",
+   "i": 62
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What code 000 means",
+   "id": "h63",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "In the check, the answer is code=000. That number is not an HTTP code, it is the mark that there was no answer at all: the connection itself failed. The service is not answering with an error, it is not there. The difference between 000 and 500 is a big difference in diagnosis:",
+   "text": "In the check, the answer is code=000. That number is not an HTTP code, it is the mark that there was no answer at all: the connection itself failed. The service is not answering with an error, it is not there. The difference between 000 and 500 is a big difference in diagnosis:",
+   "i": 64
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The answer",
+    "What it means",
+    "The first thing you look at"
+   ],
+   "rows": [
+    [
+     "000",
+     "no connection at all",
+     "is the process running? is the port open? is the machine itself awake?"
+    ],
+    [
+     "500",
+     "it reached the code and fell over",
+     "the error log: the exception that happened"
+    ],
+    [
+     "502 / 504",
+     "the intermediary cannot find what is behind it",
+     "the service behind the intermediary (the port, the version, the network)"
+    ],
+    [
+     "200 but slow",
+     "working, but tired",
+     "the data, the memory, the slow queries"
+    ]
+   ],
+   "i": 65
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What gets checked, and what gets left out",
+   "id": "h66",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "A check every two seconds on /healthz from one place tells you one thing: from this place, at this moment, the service answers. It does not tell you the home page works, or that the data is there, or that payment goes through. That is why serious monitoring has several checks, and each asks a different question:",
+   "text": "A check every two seconds on /healthz from one place tells you one thing: from this place, at this moment, the service answers. It does not tell you the home page works, or that the data is there, or that payment goes through. That is why serious monitoring has several checks, and each asks a different question:",
+   "i": 67
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "How often",
+    "What it catches"
+   ],
+   "rows": [
+    [
+     "the service answers",
+     "two seconds",
+     "the process falling over, the machine falling over"
+    ],
+    [
+     "the home page returns content",
+     "a minute",
+     "the old version, an error page with a 200 code"
+    ],
+    [
+     "the data has rows",
+     "five minutes",
+     "a deletion, a wrong restore, an empty database"
+    ],
+    [
+     "the purchase path completes",
+     "every hour",
+     "an integration breaking (a payment gateway, email)"
+    ]
+   ],
+   "i": 68
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch20/status-ok.png",
+   "alt": "",
+   "caption": "The status page with the service up: the answer 200 and the line saying the state, the version and the uptime.",
+   "i": 69
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch20/status-down.png",
+   "alt": "",
+   "caption": "The same page after stopping the service: no answer at all, and the check recording code=000.",
+   "i": 70
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 71
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r94",
+     "html": "<b>By hand</b> you write a short script: a loop every two seconds, <code>curl</code> with a short timeout, a failure counter, and after 3 failures send a message holding the number and the time. And you put the script in a service that starts it automatically if the machine restarts, otherwise the watcher itself dies silently."
+    },
+    {
+     "id": "r95",
+     "html": "<b>With the agent in 2026</b> the agent writes this script in a minute, and adds the things that get forgotten: a short timeout, a counter, a recovery message, and no duplicate alerts. And it can explain why “3 failures” suits better than “one failure”. That is clear work with a big payoff."
+    },
+    {
+     "id": "r96",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent builds a watcher that sends an alert on the first failure, or one that measures from the same machine running the service (so if the machine falls over, the watcher falls with it and nobody knows). Or one that only asks the home page, so the page opens from the cache while the service is down. The check: stop the service with your own hands once and see whether the alert arrived, and after how many seconds, and whether the recovery message arrived. If the alert did not come, the monitoring does not exist, however nice the code is."
+    }
+   ],
+   "i": 72
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the log of a local watcher (a check every two seconds, a short timeout) and alerts received on a local port, 26 December 2026 · status codes in RFC 9110 section 15 · <code>curl</code>'s <code>-m</code> and <code>-w</code> options from the tool's official guide page.",
+   "i": 73
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first backup: before the incident",
+   "id": "h74",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "A backup of a SQLite database is not magic: one command takes a consistent snapshot of the file while it is in use, without stopping the service. And we then measure three things: the size, the fingerprint, and the row count.",
+   "text": "A backup of a SQLite database is not magic: one command takes a consistent snapshot of the file while it is in use, without stopping the service. And we then measure three things: the size, the fingerprint, and the row count.",
+   "i": 75
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "backup=/workspace/book/lab/backups/orders-20261226T012452Z.db size_bytes=180224 sha256_16=db0be74236cb0788 rows=5000 integrity=ok copy_ms=6",
+   "i": 76
+  },
+  {
+   "kind": "codecap",
+   "html": "A backup taken at 01:24:52. The size 180,224 bytes, the fingerprint, the row count 5,000, the integrity check sound, and the copy itself took 6 milliseconds.",
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "And two and a half seconds later, the incident happened: a delete command wiped every row above 3,500. And a second after that, the periodic backup ran again, because it is scheduled at intervals. And this is the second backup:",
+   "text": "And two and a half seconds later, the incident happened: a delete command wiped every row above 3,500. And a second after that, the periodic backup ran again, because it is scheduled at intervals. And this is the second backup:",
+   "i": 78
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "backup=/workspace/book/lab/backups/orders-20261226T012455Z.db size_bytes=180224 sha256_16=9f668c62979d182a rows=3500 integrity=ok copy_ms=7",
+   "i": 79
+  },
+  {
+   "kind": "codecap",
+   "html": "The exact same size: 180,224 bytes. But a different fingerprint, and 3,500 rows. This backup is technically sound, and holds the missing data.",
+   "i": 80
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The trap: the backup that carries the damage with it",
+   "id": "h81",
+   "i": 81
+  },
+  {
+   "kind": "p",
+   "html": "Stop at these two lines. The size is the same. The integrity check says “ok” in both. The real difference is in two things: the fingerprint (sha256) and the row count. And if your check only confirms the size, both backups pass, and the disaster is that you keep only the newest one:",
+   "text": "Stop at these two lines. The size is the same. The integrity check says “ok” in both. The real difference is in two things: the fingerprint (sha256) and the row count. And if your check only confirms the size, both backups pass, and the disaster is that you keep only the newest one:",
+   "i": 82
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "backups:\nbackups/orders-20261226T012452Z.db rows=5000 size_bytes=180224 sha256_16=db0be74236cb0788\nbackups/orders-20261226T012455Z.db rows=3500 size_bytes=180224 sha256_16=9f668c62979d182a",
+   "i": 83
+  },
+  {
+   "kind": "codecap",
+   "html": "The list of backups as it is on disk: two backups 3 seconds apart. The newer one holds the damage, and the older one holds the complete data.",
+   "i": 84
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The rule that saves you",
+   "html": "Do not delete an old backup before you have a newer one you are sure is sound by checking. If your retention policy is “keep the last backup only”, then you are keeping the damage and deleting the cure. Keep at least one backup from before the last big change, and one copy away from the machine itself.",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "And another thing just as important: a backup taken from the same machine that holds the data is not a backup, it is just a snapshot. If the disk dies, the two die together. The backup has to leave this machine, to another place, and if you can, to another place in another country.",
+   "text": "And another thing just as important: a backup taken from the same machine that holds the data is not a backup, it is just a snapshot. If the disk dies, the two die together. The backup has to leave this machine, to another place, and if you can, to another place in another country.",
+   "i": 86
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What every backup has to hold to be a backup",
+   "id": "h87",
+   "i": 87
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The field",
+    "How it is computed",
+    "What it protects you from"
+   ],
+   "rows": [
+    [
+     "the backup time",
+     "to the second, in UTC",
+     "choosing the wrong backup when you need one"
+    ],
+    [
+     "the size",
+     "bytes",
+     "a file cut off in the middle (an obviously small size)"
+    ],
+    [
+     "the fingerprint",
+     "sha256 of the first 16 characters",
+     "a file changed without your knowledge, or two different backups with the same size"
+    ],
+    [
+     "the row count",
+     "a count from a core table",
+     "the backup holding incomplete data (like the one above)"
+    ],
+    [
+     "the integrity check",
+     "PRAGMA integrity_check",
+     "a file that reads but is broken inside"
+    ],
+    [
+     "where the backup lives",
+     "a path or a remote link",
+     "the backup dying with the machine"
+    ]
+   ],
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "The two fields that get forgotten are the fingerprint and the row count, and they are exactly the ones that make the difference in this example. Size is not evidence: a database file with rows deleted from it stays the same size on disk until it is compacted, because the space is freed and not removed.",
+   "text": "The two fields that get forgotten are the fingerprint and the row count, and they are exactly the ones that make the difference in this example. Size is not evidence: a database file with rows deleted from it stays the same size on disk until it is compacted, because the space is freed and not removed.",
+   "i": 89
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · the safe backup cycle",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Take the snapshot</b> a consistent copy command, with the service running",
+     "text": "1 · Take the snapshot a consistent copy command, with the service running"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · Measure it</b> size + fingerprint + row count + integrity",
+     "text": "2 · Measure it size + fingerprint + row count + integrity"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · Move it away</b> to another place, with limited access",
+     "text": "3 · Move it away to another place, with limited access"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · Try it</b> a restore into a separate file (the next section)",
+     "text": "4 · Try it a restore into a separate file (the next section)"
+    },
+    {
+     "k": "dnote",
+     "html": "The fourth step is what turns the file from a “hope” into a “backup”. And all these steps get recorded in a small file: when, how big, and which fingerprint.",
+     "text": "The fourth step is what turns the file from a “hope” into a “backup”. And all these steps get recorded in a small file: when, how big, and which fingerprint."
+    }
+   ],
+   "i": 90
+  },
+  {
+   "kind": "aih",
+   "text": "الطبقات التلاتة · الموضوع ده بالذات",
+   "i": 91
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r124",
+     "html": "<b>By hand</b> a five-line script: take the backup, compute the fingerprint, count the rows, write a line in the log file, and upload the file to another place. Run it on a timer, and confirm the timer itself works after any restart."
+    },
+    {
+     "id": "r125",
+     "html": "<b>With the agent in 2026</b> the agent writes the whole script, and adds the things that get forgotten: confirming the file actually opened, keeping a backup from before big changes, and warning when the new backup is smaller than usual. And it understands the difference between a sound backup and one holding incomplete data if you give it the numbers."
+    },
+    {
+     "id": "r126",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent backs up from the wrong place (a temporary file instead of the real database), or forgets to count the rows, or says “the backup was made successfully” when it only saw the file exists. And the most dangerous: it puts the backup in the same folder as the original, so the two fall together. The check: ask it to show you the log line holding the size, the fingerprint, the row count and the remote path, and confirm for yourself that the row count in the backup is close to the one in the original. And if the numbers match exactly across two different backups, that is a reason to doubt, not a reason to relax."
+    }
+   ],
+   "i": 92
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of a local backup script against a SQLite database, 26 December 2026 · the documentation of the <code>.backup</code> command in the official SQLite docs (sqlite.org/backup.html) · <code>PRAGMA integrity_check</code> from the SQLite docs (sqlite.org/pragma.html) · the definition of sha256 in RFC 6234.",
+   "i": 93
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The incident: 1,500 rows disappear in two seconds",
+   "id": "h94",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "To confirm the restore makes a difference, we ran a real incident on a database holding 5,000 rows. The incident that actually happens at work is not always a dying disk; most of it is a wrong command, or a script run against the wrong environment, or an incomplete data migration.",
+   "text": "To confirm the restore makes a difference, we ran a real incident on a database holding 5,000 rows. The incident that actually happens at work is not always a dying disk; most of it is a wrong command, or a script run against the wrong environment, or an incomplete data migration.",
+   "i": 95
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "backup_created_at=2026-12-26T01:24:52Z\nincident_at=2026-12-26T01:24:54Z\nrows_before=5000\ncmd=sqlite3 db/orders.db \"DELETE FROM orders WHERE id > 3500\"\nrows_after=3500\nintegrity_check_after_incident=ok",
+   "i": 96
+  },
+  {
+   "kind": "codecap",
+   "html": "The incident: a backup was taken at 01:24:52, and two seconds later a delete command wiped 1,500 rows. The row count dropped from 5,000 to 3,500, and the integrity check after the delete said “ok”.",
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "The last line is where anyone working in this field has to stop: integrity_check_after_incident=ok. The database is perfectly sound. No corruption, no error, nothing broken. The rows are not there because someone deleted them, and the database runs like a dream. Any check that says “the database is sound” will keep saying “sound” while it is empty. That is why the check that catches this incident is the row count, not the integrity check.",
+   "text": "The last line is where anyone working in this field has to stop: integrity_check_after_incident=ok. The database is perfectly sound. No corruption, no error, nothing broken. The rows are not there because someone deleted them, and the database runs like a dream. Any check that says “the database is sound” will keep saying “sound” while it is empty. That is why the check that catches this incident is the row count, not the integrity check.",
+   "i": 98
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The restore: 1,032 milliseconds",
+   "id": "h99",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "A restore is not “put the file back”. The current file holds new work from after the incident, and if you copy the old backup over it, you have erased work that happened after. The right order: set the current file aside, restore the backup, confirm the numbers are back, and then decide what to do about the work that was set aside.",
+   "text": "A restore is not “put the file back”. The current file holds new work from after the incident, and if you copy the old backup over it, you have erased work that happened after. The right order: set the current file aside, restore the backup, confirm the numbers are back, and then decide what to do about the work that was set aside.",
+   "i": 100
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ ./restore.sh backups/orders-20261226T012452Z.db\nrestored_from=backups/orders-20261226T012452Z.db rows_before=3500 rows_after=5000 integrity=ok health=200 restore_ms=1032\nverify:\nok\n5000\nseparate_file_test:\nok\n5000",
+   "i": 101
+  },
+  {
+   "kind": "codecap",
+   "html": "The restore: from the 01:24:52 backup, the rows were 3,500 and came back to 5,000, the integrity sound, the service answered 200, and the time 1,032 milliseconds. And under it two checks: a direct read from the file, and a test on a separate file.",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "The number that matters here is not the 1,032 in itself, it is that you know it before the incident. The difference between “I know the restore takes a second” and “I hope it works” is the difference between you and the person who discovers at midnight that the backup will not open.",
+   "text": "The number that matters here is not the 1,032 in itself, it is that you know it before the incident. The difference between “I know the restore takes a second” and “I hope it works” is the difference between you and the person who discovers at midnight that the backup will not open.",
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "And note the last two lines: verify and separate_file_test. The second means we tried the restore on a separate file, without touching the running service. That is a test that has to be run periodically, not only at incident time. The backup that opens in a separate file and yields the expected rows is the only backup worth calling a backup.",
+   "text": "And note the last two lines: verify and separate_file_test. The second means we tried the restore on a separate file, without touching the running service. That is a test that has to be run periodically, not only at incident time. The backup that opens in a separate file and yields the expected rows is the only backup worth calling a backup.",
+   "i": 104
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Two terms you need in any interview or meeting",
+   "id": "h105",
+   "i": 105
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means in plain words",
+    "In our experiment"
+   ],
+   "rows": [
+    [
+     "RPO",
+     "the most data you accept losing. Meaning: how often the backups are taken",
+     "a backup every 6 hours means you can lose 6 hours of work"
+    ],
+    [
+     "RTO",
+     "the most time you accept the service being down",
+     "the restore took 1.03 seconds, so the actual outage comes to minutes"
+    ]
+   ],
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "These two numbers are agreed with the business owner, not decided in the server room. If the owner says “losing an order is impossible”, then your RPO has to be minutes, and that means more backups and more cost, and you have to know its cost before you promise. And if they say “a whole day is fine”, then do not pay for a backup every minute.",
+   "text": "These two numbers are agreed with the business owner, not decided in the server room. If the owner says “losing an order is impossible”, then your RPO has to be minutes, and that means more backups and more cost, and you have to know its cost before you promise. And if they say “a whole day is fine”, then do not pay for a backup every minute.",
+   "i": 107
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The safe restore order",
+   "html": "1) Stop writing to the database (or send visitors to a maintenance page). 2) Take a backup of the current state even if it holds damage, so you do not lose evidence. 3) Restore the sound backup. 4) Confirm the row count and the integrity. 5) Bring the service back. 6) Write down what happened. Step 2 is the one that gets forgotten, and the one that lets you explain later what exactly happened.",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "And that 1,032 milliseconds is on a 5,000-row database, on the same machine holding the backup. On a larger database the time is set by the disk speed and the file size, and there is no reason to assume it stays a second. That is why the measurement is repeated on a copy close to your real size, and the number and its date get written in a file, not in your head.",
+   "text": "And that 1,032 milliseconds is on a 5,000-row database, on the same machine holding the backup. On a larger database the time is set by the disk speed and the file size, and there is no reason to assume it stays a second. That is why the measurement is repeated on a copy close to your real size, and the number and its date get written in a file, not in your head.",
+   "i": 109
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 110
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r145",
+     "html": "<b>By hand</b> you write a restore script holding the six steps in order, with a check after each step: the row count, the integrity, and the service answering. And you run it against an old backup once a month, into a separate file, and record the time."
+    },
+    {
+     "id": "r146",
+     "html": "<b>With the agent in 2026</b> the agent writes the script, reads the check output and compares the numbers, and can explain the difference between RPO and RTO with examples from your own numbers. And if you give it a backup file and a database file, it can tell you the difference in row count between them."
+    },
+    {
+     "id": "r147",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent says “the restore succeeded” when the command finished with code zero, without looking at the row count. And it can restore straight over the running file and tell you “done”, having erased the work from after the incident. The most dangerous part is that it invents a cause for the incident with no evidence, and convinces you of it. The check: ask for the raw output, and look in it for the row count before and after, the integrity check, and the service answering. And ask it to separate “what I saw in the output” from “what I am guessing”, and any cause not supported by a line in the log gets thrown out."
+    }
+   ],
+   "i": 111
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of a real incident and restore on a local SQLite database, 26 December 2026 (deleting 1,500 rows, a restore of 1,032 milliseconds) · the SQLite backup documentation (sqlite.org/backup.html) · <code>PRAGMA integrity_check</code> (sqlite.org/pragma.html) · the definition of RPO and RTO as used in business continuity management (ISO 22301).",
+   "i": 112
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · At work",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The six minutes as they happened",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "The incident in this section is the outage we measured in 20.3, but this time we read it as a whole incident: what the user saw, what the monitor saw, and what you do in each minute.",
+   "text": "The incident in this section is the outage we measured in 20.3, but this time we read it as a whole incident: what the user saw, what the monitor saw, and what you do in each minute.",
+   "i": 115
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The time",
+    "What happened",
+    "What you should do"
+   ],
+   "rows": [
+    [
+     "01:26:58",
+     "the service fell, and there was no answer at all",
+     "nothing yet. You do not know"
+    ],
+    [
+     "01:27:04",
+     "the alert went out after 3 failures",
+     "read the alert: what is being checked, since when, and how many times it failed"
+    ],
+    [
+     "01:27:05",
+     "—",
+     "open the status page yourself: is the answer 000 or 500?"
+    ],
+    [
+     "01:27:08",
+     "—",
+     "open the log: what does the last line before the fall say?"
+    ],
+    [
+     "01:27:12",
+     "—",
+     "confirm the data is sound (the row count), before any fix"
+    ],
+    [
+     "01:27:16",
+     "the service came back, and the recovery message went out",
+     "do not close the incident. Confirm the right version came back"
+    ]
+   ],
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "Note that all these steps happened in 12 seconds in our experiment, because the machine is local and the service is small. In real work the same steps take minutes or hours, and the order is what makes the difference, not the speed.",
+   "text": "Note that all these steps happened in 12 seconds in our experiment, because the machine is local and the service is small. In real work the same steps take minutes or hours, and the order is what makes the difference, not the speed.",
+   "i": 117
+  },
+  {
+   "kind": "p",
+   "html": "And the watcher itself leaves a file writing every check into it: the time and the code only, one line per check. These are the first eight lines of the file after the fall, exactly as they are:",
+   "text": "And the watcher itself leaves a file writing every check into it: the time and the code only, one line per check. These are the first eight lines of the file after the fall, exactly as they are:",
+   "i": 118
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "2026-12-26T01:26:53Z code=200\n2026-12-26T01:26:55Z code=200\n2026-12-26T01:26:57Z code=200\n2026-12-26T01:27:00Z code=000\n2026-12-26T01:27:02Z code=000\n2026-12-26T01:27:04Z code=000\n2026-12-26T01:27:06Z code=000\n2026-12-26T01:27:08Z code=000",
+   "i": 119
+  },
+  {
+   "kind": "codecap",
+   "html": "The first 8 lines of the check file. The whole file is 18 lines: three 200s before the fall, nine 000s while it was down, and six 200s after the recovery. The line holding 000 means no answer at all, not an answer holding an error.",
+   "i": 120
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch20/site-down.png",
+   "alt": "",
+   "caption": "What the user saw at the moment it fell: no page, no explanation, just an error from the browser.",
+   "i": 121
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch20/alerts-down.png",
+   "alt": "",
+   "caption": "What you saw: the alert, holding the consecutive failure count and the time to the second.",
+   "i": 122
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five rules that stop an incident from growing",
+   "id": "h123",
+   "i": 123
+  },
+  {
+   "kind": "p",
+   "html": "The first: do not fix before you understand. Most of what makes incidents last is someone making a change without knowing the cause, so they add a problem to a problem. The first thing: what changed last? Did a version go out? Was a setting changed? Did data get touched? In 90% of cases, the answer is the last change.",
+   "text": "The first: do not fix before you understand. Most of what makes incidents last is someone making a change without knowing the cause, so they add a problem to a problem. The first thing: what changed last? Did a version go out? Was a setting changed? Did data get touched? In 90% of cases, the answer is the last change.",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "The second: stop the bleeding before the full diagnosis. If the work is writing wrong data, stop the writing immediately. Diagnosing the cause can wait 10 minutes, but new wrong data does not wait.",
+   "text": "The second: stop the bleeding before the full diagnosis. If the work is writing wrong data, stop the writing immediately. Diagnosing the cause can wait 10 minutes, but new wrong data does not wait.",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "The third: take a backup of the bad state. Before any restore, take a snapshot of the current state. The bad state is evidence, and without it you will not be able to explain later.",
+   "text": "The third: take a backup of the bad state. Before any restore, take a snapshot of the current state. The bad state is evidence, and without it you will not be able to explain later.",
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "The fourth: say something before you know everything. One short message: “there is a problem, we are on it, next update at such and such a time”. Silence makes people invent explanations, and explanations turn into lost trust.",
+   "text": "The fourth: say something before you know everything. One short message: “there is a problem, we are on it, next update at such and such a time”. Silence makes people invent explanations, and explanations turn into lost trust.",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "The fifth: write down what happened while you still remember it. An hour later, the details are gone. An incident report is not paper for a drawer, it is what prevents the repeat.",
+   "text": "The fifth: write down what happened while you still remember it. An hour later, the details are gone. An incident report is not paper for a drawer, it is what prevents the repeat.",
+   "i": 128
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The thing that gets forgotten: the message",
+   "html": "If people use your site, an incident is a technical problem and a communication problem at the same time. A simple maintenance page saying “we are fixing something, back in a bit” protects your reputation more than any fast fix, because it tells people you can see. Silence is what says you cannot.",
+   "i": 129
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The incident report: five boxes only",
+   "id": "h130",
+   "i": 130
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The box",
+    "How it gets written"
+   ],
+   "rows": [
+    [
+     "what happened",
+     "two lines with times: from when to when, and who was affected"
+    ],
+    [
+     "the cause",
+     "the thing that, had it not been there, the incident would not have happened. If you do not know it, write “unknown” and leave yourself a task to find it"
+    ],
+    [
+     "how it got fixed",
+     "the steps in order, and the time each step took"
+    ],
+    [
+     "what stopped it being caught early",
+     "the real flaw gets written here: no monitoring? the alert went to an inbox nobody reads?"
+    ],
+    [
+     "what will change",
+     "one or two changes, with an owner and a date. Not a wish list"
+    ]
+   ],
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "And a sixth box that does not get written on paper but does get said: who was carrying this alone? If this incident happened while you were travelling and nobody else knew how to do anything, then that is a flaw in the system, not in you.",
+   "text": "And a sixth box that does not get written on paper but does get said: who was carrying this alone? If this incident happened while you were travelling and nobody else knew how to do anything, then that is a flaw in the system, not in you.",
+   "i": 132
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 133
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r170",
+     "html": "<b>By hand</b> you make a file holding the five steps for the first minutes, and hang it where you can find it under pressure. At incident time you are not thinking, you are reading and executing. And you keep an incident report template ready, so you are not making one while exhausted."
+    },
+    {
+     "id": "r171",
+     "html": "<b>With the agent in 2026</b> the agent is excellent here: it reads the logs and the alerts and writes an accurate timeline, and it prepares a draft incident report from the numbers you give it. And it runs the checks (row count, integrity, service answering) and gathers their results in one place."
+    },
+    {
+     "id": "r172",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent writes a well-shaped incident report holding an invented cause, because the shape invites an answer. And it can say “the problem was the network” with not one line in the log saying so. And in the middle of an incident it makes many changes at once, so you do not know which one fixed it. The check: any sentence of cause has to have a line of log or command output beside it, and if there is none, it comes out of the report. And before any change during the incident, have it tell you what it will do and what it will measure afterwards."
+    }
+   ],
+   "i": 134
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> a watcher log and real alerts from a local machine, 26 December 2026 · the incident report template built on common incident management practice (a timeline, a root cause, corrective actions) · status codes in RFC 9110 section 15.",
+   "i": 135
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the agent does better than you",
+   "id": "h136",
+   "i": 136
+  },
+  {
+   "kind": "p",
+   "html": "There is work here the agent does in a minute and you do in an hour, and not because you are slower, because you forget a step. This is the work to hand it without thinking:",
+   "text": "There is work here the agent does in a minute and you do in an hour, and not because you are slower, because you forget a step. This is the work to hand it without thinking:",
+   "i": 137
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The task",
+    "Why the agent is good at it"
+   ],
+   "rows": [
+    [
+     "writing the monitoring script",
+     "a loop, a counter, a timeout and a message: short code, with known conditions, and a mistake shows immediately"
+    ],
+    [
+     "summarising the log",
+     "it counts, sums and computes percentiles from a long file, and does not get bored of repetition"
+    ],
+    [
+     "the incident timeline",
+     "it takes the times from different files and produces a chronological order, and that is slow work for a person"
+    ],
+    [
+     "the backup and restore scripts",
+     "fixed steps, each with a check, and the script is written once and fixed afterwards"
+    ],
+    [
+     "comparing the numbers",
+     "the row count before and after, the fingerprint, the size: mechanical comparisons with no opinion in them"
+    ]
+   ],
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four moments when the agent lies",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "The first: “the backup was made”. The agent takes a backup, sees the file exists with a sensible size, and tells you it is done. And nothing confirmed the backup opens or holds the rows. The check that catches this: open the backup in a separate file, count the rows, and compare with the expected number.",
+   "text": "The first: “the backup was made”. The agent takes a backup, sees the file exists with a sensible size, and tells you it is done. And nothing confirmed the backup opens or holds the rows. The check that catches this: open the backup in a separate file, count the rows, and compare with the expected number.",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "The second: “the restore succeeded”. The command finished with code zero, so it wrote “succeeded”. It may have restored the wrong backup, or restored over the running file, or brought the rows back incomplete. The check: the row count before and after, the integrity check, and the service answering, all three written in the output.",
+   "text": "The second: “the restore succeeded”. The command finished with code zero, so it wrote “succeeded”. It may have restored the wrong backup, or restored over the running file, or brought the rows back incomplete. The check: the row count before and after, the integrity check, and the service answering, all three written in the output.",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "The third: “the cause was such and such”. The most dangerous, because it convinces you. The agent finds a pattern in the data, invents a story for it, and tells it with confidence. The check: every cause has to have a line of log or command output beside it. A sentence with no evidence gets removed, not tidied.",
+   "text": "The third: “the cause was such and such”. The most dangerous, because it convinces you. The agent finds a pattern in the data, invents a story for it, and tells it with confidence. The check: every cause has to have a line of log or command output beside it. A sentence with no evidence gets removed, not tidied.",
+   "i": 142
+  },
+  {
+   "kind": "p",
+   "html": "The fourth: “the monitoring works”. The agent writes the monitoring script, runs it, and tells you the monitoring works. But if the script measures from the same machine, or the alert goes somewhere nobody reads, then the monitoring exists on paper only. The check: stop the service with your own hands once, and see whether the alert arrived, and in how many seconds.",
+   "text": "The fourth: “the monitoring works”. The agent writes the monitoring script, runs it, and tells you the monitoring works. But if the script measures from the same machine, or the alert goes somewhere nobody reads, then the monitoring exists on paper only. The check: stop the service with your own hands once, and see whether the alert arrived, and in how many seconds.",
+   "i": 143
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "One question that exposes any report",
+   "html": "When the agent tells you “done”, ask it: “what was the number you saw, and what command produced it?”. If it has a number and a command, what it says is evidence. If it has only a description, what it says is an opinion. That question saves you a lot of incidents, and an agent working properly does not take offence at it.",
+   "i": 144
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to check everything yourself",
+   "id": "h145",
+   "i": 145
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What the agent said",
+    "The check you do yourself"
+   ],
+   "rows": [
+    [
+     "“the backup was made”",
+     "open the backup in a separate file, count the rows, look at the fingerprint in the log line"
+    ],
+    [
+     "“the restore succeeded”",
+     "read the output: rows before, rows after, integrity, the service answering, and the time"
+    ],
+    [
+     "“the monitoring works”",
+     "stop the service with your own hands, wait for the alert, and record how long it took"
+    ],
+    [
+     "“the incident was caused by such and such”",
+     "ask for the log line or command output saying so, and with no line there is no cause"
+    ],
+    [
+     "“the cost will be such and such”",
+     "open the pricing page yourself, compute with your own numbers, and compare with what it said"
+    ]
+   ],
+   "i": 146
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · the difference between “finished” and “right”",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The command ran</b> exit code zero. That means the program finished, not that the result is right",
+     "text": "The command ran exit code zero. That means the program finished, not that the result is right"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The output was read</b> it holds numbers: how many rows, which version, how many milliseconds",
+     "text": "The output was read it holds numbers: how many rows, which version, how many milliseconds"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The number was compared</b> with the expected one. Only here do you know the work is right",
+     "text": "The number was compared with the expected one. Only here do you know the work is right"
+    },
+    {
+     "k": "dnote",
+     "html": "The step that gets skipped is the third, and it is the one that makes the difference. The command that finished successfully and produced a wrong number is the worst case, because it gives you confidence you have not earned.",
+     "text": "The step that gets skipped is the third, and it is the one that makes the difference. The command that finished successfully and produced a wrong number is the worst case, because it gives you confidence you have not earned."
+    }
+   ],
+   "i": 147
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 148
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r193",
+     "html": "<b>By hand</b> you write one line in the monitoring file: “any report without a number and a command is not a report”. And you put a check after each step in the backup script, and the restore script prints the row count before and after, and stops if the number is not the expected one."
+    },
+    {
+     "id": "r194",
+     "html": "<b>With the agent in 2026</b> the agent does all this work quickly and well if you give it the condition: “read the output, compare the numbers, and tell me the number you saw”. And that is the difference between an agent that works and one that reassures you for nothing."
+    },
+    {
+     "id": "r195",
+     "html": "<b>Where it goes wrong, and how you check</b> the most famous mistake is that it reads “success” in the tool's output and closes the file. That is why, in every report it brings, you look for the number. If there is no number, ask for it. And if the number is there and not what was expected, that is not a success, that is an incident on its way. And you are the one deciding, not it."
+    }
+   ],
+   "i": 149
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the monitoring, backup and restore experiments in this chapter (26 December 2026) · the behaviour of exit codes in Unix systems (0 = the command succeeded, not that the result is right) · the SQLite documentation for backup and checking (sqlite.org).",
+   "i": 150
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The five lines",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "How it is computed",
+    "What makes it grow"
+   ],
+   "rows": [
+    [
+     "data transfer",
+     "gigabytes leaving the server for visitors",
+     "the visitor count and the page size and the images"
+    ],
+    [
+     "requests",
+     "the number of requests to the server or the network",
+     "every image and file opens a request, not just the page"
+    ],
+    [
+     "storage",
+     "gigabytes per month (a database, files)",
+     "the number of users and orders and images"
+    ],
+    [
+     "backups",
+     "gigabytes stored + read and write operations",
+     "how many backups and how long you keep them"
+    ],
+    [
+     "compute time",
+     "seconds or hours of running",
+     "the slow queries and the code that loops a lot"
+    ]
+   ],
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "And a sixth line that is not in the table because it is not counted in gigabytes: the limit. Most free plans do not bill you when you exceed, they stop the work or make you wait. And that is more dangerous than money, because its cost is not money, its cost is a site that is down while you do not know.",
+   "text": "And a sixth line that is not in the table because it is not counted in gigabytes: the limit. Most free plans do not bill you when you exceed, they stop the work or make you wait. And that is more dangerous than money, because its cost is not money, its cost is a site that is down while you do not know.",
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The prices as they are on their pages",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "All these numbers were read from the official pages on 26 December 2026. Prices change, so what matters to learn here is the shape: where the limit is, where the bill is, and what stops the work.",
+   "text": "All these numbers were read from the official pages on 26 December 2026. Prices change, so what matters to learn here is the shape: where the limit is, where the bill is, and what stops the work.",
+   "i": 156
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The platform",
+    "The free plan",
+    "What comes after it"
+   ],
+   "rows": [
+    [
+     "Vercel",
+     "Hobby at zero dollars: 100 GB of data transfer, one million requests on the network, 100 deployments a day, and 200 projects",
+     "Pro at twenty dollars a month (and the regular price on the page is 25, with an offer on the first month)"
+    ],
+    [
+     "Cloudflare Workers",
+     "a free plan with usage limits",
+     "the paid plan starts at 5 dollars a month as the account minimum, and there is no charge for outgoing data transfer"
+    ],
+    [
+     "Neon (Postgres)",
+     "zero dollars: 100 projects, 100 compute hours a month per project, 1 GB of storage, and 5 GB outgoing per project",
+     "paid monthly plans by usage, and storage is billed per gigabyte per month"
+    ],
+    [
+     "DigitalOcean",
+     "no permanent free server",
+     "a server at 4 dollars (512 MB RAM, 500 GB transfer), and a server at 6 dollars (1 GB RAM, 1 TB transfer)"
+    ],
+    [
+     "Cloudflare R2 (files and backups)",
+     "there is a free monthly limit for storage and operations",
+     "0.0185 dollars per gigabyte a month (from 1 January 2027 for new accounts), and data transfer out of it is free"
+    ]
+   ],
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "Note two things in the table. The first: Vercel and Cloudflare charge for different things. Vercel puts a limit on the request count, and Cloudflare puts the limit on money and charges nothing for data transfer. The second: DigitalOcean gives you no permanent free thing, but gives you a fixed number you can compute: 6 dollars a month, done. That steadiness is itself worth something at budget time.",
+   "text": "Note two things in the table. The first: Vercel and Cloudflare charge for different things. Vercel puts a limit on the request count, and Cloudflare puts the limit on money and charges nothing for data transfer. The second: DigitalOcean gives you no permanent free thing, but gives you a fixed number you can compute: 6 dollars a month, done. That steadiness is itself worth something at budget time.",
+   "i": 158
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something I confirmed on the page",
+   "html": "Vercel's page says that when most limits are exceeded, the answer is to wait 30 days, not to pay more. And that is a practical piece of information: if your site exceeds the request limit mid-month, you will not pay, you will stop. The paid plan is what removes that limit. So the decision is not “do I pay or not”, the decision is “can I wait 30 days with my site down or not”.",
+   "i": 159
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What I could not confirm",
+   "html": "The prices here are from official pages on one day, with no tax and no currency conversion fees on them. And I could not confirm every platform's prices in every region, because some pages change the price by country. Whoever is computing a real budget has to open the pricing page themselves on the day of the calculation, and add the tax.",
+   "i": 160
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 161
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r208",
+     "html": "<b>By hand</b> you open the pricing page yourself, and write five lines in a file: data transfer, requests, storage, backups, compute time. And next to each line you write the limit and the price of exceeding it. That file saves you more surprises than any tool."
+    },
+    {
+     "id": "r209",
+     "html": "<b>With the agent in 2026</b> the agent can read the pricing pages and gather them into a table, and compute your expected usage if you give it your numbers (visitors, page size, image count). And that is a real gain, because gathering and comparing is tedious work."
+    },
+    {
+     "id": "r210",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent brings prices from its memory (meaning from a year ago or more) and presents them as today's, and that is the most dangerous mistake in the whole chapter because it is counted in money. And it also mixes the plan's price with the overage. The check: ask it for the link and the date for every number, and open the link yourself. And if the number is not on the page, it is not a price, it is a guess."
+    }
+   ],
+   "i": 162
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> vercel.com/pricing (read 26 December 2026) · developers.cloudflare.com/workers/platform/pricing (26 December 2026) · neon.com/pricing (26 December 2026) · digitalocean.com/pricing/droplets (26 December 2026) · developers.cloudflare.com/r2/pricing (26 December 2026).",
+   "i": 163
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The project's numbers",
+   "id": "h164",
+   "i": 164
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number",
+    "Where we got it"
+   ],
+   "rows": [
+    [
+     "visits per month",
+     "50,000",
+     "an estimate from the project's owner"
+    ],
+    [
+     "full page size",
+     "300 kilobytes",
+     "HTML + images + stylesheet files"
+    ],
+    [
+     "requests per visit",
+     "18",
+     "the page + 12 images + 3 files + small requests"
+    ],
+    [
+     "database size",
+     "60 megabytes",
+     "40,000 orders × about 1.5 kilobytes"
+    ],
+    [
+     "backups stored",
+     "2 gigabytes",
+     "7 daily backups + one a month"
+    ]
+   ],
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The calculation: three lines",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "Data transfer: 50,000 visits × 0.3 megabytes = 15,000 megabytes, which is about 15 gigabytes a month.",
+   "text": "Data transfer: 50,000 visits × 0.3 megabytes = 15,000 megabytes, which is about 15 gigabytes a month.",
+   "i": 167
+  },
+  {
+   "kind": "p",
+   "html": "Requests: 50,000 × 18 = 900,000 requests a month, which is 900 thousand.",
+   "text": "Requests: 50,000 × 18 = 900,000 requests a month, which is 900 thousand.",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "Backups: 2 gigabytes × 0.0185 dollars = 0.037 dollars a month, which is under four cents.",
+   "text": "Backups: 2 gigabytes × 0.0185 dollars = 0.037 dollars a month, which is under four cents.",
+   "i": 169
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The number that stops the project",
+   "html": "Requests. Vercel's free limit is one million requests a month, and we are at 900 thousand. Meaning we have only 10% of room. If visits grow 11%, the site stops, it does not pay. This is a real example of the line that breaks not always being the line you expect. Data transfer (15 of 100 gigabytes) is comfortable, and requests are at the limit.",
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four ways, four bills",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "The month",
+    "What comes with it"
+   ],
+   "rows": [
+    [
+     "Vercel Hobby + Neon Free + R2",
+     "0.04 dollars",
+     "very cheap, and liable to snap at any moment because requests are at the limit"
+    ],
+    [
+     "Vercel Pro + Neon Free + R2",
+     "20 dollars",
+     "removes the request limit, and brings protection and monitoring ready-made"
+    ],
+    [
+     "A DigitalOcean server at 6 dollars + Neon Free + R2",
+     "6.04 dollars",
+     "a fixed number and no request limit, but the updates, monitoring and backups are your job"
+    ],
+    [
+     "Cloudflare Workers + Neon Free + R2",
+     "5.04 dollars",
+     "a 5 dollar minimum, and no charge for data transfer"
+    ]
+   ],
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "This table is not a ranking from cheapest to dearest. The first way is the cheapest, and it is the most dangerous, because the difference between 0.04 and 20 dollars is not 20 dollars, the difference is the site stopping mid-month. And the third way has a fixed, friendly number, but the price that is not in the table is your time: security updates, backups, monitoring, and an hour fixing the server at 3 in the morning.",
+   "text": "This table is not a ranking from cheapest to dearest. The first way is the cheapest, and it is the most dangerous, because the difference between 0.04 and 20 dollars is not 20 dollars, the difference is the site stopping mid-month. And the third way has a fixed, friendly number, but the price that is not in the table is your time: security updates, backups, monitoring, and an hour fixing the server at 3 in the morning.",
+   "i": 173
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to decide in a minute",
+   "html": "Write three questions on paper: (1) if the site is down for two days, how much does that cost me? (2) do I have two hours a month to spend on server maintenance? (3) who will do the backups and the restore? If the second answer is “no”, do not take a server on yourself however cheap it is. If the first is a big number, pay for the plan that removes the limits.",
+   "i": 174
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the project grows: how the calculation changes",
+   "id": "h175",
+   "i": 175
+  },
+  {
+   "kind": "p",
+   "html": "Prices are not a straight line. On a small project, the dominant line is the fixed plan. On a medium project, requests and data transfer become the dominant ones. On a large project, the line that hurts is the slow queries: a database scanning many rows eats compute time, and that time turns into money.",
+   "text": "Prices are not a straight line. On a small project, the dominant line is the fixed plan. On a medium project, requests and data transfer become the dominant ones. On a large project, the line that hurts is the slow queries: a database scanning many rows eats compute time, and that time turns into money.",
+   "i": 176
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The project's size",
+    "The dominant line in the bill",
+    "The first thing you do"
+   ],
+   "rows": [
+    [
+     "small (up to 10 thousand visits)",
+     "the fixed plan",
+     "stay on the free one and set an alert on the limits"
+    ],
+    [
+     "medium (10 to 200 thousand)",
+     "requests and data transfer",
+     "reduce requests: compressed images, caching, and merged files"
+    ],
+    [
+     "large (over 200 thousand)",
+     "compute time and queries",
+     "index the queries, and cut the reads from the database"
+    ]
+   ],
+   "i": 177
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 178
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r227",
+     "html": "<b>By hand</b> you compute it yourself on paper or in a file: visits × page size = data transfer, visits × requests = requests, and database size × backup count = storage. Three lines, and then you compare against the limits of the plan you will choose."
+    },
+    {
+     "id": "r228",
+     "html": "<b>With the agent in 2026</b> the agent takes your numbers and computes the four ways in a minute, and tells you which limit gets exceeded first. And that is an ideal use: a clear calculation, the numbers from you, and a mistake in it easy to see because you can redo the arithmetic by hand."
+    },
+    {
+     "id": "r229",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent mixes megabytes with gigabytes (a thousand times difference), computes requests from the visit count instead of the request count, and takes prices from its memory. The check: redo the arithmetic by hand at least once, confirm the units (mega or giga), and open the pricing page yourself. And any number in the report with no unit written is wrong by definition."
+    }
+   ],
+   "i": 179
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the Vercel Hobby plan limits from vercel.com/pricing (26 December 2026) · DigitalOcean's prices from digitalocean.com/pricing/droplets (26 December 2026) · the 5 dollar minimum for a Workers account from developers.cloudflare.com/workers/platform/pricing (26 December 2026) · the Neon Free limits from neon.com/pricing (26 December 2026) · the R2 storage price from developers.cloudflare.com/r2/pricing (26 December 2026). The calculations in this section are mine, on those numbers.",
+   "i": 180
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The six failures",
+   "id": "h181",
+   "i": 181
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The failure",
+    "How it shows",
+    "The check that catches it"
+   ],
+   "rows": [
+    [
+     "a backup from the wrong place",
+     "the file gets made every day and its size is constant and small",
+     "open the backup and read a table holding real data, and count its rows"
+    ],
+    [
+     "a backup taken after the damage",
+     "the backup is sound and holds incomplete data (like the example in 20.4)",
+     "count the rows in every backup, and compare with expectations"
+    ],
+    [
+     "a backup that will not open",
+     "the file exists with a sensible size, and at the moment you need it, it fails",
+     "a trial restore into a separate file every month"
+    ],
+    [
+     "the disk filling up",
+     "the backups succeed for two months, then fail silently or get cut",
+     "an alert on free space, and a review of how many backups are kept"
+    ],
+    [
+     "a backup on the same machine",
+     "everything is fine until the machine itself dies",
+     "confirm there is a backup somewhere else, and look at it yourself"
+    ],
+    [
+     "encrypted, with the key lost",
+     "the files exist and need a password that is not there",
+     "try decrypting with a copy of the key, and keep the key somewhere other than the backups"
+    ]
+   ],
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "Note that all these failures have the same shape: everything looks fine. The file exists, the command finished, the script printed “done”. The difference between whoever catches this failure early and whoever catches it late is one check done every month: a trial restore into a separate file, and comparing the numbers.",
+   "text": "Note that all these failures have the same shape: everything looks fine. The file exists, the command finished, the script printed “done”. The difference between whoever catches this failure early and whoever catches it late is one check done every month: a trial restore into a separate file, and comparing the numbers.",
+   "i": 183
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The eight checks: once a month, ten minutes",
+   "id": "h184",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "This is a short list, and every item in it takes a minute or less. Whoever does it every month does not get surprised on the day they need it.",
+   "text": "This is a short list, and every item in it takes a minute or less. Whoever does it every month does not get surprised on the day they need it.",
+   "i": 185
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "What success looks like"
+   ],
+   "rows": [
+    [
+     "1",
+     "when was the last backup?",
+     "within the expected period (for example under 24 hours)"
+    ],
+    [
+     "2",
+     "is the last backup's size sensible?",
+     "close to last week's size, not much smaller"
+    ],
+    [
+     "3",
+     "the row count in the backup?",
+     "close to the row count in the original"
+    ],
+    [
+     "4",
+     "the integrity check?",
+     "sound (and that does not mean the data is complete, as you saw)"
+    ],
+    [
+     "5",
+     "does the backup open in a separate file?",
+     "it opens, and yields rows"
+    ],
+    [
+     "6",
+     "is there a backup off the machine?",
+     "it exists somewhere else, and you confirmed it yourself"
+    ],
+    [
+     "7",
+     "is there enough free space?",
+     "there is room for next month's backups"
+    ],
+    [
+     "8",
+     "do the alerts arrive?",
+     "you stopped something with your own hands once, and the alert arrived"
+    ]
+   ],
+   "i": 186
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The item that always gets forgotten: the eighth",
+   "html": "People check the backups and forget to check the alert itself. The monitoring script runs, computes right, and sends the alert somewhere nobody goes, or to an inbox that gets forwarded to an archive. Meaning the whole system works and nobody will hear. The check: stop something with your own hands once, and see whether the alert reached you personally, on your phone, at the time expected.",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "And if one of the eight fails, do not move on and forget it: finish the rest of the check so you know the size of the problem, record the failed item with its date, and fix it before next month. And an item that fails twice in a row does not need another try, it needs a change in the system itself. A check that leaves a failed item with no fix date turns into a routine, and a routine does not stop an incident.",
+   "text": "And if one of the eight fails, do not move on and forget it: finish the rest of the check so you know the size of the problem, record the failed item with its date, and fix it before next month. And an item that fails twice in a row does not need another try, it needs a change in the system itself. A check that leaves a failed item with no fix date turns into a routine, and a routine does not stop an incident.",
+   "i": 188
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 189
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r240",
+     "html": "<b>By hand</b> you put the eight checks in a file, and put a day in the calendar once a month. And you write next to each item who is responsible. A list with no owner does not get done."
+    },
+    {
+     "id": "r241",
+     "html": "<b>With the agent in 2026</b> the agent runs the whole check and produces a report: the last backup, its size, the row count, the result of the trial restore, and the free space. And it turns the list from an intention into a record with numbers and dates."
+    },
+    {
+     "id": "r242",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent runs the whole check and says “all fine” without mentioning a number. Or it checks the newest backup only, which is exactly the one holding the damage. Or it treats the integrity check as sufficient evidence. The check: ask for a report holding numbers (rows, size, date), ask it to check an old backup as well and not only the newest, and open the backup file yourself once a month."
+    }
+   ],
+   "i": 190
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the backup and restore experiments in this chapter (26 December 2026) · the SQLite documentation for backup and the integrity check (sqlite.org/backup.html, sqlite.org/pragma.html) · the practices of backup retention and periodic checking as they are common in systems administration.",
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The whole journey with its times",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "When you request a page, the total time divides into stages. Each stage has a different meaning, and each falls in a different way. These numbers are real, from my machine to three sites on 26 December 2026:",
+   "text": "When you request a page, the total time divides into stages. Each stage has a different meaning, and each falls in a different way. These numbers are real, from my machine to three sites on 26 December 2026:",
+   "i": 193
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "https://example.com/  code=200 dns=0.000501 tcp=0.002236 tls=0.028178 ttfb=0.036685 total=0.036801 bytes=577\nhttps://vercel.com/  code=200 dns=0.000494 tcp=0.010963 tls=0.039125 ttfb=0.077185 total=0.118108 bytes=622145\nhttps://www.cloudflare.com/  code=200 dns=0.000516 tcp=0.002142 tls=0.021972 ttfb=0.029889 total=0.078380 bytes=1374162",
+   "i": 194
+  },
+  {
+   "kind": "codecap",
+   "html": "Three sites, and the same fields: dns, tcp, tls, ttfb, the total time and the size. Note the difference in size: 577 bytes against 1.3 megabytes.",
+   "i": 195
+  },
+  {
+   "kind": "p",
+   "html": "Read these rows in order. dns is half a millisecond in all three, because the answer was in the cache on the machine. tcp from 2 to 11 ms: that is the time to open the connection to the server, and the difference comes from distance. tls from 22 to 39 ms: the time to agree on the encryption and verify the certificate. ttfb is the time to the first byte of the answer: that is the one holding the server's own work.",
+   "text": "Read these rows in order. dns is half a millisecond in all three, because the answer was in the cache on the machine. tcp from 2 to 11 ms: that is the time to open the connection to the server, and the difference comes from distance. tls from 22 to 39 ms: the time to agree on the encryption and verify the certificate. ttfb is the time to the first byte of the answer: that is the one holding the server's own work.",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "And in the second line there is something worth a pause: the page is 622 kilobytes and the total time is 118 ms. Meaning most of the time is not in the server, it is in moving the content. That is why compressing images and shrinking the page affects more than optimising the code on many sites.",
+   "text": "And in the second line there is something worth a pause: the page is 622 kilobytes and the total time is 118 ms. Meaning most of the time is not in the server, it is in moving the content. That is why compressing images and shrinking the page affects more than optimising the code on many sites.",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The certificate is sound, but its name is not yours",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "During the experiment I used a public tunnel to reach the machine from outside. The certificate was perfectly sound, issued by a known authority, and valid for 90 days. And it holds one thing worth noticing:",
+   "text": "During the experiment I used a public tunnel to reach the machine from outside. The certificate was perfectly sound, issued by a known authority, and valid for 90 days. And it holds one thing worth noticing:",
+   "i": 199
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "subject=CN = loca.lt\nissuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov  8 15:59:07 2026 GMT\nnotAfter=Feb  6 15:59:06 2027 GMT",
+   "i": 200
+  },
+  {
+   "kind": "codecap",
+   "html": "The certificate: the subject CN = loca.lt. Meaning the certificate is in the tunnel's name, not in the name of any domain of mine. Issued by Let's Encrypt, and valid from 8 November to 6 February.",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "This certificate works, the browser shows the green lock, and there is no warning at all. But the name in it is not your name. And that means two things: the first, that you do not own the certificate, and it can change at any moment without your knowledge. And the second, that whoever reads the certificate knows you are on a tunnel, not on a real domain. If this is a work site, that is not an acceptable situation, not because it is insecure, because it is not yours.",
+   "text": "This certificate works, the browser shows the green lock, and there is no warning at all. But the name in it is not your name. And that means two things: the first, that you do not own the certificate, and it can change at any moment without your knowledge. And the second, that whoever reads the certificate knows you are on a tunnel, not on a real domain. If this is a work site, that is not an acceptable situation, not because it is insecure, because it is not yours.",
+   "i": 202
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Things on the tunnel you will not see from inside",
+   "html": "When I read the answer's headers from outside, I found a line x-robots-tag: noindex, nofollow, meaning the tunnel is telling search engines not to index the site. And another line exposing the client's IP addresses. Those two things are not in your server, they get added in between. A practical lesson: checking from inside does not see what the intermediary adds.",
+   "i": 203
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS -H 'bypass-tunnel-reminder: 1' -D - -o /dev/null https://hungry-experts-repeat-wf2w.loca.lt/\nHTTP/1.1 200 OK\nx-release: v2\nx-resp-ms: 1.26\netag: \"9d9b8fe7cd2eb94a\"\ncontent-type: text/html; charset=utf-8\ncache-control: public, max-age=60, must-revalidate\ncontent-length: 1205\ndate: Sat, 26 Dec 2026 01:24:17 GMT\nkeep-alive: timeout=5\nx-robots-tag: noindex, nofollow, noarchive, nosnippet, nositelinksearchbox, noimageindex\nx-localtunnel-agent-ips: [\"64.70.115.141\"]",
+   "i": 204
+  },
+  {
+   "kind": "codecap",
+   "html": "The answer's headers from outside: note x-release and x-resp-ms (from the server), and x-robots-tag and x-localtunnel-agent-ips (from the tunnel).",
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "And in the first line of that file there is something else: the address that came back is 193.34.76.44 with no CNAME at all. Meaning this name is not tied to another name, it is a direct address to the tunnel's server. If the tunnel fails, you will find nothing in your log saying so, because the request never reaches you.",
+   "text": "And in the first line of that file there is something else: the address that came back is 193.34.76.44 with no CNAME at all. Meaning this name is not tied to another name, it is a direct address to the tunnel's server. If the tunnel fails, you will find nothing in your log saying so, because the request never reaches you.",
+   "i": 206
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What each check measures, and what it misses",
+   "id": "h207",
+   "i": 207
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The stage",
+    "How it is measured",
+    "What it misses"
+   ],
+   "rows": [
+    [
+     "the name (DNS)",
+     "dig +short from outside",
+     "if your own cache holds an old answer, you will see the right thing while you are wrong"
+    ],
+    [
+     "the connection (TCP)",
+     "the time to open the connection",
+     "a firewall that lets you through and blocks others"
+    ],
+    [
+     "the certificate (TLS)",
+     "openssl s_client or curl -v",
+     "a certificate in the wrong name, or about to expire"
+    ],
+    [
+     "the answer (TTFB)",
+     "the time to the first byte",
+     "an error page with a 200 code coming from the intermediary"
+    ],
+    [
+     "the content",
+     "the answer's size and content",
+     "an old copy from the cache"
+    ]
+   ],
+   "i": 208
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A check from outside with one command",
+   "id": "h209",
+   "i": 209
+  },
+  {
+   "kind": "p",
+   "html": "You do not need a paid tool to know these numbers. One curl command prints all the stages on one line, and if you run it from somewhere else (a small server, or an outside checking service) you see what the user sees:",
+   "text": "You do not need a paid tool to know these numbers. One curl command prints all the stages on one line, and if you run it from somewhere else (a small server, or an outside checking service) you see what the user sees:",
+   "i": 210
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The command that produces the table above",
+   "html": "curl -sS -o /dev/null -w 'code=%{http_code} dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} size=%{size_download}\\n' https://example.com/ and these fields are defined in curl's official guide. Run it from your machine once, and from somewhere else once, and compare. The difference between them is what tells you whether the problem is the network or the server.",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "And in our experiment, the check from outside against the tunnel gave a ttfb of about 260 milliseconds, while the local check against the same service was around one millisecond. That difference is not slowness in the code, it is the network journey and the tunnel. If I had not measured from outside, I would have thought the service was slow and been fixing something that was not there.",
+   "text": "And in our experiment, the check from outside against the tunnel gave a ttfb of about 260 milliseconds, while the local check against the same service was around one millisecond. That difference is not slowness in the code, it is the network journey and the tunnel. If I had not measured from outside, I would have thought the service was slow and been fixing something that was not there.",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "And this is the same command against the same service from outside, three times in a row, so you know the number is not a one-off:",
+   "text": "And this is the same command against the same service from outside, three times in a row, so you know the number is not a one-off:",
+   "i": 213
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "run1: code=200 dns=0.000578s connect=0.058356s tls=0.140806s ttfb=0.262195s total=0.262255s size=1049\nrun2: code=200 dns=0.000505s connect=0.058575s tls=0.137068s ttfb=0.259697s total=0.259768s size=1049\nrun3: code=200 dns=0.000416s connect=0.057940s tls=0.134868s ttfb=0.254652s total=0.254700s size=1049",
+   "i": 214
+  },
+  {
+   "kind": "codecap",
+   "html": "Three measurements in a row from outside against the public tunnel. ttfb and total are close: most of the time went on the connection and the encryption, not on the server.",
+   "i": 215
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 216
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r269",
+     "html": "<b>By hand</b> you put two checks in the monitoring file: one from inside (fast, every two seconds) and one from outside (every 5 minutes, from a different place). And you compare the two: if the inside one works and the outside one is down, the problem is the path, not the code."
+    },
+    {
+     "id": "r270",
+     "html": "<b>With the agent in 2026</b> the agent writes the measurement command and reads the fields, and can compare a result from your machine with one from another place and tell you which stage the difference is in. That is clear number analysis, so the agent is good at it."
+    },
+    {
+     "id": "r271",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent measures from the same machine and says “the site is fast”, when it is measuring without a network. Or it reads <code>ttfb</code> and counts it as the server's time, when it holds the tunnel and the intermediary. Or it treats a sound certificate as meaning it is the site's certificate. The check: ask where the command it produced was run, compare the numbers from two places, and open the certificate and read the name inside it yourself."
+    }
+   ],
+   "i": 217
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> real <code>curl</code> measurements for three sites (example.com, vercel.com, cloudflare.com) and a public tunnel, 26 December 2026 · the <code>-w</code> fields in curl's official guide (curl.se/docs/manpage.html) · a TLS certificate read with <code>openssl s_client</code> · DNS records with <code>dig</code> (the BIND documentation) · RFC 8446 (TLS 1.3) for the stages of the agreement.",
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first report: the service stopped",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The box",
+    "What was written"
+   ],
+   "rows": [
+    [
+     "what happened",
+     "The service stopped answering entirely from 01:26:58 to 01:27:16 (18 seconds). Whoever was using the site in that period saw an error from the browser, no page and no explanation."
+    ],
+    [
+     "the cause",
+     "The process serving the site stopped working. The connection to the port became refused, and the answer became code=000, meaning no answer at all, not an answer with an error."
+    ],
+    [
+     "how it got fixed",
+     "Restarting the process. The service answered 200 on the first check after the restart, and the uptime on the status page started again from zero."
+    ],
+    [
+     "why the discovery was late (or never came)",
+     "The discovery was not late: the watcher caught the fall in 6 seconds and sent an alert after 3 consecutive failures. What was missing was not speed, it was that nobody had confirmed that alert reaches a place someone actually reads."
+    ],
+    [
+     "what will change",
+     "(1) Adding a check from outside every 5 minutes, because all the current checking is from the same machine. (2) Trying the alert with our own hands once a month, on a phone. (3) Writing the reason for the stop into the log itself, because the current log records the requests and does not record why the process fell."
+    ]
+   ],
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The second report: 1,500 rows disappeared",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The box",
+    "What was written"
+   ],
+   "rows": [
+    [
+     "what happened",
+     "At 01:24:54, 1,500 rows were erased from the orders table (every row numbered above 3,500). The count dropped from 5,000 to 3,500. The service stayed up answering 200 the whole time, and no alert went out."
+    ],
+    [
+     "the cause",
+     "A delete command was run against the real database instead of a test environment. The command was written correctly, technically, and did exactly what it said."
+    ],
+    [
+     "how it got fixed",
+     "A restore from a backup taken at 01:24:52, which is two seconds before the incident. The rows came back to 5,000, the integrity check was sound, the service answered 200, and the total time was 1,032 milliseconds."
+    ],
+    [
+     "why the discovery was late",
+     "Because no check was watching the row count. The integrity check was sound after the delete, because it checks the file's structure, not the completeness of the data. The monitoring was watching “does the service answer” and nothing more, and the service was answering."
+    ],
+    [
+     "what will change",
+     "(1) A check every 5 minutes counting the rows and comparing them with an expected number. (2) The delete command does not run except against a copy of the database, and after a fresh backup. (3) Keeping a backup from before every big change, and not deleting the older one before confirming the newer one."
+    ]
+   ],
+   "i": 222
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "What the two reports say about the work itself",
+   "html": "The second incident is far more dangerous than the first, even though the first is the one people felt. The first stopped for 18 seconds and came back. The second lost data, and nobody would have known if there had been no row count. That is why the report always writes these two boxes: who was affected, and how we found out. The incident you discover by accident is the one that will repeat.",
+   "i": 223
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to write a report in 15 minutes",
+   "id": "h224",
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "Take the times from the log, not from your memory. Take the numbers from the output, not from your feeling. And write the last box in sentences that start with a verb: “we add”, “we change”, “we stop”, not “we need to care more”. A sentence with no verb behind it does not get done.",
+   "text": "Take the times from the log, not from your memory. Take the numbers from the output, not from your feeling. And write the last box in sentences that start with a verb: “we add”, “we change”, “we stop”, not “we need to care more”. A sentence with no verb behind it does not get done.",
+   "i": 225
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "The time",
+    "The source"
+   ],
+   "rows": [
+    [
+     "gathering the times",
+     "3 minutes",
+     "the server log + the watcher's log"
+    ],
+    [
+     "writing the first four boxes",
+     "5 minutes",
+     "the numbers you gathered"
+    ],
+    [
+     "choosing two changes only",
+     "4 minutes",
+     "the fourth box (why the discovery was late)"
+    ],
+    [
+     "reviewing with whoever was affected",
+     "3 minutes",
+     "the report itself"
+    ]
+   ],
+   "i": 226
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 227
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r282",
+     "html": "<b>By hand</b> you keep the report template in a file, and write it after every incident while you still remember, even if the incident is small. Small reports teach you to write the big ones."
+    },
+    {
+     "id": "r283",
+     "html": "<b>With the agent in 2026</b> the agent gathers the times from different files and writes the timeline, and that is the cleanest work it does. And it prepares a draft of the first four boxes from the numbers. The last box you write, because it is a decision, not a gathering."
+    },
+    {
+     "id": "r284",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent fills the “cause” box with a convincing sentence with no line of evidence, and that is the most dangerous mistake in the whole report because it closes the investigation early. The check: every cause box has to have a time, a number or a command output beside it. And if there is none, you write “unknown” and open a task to find it. And the agent also writes “what will change” as a wish list of ten items, and that is not execution. Choose two, and give them an owner and a date."
+    }
+   ],
+   "i": 228
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> a report built entirely on the output of the two incidents in this chapter (the watcher log, the alerts, the backups, the restore), 26 December 2026 · the five-box template as it is common in incident management practice (a timeline, a root cause, a corrective action).",
+   "i": 229
+  },
+  {
+   "kind": "summary",
+   "num": "20",
+   "items": [
+    {
+     "t": "Three things to remember",
+     "body": []
+    }
+   ],
+   "i": 230
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Monitoring is a repeated question with an expected answer, and an alert that fires after repeated failure. Without it, you find out from the client.",
+    "A backup that has not been tried is not a backup. The real check is a restore into a separate file, and the row count before and after.",
+    "The bill has five lines, and the most dangerous line is the limit that stops the work, not the money that gets charged."
+   ],
+   "i": 231
+  },
+  {
+   "kind": "rich",
+   "cls": "ec-t",
+   "html": "The terms that were introduced",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "health check · /healthz · code 000 · code 500 · log · p50 · p95 · consecutive failure · alert · recovery message · backup · sha256 fingerprint · integrity check · restore · separate file · RPO · RTO · incident report · data transfer · requests · storage · compute time · plan limit",
+   "text": "health check · /healthz · code 000 · code 500 · log · p50 · p95 · consecutive failure · alert · recovery message · backup · sha256 fingerprint · integrity check · restore · separate file · RPO · RTO · incident report · data transfer · requests · storage · compute time · plan limit",
+   "i": 233
+  },
+  {
+   "kind": "rich",
+   "cls": "ec-t",
+   "html": "Two quick questions",
+   "i": 234
+  },
+  {
+   "kind": "p",
+   "html": "The service fell, and the first thing you want to know? The answer on /healthz: 000 or 500. How do you know that of two backups 3 seconds apart one holds incomplete data? By the row count and the fingerprint, not by the size.",
+   "text": "The service fell, and the first thing you want to know? The answer on /healthz: 000 or 500. How do you know that of two backups 3 seconds apart one holds incomplete data? By the row count and the fingerprint, not by the size.",
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's summary",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "1. “Working” is not code 200. A serious check asks three questions: the process is running, the answer is right, and the data is there. The third question is the one that goes missing, and the one that lets incidents live for days.",
+   "text": "1. “Working” is not code 200. A serious check asks three questions: the process is running, the answer is right, and the data is there. The third question is the one that goes missing, and the one that lets incidents live for days.",
+   "i": 237
+  },
+  {
+   "kind": "p",
+   "html": "2. The log is the evidence. Not an opinion and not a feeling. A JSON line holding a time, a code, a duration and a version, and three numbers come out of it in a minute: the distribution of codes, p95, and the paths returning 404 or 500.",
+   "text": "2. The log is the evidence. Not an opinion and not a feeling. A JSON line holding a time, a code, a duration and a version, and three numbers come out of it in a minute: the distribution of codes, p95, and the paths returning 404 or 500.",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "3. The average lies, and the percentiles describe. p50 and p95 describe people's experience, and the average hides the one slow request someone waited on.",
+   "text": "3. The average lies, and the percentiles describe. p50 and p95 describe people's experience, and the average hides the one slow request someone waited on.",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "4. The alert comes after repeated failure, not after one failure. In our experiment the service fell at 01:26:58, the alert went out at 01:27:04 after three failures, and the service came back at 01:27:16. Too much signal means no signal.",
+   "text": "4. The alert comes after repeated failure, not after one failure. In our experiment the service fell at 01:26:58, the alert went out at 01:27:04 after three failures, and the service came back at 01:27:16. Too much signal means no signal.",
+   "i": 240
+  },
+  {
+   "kind": "p",
+   "html": "5. Size is not evidence of the backup. Two backups 3 seconds apart, the size 180,224 bytes in both, one holding 5,000 rows and the other 3,500. What makes the difference: the fingerprint and the row count.",
+   "text": "5. Size is not evidence of the backup. Two backups 3 seconds apart, the size 180,224 bytes in both, one holding 5,000 rows and the other 3,500. What makes the difference: the fingerprint and the row count.",
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "6. The integrity check says the file is sound, not that the data is complete. After deleting 1,500 rows, the database answered “ok”. The row count is what exposed the incident.",
+   "text": "6. The integrity check says the file is sound, not that the data is complete. After deleting 1,500 rows, the database answered “ok”. The row count is what exposed the incident.",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "7. A safe restore has an order. Stop the writing, take a backup of the current state, restore, confirm the numbers, bring the service back, write down what happened. The restore in our experiment took 1,032 milliseconds.",
+   "text": "7. A safe restore has an order. Stop the writing, take a backup of the current state, restore, confirm the numbers, bring the service back, write down what happened. The restore in our experiment took 1,032 milliseconds.",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "8. The bill has five lines, and the sixth is the limit. Data transfer, requests, storage, backups, and compute time. And the limit that stops the work is more dangerous than the money, because its cost is a site that is down, not a bigger bill.",
+   "text": "8. The bill has five lines, and the sixth is the limit. Data transfer, requests, storage, backups, and compute time. And the limit that stops the work is more dangerous than the money, because its cost is a site that is down, not a bigger bill.",
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "9. The agent is excellent at mechanical work, and weak at “the result is right”. Always ask it: what was the number you saw, and what command produced it? Without a number, what it says is an opinion.",
+   "text": "9. The agent is excellent at mechanical work, and weak at “the result is right”. Always ask it: what was the number you saw, and what command produced it? Without a number, what it says is an opinion.",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "10. The thing that gets forgotten is checking the alert itself. A monitoring system sending somewhere nobody reads works perfectly and nobody will hear. Stop something with your own hands once and see whether the alert reached you.",
+   "text": "10. The thing that gets forgotten is checking the alert itself. A monitoring system sending somewhere nobody reads works perfectly and nobody will hear. Stop something with your own hands once and see whether the alert reached you.",
+   "i": 246
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms table",
+   "id": "h247",
+   "i": 247
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means",
+    "Where we saw it in the chapter"
+   ],
+   "rows": [
+    [
+     "health check",
+     "a periodic check asking the service a question with a known answer",
+     "20.1 and 20.3"
+    ],
+    [
+     "/healthz",
+     "a dedicated path returning the service's state, version and uptime",
+     "20.1"
+    ],
+    [
+     "code 000",
+     "no answer at all: the connection itself failed",
+     "20.3"
+    ],
+    [
+     "code 500",
+     "the request reached the code and the code fell over",
+     "20.2 and 20.3"
+    ],
+    [
+     "p50",
+     "the middle: half the requests are faster than this number",
+     "20.2"
+    ],
+    [
+     "p95",
+     "95% of requests are faster than this number",
+     "20.2"
+    ],
+    [
+     "consecutive failure",
+     "the number of failed checks in a row before the alert goes out",
+     "20.3"
+    ],
+    [
+     "recovery message",
+     "an alert sent when the service comes back, so you close the incident with confidence",
+     "20.3"
+    ],
+    [
+     "fingerprint (sha256)",
+     "a long number computed from the file's content, and any change in it changes the number",
+     "20.4"
+    ],
+    [
+     "integrity check",
+     "a command confirming the file is readable and structurally sound, not that the data is complete",
+     "20.5"
+    ],
+    [
+     "RPO",
+     "the most data you accept losing, and the backup frequency controls it",
+     "20.5"
+    ],
+    [
+     "RTO",
+     "the most time you accept the service being down",
+     "20.5"
+    ],
+    [
+     "incident report",
+     "five boxes: what happened, the cause, the fix, why the discovery was late, what will change",
+     "20.6"
+    ],
+    [
+     "data transfer",
+     "the gigabytes leaving the server for visitors",
+     "20.8 and 20.9"
+    ],
+    [
+     "plan limit",
+     "a number that, once exceeded, stops the service or makes it wait rather than billing you",
+     "20.8 and 20.9"
+    ]
+   ],
+   "i": 248
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h249",
+   "i": 249
+  },
+  {
+   "kind": "p",
+   "html": "Ten questions. Answer before you read the answer, and the answer is under each question in small type.",
+   "text": "Ten questions. Answer before you read the answer, and the answer is under each question in small type.",
+   "i": 250
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "1",
+     "why is the home page not a sufficient check?",
+     "because it opens from the cache or from an intermediary server even when the service is down"
+    ],
+    [
+     "2",
+     "what is the difference between 000 and 500?",
+     "000 is no connection at all, 500 is the request arriving and the code falling over"
+    ],
+    [
+     "3",
+     "why do we read p95 and not the average?",
+     "the average hides the few slow requests people waited on"
+    ],
+    [
+     "4",
+     "why does the alert wait for 3 failures?",
+     "so a passing failure does not create noise that makes you ignore the alerts"
+    ],
+    [
+     "5",
+     "two backups of the same size, how do you tell them apart?",
+     "by the fingerprint and the row count"
+    ],
+    [
+     "6",
+     "the integrity check said “ok” after deleting 1,500 rows, why?",
+     "because it checks the file's structure, not the completeness of the data"
+    ],
+    [
+     "7",
+     "what is the first thing you do before a restore?",
+     "take a backup of the current state and stop the writing"
+    ],
+    [
+     "8",
+     "what is the difference between RPO and RTO?",
+     "RPO is data you can lose, RTO is time you can wait"
+    ],
+    [
+     "9",
+     "when does the free plan cost you more than the paid one?",
+     "when you exceed a limit and stop, so the cost is a site that is down, not money"
+    ],
+    [
+     "10",
+     "what question exposes the agent's report?",
+     "what was the number you saw, and what command produced it?"
+    ]
+   ],
+   "i": 251
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Worked exercises",
+   "id": "h252",
+   "i": 252
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1: compute a project's usage",
+   "id": "h253",
+   "i": 253
+  },
+  {
+   "kind": "p",
+   "html": "A site with 20,000 visits a month, a page size of 400 kilobytes, and 22 requests per visit. Compute the data transfer and the requests, and say which limit gets exceeded first on a plan with 100 GB of transfer and one million requests.",
+   "text": "A site with 20,000 visits a month, a page size of 400 kilobytes, and 22 requests per visit. Compute the data transfer and the requests, and say which limit gets exceeded first on a plan with 100 GB of transfer and one million requests.",
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "The answer: data transfer = 20,000 × 0.4 = 8,000 megabytes = 8 gigabytes, which is 8% of the limit. Requests = 20,000 × 22 = 440,000, which is 44% of the limit. Both are under the limit, and requests are the closer one. If visits grow 2.3 times, requests exceed the limit, and data transfer stays under 20 GB. The takeaway: watch the requests, and cut their number by compressing images and merging files before you think about upgrading the plan.",
+   "text": "The answer: data transfer = 20,000 × 0.4 = 8,000 megabytes = 8 gigabytes, which is 8% of the limit. Requests = 20,000 × 22 = 440,000, which is 44% of the limit. Both are under the limit, and requests are the closer one. If visits grow 2.3 times, requests exceed the limit, and data transfer stays under 20 GB. The takeaway: watch the requests, and cut their number by compressing images and merging files before you think about upgrading the plan.",
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2: read a log and produce the verdict",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "A log with 500 requests: 480 with code 200, and 20 with code 500, and p50 = 0.4 milliseconds, and p95 = 180 milliseconds, and a maximum of 3,200 milliseconds. What verdict can you give, and what can you not?",
+   "text": "A log with 500 requests: 480 with code 200, and 20 with code 500, and p50 = 0.4 milliseconds, and p95 = 180 milliseconds, and a maximum of 3,200 milliseconds. What verdict can you give, and what can you not?",
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "The answer, what you can say: 4% of requests return a server error, and that is a big share needing an immediate check. And the time is not evenly distributed: the middle is very fast (0.4 ms), but 5% of requests take more than 180 ms, and the slowest one 3.2 seconds. Meaning there is a slow path or query dragging the tail. What you cannot say: the cause of the 500s, or that the service is “slow overall”, because the middle is fast. What you do: group the 500s by path, and look at the slow path on its own.",
+   "text": "The answer, what you can say: 4% of requests return a server error, and that is a big share needing an immediate check. And the time is not evenly distributed: the middle is very fast (0.4 ms), but 5% of requests take more than 180 ms, and the slowest one 3.2 seconds. Meaning there is a slow path or query dragging the tail. What you cannot say: the cause of the 500s, or that the service is “slow overall”, because the middle is fast. What you do: group the 500s by path, and look at the slow path on its own.",
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3: a backup plan for a small project",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "A 60-megabyte database, a shop with 30 orders a day, and the owner saying “losing an order is impossible”. Write a backup plan in four lines.",
+   "text": "A 60-megabyte database, a shop with 30 orders a day, and the owner saying “losing an order is impossible”. Write a backup plan in four lines.",
+   "i": 260
+  },
+  {
+   "kind": "p",
+   "html": "The answer: (1) a backup every hour, because “losing an order is impossible” means an RPO under an hour. (2) After every backup: the row count + a fingerprint + the integrity check, and a line written in a log. (3) Retention: 48 hourly backups + a daily for 30 days + a monthly for 12 months, and the old one does not get deleted before the newer one is confirmed sound. (4) A backup in another place off the machine, and a trial restore into a separate file every month, and the acceptable recovery time (RTO) agreed with the owner. The cost: 60 MB × 50 backups ≈ 3 gigabytes, which is under six cents a month at 0.0185 dollars per gigabyte of storage.",
+   "text": "The answer: (1) a backup every hour, because “losing an order is impossible” means an RPO under an hour. (2) After every backup: the row count + a fingerprint + the integrity check, and a line written in a log. (3) Retention: 48 hourly backups + a daily for 30 days + a monthly for 12 months, and the old one does not get deleted before the newer one is confirmed sound. (4) A backup in another place off the machine, and a trial restore into a separate file every month, and the acceptable recovery time (RTO) agreed with the owner. The cost: 60 MB × 50 backups ≈ 3 gigabytes, which is under six cents a month at 0.0185 dollars per gigabyte of storage.",
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question"
+   ],
+   "rows": [
+    [
+     "1",
+     "how do you know the site is up without opening it yourself? and what does that check not measure?"
+    ],
+    [
+     "2",
+     "the service falls every day at the same time, and you are not there. What do you do before tomorrow?"
+    ],
+    [
+     "3",
+     "what is the difference between alerting on the first failure and alerting after 3 failures, and when do you choose each?"
+    ],
+    [
+     "4",
+     "you have daily backups, and how do you confirm they work without causing an incident?"
+    ],
+    [
+     "5",
+     "what is the difference between the integrity check and the row count, and why are both needed?"
+    ],
+    [
+     "6",
+     "your bill doubled in a month and you do not know why. What are the first three things you look at?"
+    ]
+   ],
+   "i": 263
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h264",
+   "i": 264
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Where it lives, or why it was left out"
+   ],
+   "rows": [
+    [
+     "instant replication and recovery between regions",
+     "advanced infrastructure, and it needs more than a small project"
+    ],
+    [
+     "managed automatic backups in cloud databases",
+     "covered when you choose the database, and every provider does it differently"
+    ],
+    [
+     "security and breaches",
+     "a separate subject. A backup is not a substitute for security, and a breached backup is not a backup"
+    ],
+    [
+     "the legal side of keeping and deleting data",
+     "a legal subject that differs by country, and not this chapter's work"
+    ],
+    [
+     "measuring the user experience from different countries",
+     "needs tools and checking from more than one place, and all the numbers here are from one machine"
+    ],
+    [
+     "advanced monitoring (distributed tracing, dashboards, metrics)",
+     "a wider subject, and its foundation is what is in 20.1, 20.2 and 20.3"
+    ]
+   ],
+   "i": 265
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Take it with you: the operations card",
+   "id": "h266",
+   "i": 266
+  },
+  {
+   "kind": "p",
+   "html": "This page is not for reading, it is for printing. If something happens and you are not focused, you will not remember the chapter, you will remember the card. Print it and put it where you can find it.",
+   "text": "This page is not for reading, it is for printing. If something happens and you are not focused, you will not remember the chapter, you will remember the card. Print it and put it where you can find it.",
+   "i": 267
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The moment",
+    "The command or the question",
+    "The number expected"
+   ],
+   "rows": [
+    [
+     "the site will not open",
+     "curl -sS -m 5 http://host/healthz",
+     "code 200 + \"status\":\"ok\", or 000 meaning no answer"
+    ],
+    [
+     "what was the last thing that happened",
+     "the last 20 lines of the server log",
+     "the last code other than 200, and its time"
+    ],
+    [
+     "is the data there?",
+     "SELECT count(*) FROM orders;",
+     "the expected number from before the incident"
+    ],
+    [
+     "before any fix",
+     "a backup of the current state + fingerprint + row count",
+     "a file that opens, holding the same row count"
+    ],
+    [
+     "the rollback",
+     "./restore.sh backups/&lt;the last sound backup&gt;",
+     "the rows are back, the integrity is sound, and the service answers 200"
+    ]
+   ],
+   "i": 268
+  },
+  {
+   "kind": "p",
+   "html": "And three numbers you have to know about your project before any incident, without opening anything: the expected row count in the core table, when the last sound backup was, and the limit that stops your plan (requests, or data transfer, or money). Whoever does not know those three is looking for them in the middle of an incident, and that is the worst time to search.",
+   "text": "And three numbers you have to know about your project before any incident, without opening anything: the expected row count in the core table, when the last sound backup was, and the limit that stops your plan (requests, or data transfer, or money). Whoever does not know those three is looking for them in the middle of an incident, and that is the worst time to search.",
+   "i": 269
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Where to find the trail after an incident",
+   "html": "The experiment leaves four files on disk: logs/access.log for every request (283 lines), and logs/checks.log for every check (18 lines), and logs/backups.log for every backup (two lines), and logs/alerts.jsonl for every alert that went out (two lines). These are the first thing you open after any incident.",
+   "i": 270
+  },
+  {
+   "kind": "p",
+   "html": "And these files grow. Our access.log reached 34 kilobytes after 283 requests in one night, and that is a small number because the experiment is small. On a real site the same file reaches a gigabyte in weeks, so set up a weekly rotation (logrotate or a line in cron) before the disk fills, and have the backup take the old logs with it instead of leaving them on the same machine.",
+   "text": "And these files grow. Our access.log reached 34 kilobytes after 283 requests in one night, and that is a small number because the experiment is small. On a real site the same file reaches a gigabyte in weeks, so set up a weekly rotation (logrotate or a line in cron) before the disk fills, and have the backup take the old logs with it instead of leaving them on the same machine.",
+   "i": 271
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The sources",
+   "id": "h272",
+   "i": 272
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "What it supports in the chapter",
+    "When it was read"
+   ],
+   "rows": [
+    [
+     "vercel.com/pricing",
+     "the free plan's limits, the paid plan's price, and the behaviour on exceeding",
+     "26 December 2026"
+    ],
+    [
+     "developers.cloudflare.com/workers/platform/pricing",
+     "the 5 dollar minimum, and no charge for data transfer",
+     "26 December 2026"
+    ],
+    [
+     "neon.com/pricing",
+     "the free plan's limits for storage and outgoing",
+     "26 December 2026"
+    ],
+    [
+     "digitalocean.com/pricing/droplets",
+     "the prices of small servers and their data transfer",
+     "26 December 2026"
+    ],
+    [
+     "developers.cloudflare.com/r2/pricing",
+     "the storage and operations price, and that outgoing is free",
+     "26 December 2026"
+    ],
+    [
+     "RFC 9110 (HTTP Semantics)",
+     "the meanings of the status codes 200, 404 and 500",
+     "December 2026"
+    ],
+    [
+     "RFC 9111 (HTTP Caching)",
+     "caching and Cache-Control, and why a page can open from an old copy",
+     "December 2026"
+    ],
+    [
+     "RFC 6234",
+     "the definition of sha256 used in the backup fingerprint",
+     "December 2026"
+    ],
+    [
+     "sqlite.org/backup.html",
+     "the consistent backup command from a running database",
+     "December 2026"
+    ],
+    [
+     "sqlite.org/pragma.html",
+     "PRAGMA integrity_check and what it means",
+     "December 2026"
+    ],
+    [
+     "RFC 8259",
+     "the JSON format used in the log line",
+     "December 2026"
+    ],
+    [
+     "the output of a local machine (a server, a watcher, backups, a restore)",
+     "every number measured in the chapter",
+     "26 December 2026"
+    ]
+   ],
+   "i": 273
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The last line of the chapter",
+   "html": "A site that goes down while you sleep is not a disaster if you know before the client does, and if you have a tried backup, and if your bill is known. Those three things are not rare skills, they are simple routine work done once and repeated. Whoever does it sleeps easy, and whoever does not sits waiting for the phone.",
+   "i": 274
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
