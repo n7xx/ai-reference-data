@@ -1,0 +1,196 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "When you open any page on the web, there is one question that decides everything else: the code that builds the page, where did it run? On your laptop while you build the project? Or on a remote server with every visitor? Or inside the visitor's own browser? The answer to that question is what decides speed, cost and security, and it also decides what your agent can do and what it cannot."
+ },
+ "2": {
+  "html": "What confuses people is that all the ways produce the same shape in the end. The page in front of you with its products and buttons, and you would not tell them apart by eye. The difference shows in only two things: in the first second, and in what the user can see of your code. This chapter measures both, rather than describing them."
+ },
+ "3": {
+  "html": "So that the talk stays on solid ground, I built a small store: a header, three products, and an “add to basket” button. One page, six ways of running it, on the same machine and the same browser and the same network speed. Every number in the chapter comes from that run on 26 December 2026, and the commands are written in their places so you can repeat them yourself."
+ },
+ "4": {
+  "title": "Six ways, one page",
+  "html": "Static, prebuilt, generated per request, streamed, server components, and browser components. The same content word for word, and the difference in the numbers."
+ },
+ "5": {
+  "title": "The numbers are measured",
+  "html": "Every measurement three times and taking the middle, on a controlled slow network: 400 milliseconds of delay and 1.6 megabits. The numbers in one table in section 11.5."
+ },
+ "6": {
+  "title": "Three layers",
+  "html": "“From zero” for understanding, “at work” for choosing the pattern and requesting it from the agent, “under the hood” for the cache, the faults and the secrets."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "If you still do not understand the difference between code that runs in the browser and code that runs on the server, read 11.1 and 11.2 only, and then come back to the rest. If you are taking a new project decision, read 11.5 and 11.7: those are what say when to choose what. And if your page works on your machine and does not work on the server, go straight to the faults table in 11.8."
+ },
+ "8": {
+  "text": "The chapter's map"
+ },
+ "9": {
+  "html": "Eight sections, and each comes out with something you use in your project."
+ },
+ "10": {
+  "head": [
+   "The section",
+   "The title",
+   "The layer",
+   "What you come out with"
+  ],
+  "rows": [
+   [
+    "11.1",
+    "three times and three places",
+    "from zero",
+    "knowing where the code runs, and what is available in each place"
+   ],
+   [
+    "11.2",
+    "static and prebuilt",
+    "from zero",
+    "ready files arriving as they are, and proof they did not change"
+   ],
+   [
+    "11.3",
+    "generation per request",
+    "from zero",
+    "a page calculated on the server, and how you know it changes"
+   ],
+   [
+    "11.4",
+    "rendering in the browser",
+    "from zero",
+    "how you know from the HTML alone that the content is not there yet"
+   ],
+   [
+    "11.5",
+    "the six side by side",
+    "from zero",
+    "one table of numbers, and the round-trip rule"
+   ],
+   [
+    "11.6",
+    "server components and hydration",
+    "from zero",
+    "the same component with zero JavaScript, and the most famous mistake after hydration"
+   ],
+   [
+    "11.7",
+    "choosing the pattern with an agent",
+    "at work",
+    "a decision table, a ready request, and a check before handoff"
+   ],
+   [
+    "11.8",
+    "the cache, the environment and the faults",
+    "under the hood",
+    "real headers from running sites, and a faults table with commands"
+   ]
+  ]
+ },
+ "11": {
+  "title": "The rule of the whole chapter",
+  "html": "The place the code runs is what decides what the code can do. The server does not see your screen or your taps, and the browser does not see your database or your keys. Any code that crosses that boundary either makes a mistake, or sends the secret to the wrong place."
+ },
+ "12": {
+  "html": "First layer · from zero"
+ },
+ "13": {
+  "text": "The idea from zero: the recipe and the cook"
+ },
+ "14": {
+  "html": "Imagine a paper with a cake recipe written on it. The paper itself is not a cake. What turns it into a cake is the kitchen and the cook. Code is the same story: lines written down, needing something to run them. The place it runs is what decides what can happen."
+ },
+ "15": {
+  "html": "If the cook is in a large restaurant kitchen, they have an oven and a database and keys. And if the cook is in a small room at the customer's, they have only what you handed them in the box. Code runs in two completely different places in the same project, and the same file can run in both, but not with the same capabilities."
+ },
+ "16": {
+  "text": "The term: build time, request time, runtime"
+ },
+ "17": {
+  "html": "Build time is the moment you are preparing the files on your machine or on a build server: you turn TypeScript into JavaScript, compress the images, and generate static pages. What comes out of that time is ready files, and none of the visitors see that story."
+ },
+ "18": {
+  "html": "Request time is the moment a visitor opens the page, and your server receives a request and answers. Any code running here runs once per visitor, and spends the server's resources."
+ },
+ "19": {
+  "html": "The browser runtime is the moment JavaScript runs inside the visitor's browser, on their device, after the files have arrived. This code can touch the screen and the keyboard, and cannot touch your database."
+ },
+ "20": {
+  "title": "The difference that gets forgotten",
+  "html": "The same line console.log(typeof window) produces a different result depending on the place. On the server: undefined. In the browser: object. The matter is not a theoretical detail: any library that looks for window on its first line will fall over on the server, and that is the cause of the most famous error you see in SSR projects."
+ },
+ "21": {
+  "text": "The proof: the same question in the two places"
+ },
+ "22": {
+  "html": "I ran the same check in the two places on 26 December 2026, on the same machine: Node version 22.24.0, and Chrome version 159.0.8154.58. The first command on the server:"
+ },
+ "24": {
+  "html": "And the same command in the browser, from the console:"
+ },
+ "26": {
+  "html": "The result is exactly reversed. The server has process (the runtime, the variables and your keys) and does not have window. The browser has window and document and localStorage, and does not have process at all. Meaning the code that writes process.env.STRIPE_KEY inside a file that reaches the browser, its result there is undefined, and if you try to compensate for it in any way you will be sending the key itself to people."
+ },
+ "27": {
+  "head": [
+   "The place",
+   "What is available in it",
+   "What is not available",
+   "When it runs"
+  ],
+  "rows": [
+   [
+    "your machine (build)",
+    "everything: the files, the packages, the secrets, the network",
+    "no visitor, so no real user data",
+    "whenever you run the build command"
+   ],
+   [
+    "the server (request)",
+    "the database, the secrets, the files, the shared memory",
+    "the visitor's screen, their taps, their exact location, their cookies",
+    "once with every request"
+   ],
+   [
+    "the browser (runtime)",
+    "the page, the events, local storage, the network outward",
+    "your database, your keys, the server code, your private files",
+    "after the files arrive"
+   ]
+  ]
+ },
+ "28": {
+  "text": "The term: the bundle"
+ },
+ "29": {
+  "html": "When you write the project as many files, a tool gathers them into one or two small files called a bundle. That bundle is what reaches the browser. Anything put inside the bundle, the visitor can read, even if they do not see it on screen. That is why the question “where will this code run?” translates in practice to another question: “will this code enter the bundle or not?”."
+ },
+ "30": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you decide for each file: does it run on the server or in the browser, and you separate the secrets into environment variables on the server only.",
+    "open the bundle itself and search it for the key's name: grep -r \"sk_\" dist/ must produce zero."
+   ],
+   [
+    "with an agent in 2026",
+    "you tell it explicitly: “this code runs on the server, and the key comes from an environment variable, and do not put it in any file sent to the browser”.",
+    "you ask it to show you the final bundle and its size, and that the key is not in it."
+   ],
+   [
+    "the agent's mistake here",
+    "it puts the key in a settings file imported by a browser component, or writes process.env inside browser code thinking it works.",
+    "the check: grep on the bundle, and verifying process is not in the client code."
+   ]
+  ]
+ }
+}
