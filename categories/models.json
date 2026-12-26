@@ -127,134 +127,6 @@
    }
   },
   {
-   "id": "openai-gpt",
-   "name": "OpenAI GPT-6",
-   "nameAr": "GPT-6 من OpenAI",
-   "category": "models",
-   "vendor": "OpenAI",
-   "logoDomain": "openai.com",
-   "links": {
-    "site": "https://openai.com/",
-    "docs": "https://platform.openai.com/docs/models/gpt-6.3-astra",
-    "github": ""
-   },
-   "pricing": {
-    "model": "paid",
-    "fromUsd": 0.1,
-    "note": "Per 1M tokens: GPT-6 Luna $0.10 in / $0.50 out; GPT-6.1 Terra $1 / $5; GPT-6.2 Sol $2 / $10; GPT-6.3 Astra $8 / $40. Above 272K input tokens the long-context rate applies to the whole request: Astra $16 / $60. Batch is 50% off, Fast is 2x."
-   },
-   "platforms": [
-    "web",
-    "mac",
-    "windows",
-    "ios",
-    "android"
-   ],
-   "ar": {
-    "what": "عائلة GPT-6: Astra (6.3) هي الflagship للكود المعقد والبحث والتصميم البصري، Sol (6.2) للاستخدام اليومي، Terra (6.1) للشغل الرخيص السريع، وLuna (6) لأرخص طبقة. الـ context ناحية 1.05 مليون token والـ output لحد 128K، وكلهم بياخدوا نص وصورة وصوت كإدخال. متاح عبر API وChatGPT وCodex.",
-    "why": "لو فريقك مبني على OpenAI SDK أو Codex أو Azure، ده الاختيار الطبيعي. Astra بتشتغل كويس مع persistent reasoning عبر أدوات متعددة، وLuna بتخلي التصنيف والاستخراج أرخص من كده مفيش. الفرق الحقيقي عن Claude إن عندك عيلة واحدة بأربع أسعار تغطي كل حاجة.",
-    "install": [
-     "اعمل API key من platform.openai.com وحدد OPENAI_API_KEY",
-     "pip install openai",
-     "الـ SDK بيغطي Responses API وChat Completions"
-    ],
-    "firstRun": [
-     "from openai import OpenAI",
-     "client = OpenAI()",
-     "r = client.responses.create(model='gpt-6.3-astra', input='راجع الـ schema دي واقترح indexes ناقصة')",
-     "print(r.output_text)"
-    ],
-    "tips": [
-     "راقب حد 272 ألف token: أي request أطول من كده بيتحاسب بسعر long على كل الـ tokens، مش الجزء الزيادة بس. قسم المستندات الكبيرة أو لخصها قبل الإرسال",
-     "prompt caching بيوفر 95% على الإدخال المتكرر (Astra: $0.40 بدل $8)، بس لازم يكون أول الـ prompt مطابق بالحرف",
-     "Batch بنص السعر وFlex بنص السعر للشغل اللي مش مستعجل، وFast بيضاعف السعر لما تكون محتاج زمن استجابة أقل",
-     "استخدم reasoning effort من low لـ max؛ لو مش محتاج تفكير عميق، low بيوفر tokens إخراج كتير"
-    ],
-    "prompts": [
-     {
-      "title": "تحويل schema لترحيل آمن",
-      "body": "Here is a Postgres schema and a row count per table. Produce a zero-downtime migration plan: ordered DDL, backfill steps, what locks each step takes, and how to roll back. Flag any step that rewrites a table over 10M rows.\n\n<schema>{{SCHEMA}}</schema>"
-     },
-     {
-      "title": "تشخيص خطأ إنتاج",
-      "body": "This stack trace comes from production. Identify the most likely root cause, the one log line or metric that would confirm it, and a fix that does not require a deploy. If two causes are equally likely, rank them and say what separates them.\n\n<trace>{{TRACE}}</trace>"
-     },
-     {
-      "title": "مراجعة تصميم API",
-      "body": "Review this API design for a mobile client on poor networks. List concrete problems with pagination, idempotency, error shape and versioning, then give the corrected endpoint list. Be specific, no general advice.\n\n<design>{{DESIGN}}</design>"
-     }
-    ],
-    "gotchas": [
-     "عتبة 272K مش سعر تدريجي: أول ما تعديها السعر بيتضاعف على الـ request كله، وده أكتر غلطة بتظهر في فاتورة الشهر الأول",
-     "الـ cached input رخيص جدا لكن بيتصفر لو غيرت حرف في أول الـ prompt، فمتحطش تاريخ أو ID متغير في البداية",
-     "fine-tuning مقفول للحسابات الجديدة من 15 ديسمبر 2026، فمتبنيش خطة على تدريب موديل خاص",
-     "سعر Ultrafast الترويجي لـ GPT-6.2 بينتهي 28 فبراير 2027 وبعدها بيبقى 6 أضعاف السعر العادي"
-    ]
-   },
-   "en": {
-    "what": "The GPT-6 line: Astra (6.3) is the flagship for hard coding, research and visual design; Sol (6.2) is the everyday workhorse; Terra (6.1) is the cheap fast tier; Luna (6) is the floor. All take text, image and audio input, carry a 1.05M-token context window and up to 128K output. Available through the API, ChatGPT and Codex.",
-    "why": "If your stack already speaks the OpenAI SDK, Codex or Azure, this is the path of least resistance. Astra's persistent reasoning holds a goal across many tool calls, and Luna makes bulk classification cheaper than almost anything else. One family with four price points covers most of a product's needs.",
-    "install": [
-     "Create a key at platform.openai.com and export OPENAI_API_KEY",
-     "pip install openai",
-     "The SDK covers both the Responses API and Chat Completions"
-    ],
-    "firstRun": [
-     "from openai import OpenAI",
-     "client = OpenAI()",
-     "r = client.responses.create(model='gpt-6.3-astra', input='Review this schema and propose the missing indexes')",
-     "print(r.output_text)"
-    ],
-    "tips": [
-     "Watch the 272K-token line: any request over it is billed at long-context rates for every token, not just the excess. Chunk or summarize big documents before sending",
-     "Prompt caching cuts cached input to 5% of the rate (Astra: $0.40 instead of $8), but only when the prompt prefix matches exactly",
-     "Batch is half price, Flex is half price for non-urgent work, and Fast doubles the rate when you need lower latency",
-     "Reasoning effort runs low to max. Use low for routine steps; it saves a lot of output tokens"
-    ],
-    "prompts": [
-     {
-      "title": "Schema to safe migration",
-      "body": "Here is a Postgres schema and a row count per table. Produce a zero-downtime migration plan: ordered DDL, backfill steps, what locks each step takes, and how to roll back. Flag any step that rewrites a table over 10M rows.\n\n<schema>{{SCHEMA}}</schema>"
-     },
-     {
-      "title": "Diagnose a production error",
-      "body": "This stack trace comes from production. Identify the most likely root cause, the one log line or metric that would confirm it, and a fix that does not require a deploy. If two causes are equally likely, rank them and say what separates them.\n\n<trace>{{TRACE}}</trace>"
-     },
-     {
-      "title": "Review an API design",
-      "body": "Review this API design for a mobile client on poor networks. List concrete problems with pagination, idempotency, error shape and versioning, then give the corrected endpoint list. Be specific, no general advice.\n\n<design>{{DESIGN}}</design>"
-     }
-    ],
-    "gotchas": [
-     "The 272K threshold is a cliff, not a gradient: crossing it doubles the price of the entire request, which is the most common surprise on a first invoice",
-     "Cached input is cheap but resets the moment the start of the prompt changes, so never put a timestamp or request ID at the top",
-     "Fine-tuning is closed to new users since December 15, 2026, so do not plan around training your own",
-     "Ultrafast promo pricing for GPT-6.2 ends February 28, 2027, then costs 6x standard"
-    ]
-   },
-   "alternatives": [
-    "claude",
-    "gemini"
-   ],
-   "verifiedAt": "2026-12-26",
-   "sources": [
-    "https://platform.openai.com/docs/pricing",
-    "https://platform.openai.com/docs/models/gpt-6.3-astra",
-    "https://platform.openai.com/docs/models/gpt-6-luna",
-    "https://openai.com/api/pricing/"
-   ],
-   "depth": "full",
-   "verdict": {
-    "ar": "",
-    "en": ""
-   },
-   "signals": {
-    "githubStars": 0,
-    "lastRelease": "",
-    "popularity": ""
-   }
-  },
-  {
    "id": "gemini",
    "name": "Gemini 4",
    "nameAr": "جيميناي 4",
@@ -485,6 +357,134 @@
    "sources": [
     "https://docs.x.ai/docs/models",
     "https://x.ai/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "openai-gpt",
+   "name": "OpenAI GPT-6",
+   "nameAr": "GPT-6 من OpenAI",
+   "category": "models",
+   "vendor": "OpenAI",
+   "logoDomain": "openai.com",
+   "links": {
+    "site": "https://openai.com/",
+    "docs": "https://platform.openai.com/docs/models/gpt-6.3-astra",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.1,
+    "note": "Per 1M tokens: GPT-6 Luna $0.10 in / $0.50 out; GPT-6.1 Terra $1 / $5; GPT-6.2 Sol $2 / $10; GPT-6.3 Astra $8 / $40. Above 272K input tokens the long-context rate applies to the whole request: Astra $16 / $60. Batch is 50% off, Fast is 2x."
+   },
+   "platforms": [
+    "web",
+    "mac",
+    "windows",
+    "ios",
+    "android"
+   ],
+   "ar": {
+    "what": "عائلة GPT-6: Astra (6.3) هي الflagship للكود المعقد والبحث والتصميم البصري، Sol (6.2) للاستخدام اليومي، Terra (6.1) للشغل الرخيص السريع، وLuna (6) لأرخص طبقة. الـ context ناحية 1.05 مليون token والـ output لحد 128K، وكلهم بياخدوا نص وصورة وصوت كإدخال. متاح عبر API وChatGPT وCodex.",
+    "why": "لو فريقك مبني على OpenAI SDK أو Codex أو Azure، ده الاختيار الطبيعي. Astra بتشتغل كويس مع persistent reasoning عبر أدوات متعددة، وLuna بتخلي التصنيف والاستخراج أرخص من كده مفيش. الفرق الحقيقي عن Claude إن عندك عيلة واحدة بأربع أسعار تغطي كل حاجة.",
+    "install": [
+     "اعمل API key من platform.openai.com وحدد OPENAI_API_KEY",
+     "pip install openai",
+     "الـ SDK بيغطي Responses API وChat Completions"
+    ],
+    "firstRun": [
+     "from openai import OpenAI",
+     "client = OpenAI()",
+     "r = client.responses.create(model='gpt-6.3-astra', input='راجع الـ schema دي واقترح indexes ناقصة')",
+     "print(r.output_text)"
+    ],
+    "tips": [
+     "راقب حد 272 ألف token: أي request أطول من كده بيتحاسب بسعر long على كل الـ tokens، مش الجزء الزيادة بس. قسم المستندات الكبيرة أو لخصها قبل الإرسال",
+     "prompt caching بيوفر 95% على الإدخال المتكرر (Astra: $0.40 بدل $8)، بس لازم يكون أول الـ prompt مطابق بالحرف",
+     "Batch بنص السعر وFlex بنص السعر للشغل اللي مش مستعجل، وFast بيضاعف السعر لما تكون محتاج زمن استجابة أقل",
+     "استخدم reasoning effort من low لـ max؛ لو مش محتاج تفكير عميق، low بيوفر tokens إخراج كتير"
+    ],
+    "prompts": [
+     {
+      "title": "تحويل schema لترحيل آمن",
+      "body": "Here is a Postgres schema and a row count per table. Produce a zero-downtime migration plan: ordered DDL, backfill steps, what locks each step takes, and how to roll back. Flag any step that rewrites a table over 10M rows.\n\n<schema>{{SCHEMA}}</schema>"
+     },
+     {
+      "title": "تشخيص خطأ إنتاج",
+      "body": "This stack trace comes from production. Identify the most likely root cause, the one log line or metric that would confirm it, and a fix that does not require a deploy. If two causes are equally likely, rank them and say what separates them.\n\n<trace>{{TRACE}}</trace>"
+     },
+     {
+      "title": "مراجعة تصميم API",
+      "body": "Review this API design for a mobile client on poor networks. List concrete problems with pagination, idempotency, error shape and versioning, then give the corrected endpoint list. Be specific, no general advice.\n\n<design>{{DESIGN}}</design>"
+     }
+    ],
+    "gotchas": [
+     "عتبة 272K مش سعر تدريجي: أول ما تعديها السعر بيتضاعف على الـ request كله، وده أكتر غلطة بتظهر في فاتورة الشهر الأول",
+     "الـ cached input رخيص جدا لكن بيتصفر لو غيرت حرف في أول الـ prompt، فمتحطش تاريخ أو ID متغير في البداية",
+     "fine-tuning مقفول للحسابات الجديدة من 15 ديسمبر 2026، فمتبنيش خطة على تدريب موديل خاص",
+     "سعر Ultrafast الترويجي لـ GPT-6.2 بينتهي 28 فبراير 2027 وبعدها بيبقى 6 أضعاف السعر العادي"
+    ]
+   },
+   "en": {
+    "what": "The GPT-6 line: Astra (6.3) is the flagship for hard coding, research and visual design; Sol (6.2) is the everyday workhorse; Terra (6.1) is the cheap fast tier; Luna (6) is the floor. All take text, image and audio input, carry a 1.05M-token context window and up to 128K output. Available through the API, ChatGPT and Codex.",
+    "why": "If your stack already speaks the OpenAI SDK, Codex or Azure, this is the path of least resistance. Astra's persistent reasoning holds a goal across many tool calls, and Luna makes bulk classification cheaper than almost anything else. One family with four price points covers most of a product's needs.",
+    "install": [
+     "Create a key at platform.openai.com and export OPENAI_API_KEY",
+     "pip install openai",
+     "The SDK covers both the Responses API and Chat Completions"
+    ],
+    "firstRun": [
+     "from openai import OpenAI",
+     "client = OpenAI()",
+     "r = client.responses.create(model='gpt-6.3-astra', input='Review this schema and propose the missing indexes')",
+     "print(r.output_text)"
+    ],
+    "tips": [
+     "Watch the 272K-token line: any request over it is billed at long-context rates for every token, not just the excess. Chunk or summarize big documents before sending",
+     "Prompt caching cuts cached input to 5% of the rate (Astra: $0.40 instead of $8), but only when the prompt prefix matches exactly",
+     "Batch is half price, Flex is half price for non-urgent work, and Fast doubles the rate when you need lower latency",
+     "Reasoning effort runs low to max. Use low for routine steps; it saves a lot of output tokens"
+    ],
+    "prompts": [
+     {
+      "title": "Schema to safe migration",
+      "body": "Here is a Postgres schema and a row count per table. Produce a zero-downtime migration plan: ordered DDL, backfill steps, what locks each step takes, and how to roll back. Flag any step that rewrites a table over 10M rows.\n\n<schema>{{SCHEMA}}</schema>"
+     },
+     {
+      "title": "Diagnose a production error",
+      "body": "This stack trace comes from production. Identify the most likely root cause, the one log line or metric that would confirm it, and a fix that does not require a deploy. If two causes are equally likely, rank them and say what separates them.\n\n<trace>{{TRACE}}</trace>"
+     },
+     {
+      "title": "Review an API design",
+      "body": "Review this API design for a mobile client on poor networks. List concrete problems with pagination, idempotency, error shape and versioning, then give the corrected endpoint list. Be specific, no general advice.\n\n<design>{{DESIGN}}</design>"
+     }
+    ],
+    "gotchas": [
+     "The 272K threshold is a cliff, not a gradient: crossing it doubles the price of the entire request, which is the most common surprise on a first invoice",
+     "Cached input is cheap but resets the moment the start of the prompt changes, so never put a timestamp or request ID at the top",
+     "Fine-tuning is closed to new users since December 15, 2026, so do not plan around training your own",
+     "Ultrafast promo pricing for GPT-6.2 ends February 28, 2027, then costs 6x standard"
+    ]
+   },
+   "alternatives": [
+    "claude",
+    "gemini"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.openai.com/docs/pricing",
+    "https://platform.openai.com/docs/models/gpt-6.3-astra",
+    "https://platform.openai.com/docs/models/gpt-6-luna",
+    "https://openai.com/api/pricing/"
    ],
    "depth": "full",
    "verdict": {
@@ -1960,6 +1960,964 @@
     "lastRelease": "",
     "popularity": ""
    }
+  },
+  {
+   "id": "anthropic-claude",
+   "name": "Claude",
+   "nameAr": "كلود",
+   "category": "models",
+   "vendor": "Anthropic",
+   "logoDomain": "docs.claude.com",
+   "links": {
+    "site": "https://docs.claude.com/en/docs/about-claude/models/overview",
+    "docs": "https://docs.claude.com",
+    "github": ""
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [
+    "api"
+   ],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "نماذج Claude من Anthropic، قوية في السياق الطويل وشغل الـ agents.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Anthropic's Claude models, strong at long context and agentic coding.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/about-claude/models/overview",
+    "https://docs.claude.com"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "google-gemini",
+   "name": "Gemini",
+   "nameAr": "جيميني",
+   "category": "models",
+   "vendor": "Google",
+   "logoDomain": "ai.google.dev",
+   "links": {
+    "site": "https://ai.google.dev/gemini-api/docs/models",
+    "docs": "https://ai.google.dev/gemini-api/docs",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "free plan on site"
+   },
+   "platforms": [
+    "api"
+   ],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "نماذج Gemini من جوجل، سياق طويل جدا وفيه طبقة API مجانية.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Google's Gemini models with a very large context window and a free API tier.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ai.google.dev/gemini-api/docs/models",
+    "https://ai.google.dev/gemini-api/docs",
+    "https://ai.google.dev/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "meta-llama",
+   "name": "Llama",
+   "nameAr": "لاما",
+   "category": "models",
+   "vendor": "Meta",
+   "logoDomain": "llama.com",
+   "links": {
+    "site": "https://www.llama.com",
+    "docs": "",
+    "github": "https://github.com/meta-llama/llama-models"
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "v0.2.0",
+    "popularity": "",
+    "githubStars": 7748
+   },
+   "ar": {
+    "what": "نماذج Llama المفتوحة من ميتا، تقدر تشغلها بنفسك.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Open-weight Llama models you can run yourself.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.llama.com",
+    "https://github.com/meta-llama/llama-models"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "codestral",
+   "name": "Codestral",
+   "nameAr": "Codestral",
+   "category": "models",
+   "vendor": "Mistral AI",
+   "logoDomain": "mistral.ai",
+   "links": {
+    "site": "https://mistral.ai/news/codestral",
+    "docs": "https://docs.mistral.ai/capabilities/code_generation",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "free plan and paid plans on site"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "موديل الكود من Mistral، معمول للتكملة جوه الـ IDE.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Mistral's code model built for fill-in-the-middle completion in IDEs.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://mistral.ai/news/codestral",
+    "https://docs.mistral.ai/capabilities/code_generation",
+    "https://mistral.ai/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "devstral",
+   "name": "Devstral",
+   "nameAr": "Devstral",
+   "category": "models",
+   "vendor": "Mistral AI",
+   "logoDomain": "mistral.ai",
+   "links": {
+    "site": "https://mistral.ai/news/devstral",
+    "docs": "https://docs.mistral.ai",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "free plan and paid plans on site"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "موديل Mistral للـ agentic coding، متظبط يشتغل جوه أدوات الـ agents.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Mistral's agentic coding model, tuned for use inside coding agents.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://mistral.ai/news/devstral",
+    "https://docs.mistral.ai",
+    "https://mistral.ai/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "cohere-command",
+   "name": "Command",
+   "nameAr": "Command",
+   "category": "models",
+   "vendor": "Cohere",
+   "logoDomain": "cohere.com",
+   "links": {
+    "site": "https://cohere.com",
+    "docs": "https://docs.cohere.com",
+    "github": ""
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "نماذج Command من Cohere، موجهة للشركات واستخدام الأدوات.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Cohere's Command models, aimed at enterprise and tool use.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://cohere.com",
+    "https://docs.cohere.com"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "amazon-nova",
+   "name": "Amazon Nova",
+   "nameAr": "Nova",
+   "category": "models",
+   "vendor": "AWS",
+   "logoDomain": "aws.amazon.com",
+   "links": {
+    "site": "https://aws.amazon.com/ai/generative-ai/nova/",
+    "docs": "https://docs.aws.amazon.com/nova/",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "free plan on site"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "عيلة نماذج من AWS على Bedrock.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "AWS's own model family on Bedrock.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://aws.amazon.com/ai/generative-ai/nova/",
+    "https://docs.aws.amazon.com/nova/",
+    "https://aws.amazon.com/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "phi",
+   "name": "Phi",
+   "nameAr": "Phi",
+   "category": "models",
+   "vendor": "Microsoft",
+   "logoDomain": "huggingface.co",
+   "links": {
+    "site": "https://huggingface.co/microsoft",
+    "docs": "https://huggingface.co/microsoft",
+    "github": "https://github.com/microsoft/PhiCookBook"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": "",
+    "githubStars": 3916
+   },
+   "ar": {
+    "what": "نماذج مايكروسوفت الصغيرة المفتوحة مع أمثلة استخدام.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Microsoft's small open models and their cookbook.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://huggingface.co/microsoft",
+    "https://huggingface.co/microsoft",
+    "https://github.com/microsoft/PhiCookBook",
+    "https://huggingface.co/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "starcoder",
+   "name": "StarCoder",
+   "nameAr": "StarCoder",
+   "category": "models",
+   "vendor": "BigCode",
+   "logoDomain": "huggingface.co",
+   "links": {
+    "site": "https://huggingface.co/bigcode/starcoder2-15b",
+    "docs": "",
+    "github": "https://github.com/bigcode-project/starcoder2"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache-2.0"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": "",
+    "githubStars": 2103
+   },
+   "ar": {
+    "what": "موديل كود مفتوح، متدرب على كود بترخيص مسموح.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Open code model trained on permissively licensed code.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://huggingface.co/bigcode/starcoder2-15b",
+    "https://github.com/bigcode-project/starcoder2",
+    "https://huggingface.co/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "code-llama",
+   "name": "Code Llama",
+   "nameAr": "Code Llama",
+   "category": "models",
+   "vendor": "Meta",
+   "logoDomain": "ai.meta.com",
+   "links": {
+    "site": "https://ai.meta.com/blog/code-llama-large-language-model-coding/",
+    "docs": "",
+    "github": "https://github.com/meta-llama/codellama"
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": "",
+    "githubStars": 16179
+   },
+   "ar": {
+    "what": "موديل كود مفتوح قديم من ميتا، لسه بيتستخدم للتكملة المحلية.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Meta's earlier open code model, still used for local autocomplete.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ai.meta.com/blog/code-llama-large-language-model-coding/",
+    "https://github.com/meta-llama/codellama"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "falcon",
+   "name": "Falcon",
+   "nameAr": "Falcon",
+   "category": "models",
+   "vendor": "TII",
+   "logoDomain": "falconllm.tii.ae",
+   "links": {
+    "site": "https://falconllm.tii.ae",
+    "docs": "",
+    "github": ""
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "نماذج مفتوحة من معهد TII في أبوظبي.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Open models from Abu Dhabi's TII.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://falconllm.tii.ae"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "yi",
+   "name": "Yi",
+   "nameAr": "Yi",
+   "category": "models",
+   "vendor": "01.AI",
+   "logoDomain": "01.ai",
+   "links": {
+    "site": "https://www.01.ai",
+    "docs": "https://platform.01.ai/docs",
+    "github": "https://github.com/01-ai/Yi"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache-2.0"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": "",
+    "githubStars": 7821
+   },
+   "ar": {
+    "what": "نماذج مفتوحة ثنائية اللغة من 01.AI.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "01.AI's bilingual open models.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.01.ai",
+    "https://platform.01.ai/docs",
+    "https://github.com/01-ai/Yi"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "hunyuan",
+   "name": "Hunyuan",
+   "nameAr": "Hunyuan",
+   "category": "models",
+   "vendor": "Tencent",
+   "logoDomain": "hunyuan.tencent.com",
+   "links": {
+    "site": "https://hunyuan.tencent.com",
+    "docs": "",
+    "github": ""
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "عيلة Hunyuan من تينسنت، فيها نماذج كود.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Tencent's Hunyuan family, including code models.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://hunyuan.tencent.com"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "ernie",
+   "name": "ERNIE",
+   "nameAr": "ERNIE",
+   "category": "models",
+   "vendor": "Baidu",
+   "logoDomain": "ernie.baidu.com",
+   "links": {
+    "site": "https://ernie.baidu.com",
+    "docs": "",
+    "github": "https://github.com/PaddlePaddle/ERNIE"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache-2.0"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "ernie-4.5",
+    "popularity": "",
+    "githubStars": 7746
+   },
+   "ar": {
+    "what": "نماذج ERNIE من بايدو، وفيها نسخ مفتوحة.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "Baidu's ERNIE models, with open versions.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ernie.baidu.com",
+    "https://github.com/PaddlePaddle/ERNIE"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "jamba",
+   "name": "Jamba",
+   "nameAr": "Jamba",
+   "category": "models",
+   "vendor": "AI21",
+   "logoDomain": "ai21.com",
+   "links": {
+    "site": "https://www.ai21.com",
+    "docs": "https://docs.ai21.com",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "free plan on site"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "نماذج هجينة من AI21 بين Mamba وTransformer.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "AI21's hybrid Mamba-Transformer models.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.ai21.com",
+    "https://docs.ai21.com",
+    "https://www.ai21.com/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "hf-models",
+   "name": "Hugging Face Models",
+   "nameAr": "موديلات Hugging Face",
+   "category": "models",
+   "vendor": "Hugging Face",
+   "logoDomain": "huggingface.co",
+   "links": {
+    "site": "https://huggingface.co/models",
+    "docs": "https://huggingface.co/docs",
+    "github": "https://github.com/huggingface/transformers"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache-2.0"
+   },
+   "platforms": [],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "v5.27.1",
+    "popularity": "",
+    "githubStars": 170300
+   },
+   "ar": {
+    "what": "أكبر مكان للموديلات والبيانات المفتوحة.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "The main hub for open models and datasets.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://huggingface.co/models",
+    "https://huggingface.co/docs",
+    "https://github.com/huggingface/transformers",
+    "https://huggingface.co/pricing"
+   ],
+   "categories": [
+    "models"
+   ]
+  },
+  {
+   "id": "doubao",
+   "name": "Doubao",
+   "nameAr": "Doubao",
+   "category": "models",
+   "vendor": "ByteDance",
+   "logoDomain": "doubao.com",
+   "links": {
+    "site": "https://www.doubao.com",
+    "docs": "https://www.volcengine.com/docs",
+    "github": ""
+   },
+   "pricing": {
+    "model": "",
+    "fromUsd": 0,
+    "note": ""
+   },
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "depth": "listed",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "مساعد وعيلة موديلات من ByteDance، قوية في الصيني والكود.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "en": {
+    "what": "ByteDance's assistant and model family, strong on Chinese and code.",
+    "why": "",
+    "install": [],
+    "firstRun": [],
+    "tips": [],
+    "prompts": [],
+    "gotchas": []
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.doubao.com",
+    "https://www.volcengine.com/docs"
+   ],
+   "categories": [
+    "models"
+   ]
   }
  ]
 }
