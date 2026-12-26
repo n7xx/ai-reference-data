@@ -1,0 +1,158 @@
+{
+ "105": {
+  "html": "Real output from Chrome 159, 26 December 2026. The inline style was 50, the id 30, the most specific rule 22, and the parent class 26."
+ },
+ "106": {
+  "html": "Read those numbers in order: the moment the inline style was removed, the ruling went to the id (30). When the id was removed, the ruling went to the most specific rule on the page: section h2.big at (0, 1, 2), so it came out 22. When the class was removed, that rule no longer applied, so the ruling went to .card h2 (26), which is stronger than section h2 (20) because it holds a class."
+ },
+ "107": {
+  "title": "The thing that surprises everyone",
+  "html": "Put !important in a CSS file and it beats the inline style on the element itself. I tried it: the rule was 22 pixels and the inline style was 50, and the result was 22. Which is why !important creates problems that are impossible to trace, and the practical rule: use it when you must, and record it in a comment beside it."
+ },
+ "108": {
+  "text": "The final value: getComputedStyle"
+ },
+ "109": {
+  "html": "Once the rules have fought, the browser produces one value per property for each element, called the computed value. You see it from the Styles pane (the upper part, holding the rules that won), or from Computed, or from the console:"
+ },
+ "111": {
+  "html": "These values are final: measurements in pixels, not words in a file. Anything unclear about the appearance, ask here first."
+ },
+ "112": {
+  "html": "And there is something called inheritance: properties like font and colour descend from parent to child when nobody set them. In screenshot 4 you will find below the Styles pane a section labelled “Inherited from body”, holding font-family: Tajawal and color: #15111a, meaning the card took them from body and they are not written on it. Which is why changing the page's font on body changes everything with it, and why when you try to change the font of one thing and it does not change, there is usually a stronger rule that won."
+ },
+ "113": {
+  "text": "Units: the pixel is not the only unit"
+ },
+ "114": {
+  "html": "When you write font-size: 20px, you are telling the browser a fixed number. The problem is that a fixed number does not adapt to a small screen, nor to a user who enlarged the text to read it. Which is why there are other units, and each has a different meaning:"
+ },
+ "115": {
+  "head": [
+   "The unit",
+   "What it is measured against",
+   "When to use it"
+  ],
+  "rows": [
+   [
+    "px",
+    "a pixel, a fixed number",
+    "borders, thin lines, and values that are not supposed to change"
+   ],
+   [
+    "rem",
+    "the page's base font (1rem = 16px usually)",
+    "fonts and spacing, so they grow with the user's settings"
+   ],
+   [
+    "em",
+    "the element's own font, or the parent's",
+    "padding inside a button sized to its font, so it grows with it"
+   ],
+   [
+    "%",
+    "the parent's width or height",
+    "relative widths"
+   ],
+   [
+    "fr",
+    "a share of the space available in the grid",
+    "dividing columns"
+   ],
+   [
+    "clamp()",
+    "a minimum, a preferred, and a maximum",
+    "a font that grows with the screen up to a point"
+   ]
+  ]
+ },
+ "116": {
+  "html": "And these numbers are measured on our page: the base font is 16 pixels, the big heading 30, the card heading 20, the text 15, and the button 16. So if the user enlarges the font in the browser settings, all of these change together if they were written in rem, and stay as they are if they were in px."
+ },
+ "117": {
+  "text": "// the computed values as the browser sees them\ndocument.documentElement  →  16px   // 1rem\nh1                        →  30px\nh2                        →  20px\np                         →  15px\nbutton                    →  16px"
+ },
+ "118": {
+  "html": "Real output, 26 December 2026. If the page used <code>rem</code>, that 16 is what rules everything."
+ },
+ "119": {
+  "text": "More than one file: order and layers"
+ },
+ "120": {
+  "html": "As a project grows, CSS gets split into files: basics, components, pages. The split helps, but it opens a door to a problem: order. When two rules of equal weight conflict, the one loaded later wins, so the order of files in head becomes part of the design."
+ },
+ "121": {
+  "text": "<!-- this order is what decides who wins -->\n<link rel=\"stylesheet\" href=\"base.css\">\n<link rel=\"stylesheet\" href=\"components.css\">\n<link rel=\"stylesheet\" href=\"page-orders.css\">"
+ },
+ "122": {
+  "html": "And there is a newer answer called @layer: you name layers in an order, and that order governs priority regardless of where the file sits. The layer defined first is the weakest, and rules outside any layer are stronger than all layers."
+ },
+ "124": {
+  "html": "The result on a heading inside <code>.orders</code>: 22 pixels, because <code>pages</code> is defined last, meaning the strongest."
+ },
+ "125": {
+  "text": "Why CSS stops the page"
+ },
+ "126": {
+  "html": "A CSS file stops painting until it arrives and is parsed. The reason is logical: the browser does not want to paint something in the wrong colour and size and then paint it again. Which is why any external CSS file in head is a waiting point. The practical rule: fewer CSS files, send only what this page needs, and do not put files the page does not use “for tomorrow”."
+ },
+ "127": {
+  "items": [
+   "When a colour or size refuses to change, open the Styles pane and look at the rules with a line through them: those were struck out because a stronger rule won. The rule that won appears above.",
+   "Use the Computed tab, type the property name, and you will find the final value and what set it.",
+   "Do not use !important as a quick fix. If you must, put a comment beside it with the reason.",
+   "Keep the order of CSS files fixed in the project, because order matters when the numbers tie."
+  ]
+ },
+ "128": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · CSS cascade</span>, <span class=\"ltr\" dir=\"ltr\">Specificity</span> and <span class=\"ltr\" dir=\"ltr\">Computed value</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">W3C · CSS Cascading and Inheritance</span> · the conflict experiment and its output from a local run in Chrome 159, 26 December 2026."
+ },
+ "129": {
+  "text": "Every element is a box, and the box has four edges"
+ },
+ "130": {
+  "html": "In the browser, every element becomes a rectangle. Even when it does not look rectangular, like a circle or text, the browser measures it inside a rectangle. That rectangle has four layers from inside out: the content, the padding, the border, and the margin."
+ },
+ "131": {
+  "head": [
+   "The layer",
+   "What it is",
+   "On our page"
+  ],
+  "rows": [
+   [
+    "the content",
+    "the text or the image itself",
+    "339 × 106.18 pixels"
+   ],
+   [
+    "the padding",
+    "space inside the box, between the content and the border",
+    "16 pixels on all four sides"
+   ],
+   [
+    "the border",
+    "the line around the box",
+    "1 pixel, colour #e8e2ee"
+   ],
+   [
+    "the margin",
+    "space outside the box, between it and what is beside it",
+    "zero (the spacing comes from gap in the grid)"
+   ]
+  ]
+ },
+ "132": {
+  "alt": "The Styles pane holding the box diagram",
+  "caption": "Screenshot 4 — 26 December 2026: the card selected in the tree, and the Styles pane showing the rules that won (background, border, padding), and above everything the box diagram: margin 0, border 1, padding 16, and the content 339 × 106.18. Below, the bar shows the full path, and below the rules there is an “Inherited from body” section, which is the inheritance we talked about."
+ },
+ "133": {
+  "text": "Work out the width by hand"
+ },
+ "134": {
+  "html": "The diagram says the content is 339, the padding 16 on each side, and the border 1 on each side. So the total width = 339 + (16 × 2) + (1 × 2) = 373. And that is exactly the number the browser returns:"
+ },
+ "136": {
+  "html": "Real output, 26 December 2026. The difference between 373 and 371 is the 1-pixel border on each side."
+ }
+}
