@@ -1,0 +1,3265 @@
+{
+ "number": 13,
+ "slug": "13",
+ "title_ar": "الـــAPI وأنماطـــه",
+ "title_en": "APIs and Their Patterns",
+ "running_head": "Chapter 13 · APIs and Their Patterns",
+ "opener": {
+  "kicker": "الواجهات · العقد بين طرفين",
+  "title": "الـــAPI وأنماطـــه",
+  "lead": "لما برنامجين بيتكلموا، مش بيتكلموا بالنية: بيتكلموا بعقد مكتوب. الـAPI هو العقد ده: إيه اللي تطلبه، وإيه اللي هيرجع لك، وإيه اللي يحصل لو طلبت حاجة غلط. الفصل ده بيبني واجهة حقيقية بأشكالها التلاتة، ويقيس الفرق بينهم بعدد الطلبات والبايتات، مش بالرأي."
+ },
+ "words": 8134,
+ "minutes": 43,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "Everything built in the past chapters talks to something else: the page talks to a server, and the server talks to a database, and the mobile talks to the same server. The thing that organises this talking is the API, and it is not only code: it is an agreement on names and shapes and codes. And when the agreement is written and fixed, two teams can work at the same time without waiting for each other.",
+   "text": "Everything built in the past chapters talks to something else: the page talks to a server, and the server talks to a database, and the mobile talks to the same server. The thing that organises this talking is the API, and it is not only code: it is an agreement on names and shapes and codes. And when the agreement is written and fixed, two teams can work at the same time without waiting for each other.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "This chapter builds one interface in three ways: REST, and RPC, and a single query method that returns everything it needs in one request. And the three run on the same data, so you can see the difference in the count and the size, not in theory talk. Every command and every response in the chapter is from an actual run.",
+   "text": "This chapter builds one interface in three ways: REST, and RPC, and a single query method that returns everything it needs in one request. And the three run on the same data, so you can see the difference in the count and the size, not in theory talk. Every command and every response in the chapter is from an actual run.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "And then it goes into the things that hurt after launch: how to name the routes, and how to answer with useful errors, and how to make a new version without breaking a volunteer's app, and how to stop one request from executing twice. These are the things that separate an interface that works from an interface that stays working for years.",
+   "text": "And then it goes into the things that hurt after launch: how to name the routes, and how to answer with useful errors, and how to make a new version without breaking a volunteer's app, and how to stop one request from executing twice. These are the things that separate an interface that works from an interface that stays working for years.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Three patterns",
+   "html": "REST with resources and actions, and RPC with function names, and one query returning a full tree. All of them running on the same data.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The numbers from the response",
+   "html": "The status codes, and the bytes, and the request count, and the cache with ETag. All of them measured on the interface I built in the chapter.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Three layers",
+   "html": "“From scratch” for the design and the building, “at work” for requesting an interface from an agent and checking it, “under the hood” for repetition and security and versions.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If it is your first time making an API, read 13.1 and 13.2 while writing with me: the whole interface is 100 lines. If you are designing an interface for another team, read 13.5 and 13.7: the names and the errors and the versions are what save you months. And if you have a working interface and want to know whether it is right, read 13.6: the check list.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "p",
+   "html": "Eight sections, and every section comes out with a decision or a check.",
+   "text": "Eight sections, and every section comes out with a decision or a check.",
+   "i": 9
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "The title",
+    "The layer",
+    "What it comes out with"
+   ],
+   "rows": [
+    [
+     "13.1",
+     "The API is a contract between two sides",
+     "from scratch",
+     "understanding the contract: the request and the response and the errors and the version"
+    ],
+    [
+     "13.2",
+     "REST: resources and actions",
+     "from scratch",
+     "a resource interface with status codes and pagination and ETag"
+    ],
+    [
+     "13.3",
+     "RPC and a single query",
+     "from scratch",
+     "the same data in one request, and the difference in numbers"
+    ],
+    [
+     "13.4",
+     "When to choose what",
+     "from scratch",
+     "a decision table by type and team and case"
+    ],
+    [
+     "13.5",
+     "The design that lasts",
+     "from scratch",
+     "names and errors and versions and limits"
+    ],
+    [
+     "13.6",
+     "An interface from an agent",
+     "at work",
+     "a ready request, and a check list, and a faults table"
+    ],
+    [
+     "13.7",
+     "Under the hood: repetition and security",
+     "under the hood",
+     "one request once, and limits, and webhooks"
+    ],
+    [
+     "13.8",
+     "The summary and the terms",
+     "—",
+     "rules and a quick reference"
+    ]
+   ],
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "The rule of the whole chapter",
+   "html": "The interface is a contract, and the contract is measured: a status code for every result, and one error shape for all the errors, and a version for every change that breaks, and a limit for every input. What is not written in the contract, the other side will guess, and guessing breaks.",
+   "i": 11
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · from scratch",
+   "i": 12
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from scratch: a menu and rules",
+   "id": "h13",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "A restaurant hands over a menu. The menu does not tell the kitchen what to do, it tells the customer: these things are available, and at these prices, and if you order something that is not there you get a clear answer. The API is the same story: a list of available things, and the shape of the request, and the shape of the response, and what happens if the request is wrong.",
+   "text": "A restaurant hands over a menu. The menu does not tell the kitchen what to do, it tells the customer: these things are available, and at these prices, and if you order something that is not there you get a clear answer. The API is the same story: a list of available things, and the shape of the request, and the shape of the response, and what happens if the request is wrong.",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "And the difference between a written menu and a spoken menu is the difference between an interface and work left to guessing. If the menu is written, the customer orders on their own, and the waiter does not need to call the kitchen to ask. And if the API is documented, the mobile team works and the web team works, and the two are not waiting for anyone.",
+   "text": "And the difference between a written menu and a spoken menu is the difference between an interface and work left to guessing. If the menu is written, the customer orders on their own, and the waiter does not need to call the kitchen to ask. And if the API is documented, the mobile team works and the web team works, and the two are not waiting for anyone.",
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The contract holds four things",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Its meaning",
+    "An example from the chapter"
+   ],
+   "rows": [
+    [
+     "the route and the method",
+     "what you ask for and how",
+     "GET /items and POST /items"
+    ],
+    [
+     "the request's shape",
+     "which fields are required and which are optional",
+     "name a required text, price a required positive number"
+    ],
+    [
+     "the response's shape",
+     "the fields and their types and the status code",
+     "200 with the item, 201 with a location"
+    ],
+    [
+     "the error's shape",
+     "fixed fields for every error",
+     "application/problem+json holding title and status"
+    ]
+   ],
+   "i": 17
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: status code",
+   "id": "h18",
+   "i": 18
+  },
+  {
+   "kind": "p",
+   "html": "Every response returns a number saying its result. These numbers are not decoration: the client relies on them to decide what to do. And what repeats in actual work is ten numbers only:",
+   "text": "Every response returns a number saying its result. These numbers are not decoration: the client relies on them to decide what to do. And what repeats in actual work is ten numbers only:",
+   "i": 19
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The code",
+    "Its meaning",
+    "When you use it"
+   ],
+   "rows": [
+    [
+     "200",
+     "succeeded",
+     "a read or an update returned data"
+    ],
+    [
+     "201",
+     "created",
+     "after creating a resource, with a location for its route"
+    ],
+    [
+     "204",
+     "succeeded with no content",
+     "after a successful delete"
+    ],
+    [
+     "304",
+     "not modified",
+     "the client has the version, no body was sent"
+    ],
+    [
+     "400",
+     "bad request",
+     "the body is not JSON, or a wrong parameter"
+    ],
+    [
+     "401",
+     "not signed in",
+     "no authentication or the authentication failed"
+    ],
+    [
+     "403",
+     "forbidden",
+     "signed in but not allowed"
+    ],
+    [
+     "404",
+     "not found",
+     "the route or the resource is not there"
+    ],
+    [
+     "422",
+     "incomplete data",
+     "the fields arrived but are missing or wrong"
+    ],
+    [
+     "500",
+     "server error",
+     "something fell in the code, and the client is not at fault"
+    ]
+   ],
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "And there are two numbers that often get forgotten and save time: 400 for a request that is not understood, and 422 for data that is understood and incomplete. The difference between them matters to the client: the first says “your code is wrong”, and the second says “the screen needs a missing field”.",
+   "text": "And there are two numbers that often get forgotten and save time: 400 for a request that is not understood, and 422 for data that is understood and incomplete. The difference between them matters to the client: the first says “your code is wrong”, and the second says “the screen needs a missing field”.",
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: the same error in two shapes",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "The interface I built in the chapter returns the errors in a unified shape, and this check is from an actual run:",
+   "text": "The interface I built in the chapter returns the errors in a unified shape, and this check is from an actual run:",
+   "i": 23
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D- http://127.0.0.1:8030/items/999\nHTTP/1.1 404 Not Found\ncontent-type: application/problem+json; charset=utf-8\n\n{\"type\":\"https://example.com/errors/not-found\",\"title\":\"item not found\",\"status\":404,\n \"detail\":\"no item with the number 999\"}\n\n$ curl -s -X POST -d '{\"name\":\"\",\"price\":-1}' http://127.0.0.1:8030/items\n{\"type\":\"about:blank\",\"title\":\"incomplete data\",\"status\":422,\n \"errors\":[{\"field\":\"name\",\"issue\":\"required\"},{\"field\":\"price\",\"issue\":\"a positive number is required\"}]}",
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "The two errors are different in meaning, and agreed in shape. The client knows from status whether this is 404 or 422, and finds in errors the missing fields so it can show them to the user next to the field itself. And if every route answered in a different shape, every screen would need its own code for handling errors, and the result is the team building the same thing ten times.",
+   "text": "The two errors are different in meaning, and agreed in shape. The client knows from status whether this is 404 or 422, and finds in errors the missing fields so it can show them to the user next to the field itself. And if every route answered in a different shape, every screen would need its own code for handling errors, and the result is the team building the same thing ten times.",
+   "i": 25
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the contract before the code: the routes, and the fields, and the status codes, and the error shape.",
+     "every case in the contract has a real response, and the error is all in one shape"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it to implement the contract as it is, and ask it for a response for every case in the contract, not a description.",
+     "you run curl on all the cases and compare with the contract"
+    ],
+    [
+     "the agent's mistake here",
+     "it answers 200 on everything and puts the error inside the body, so tracking and monitoring see no failure at all.",
+     "the check: the status code in the response, not in the body"
+    ]
+   ],
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "And one thing that gets forgotten: the contract is not only the route and the response, it is also what happens when the request fails. If the contract is written and the error is not written, every screen will handle failure in its own way, and that is what makes the user see a different message on every page of the same app.",
+   "text": "And one thing that gets forgotten: the contract is not only the route and the response, it is also what happens when the request fails. If the contract is written and the error is not written, every screen will handle failure in its own way, and that is what makes the user see a different message on every page of the same app.",
+   "i": 27
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the route list and the expected status codes before any code.",
+    "Choose one shape for the error, and apply it to every route.",
+    "Test the cases: there, not there, incomplete data, and not allowed."
+   ],
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "Source: RFC 9110 for the status codes · RFC 9457 (Problem Details for HTTP APIs) for the application/problem+json error shape · the commands and responses from an actual run on 26 December 2026 on demo13.",
+   "text": "Source: RFC 9110 for the status codes · RFC 9457 (Problem Details for HTTP APIs) for the application/problem+json error shape · the commands and responses from an actual run on 26 December 2026 on demo13.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from scratch: shelves and drawers",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a storeroom with shelves. Every shelf has a name: “items”, “users”, “orders”. And you have four movements only: see, add, edit, remove. There is no fifth movement called “do what I want”. The name identifies the thing, and the movement identifies the operation.",
+   "text": "Imagine a storeroom with shelves. Every shelf has a name: “items”, “users”, “orders”. And you have four movements only: see, add, edit, remove. There is no fifth movement called “do what I want”. The name identifies the thing, and the movement identifies the operation.",
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "That is REST: /items is the shelf, and /items/1 is item number one on the shelf. And the actions: GET sees, and POST adds a new one, and PATCH edits a part, and DELETE removes. And what marks REST out is that the names are fixed and the meaning is expected: anyone seeing GET /items/1 knows they are reading one item.",
+   "text": "That is REST: /items is the shelf, and /items/1 is item number one on the shelf. And the actions: GET sees, and POST adds a new one, and PATCH edits a part, and DELETE removes. And what marks REST out is that the names are fixed and the meaning is expected: anyone seeing GET /items/1 knows they are reading one item.",
+   "i": 32
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: a list with pagination",
+   "id": "h33",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "Long lists do not come back all at once. The interface returns a page, with a way to ask for the next one in the link header:",
+   "text": "Long lists do not come back all at once. The interface returns a page, with a way to ask for the next one in the link header:",
+   "i": 34
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D- \"http://127.0.0.1:8030/items?limit=2\"\nHTTP/1.1 200 OK\ncontent-type: application/json; charset=utf-8\nlink: </items?limit=2&after=2>; rel=\"next\"\n\n{\"data\":[{\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"ownerId\":7},\n         {\"id\":2,\"name\":\"ساعة ستانلس\",\"price\":2400,\"ownerId\":7}],\n \"next_cursor\":2}",
+   "i": 35
+  },
+  {
+   "kind": "p",
+   "html": "The client has two ways to know how to continue: link in the header, or next_cursor in the body. Both are there because different tools read different things. And this pagination is not a luxury: a list holding 100,000 items, if it came back at once, would stop the server and stop the client's network.",
+   "text": "The client has two ways to know how to continue: link in the header, or next_cursor in the body. Both are there because different tools read different things. And this pagination is not a luxury: a list holding 100,000 items, if it came back at once, would stop the server and stop the client's network.",
+   "i": 36
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: a stored version and 304",
+   "id": "h37",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "A single item comes back with a fingerprint in the etag header. The client keeps it, and in the next request sends it, so if the thing did not change, the server answers 304 with no body at all:",
+   "text": "A single item comes back with a fingerprint in the etag header. The client keeps it, and in the next request sends it, so if the thing did not change, the server answers 304 with no body at all:",
+   "i": 38
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D- -o /dev/null http://127.0.0.1:8030/items/1 | grep -i etag\netag: \"eyJpZCI6MSwibmFt\"\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8030/items/1\n200\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -H 'If-None-Match: \"eyJpZCI6MSwibmFt\"' http://127.0.0.1:8030/items/1\n304",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "The 304 response holds no body: the server is saying “the version you have is right”. In the experiment, the full response was 60 bytes, and the 304 is far less than that. On a large list, this difference saves megabytes for every user coming back to the same page.",
+   "text": "The 304 response holds no body: the server is saying “the version you have is right”. In the experiment, the full response was 60 bytes, and the 304 is far less than that. On a large list, this difference saves megabytes for every user coming back to the same page.",
+   "i": 40
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: create and edit and delete",
+   "id": "h41",
+   "i": 41
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D- -X POST -d '{\"name\":\"كوب\",\"price\":90}' http://127.0.0.1:8030/items\nHTTP/1.1 201 Created\nlocation: /items/4\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X DELETE http://127.0.0.1:8030/items/3\n204",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "Creating answers 201 with location: the address the client can read the new thing from. And deleting answers 204 with no body, because there is nothing to return. These two keep the client from having to guess: it knows where the thing was created, and it knows the delete happened.",
+   "text": "Creating answers 201 with location: the address the client can read the new thing from. And deleting answers 204 with no body, because there is nothing to return. These two keep the client from having to guess: it knows where the thing was created, and it knows the delete happened.",
+   "i": 43
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: the safe action and the repeated action",
+   "id": "h44",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "There are two classifications of actions that save the client a lot of thinking. The safe action is the one that changes nothing: GET. And the action that repeats safely (idempotent) is the one where if you repeat it ten times, the result is like once: PUT and DELETE. As for POST, it is not repeated: if the network cut and the client sent again, two items may get created.",
+   "text": "There are two classifications of actions that save the client a lot of thinking. The safe action is the one that changes nothing: GET. And the action that repeats safely (idempotent) is the one where if you repeat it ten times, the result is like once: PUT and DELETE. As for POST, it is not repeated: if the network cut and the client sent again, two items may get created.",
+   "i": 45
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The action",
+    "Does it change anything?",
+    "Is it safe if repeated?",
+    "The use"
+   ],
+   "rows": [
+    [
+     "GET",
+     "no",
+     "yes",
+     "a read, and it can be stored in the cache"
+    ],
+    [
+     "POST",
+     "yes",
+     "no",
+     "creating a new one, and it needs protection from repetition"
+    ],
+    [
+     "PUT",
+     "yes",
+     "yes",
+     "replacing the resource entirely"
+    ],
+    [
+     "PATCH",
+     "yes",
+     "depends on the implementation",
+     "editing a part, and it needs care"
+    ],
+    [
+     "DELETE",
+     "yes",
+     "yes",
+     "a delete, and the second one answers 204 or 404"
+    ]
+   ],
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "And the second row is the cause of the biggest problem in shops: a user presses “buy”, and the network cuts, and the client re-sends the request, so two orders get created. The answer is not in REST, the answer is in an idempotency key sent with the request, and we talk about it in section 13.7.",
+   "text": "And the second row is the cause of the biggest problem in shops: a user presses “buy”, and the network cuts, and the client re-sends the request, so two orders get created. The answer is not in REST, the answer is in an idempotency key sent with the request, and we talk about it in section 13.7.",
+   "i": 47
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Filtering and sorting: rules that save questions",
+   "id": "h48",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "Any list that grows needs filtering and sorting for it, and both have an expected shape that lets the client use them without long documentation. The rule: the filter is named after the field, and sorting takes a minus sign for descending, and pagination with limit and after:",
+   "text": "Any list that grows needs filtering and sorting for it, and both have an expected shape that lets the client use them without long documentation. The rule: the filter is named after the field, and sorting takes a minus sign for descending, and pagination with limit and after:",
+   "i": 49
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s \"http://127.0.0.1:8030/items?limit=1&after=1\"\n{\"data\":[{\"id\":2,\"name\":\"ساعة ستانلس\",\"price\":2400,\"ownerId\":7}],\"next_cursor\":2}\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" \"http://127.0.0.1:8030/items?limit=999\"\n200",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "And the second line holds a lesson: the interface accepted limit=999 and returned 200, because it clamps the value to the upper limit instead of refusing it. Clamping is more suitable than refusing here, because the client is asking for data not asking for an error, and the server must protect itself either way. What is not acceptable is for the value to be accepted as it is and executed.",
+   "text": "And the second line holds a lesson: the interface accepted limit=999 and returned 200, because it clamps the value to the upper limit instead of refusing it. Clamping is more suitable than refusing here, because the client is asking for data not asking for an error, and the server must protect itself either way. What is not acceptable is for the value to be accepted as it is and executed.",
+   "i": 51
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The parameter",
+    "Its meaning",
+    "The rule"
+   ],
+   "rows": [
+    [
+     "limit",
+     "the number of elements in the page",
+     "it has an upper limit, and anything above gets clamped"
+    ],
+    [
+     "after",
+     "start after this cursor",
+     "a fixed cursor, not a page number"
+    ],
+    [
+     "sort",
+     "sort by a field, and a minus for descending",
+     "defined allowed fields, not any field"
+    ],
+    [
+     "fields",
+     "the fields wanted",
+     "optional, and it reduces the response's size"
+    ]
+   ],
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "And the cursor (after) is more suitable than a page number because pages creep: if a new element got added while you are on the second page, a page number returns repeated elements or leaves elements out. The cursor holds a defined place in the order, so the result is fixed.",
+   "text": "And the cursor (after) is more suitable than a page number because pages creep: if a new element got added while you are on the second page, a page number returns repeated elements or leaves elements out. The cursor holds a defined place in the order, so the result is fixed.",
+   "i": 53
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you name the routes with plural names, and use the actions with their meaning, and add pagination and ETag.",
+     "every action answers with the right code, and the list returns a page and next_cursor"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the routes and the actions explicitly, and ask for a response for every case, and ask for the etag and link headers.",
+     "you run curl -D- and see the headers yourself"
+    ],
+    [
+     "the agent's mistake here",
+     "it uses POST /getItems and GET /deleteItem?id=1, so the actions became names and the safety was lost.",
+     "the check: GET does not change anything, and the routes are resource names not actions"
+    ]
+   ],
+   "i": 54
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Keep the routes as plural names: /items not /getItems.",
+    "Add pagination to every list, even if its count is small today.",
+    "Add etag to every resource read often, and test 304 with curl."
+   ],
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "Source: RFC 9110 for the actions and their properties (safe and idempotent) and the ETag and If-None-Match and Location headers · RFC 8288 for the Link header · the commands from an actual run on 26 December 2026.",
+   "text": "Source: RFC 9110 for the actions and their properties (safe and idempotent) and the ETag and If-None-Match and Location headers · RFC 8288 for the Link header · the commands from an actual run on 26 December 2026.",
+   "i": 56
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from scratch: a room number or a menu",
+   "id": "h57",
+   "i": 57
+  },
+  {
+   "kind": "p",
+   "html": "In REST you say “bring that shelf, and bring item number one”. In RPC you say “execute this operation with these parameters”: getItemWithOwner, cancelOrder, sendInvoice. The difference is that REST talks about things, and RPC talks about actions.",
+   "text": "In REST you say “bring that shelf, and bring item number one”. In RPC you say “execute this operation with these parameters”: getItemWithOwner, cancelOrder, sendInvoice. The difference is that REST talks about things, and RPC talks about actions.",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "And the third pattern says: do not talk to me about routes at all, tell me what shape you need, and I return it to you in one response. That is what GraphQL does, and the simplified version in this chapter shows the same idea.",
+   "text": "And the third pattern says: do not talk to me about routes at all, tell me what shape you need, and I return it to you in one response. That is what GraphQL does, and the simplified version in this chapter shows the same idea.",
+   "i": 59
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: calling a function by name",
+   "id": "h60",
+   "i": 60
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X POST -d '{\"method\":\"getItemWithOwner\",\"params\":{\"id\":1}}' \\\n    http://127.0.0.1:8030/rpc\n{\"result\":{\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"ownerId\":7,\n \"owner\":{\"id\":7,\"name\":\"نور\",\"city\":\"القاهرة\"}}}",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "The whole request is on one route (/rpc), and the name is inside the body. And the advantage is that any new operation gets added without a new route: you add a function name. And the drawback is that the tools that understand REST (like route-level caching and monitoring) stop helping you, because everything became POST on the same route.",
+   "text": "The whole request is on one route (/rpc), and the name is inside the body. And the advantage is that any new operation gets added without a new route: you add a function name. And the drawback is that the tools that understand REST (like route-level caching and monitoring) stop helping you, because everything became POST on the same route.",
+   "i": 62
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: one request returning the whole tree",
+   "id": "h63",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "For a complete product screen in REST, you need three requests: the item, and then its owner, and then its reviews. In the third pattern, one request returns the three together:",
+   "text": "For a complete product screen in REST, you need three requests: the item, and then its owner, and then its reviews. In the third pattern, one request returns the three together:",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s \"http://127.0.0.1:8030/query?item=1\"\n{\"data\":{\"item\":{\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"ownerId\":7,\n \"owner\":{\"id\":7,\"name\":\"نور\",\"city\":\"القاهرة\"},\n \"reviews\":[{\"by\":\"منى\",\"stars\":5},{\"by\":\"خالد\",\"stars\":4}]}}}",
+   "i": 65
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "This is not real GraphQL",
+   "html": "This route is written by hand to show the idea, not a GraphQL library. The practical difference is that real GraphQL lets the client define the fields it needs (so it saves bytes) and provides tools for the queries and the schema. The idea that matters here is one: one request returning a tree, instead of a chain of requests.",
+   "i": 66
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The numbers: the bytes and the trips",
+   "id": "h67",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "I measured the responses themselves. The item alone in REST was 60 bytes, and the full response in the single query was 201 bytes. Meaning the single request returns more data (because of the owner and the reviews), so the size is not the gain. The gain is in the trip count:",
+   "text": "I measured the responses themselves. The item alone in REST was 60 bytes, and the full response in the single query was 201 bytes. Meaning the single request returns more data (because of the owner and the reviews), so the size is not the gain. The gain is in the trip count:",
+   "i": 68
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The screen needs",
+    "In REST",
+    "In the single query",
+    "The difference in trips"
+   ],
+   "rows": [
+    [
+     "the item + its owner + its reviews",
+     "3 requests",
+     "one request",
+     "2 fewer trips"
+    ],
+    [
+     "the response's size",
+     "60 bytes for the item alone",
+     "201 bytes for everything",
+     "the response is larger, and the trips are fewer"
+    ],
+    [
+     "the time on a network with a 400 millisecond delay",
+     "≈ 1200 milliseconds (3 × 400)",
+     "≈ 400 milliseconds (1 × 400)",
+     "800 milliseconds"
+    ]
+   ],
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "The last row is a calculation not a measurement: 400 milliseconds is the delay I used in the past chapter, and multiplying by the trip count is simple arithmetic. But the logic is built on a real measurement: the trips are what delay the content, and that is exactly what chapter 11 measured. That is why a screen taking three requests pays three times the delay, not three times the bytes.",
+   "text": "The last row is a calculation not a measurement: 400 milliseconds is the delay I used in the past chapter, and multiplying by the trip count is simple arithmetic. But the logic is built on a real measurement: the trips are what delay the content, and that is exactly what chapter 11 measured. That is why a screen taking three requests pays three times the delay, not three times the bytes.",
+   "i": 70
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you count the requests the screen needs before choosing the pattern, and choose the fewest trips.",
+     "the request count for opening the screen is written and known"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the complete screen, and ask it to say which requests the screen makes, and compare with a lower trip count.",
+     "you open the Network panel and count the requests yourself"
+    ],
+    [
+     "the agent's mistake here",
+     "it uses one query returning everything for every screen, so the response becomes huge on screens that do not need all that.",
+     "the check: the response size for every screen, and whether there are unused fields"
+    ]
+   ],
+   "i": 71
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Count the requests of every screen you have: more than three means there is a real chance to improve.",
+    "If the screen needs a tree, make one request returning it, and measure the size and the time.",
+    "If the screen needs one thing, REST is simpler and easier to cache and monitor."
+   ],
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "Source: the official GraphQL documentation (graphql.org) for the single-query idea · RFC 9110 for the Link header and the cache · the numbers from an actual run on 26 December 2026, and the 400 millisecond delay from chapter 11's measurement.",
+   "text": "Source: the official GraphQL documentation (graphql.org) for the single-query idea · RFC 9110 for the Link header and the cache · the numbers from an actual run on 26 December 2026, and the 400 millisecond delay from chapter 11's measurement.",
+   "i": 73
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The table that settles the decision",
+   "id": "h74",
+   "i": 74
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The case",
+    "The pattern",
+    "Why"
+   ],
+   "rows": [
+    [
+     "clear resources each with an address (products, orders, users)",
+     "REST",
+     "the cache and the monitoring and the testing are easier, and anyone understands it at first sight"
+    ],
+    [
+     "operations that are not a resource (cancelling an order, transferring an amount, generating a report)",
+     "RPC",
+     "the action is the essential thing, and naming it by its name is clearer than turning it into a fake resource"
+    ],
+    [
+     "one screen needing a tree from more than one resource",
+     "a single query",
+     "it saves trips, and it makes the screen ask for what it needs only"
+    ],
+    [
+     "a mobile team independent of the web team",
+     "a single query",
+     "every team asks for its fields, and the interface does not change with every new screen"
+    ],
+    [
+     "an internal interface between two of your services",
+     "RPC",
+     "the two sides are you, so simplicity and speed matter more than the public shape"
+    ],
+    [
+     "a public interface for developers outside the company",
+     "REST + documentation",
+     "developers know it, and the tools understand it, and the support is easier"
+    ]
+   ],
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Mixing is not a fault",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "p",
+   "html": "Most real projects mix: REST for the resources, and RPC for the operations, and a single query for the screens that gather from more than one place. Mixing becomes a fault when it is without a rule: the same thing has three routes, and every one answers in a different shape.",
+   "text": "Most real projects mix: REST for the resources, and RPC for the operations, and a single query for the screens that gather from more than one place. Mixing becomes a fault when it is without a rule: the same thing has three routes, and every one answers in a different shape.",
+   "i": 77
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The right mixing",
+    "The wrong mixing"
+   ],
+   "rows": [
+    [
+     "a product",
+     "GET /items/1 in REST",
+     "the same product on three different routes"
+    ],
+    [
+     "cancelling an order",
+     "POST /orders/1/cancel",
+     "turning the cancel into a status edit on a general route"
+    ],
+    [
+     "the home screen",
+     "one request returning what the screen needs",
+     "one request returning everything on the site"
+    ]
+   ],
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "And the rule that protects from the chaos: every resource has one official route, and any other pattern uses that same route, not duplicating its data in a new place. If you find the same piece of information has two sources, you have a bigger problem than choosing the pattern.",
+   "text": "And the rule that protects from the chaos: every resource has one official route, and any other pattern uses that same route, not duplicating its data in a new place. If you find the same piece of information has two sources, you have a bigger problem than choosing the pattern.",
+   "i": 79
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The three patterns in one table",
+   "id": "h80",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "After every pattern was built and measured, this is the table that gathers them. The numbers from the past sections, and the notes from the difference between them in implementation:",
+   "text": "After every pattern was built and measured, this is the table that gathers them. The numbers from the past sections, and the notes from the difference between them in implementation:",
+   "i": 81
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The criterion",
+    "REST",
+    "RPC",
+    "A single query"
+   ],
+   "rows": [
+    [
+     "the shape",
+     "resources and actions",
+     "function names",
+     "a shape the client defines"
+    ],
+    [
+     "the request for the full screen",
+     "3 requests",
+     "a request per operation",
+     "one request"
+    ],
+    [
+     "route-level caching",
+     "it works",
+     "hard (everything is POST)",
+     "it needs a special setup"
+    ],
+    [
+     "monitoring and tools",
+     "ready",
+     "it needs a special hook-up",
+     "it needs a special hook-up"
+    ],
+    [
+     "the documentation",
+     "OpenAPI",
+     "a description of functions",
+     "a schema"
+    ],
+    [
+     "best suited for",
+     "public resources",
+     "internal operations",
+     "gathered screens"
+    ]
+   ],
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "And what is not in the table is the most important: any pattern of them works right if the contract is written. And the wrong pattern with a clear contract is better than the right pattern with a lost contract. The choice affects the shape and the tools, and the contract is what affects whether there is work that will be repeated or not.",
+   "text": "And what is not in the table is the most important: any pattern of them works right if the contract is written. And the wrong pattern with a clear contract is better than the right pattern with a lost contract. The choice affects the shape and the tools, and the contract is what affects whether there is work that will be repeated or not.",
+   "i": 83
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Designing an interface from scratch: six steps",
+   "id": "h84",
+   "i": 84
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write the list of names.</b> What things you have: items, orders, users. These are the resources.",
+   "i": 85
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write the operations.</b> What gets done on every resource, and what is not a resource (cancel, pay, transfer).",
+   "i": 86
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Define the response's shape.</b> The fields and their types, and the dates, and the money, and the encoding.",
+   "i": 87
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Define the errors.</b> One shape, and codes for every case, and the names of the missing fields.",
+   "i": 88
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Count the trips of every screen.</b> If more than three, think about a single query or gathering.",
+   "i": 89
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write the version policy and the limits.</b> Before the first client, not after they complain.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When to refuse a pattern: signs that it is not for your project",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "Every pattern has a cost, and the cost grows in certain cases. These signs tell you that the pattern you are thinking about will beat you:",
+   "text": "Every pattern has a cost, and the cost grows in certain cases. These signs tell you that the pattern you are thinking about will beat you:",
+   "i": 92
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The pattern",
+    "Signs that it is not for your project",
+    "The alternative"
+   ],
+   "rows": [
+    [
+     "a single query",
+     "a small team, few screens, and no independent mobile client",
+     "REST is simpler and its tools are ready"
+    ],
+    [
+     "RPC for everything",
+     "a public interface for outside developers, and you need route-level caching",
+     "REST for the resources, and RPC for the operations only"
+    ],
+    [
+     "REST for everything",
+     "one screen taking seven requests, and an independent mobile team",
+     "a single query or gathering into one request"
+    ],
+    [
+     "GraphQL for everything",
+     "no experience in performance, and you need protection from heavy queries",
+     "REST with chosen fields (fields)"
+    ]
+   ],
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "And the rule that settles it: choose the pattern your team can run and monitor and fix. The pattern you do not understand will be a weak point, even if it is the most famous on the market.",
+   "text": "And the rule that settles it: choose the pattern your team can run and monitor and fix. The pattern you do not understand will be a weak point, even if it is the most famous on the market.",
+   "i": 94
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write in the project's description: the main pattern, and the exceptions, and the reason for every exception.",
+     "every exception is written with a reason, and no resource has two sources"
+    ],
+    [
+     "with an agent in 2026",
+     "you give it the decision before the code, and ask it to stick to the official route for every resource.",
+     "you look for repetition: the same information on more than one route"
+    ],
+    [
+     "the agent's mistake here",
+     "it adds a new pattern for every screen, so the project ends up with three ways for the same data.",
+     "the check: the number of routes returning the same resource"
+    ]
+   ],
+   "i": 95
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the main pattern in the project's description before the first line.",
+    "Count the exceptions: more than three means the decision needs a review.",
+    "Look for any piece of information that has more than one route, and leave one only."
+   ],
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "Source: the GraphQL and REST documentation from MDN and graphql.org · the decision table built on the three patterns built and measured in sections 13.2 and 13.3.",
+   "text": "Source: the GraphQL and REST documentation from MDN and graphql.org · the decision table built on the three patterns built and measured in sections 13.2 and 13.3.",
+   "i": 97
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The names: the rule that saves conversations",
+   "id": "h98",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "A route's name is not a cosmetic detail, it is what defines whether the new developer will know how to use the interface without asking. The rules that work:",
+   "text": "A route's name is not a cosmetic detail, it is what defines whether the new developer will know how to use the interface without asking. The rules that work:",
+   "i": 99
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The rule",
+    "A right example",
+    "A wrong example"
+   ],
+   "rows": [
+    [
+     "a plural resource name",
+     "/items",
+     "/item and /getItems"
+    ],
+    [
+     "the id in the route not in the query",
+     "/items/1",
+     "/items?id=1"
+    ],
+    [
+     "lowercase and hyphens",
+     "/order-items",
+     "/OrderItems"
+    ],
+    [
+     "the filters in the query",
+     "/items?status=active&amp;sort=-price",
+     "/itemsActiveSortedByPrice"
+    ],
+    [
+     "the actions in the actions not in the names",
+     "DELETE /items/1",
+     "GET /deleteItem?id=1"
+    ]
+   ],
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "And in every one of these rules there is one famous exception: the operations that are not a resource. POST /orders/1/cancel is acceptable, because “the cancel” is not a thing that gets stored, it is an event that happens. This exception is acceptable when the operation is clear and named, and it is not an excuse to turn everything into an action.",
+   "text": "And in every one of these rules there is one famous exception: the operations that are not a resource. POST /orders/1/cancel is acceptable, because “the cancel” is not a thing that gets stored, it is an event that happens. This exception is acceptable when the operation is clear and named, and it is not an excuse to turn everything into an action.",
+   "i": 101
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The dates and the numbers and the encoding",
+   "id": "h102",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "Three small decisions that hurt later if they are not agreed from the start. The dates: ISO 8601 in UTC time, like 2026-12-26T01:14:45Z, and the client is the one that turns them into its time. The numbers: money in the smallest unit (a piastre or a cent) as whole numbers, not decimal fractions, because fractions gather errors. And the encoding: UTF-8 in everything, with charset=utf-8 in the header.",
+   "text": "Three small decisions that hurt later if they are not agreed from the start. The dates: ISO 8601 in UTC time, like 2026-12-26T01:14:45Z, and the client is the one that turns them into its time. The numbers: money in the smallest unit (a piastre or a cent) as whole numbers, not decimal fractions, because fractions gather errors. And the encoding: UTF-8 in everything, with charset=utf-8 in the header.",
+   "i": 103
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Money in decimal fractions",
+   "html": "If you store 0.1 + 0.2 as decimal fractions, the result is not exactly 0.3 in most languages. In an interface dealing with money, store the value in the smallest unit (1250 piastres) and turn it into display at the last moment. This mistake shows up as differences in the financial reports after months, and at that point it is expensive.",
+   "i": 104
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The versions: how to change without breaking",
+   "id": "h105",
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "Any change that breaks an existing client needs a new version. And breaking is not only deleting a field: changing a field's type, or changing its meaning, or turning an optional field into a required one, all of them break. The changes that do not break: adding an optional field, and adding a new route, and adding a new value in a list if the client handles the unknown.",
+   "text": "Any change that breaks an existing client needs a new version. And breaking is not only deleting a field: changing a field's type, or changing its meaning, or turning an optional field into a required one, all of them break. The changes that do not break: adding an optional field, and adding a new route, and adding a new value in a list if the client handles the unknown.",
+   "i": 106
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The change",
+    "Does it break?",
+    "How you do it"
+   ],
+   "rows": [
+    [
+     "adding an optional field",
+     "no",
+     "add it, and update the documentation"
+    ],
+    [
+     "deleting a field",
+     "yes",
+     "a new version, and after an announcement period"
+    ],
+    [
+     "changing a field's type",
+     "yes",
+     "a new field with a new name, and the old one stays for a period"
+    ],
+    [
+     "turning an optional into a required",
+     "yes",
+     "a new version"
+    ],
+    [
+     "adding a new value in a list",
+     "maybe",
+     "if the client handles the unknown, no"
+    ]
+   ],
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "And the way that works: the version in the route (/v2/items) or in a header. The first is clearer and easier in testing, and the second is cleaner in shape. What matters is that you choose one and stick to it, and keep the old version running for a defined announcement period, not switch it off in a day.",
+   "text": "And the way that works: the version in the route (/v2/items) or in a header. The first is clearer and easier in testing, and the second is cleaner in shape. What matters is that you choose one and stick to it, and keep the old version running for a defined announcement period, not switch it off in a day.",
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The contract in a file: the OpenAPI shape",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "A contract written in a conversation gets forgotten. The usual shape is for it to be written in a file describing the routes and the fields and the codes, and this is an excerpt from the interface's description in the chapter:",
+   "text": "A contract written in a conversation gets forgotten. The usual shape is for it to be written in a file describing the routes and the fields and the codes, and this is an excerpt from the interface's description in the chapter:",
+   "i": 110
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "openapi: 3.1.0\ninfo: { title: Shop API, version: \"1.0\" }\npaths:\n  /items:\n    get:\n      parameters:\n        - { name: limit, in: query, schema: { type: integer, maximum: 50 } }\n        - { name: after, in: query, schema: { type: integer } }\n      responses:\n        \"200\": { description: a page of items }\n    post:\n      requestBody:\n        content: { application/json: { schema: { $ref: \"#/components/schemas/NewItem\" } } }\n      responses:\n        \"201\": { description: created }\n        \"422\": { description: incomplete data }\n  /items/{id}:\n    get:\n      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]\n      responses:\n        \"200\": { description: the item }\n        \"304\": { description: not modified }\n        \"404\": { description: not found }",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "This file is not documentation of the shape only: a documentation page gets generated from it, and client code gets generated from it, and the responses get verified against it. And note that the status codes are written explicitly: 201 and 422 and 304 and 404. The file that says “200” only is an incomplete file, because it does not describe the cases the client will actually deal with.",
+   "text": "This file is not documentation of the shape only: a documentation page gets generated from it, and client code gets generated from it, and the responses get verified against it. And note that the status codes are written explicitly: 201 and 422 and 304 and 404. The file that says “200” only is an incomplete file, because it does not describe the cases the client will actually deal with.",
+   "i": 112
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "This file is written by hand",
+   "html": "This excerpt is written to show the shape, and is not verified by a tool. In a real project, the file gets checked in the deploy line, and there are tools that confirm the real responses match the description. If the gap between the file and reality is large, the file's harm becomes greater than its benefit.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Changing a field safely: the migration",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "The hardest change is not adding a field, it is changing an existing field. The answer that works goes in three stages, and every stage takes enough time before the one after it:",
+   "text": "The hardest change is not adding a field, it is changing an existing field. The answer that works goes in three stages, and every stage takes enough time before the one after it:",
+   "i": 115
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Add the new one next to the old one.</b> The response returns both fields, and the old one gets computed from the new one. No client is affected.",
+   "i": 116
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Watch the usage.</b> See who still reads the old one, and talk to them. This period measures whether there is a client that forgot.",
+   "i": 117
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Remove the old one in a new version.</b> After the usage reaches zero, and with a written announcement.",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "And the second stage is the one that gets forgotten, and it is the one that prevents breaking. Without monitoring, you do not know who still uses the old field, and the decision becomes a guess. And most often the one that forgets is a mobile client that does not update, and that is what breaks two months later.",
+   "text": "And the second stage is the one that gets forgotten, and it is the one that prevents breaking. Without monitoring, you do not know who still uses the old field, and the decision becomes a guess. And most often the one that forgets is a mobile client that does not update, and that is what breaks two months later.",
+   "i": 119
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The documentation: the least that works",
+   "id": "h120",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "Documentation written after the code is always incomplete. The least that works for an internal or public interface:",
+   "text": "Documentation written after the code is always incomplete. The least that works for an internal or public interface:",
+   "i": 121
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What it must hold",
+    "Who uses it"
+   ],
+   "rows": [
+    [
+     "the route and the method",
+     "a real request example, and a real response example",
+     "anyone using the interface for the first time"
+    ],
+    [
+     "the fields",
+     "the type, required or optional, the constraints",
+     "the client while building the screen"
+    ],
+    [
+     "the errors",
+     "every code and its meaning, and the error body's shape",
+     "the client while handling failure"
+    ],
+    [
+     "the limits",
+     "the request size, the request count, the timeouts",
+     "anyone running a load or a test"
+    ],
+    [
+     "the version",
+     "the current version, and the switch-off policy",
+     "the team while planning an update"
+    ]
+   ],
+   "i": 122
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Checking the inputs: fixed rules",
+   "id": "h123",
+   "i": 123
+  },
+  {
+   "kind": "p",
+   "html": "Checking is not a detail in the route, it is part of the contract. The rules get written once and applied to every route:",
+   "text": "Checking is not a detail in the route, it is part of the contract. The rules get written once and applied to every route:",
+   "i": 124
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The input",
+    "The rule",
+    "What happens if it is crossed"
+   ],
+   "rows": [
+    [
+     "a text field",
+     "a maximum length, and trimming the spaces",
+     "422 with the field's name"
+    ],
+    [
+     "a number",
+     "its type right, and its range known",
+     "422, not 500"
+    ],
+    [
+     "an id in the route",
+     "a positive whole number",
+     "400 before any query"
+    ],
+    [
+     "a date",
+     "ISO 8601 in UTC",
+     "422 with a clear reason"
+    ],
+    [
+     "a value from a list",
+     "one of the allowed values",
+     "422 with the available values"
+    ],
+    [
+     "the request body",
+     "valid JSON, holding the required fields",
+     "400 for the wrong text, and 422 for the incomplete"
+    ]
+   ],
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "And in these rules there is a detail that separates a respectful interface from an annoying one: the check happens before any work. If the id in the route is not a number, there is no point asking the database; answer 400 right away. And if the text field is longer than the limit, refuse it before storing it. This order protects the server, and makes the error message accurate.",
+   "text": "And in these rules there is a detail that separates a respectful interface from an annoying one: the check happens before any work. If the id in the route is not a number, there is no point asking the database; answer 400 right away. And if the text field is longer than the limit, refuse it before storing it. This order protects the server, and makes the error message accurate.",
+   "i": 126
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the rules of the names and the dates and the money on one page, and decide the version policy before the first client.",
+     "every route follows the rules, and the dates are UTC, and the money is whole numbers"
+    ],
+    [
+     "with an agent in 2026",
+     "you give it the rules as a list, and ask it to stick to them, and ask it to show you the resulting routes.",
+     "you read the route list and compare it with the rules"
+    ],
+    [
+     "the agent's mistake here",
+     "it changes the response's shape on the same route, so the old clients break without an announcement.",
+     "the check: does any change in the shape have a new version or not"
+    ]
+   ],
+   "i": 127
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write a rules page for the interface: names, dates, money, errors, versions.",
+    "Review your routes against the rules, and fix what violates them before a client builds on it.",
+    "Define a version policy: how long the old version stays running after the new one."
+   ],
+   "i": 128
+  },
+  {
+   "kind": "p",
+   "html": "Source: ISO 8601 for the dates · RFC 9457 for the error shape · MDN's documentation for UTF-8 encoding in the Content-Type header · these naming rules are used in many public interfaces, and are in the Stripe and GitHub documentation for their APIs.",
+   "text": "Source: ISO 8601 for the dates · RFC 9457 for the error shape · MDN's documentation for UTF-8 encoding in the Content-Type header · these naming rules are used in many public interfaces, and are in the Stripe and GitHub documentation for their APIs.",
+   "i": 129
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · at work",
+   "i": 130
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request you give the agent",
+   "id": "h131",
+   "i": 131
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "A ready request",
+   "html": "Make an interface in [REST / RPC / a single query] for these resources: [the list of resources and fields]. For every resource: reading a list with pagination, and reading one, and creating, and editing, and deleting. The status codes: 200 and 201 and 204 and 304 and 400 and 404 and 422 and 500. All the errors in one shape application/problem+json holding type and title and status, and the field errors in errors. Add etag for the single read, and link for the list. It is forbidden to return 200 with an error in the body. And when you are done, show me the curl outputs for every one of these cases.",
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "The last sentence is what makes the difference. Without it the handoff is code and a message saying “done”, and you do not know whether 422 returns or it turns everything into 400. When you ask for the outputs explicitly, you have a real sample to verify.",
+   "text": "The last sentence is what makes the difference. Without it the handoff is code and a message saying “done”, and you do not know whether 422 returns or it turns everything into 400. When you ask for the outputs explicitly, you have a real sample to verify.",
+   "i": 133
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The check: eight steps",
+   "id": "h134",
+   "i": 134
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Read the raw response.</b> <code>curl -s -D-</code> on the list: the status code, and the headers, and the body's shape.",
+   "i": 135
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Request a resource that does not exist.</b> It must be 404 in the unified error shape, not 200 with an empty body.",
+   "i": 136
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Send incomplete data.</b> It must be 422, holding the names of the missing fields.",
+   "i": 137
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Create a resource.</b> It must be 201 with <code>location</code>, and after it a <code>GET</code> on that address returns it.",
+   "i": 138
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Test the cache.</b> Take the <code>etag</code>, and request again with it: it must be 304.",
+   "i": 139
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Test the pagination.</b> Request a small page, and follow the <code>link</code> or the <code>next_cursor</code>.",
+   "i": 140
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Test the limits.</b> Send a large body and many requests quickly, and look for 413 and 429.",
+   "i": 141
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Test the repetition.</b> Send the same create request twice with the same key, and see whether one resource got created or two.",
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A check script: the eight in one command",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "The manual check gets forgotten. The answer is to turn the eight into a script that runs in a second, and prints PASS or FAIL for every check. This is the script I used on the interface in the chapter, and it works for any interface following the same contract:",
+   "text": "The manual check gets forgotten. The answer is to turn the eight into a script that runs in a second, and prints PASS or FAIL for every check. This is the script I used on the interface in the chapter, and it works for any interface following the same contract:",
+   "i": 144
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "code(){ curl -s -o /dev/null -w \"%{http_code}\" \"$@\"; }\nt(){ [ \"$2\" = \"$3\" ] && pass \"$1\" || fail \"$1\" \"$2\"; }\n\nt \"list returns 200\"            \"$(code \"$B/items?limit=2\")\" 200\nt \"missing resource 404\"       \"$(code \"$B/items/999\")\" 404\nt \"incomplete data 422\"        \"$(code -X POST -d '{\"name\":\"\"}' \"$B/items\")\" 422\nt \"create 201\"                 \"$(code -X POST -d '{\"name\":\"كوب\",\"price\":90}' \"$B/items\")\" 201\nET=$(curl -s -D- -o /dev/null \"$B/items/1\" | tr -d '\\r' | awk '/^etag:/{print $2}')\nt \"request with ETag 304\"      \"$(code -H \"If-None-Match: $ET\" \"$B/items/1\")\" 304\nt \"delete 204\"                 \"$(code -X DELETE \"$B/items/3\")\" 204\nt \"link header there\"          \"$(curl -s -D- -o /dev/null \"$B/items?limit=2\" | grep -ci '^link:')\" 1\nt \"error is problem+json\"      \"$(curl -s -D- -o /dev/null \"$B/items/999\" | grep -ci 'application/problem+json')\" 1",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "And the result on the interface once it was complete:",
+   "text": "And the result on the interface once it was complete:",
+   "i": 146
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ bash check-api.sh http://127.0.0.1:8030\nPASS  list returns 200\nPASS  missing resource returns 404\nPASS  incomplete data returns 422\nPASS  create returns 201\nPASS  request with ETag returns 304\nPASS  delete returns 204\nPASS  the list holds a link header\nPASS  the error is in the problem+json shape",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "Eight PASS does not mean the interface is perfect, it means the contract you wrote was verified at the shape level. This script goes in the deploy line, and if one check fails, the deploy stops. And that is the biggest gain: the check became automatic, and does not depend on someone remembering to try it.",
+   "text": "Eight PASS does not mean the interface is perfect, it means the contract you wrote was verified at the shape level. This script goes in the deploy line, and if one check fails, the deploy stops. And that is the biggest gain: the check became automatic, and does not depend on someone remembering to try it.",
+   "i": 148
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Automated testing: what you actually test",
+   "id": "h149",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "Automated testing of an interface is not testing code, it is testing the contract. What you test is five things, and all of them get verified with one request:",
+   "text": "Automated testing of an interface is not testing code, it is testing the contract. What you test is five things, and all of them get verified with one request:",
+   "i": 150
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The test",
+    "What it proves",
+    "It fails when"
+   ],
+   "rows": [
+    [
+     "the status code",
+     "the contract is applied",
+     "someone changed a response code without announcing"
+    ],
+    [
+     "the body's shape",
+     "the fields and their types are fixed",
+     "a field got removed or its type changed"
+    ],
+    [
+     "the error's shape",
+     "the client can handle failure",
+     "a new route answers in a different shape"
+    ],
+    [
+     "the pagination",
+     "the lists will not fall",
+     "someone removed limit or next_cursor"
+    ],
+    [
+     "the repetition",
+     "the operation does not execute twice",
+     "someone removed the repetition key from a route"
+    ]
+   ],
+   "i": 151
+  },
+  {
+   "kind": "p",
+   "html": "And the script above is the simplest form of this test. In a large project, the same checks get written with a testing tool, and run with every change, and fail the deploy if the contract broke. The idea is one: the contract gets verified automatically, not by visual review.",
+   "text": "And the script above is the simplest form of this test. In a large project, the same checks get written with a testing tool, and run with every change, and fail the deploy if the contract broke. The idea is one: the contract gets verified automatically, not by visual review.",
+   "i": 152
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The check tools: curl and jq",
+   "id": "h153",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "All the checking in the chapter was done with a tool present on any machine: curl. And with it jq for reading long responses. The two commands are enough for most of the work:",
+   "text": "All the checking in the chapter was done with a tool present on any machine: curl. And with it jq for reading long responses. The two commands are enough for most of the work:",
+   "i": 154
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the status code only\ncurl -s -o /dev/null -w \"%{http_code}\\n\" URL\n\n# the full headers\ncurl -s -D- -o /dev/null URL\n\n# the response body formatted\ncurl -s URL | jq .\n\n# one field from the response\ncurl -s URL | jq -r '.data[0].name'\n\n# count the elements in the list\ncurl -s URL | jq '.data | length'",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "And jq is what turns the response from a long text into a defined question. Instead of reading 200 lines, you ask “what is the first element's name” or “what is the element count”. And in automated checking, this is what lets the script verify one value only, and fail if it changed.",
+   "text": "And jq is what turns the response from a long text into a defined question. Instead of reading 200 lines, you ask “what is the first element's name” or “what is the element count”. And in automated checking, this is what lets the script verify one value only, and fail if it changed.",
+   "i": 156
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Measuring the interface: three numbers",
+   "id": "h157",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "An interface's performance is measured with three numbers for every route: the median, and the slowest request, and the request count a second. And the same tools from the past chapter work here, but on an API route not a page:",
+   "text": "An interface's performance is measured with three numbers for every route: the median, and the slowest request, and the request count a second. And the same tools from the past chapter work here, but on an API route not a page:",
+   "i": 158
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The route",
+    "What it measures",
+    "When it should worry you"
+   ],
+   "rows": [
+    [
+     "GET /items with a page",
+     "the read's speed",
+     "when the median crosses 100 milliseconds locally"
+    ],
+    [
+     "GET /items/1",
+     "reading one resource",
+     "when it becomes slower than the list"
+    ],
+    [
+     "POST /items",
+     "the write's speed",
+     "when it becomes much slower than the read"
+    ],
+    [
+     "GET with ETag",
+     "the cache's efficiency",
+     "when it takes the same time as the full response"
+    ]
+   ],
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "And the last row is the one that gets forgotten: if the request with etag returns 304 in the same time as the full response, then the cache saves nothing at the server level, but it saves bytes on the network. This difference shows when you measure both and record the two numbers next to each other.",
+   "text": "And the last row is the one that gets forgotten: if the request with etag returns 304 in the same time as the full response, then the cache saves nothing at the server level, but it saves bytes on the network. This difference shows when you measure both and record the two numbers next to each other.",
+   "i": 160
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Code review: five questions on any new route",
+   "id": "h161",
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "When someone adds a new route, these five questions reveal most of the problems before the deploy:",
+   "text": "When someone adds a new route, these five questions reveal most of the problems before the deploy:",
+   "i": 162
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What does it answer on success and on failure? If the answer is “200 in both cases”, the route is not ready.",
+    "If the data is incomplete, does it return the field names? The client needs to know what to show the user.",
+    "If the request arrives twice, what happens? If the route changes something and there is no repetition key, that is a risk.",
+    "If the data grew, how many elements does it return? Any list without a limit will fall one day.",
+    "If this thing changed after a month, how do you announce it? If there is no answer, the project is not ready for clients."
+   ],
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "And these questions are not theory: every one of them has a check in section 13.6, and any “do not know” in them means the route needs work before anyone builds on it.",
+   "text": "And these questions are not theory: every one of them has a check in section 13.6, and any “do not know” in them means the route needs work before anyone builds on it.",
+   "i": 164
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The interfaces faults table",
+   "id": "h165",
+   "i": 165
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The likely cause",
+    "The check"
+   ],
+   "rows": [
+    [
+     "everything returns 200",
+     "the error is inside the body, and the status code is fixed",
+     "curl -o /dev/null -w \"%{http_code}\" on a failing case"
+    ],
+    [
+     "the client does not know how to show the error",
+     "every route answers in a different shape",
+     "compare the error shapes in two routes"
+    ],
+    [
+     "requests get made twice",
+     "a retry on POST with no repetition key",
+     "send the same request twice with the same key"
+    ],
+    [
+     "an old app broke after a deploy",
+     "a breaking change in the same version",
+     "compare the old response's shape with the new one"
+    ],
+    [
+     "a large list falls",
+     "no pagination",
+     "request the list with no limit and measure the size"
+    ],
+    [
+     "no cache and every request goes to the server",
+     "no etag and no cache-control",
+     "curl -sI on a fixed resource"
+    ],
+    [
+     "one script locks the interface",
+     "no limit on the requests",
+     "100 requests in a minute and look at the answers"
+    ],
+    [
+     "the date is wrong for the user",
+     "a local date instead of UTC",
+     "look at the date's shape in the response"
+    ]
+   ],
+   "i": 166
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the contract before the code, and check the eight yourself, and record the outputs.",
+     "every case in the contract has a real output"
+    ],
+    [
+     "with an agent in 2026",
+     "you use the request formula, and ask for the outputs, and compare them yourself.",
+     "the handoff holds outputs, and you counted them"
+    ],
+    [
+     "the agent's mistake here",
+     "it answers 200 on everything, and leaves the errors as free text, and forgets the pagination and the cache.",
+     "the check: the eight steps, not a look at the code"
+    ]
+   ],
+   "i": 167
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the contract in one file before the code, and make it a reference for the agent and for you.",
+    "Make the handoff hold curl outputs for every case, not a screenshot from a demo interface.",
+    "Check the eight, and record the result, and make it part of the review of any change."
+   ],
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "Source: RFC 9110 and RFC 9457 · RFC 8288 for the Link header · the check list built on the cases built and measured in sections 13.1 to 13.3.",
+   "text": "Source: RFC 9110 and RFC 9457 · RFC 8288 for the Link header · the check list built on the cases built and measured in sections 13.1 to 13.3.",
+   "i": 169
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · under the hood",
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Repetition: the problem and the answer",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "p",
+   "html": "If the client sent POST /orders and the network cut before the response, the client does not know whether the request arrived or not. If it re-sends, two orders may get created. And if it does not, the request may get lost. The answer is not in the client, the answer is in the interface: an idempotency key sent with the request, and the interface keeps it and its result.",
+   "text": "If the client sent POST /orders and the network cut before the response, the client does not know whether the request arrived or not. If it re-sends, two orders may get created. And if it does not, the request may get lost. The answer is not in the client, the answer is in the interface: an idempotency key sent with the request, and the interface keeps it and its result.",
+   "i": 172
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "POST /orders\nIdempotency-Key: 7f3c1a9e-4b2d-4f6a-9c1e-2a5b8d0f4c11\n{\"itemId\":1,\"qty\":2}\n\n# the first time: 201 + the new order\n# the same key again: the same response word for word, and no new order",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "And the rules that make the key work: the key gets generated at the client (not the server), and gets sent with every attempt for the same operation, and the server keeps the key with the response for enough time (24 hours at least). And if the first request is still running, the second request answers 409 instead of executing again.",
+   "text": "And the rules that make the key work: the key gets generated at the client (not the server), and gets sent with every attempt for the same operation, and the server keeps the key with the response for enough time (24 hours at least). And if the first request is still running, the second request answers 409 instead of executing again.",
+   "i": 174
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The key is not a substitute for the restriction",
+   "html": "The repetition key stops the same operation from executing twice, and does not stop two different operations with the same content. If the user wants to order the same item twice, those are two legitimate orders and two different keys. That is why the key gets generated for every “purchase intention” not for every item.",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Retrying: when and how",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "Retrying without rules adds to the problem. The rules that work: retry on temporary errors only (503 and 504 and a network timeout), not on 400 nor 422, because the latter will not succeed by repetition. And wait an increasing time between attempts (1 second, 2, 4, 8), and put a small random jitter so all the clients do not retry at the same moment.",
+   "text": "Retrying without rules adds to the problem. The rules that work: retry on temporary errors only (503 and 504 and a network timeout), not on 400 nor 422, because the latter will not succeed by repetition. And wait an increasing time between attempts (1 second, 2, 4, 8), and put a small random jitter so all the clients do not retry at the same moment.",
+   "i": 177
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "Does it retry?",
+    "Why"
+   ],
+   "rows": [
+    [
+     "503 / 504",
+     "yes, with an increasing time",
+     "the server is busy or the service is temporarily unavailable"
+    ],
+    [
+     "a connection timeout",
+     "yes, if the operation repeats safely",
+     "it does not know whether it arrived, and the key protects from repetition"
+    ],
+    [
+     "400 / 422",
+     "no",
+     "the request itself is wrong, and repetition will return the same wrong"
+    ],
+    [
+     "401 / 403",
+     "no",
+     "an authentication or permission problem, and repetition will not solve it"
+    ],
+    [
+     "429",
+     "after the defined period",
+     "the retry-after header says how long to wait"
+    ]
+   ],
+   "i": 178
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The limits and the sources: CORS and webhooks",
+   "id": "h179",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "Two things get forgotten in interfaces that talk to browsers and other services. The first: the browser prevents any site from reading a response from another source unless the interface allowed it. And this is not protection for the server, it is protection for the user: it stops a strange site from reading their data from another site with an open session.",
+   "text": "Two things get forgotten in interfaces that talk to browsers and other services. The first: the browser prevents any site from reading a response from another source unless the interface allowed it. And this is not protection for the server, it is protection for the user: it stops a strange site from reading their data from another site with an open session.",
+   "i": 180
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The setting",
+    "Its meaning",
+    "The risk"
+   ],
+   "rows": [
+    [
+     "Access-Control-Allow-Origin: *",
+     "any site reads the response",
+     "forbidden with cookies, and a risk with sensitive data"
+    ],
+    [
+     "a defined list of sources",
+     "the sites you allowed only",
+     "the right safety, and it needs upkeep with every new domain"
+    ],
+    [
+     "Allow-Credentials: true",
+     "the cookies get sent",
+     "forbidden with *, and it needs a defined source"
+    ]
+   ],
+   "i": 181
+  },
+  {
+   "kind": "p",
+   "html": "And the second: the webhook, which is another service calling your interface when an event happens. The problem is that the address is exposed, so anyone can send you a fake request. The answer is that every request gets sent with a signature (HMAC) computed with a shared key, and you compute it again and compare. Without the signature, anyone who knows the address can tell you “this customer paid”.",
+   "text": "And the second: the webhook, which is another service calling your interface when an event happens. The problem is that the address is exposed, so anyone can send you a fake request. The answer is that every request gets sent with a signature (HMAC) computed with a shared key, and you compute it again and compare. Without the signature, anyone who knows the address can tell you “this customer paid”.",
+   "i": 182
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The webhook repeats",
+   "html": "The services that send webhooks retry if you do not answer quickly. Meaning your interface must repeat safely: the same event may arrive twice. The answer is that you store the event's id and refuse what you saw before, and answer 200 quickly and do the work afterwards.",
+   "i": 183
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The new version: the same resource with an extra field",
+   "id": "h184",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "The easiest way to break an old client is to add a field in the same version and change the response's shape. And the way that works is for the version to be in the route, and the old one to stay running. The shape you use:",
+   "text": "The easiest way to break an old client is to add a field in the same version and change the response's shape. And the way that works is for the version to be in the route, and the old one to stay running. The shape you use:",
+   "i": 185
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "GET /v1/items/1        ->  {\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250}\nGET /v2/items/1        ->  {\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"currency\":\"EGP\",\"stock\":12}",
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "The second version added two fields, and the first is as it is. The old client is not affected, and the new client uses the new route. And if you want to remove a field from the old one, you announce a period (90 days for example), and add a header saying this version will stop, and after that you switch it off.",
+   "text": "The second version added two fields, and the first is as it is. The old client is not affected, and the new client uses the new route. And if you want to remove a field from the old one, you announce a period (90 days for example), and add a header saying this version will stop, and after that you switch it off.",
+   "i": 187
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The decision",
+    "When you use it",
+    "The cost"
+   ],
+   "rows": [
+    [
+     "a version in the route",
+     "a breaking change, or a wide audience",
+     "repeated routes, and maintaining two versions"
+    ],
+    [
+     "a version in a header",
+     "the same reason, and you want one route",
+     "harder in testing and caching"
+    ],
+    [
+     "a new optional field",
+     "an extension that does not break",
+     "nothing, if the client handles the unknown"
+    ],
+    [
+     "a direct change",
+     "an internal interface where all its consumers are with you",
+     "acceptable but it needs a simultaneous deploy"
+    ]
+   ],
+   "i": 188
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: the same key twice",
+   "id": "h189",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "I built this interface and tried it. The same request twice with the same key, and then with another key, and I asked the server's state to see the number of orders actually created:",
+   "text": "I built this interface and tried it. The same request twice with the same key, and then with another key, and I asked the server's state to see the number of orders actually created:",
+   "i": 190
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X POST -H \"Idempotency-Key: 7f3c1a9e-…\" -d '{\"qty\":2}' .../orders\n{\"id\":1,\"items\":2}                                    # 201\n\n$ curl -s -D- -X POST -H \"Idempotency-Key: 7f3c1a9e-…\" -d '{\"qty\":2}' .../orders\nHTTP/1.1 200 OK\nidempotency-replayed: true\n{\"id\":1,\"items\":2,\"replayed\":true}\n\n$ curl -s -X POST -H \"Idempotency-Key: other-key-2\" -d '{\"qty\":1}' .../orders\n{\"id\":2,\"items\":1}\n\n$ curl -s .../state\n{\"orders\":2}\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -d '{\"qty\":1}' .../orders\n400",
+   "i": 191
+  },
+  {
+   "kind": "p",
+   "html": "Three requests with the same key, and a fourth request with a new key, and the result is two orders only. The second returned the same response word for word with a header saying it was replayed. And the request with no key was refused with 400, because this operation changes something, and without a key there is no guarantee it will not execute twice.",
+   "text": "Three requests with the same key, and a fourth request with a new key, and the result is two orders only. The second returned the same response word for word with a header saying it was replayed. And the request with no key was refused with 400, because this operation changes something, and without a key there is no guarantee it will not execute twice.",
+   "i": 192
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: the webhook's signature",
+   "id": "h193",
+   "i": 193
+  },
+  {
+   "kind": "p",
+   "html": "The signature gets computed with HMAC-SHA256 over the request body with a shared key. I tried a right signature and a wrong signature on the same body:",
+   "text": "The signature gets computed with HMAC-SHA256 over the request body with a shared key. I tried a right signature and a wrong signature on the same body:",
+   "i": 194
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ SIG=$(printf '%s' '{\"event\":\"paid\",\"order\":1}' | openssl dgst -sha256 -hmac 'whsec_test_123' -hex | awk '{print $2}')\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H \"X-Signature: $SIG\" -d '{\"event\":\"paid\",\"order\":1}' .../hook\n200\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H \"X-Signature: deadbeef\" -d '{\"event\":\"paid\",\"order\":1}' .../hook\n401",
+   "i": 195
+  },
+  {
+   "kind": "p",
+   "html": "The same body, and the signature is what made the difference. And note that the comparison in the code uses a constant-time comparison (timingSafeEqual), not a normal text comparison, so the time the comparison takes gives no hint about the right characters.",
+   "text": "The same body, and the signature is what made the difference. And note that the comparison in the code uses a constant-time comparison (timingSafeEqual), not a normal text comparison, so the time the comparison takes gives no hint about the right characters.",
+   "i": 196
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: a preliminary request for the sources",
+   "id": "h197",
+   "i": 197
+  },
+  {
+   "kind": "p",
+   "html": "Before any request that changes something on another source, the browser sends a preliminary request (OPTIONS) asking: is it allowed or not? The answer to this request is what defines whether the browser will continue or stop:",
+   "text": "Before any request that changes something on another source, the browser sends a preliminary request (OPTIONS) asking: is it allowed or not? The answer to this request is what defines whether the browser will continue or stop:",
+   "i": 198
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D- -o /dev/null -X OPTIONS -H 'Origin: https://shop.example.com' \\\n    -H 'Access-Control-Request-Method: POST' .../items\nHTTP/1.1 204 No Content\naccess-control-allow-origin: https://shop.example.com\naccess-control-allow-methods: GET,POST\naccess-control-allow-headers: content-type,idempotency-key\naccess-control-max-age: 600\nvary: origin\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X OPTIONS -H 'Origin: https://evil.example' .../items\n403",
+   "i": 199
+  },
+  {
+   "kind": "p",
+   "html": "The allowed source got 204 with headers telling it what to do, and the second source got 403. And vary: origin matters: it tells the cache that the response differs by source, so a source's response does not get stored and sent to another source.",
+   "text": "The allowed source got 204 with headers telling it what to do, and the second source got 403. And vary: origin matters: it tells the cache that the response differs by source, so a source's response does not get stored and sent to another source.",
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The interface's limits: the size and the time and the count",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "The interface protects itself with limits, and these limits are part of the contract not an internal detail. The client must know them from the documentation, and the server must apply them:",
+   "text": "The interface protects itself with limits, and these limits are part of the contract not an internal detail. The client must know them from the documentation, and the server must apply them:",
+   "i": 202
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The limit",
+    "The usual value",
+    "The answer when it is crossed"
+   ],
+   "rows": [
+    [
+     "the request body's size",
+     "1 megabyte, and less in JSON",
+     "413"
+    ],
+    [
+     "the request's time",
+     "10 seconds as a maximum",
+     "504 or 408"
+    ],
+    [
+     "the request count per source",
+     "60 in a minute",
+     "429 with retry-after"
+    ],
+    [
+     "the page's size",
+     "50 elements as an upper limit",
+     "the value gets clamped, not refused"
+    ],
+    [
+     "the repetition key's duration",
+     "24 hours",
+     "after that the request becomes a new operation"
+    ]
+   ],
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "And in these limits there is a detail that makes a difference: clamping is more suitable than refusing in some things, and refusing is more suitable in others. limit=999 gets clamped to 50 and returns 200, because the client is asking for data and the server is protecting itself. As for a body larger than the limit, it gets refused with 413, because accepting it means the server is reading something it cannot handle. And the difference in the two is written in the contract, not left to discovery.",
+   "text": "And in these limits there is a detail that makes a difference: clamping is more suitable than refusing in some things, and refusing is more suitable in others. limit=999 gets clamped to 50 and returns 200, because the client is asking for data and the server is protecting itself. As for a body larger than the limit, it gets refused with 413, because accepting it means the server is reading something it cannot handle. And the difference in the two is written in the contract, not left to discovery.",
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Uploading files: an interface of a different shape",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "Files are not JSON, and they have their rules. The request becomes of type multipart/form-data, and the limit gets counted in bytes, and the file's type gets checked from its content not from its name:",
+   "text": "Files are not JSON, and they have their rules. The request becomes of type multipart/form-data, and the limit gets counted in bytes, and the file's type gets checked from its content not from its name:",
+   "i": 206
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The rule",
+    "Why",
+    "The check"
+   ],
+   "rows": [
+    [
+     "a size limit before reading",
+     "a large file eats the server's memory",
+     "upload a file larger than the limit: it must be 413"
+    ],
+    [
+     "checking the content's type",
+     "the file's name gets forged, and the content is the truth",
+     "upload a text file named .png: it must be refused"
+    ],
+    [
+     "a file name generated at your side",
+     "the client's name may hold a path",
+     "upload a file named ../../x"
+    ],
+    [
+     "storing outside the server",
+     "the files grow and the disk fills",
+     "look at the storage place in the settings"
+    ],
+    [
+     "a temporary link for download",
+     "the files are not public permanently",
+     "open the link after the period ends"
+    ]
+   ],
+   "i": 207
+  },
+  {
+   "kind": "p",
+   "html": "And the most dangerous mistake in uploading is not the size, it is trusting the file's name. The name coming from the client may hold ../ or an executable extension. The rule: your file name gets generated at your side, and the original name gets stored in the database for display only, and does not enter any path on the disk.",
+   "text": "And the most dangerous mistake in uploading is not the size, it is trusting the file's name. The name coming from the client may hold ../ or an executable extension. The rule: your file name gets generated at your side, and the original name gets stored in the database for display only, and does not enter any path on the disk.",
+   "i": 208
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Testing the webhook locally",
+   "id": "h209",
+   "i": 209
+  },
+  {
+   "kind": "p",
+   "html": "The webhook is hard to test because the service sending it is outside. The answer is that you send the request yourself with the right signature, and that is what I did in this section: I computed the signature with openssl and sent the request with curl, so I tested the two branches (right and wrong) without needing the real service.",
+   "text": "The webhook is hard to test because the service sending it is outside. The answer is that you send the request yourself with the right signature, and that is what I did in this section: I computed the signature with openssl and sent the request with curl, so I tested the two branches (right and wrong) without needing the real service.",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "And in development, the services provide tools that send trial events to a local address. If they are not available, the method above is enough: you control the body and the key, so you can test every case, and you can repeat the same event twice to confirm your interface repeats safely.",
+   "text": "And in development, the services provide tools that send trial events to a local address. If they are not available, the method above is enough: you control the body and the key, so you can test every case, and you can repeat the same event twice to confirm your interface repeats safely.",
+   "i": 211
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you add a repetition key to every operation that changes something, and define a retry policy, and close CORS to a list, and check the webhook's signature.",
+     "the same request twice creates one resource, and the sources are defined"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for a repetition key stored with the response, and a retry policy, and a list of sources, and a webhook signature.",
+     "you test the repetition yourself: the same key twice"
+    ],
+    [
+     "the agent's mistake here",
+     "it puts cors: * “so it works”, and leaves the webhook without a signature, and answers 200 before doing the work.",
+     "the check: the CORS headers, and a test of a wrong signature"
+    ]
+   ],
+   "i": 212
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Choose the operations that change something (create, pay, cancel) and add a repetition key to them.",
+    "Write a retry policy: which codes, and how many times, and with what time.",
+    "Close CORS to a list, and test the webhook with a wrong signature: it must be refused."
+   ],
+   "i": 213
+  },
+  {
+   "kind": "p",
+   "html": "Source: Stripe's documentation for Idempotency Keys · RFC 9110 for the Retry-After header · MDN's documentation for CORS · OWASP's recommendations for signing webhooks. These patterns are mentioned in the documentation of the well-known payment and webhook services.",
+   "text": "Source: Stripe's documentation for Idempotency Keys · RFC 9110 for the Retry-After header · MDN's documentation for CORS · OWASP's recommendations for signing webhooks. These patterns are mentioned in the documentation of the well-known payment and webhook services.",
+   "i": 214
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "The rule",
+    "What it solves",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "the interface is a written contract",
+     "it prevents guessing between teams",
+     "is the contract written before the code?"
+    ],
+    [
+     "2",
+     "a status code for every result",
+     "it prevents a hidden failure inside 200",
+     "what does the failing case return?"
+    ],
+    [
+     "3",
+     "one error shape",
+     "it prevents error code per screen",
+     "do all the routes answer in the same error shape?"
+    ],
+    [
+     "4",
+     "the resource is a name, and the action is an action",
+     "it prevents GET /deleteItem",
+     "are the routes resource names?"
+    ],
+    [
+     "5",
+     "every list with pagination",
+     "it prevents a list that drops the server",
+     "is there limit and next_cursor?"
+    ],
+    [
+     "6",
+     "the cache with ETag",
+     "it saves bytes and trips",
+     "does a second request return 304?"
+    ],
+    [
+     "7",
+     "the trips are the cost",
+     "it settles REST against the single query",
+     "how many requests does the screen take?"
+    ],
+    [
+     "8",
+     "a repetition key for every change",
+     "it prevents two requests for one purchase",
+     "what does the same request twice do?"
+    ],
+    [
+     "9",
+     "the version before the change",
+     "it prevents breaking an old app",
+     "does this change have a version?"
+    ],
+    [
+     "10",
+     "the handoff holds outputs",
+     "it prevents “done” without evidence",
+     "did you see a response for every case yourself?"
+    ]
+   ],
+   "i": 215
+  },
+  {
+   "kind": "summary",
+   "num": "13",
+   "items": [],
+   "i": 216
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h217",
+   "i": 217
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The interface is a contract: a route and a response shape and an error shape",
+    "The trips are what define the pattern, not fashion",
+    "Repetition protects the money and versions protect the clients"
+   ],
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "p",
+   "html": "REST · RPC · GraphQL · idempotency · ETag · pagination · CORS · webhook",
+   "text": "REST · RPC · GraphQL · idempotency · ETag · pagination · CORS · webhook",
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between 400 and 422? The first is a request not understood, and the second is data understood and incomplete",
+    "Why is POST not safe to repeat? Because it creates a new resource every time, so repetition makes two copies"
+   ],
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "The meaning in a line"
+   ],
+   "rows": [
+    [
+     "واجهة برمجية",
+     "API",
+     "a contract between two programs: a request and a response and errors"
+    ],
+    [
+     "مورد",
+     "resource",
+     "a thing with an address like /items/1"
+    ],
+    [
+     "كود الحالة",
+     "status code",
+     "a number saying the request's result"
+    ],
+    [
+     "آمن",
+     "safe",
+     "an action that changes nothing like GET"
+    ],
+    [
+     "مكرر بأمان",
+     "idempotent",
+     "repeating it gives the same result"
+    ],
+    [
+     "مفتاح تكرار",
+     "idempotency key",
+     "an id that stops the same operation executing twice"
+    ],
+    [
+     "ترقيم صفحات",
+     "pagination",
+     "returning a page with a cursor for the next one"
+    ],
+    [
+     "مؤشر الصفحة",
+     "cursor",
+     "a mark saying where the next page starts"
+    ],
+    [
+     "بصمة النسخة",
+     "ETag",
+     "an id for the version that stops it downloading again"
+    ],
+    [
+     "نداء إجراء",
+     "RPC",
+     "calling a function by name instead of a resource"
+    ],
+    [
+     "استعلام واحد",
+     "GraphQL",
+     "the client asks for the shape it needs"
+    ],
+    [
+     "مشاركة المصادر",
+     "CORS",
+     "the browser's rules for who reads a response from another source"
+    ],
+    [
+     "ويب هوك",
+     "webhook",
+     "a service calling your interface when an event happens"
+    ],
+    [
+     "توقيع",
+     "HMAC signature",
+     "a fingerprint with a shared key confirming the request is from its owner"
+    ],
+    [
+     "إعادة محاولة",
+     "retry",
+     "a second attempt after a temporary failure, with an increasing time"
+    ]
+   ],
+   "i": 224
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Eight mistakes that repeat",
+   "id": "h225",
+   "i": 225
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "200 with an error in the body. Monitoring sees no failure, and the client discovers it on its own.",
+    "A different error shape for every route. Every screen builds new error code.",
+    "Actions in the routes. POST /getItems breaks the cache and the monitoring.",
+    "A list with no pagination. It falls as soon as the data grows.",
+    "No repetition key. The network cuts so two orders and two payments get made.",
+    "A breaking change in the same version. A volunteer's app stops.",
+    "cors: * with sensitive data. Any site reads your responses.",
+    "A webhook with no signature. Anyone can tell you “the customer paid”."
+   ],
+   "i": 226
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h227",
+   "i": 227
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "When do you use RPC instead of REST? When the operation is not a resource, like cancelling an order or transferring an amount.",
+    "Why is 304 useful? Because it returns with no body when the client's version is right, so it saves bytes and a whole trip.",
+    "What stops two requests for one purchase? A repetition key generated at the client and sent with every attempt.",
+    "When do you retry? On temporary errors only, with an increasing time, and if the operation repeats safely.",
+    "Why does a webhook need a signature? Because its address is exposed, and the signature proves the request is from the service not from anyone."
+   ],
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises for home",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take an interface you have and count the cases: there, not there, incomplete, forbidden. Write the expected status code for every one, and compare it with reality.",
+    "Add pagination to a large list you have, and measure the response's size before and after.",
+    "Add etag to a resource read often, and test 304.",
+    "Test the repetition: send the same create request twice with the same key, and write the number of resources created.",
+    "Write the contract before the code: take a small feature you have, and write its route and status codes and error shape in one file before touching the code, and then compare what you wrote with what got implemented.",
+    "Test the sources: run OPTIONS from an allowed origin and from another origin, and write the difference in the headers."
+   ],
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "These exercises finish in two hours, and every one of them comes out with an output you can put in the repo: a written contract, or a measured number, or a case confirmed. And if you do not know where to start, start with the first exercise: count the cases you have. That number alone shows you how many cases in your interface return 200 while failing.",
+   "text": "These exercises finish in two hours, and every one of them comes out with an output you can put in the repo: a written contract, or a measured number, or a case confirmed. And if you do not know where to start, start with the first exercise: count the cases you have. That number alone shows you how many cases in your interface return 200 while failing.",
+   "i": 231
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h232",
+   "i": 232
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The short answer"
+   ],
+   "rows": [
+    [
+     "What is the difference between REST and RPC?",
+     "REST talks about resources and actions, and RPC calls functions by name"
+    ],
+    [
+     "When do you use GraphQL?",
+     "when many screens need different shapes of the same data"
+    ],
+    [
+     "What is idempotency?",
+     "that repeating the same request does not make a second copy of the operation"
+    ],
+    [
+     "What is the difference between 401 and 403?",
+     "401 is not signed in, and 403 is signed in but not allowed"
+    ],
+    [
+     "How do you make a new version?",
+     "a version in the route or a header, and the old one stays running for an announcement period"
+    ],
+    [
+     "What is CORS?",
+     "the browser's rules for who can read a response from another source"
+    ],
+    [
+     "How do you check a webhook?",
+     "an HMAC signature with a shared key, and you compare it before executing"
+    ],
+    [
+     "When do you retry?",
+     "on 503 and 504 and timeouts, with an increasing time, and not on 400"
+    ]
+   ],
+   "i": 233
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A seven-day plan on your interface",
+   "id": "h234",
+   "i": 234
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "The work",
+    "The evidence you produce"
+   ],
+   "rows": [
+    [
+     "1",
+     "write the contract: routes and fields and status codes",
+     "one contract file"
+    ],
+    [
+     "2",
+     "test every case with curl",
+     "a table of case and response"
+    ],
+    [
+     "3",
+     "make the error shape one",
+     "one error response for all the routes"
+    ],
+    [
+     "4",
+     "add pagination and cache",
+     "a response holding link and etag and 304"
+    ],
+    [
+     "5",
+     "add a repetition key and test it",
+     "the same request twice with one resource"
+    ],
+    [
+     "6",
+     "close CORS and add the webhook signature",
+     "defined sources and a refused wrong signature"
+    ],
+    [
+     "7",
+     "write the version and announcement policy",
+     "a written policy page"
+    ]
+   ],
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix: the experiment's commands",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "demo13/\n  server.js   one interface with four ways: REST and RPC and a single query and creating\n\nnode server.js 8030\ncurl -s -D- \"http://127.0.0.1:8030/items?limit=2\"\ncurl -s -D- http://127.0.0.1:8030/items/1\ncurl -s -H 'If-None-Match: \"...\"' http://127.0.0.1:8030/items/1\ncurl -s -D- -X POST -d '{\"name\":\"كوب\",\"price\":90}' http://127.0.0.1:8030/items\ncurl -s -X POST -d '{\"method\":\"getItemWithOwner\",\"params\":{\"id\":1}}' http://127.0.0.1:8030/rpc\ncurl -s \"http://127.0.0.1:8030/query?item=1\"",
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you record in the interface",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "The interface's log is not like the server's log in the past chapter. Here it records the requests passing through, and it needs fields about the contract itself:",
+   "text": "The interface's log is not like the server's log in the past chapter. Here it records the requests passing through, and it needs fields about the contract itself:",
+   "i": 239
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The field",
+    "Why",
+    "An example"
+   ],
+   "rows": [
+    [
+     "the route and the templates",
+     "you know which resource gets tired most",
+     "/items/{id} not /items/17"
+    ],
+    [
+     "the status code",
+     "it separates success from failure at the client",
+     "200 and 404 and 422 and 500"
+    ],
+    [
+     "the time",
+     "you find the slow route",
+     "in milliseconds"
+    ],
+    [
+     "the request id",
+     "you tie the client's complaint to the request",
+     "in the log and in the response header"
+    ],
+    [
+     "the version",
+     "you know which version the client uses",
+     "v1 or v2"
+    ],
+    [
+     "the caller's identity",
+     "you separate a client's complaint from a general problem",
+     "the app's id not the password"
+    ]
+   ],
+   "i": 240
+  },
+  {
+   "kind": "p",
+   "html": "And what must not be recorded at all: the full request body (it holds personal data), and the keys, and the tokens. The log gets read by many people, and gets kept in another place, and any secret that enters it stays in it.",
+   "text": "And what must not be recorded at all: the full request body (it holds personal data), and the keys, and the tokens. The log gets read by many people, and gets kept in another place, and any secret that enters it stays in it.",
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Market patterns: what you actually see",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "The three patterns are not theories, they are used in interfaces working every day. This table is not a recommendation, it is a map you know from it what you will find at work:",
+   "text": "The three patterns are not theories, they are used in interfaces working every day. This table is not a recommendation, it is a map you know from it what you will find at work:",
+   "i": 243
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The company / the type",
+    "The prevailing pattern",
+    "What you notice"
+   ],
+   "rows": [
+    [
+     "Stripe",
+     "REST + repetition keys",
+     "resource routes, and detailed errors, and a repetition key for every payment operation"
+    ],
+    [
+     "GitHub",
+     "REST + GraphQL",
+     "two versions of the same data: REST for the resources and GraphQL for the screens that gather"
+    ],
+    [
+     "Twilio",
+     "RPC with clear names",
+     "the route names the operation (Messages and Calls) because the operation is the base"
+    ],
+    [
+     "internal interfaces between two services",
+     "RPC",
+     "the two sides are yours, so simplicity and speed matter more than the public shape"
+    ],
+    [
+     "public interfaces for developers",
+     "REST + documentation",
+     "ready tools, and a community that knows the shape, and easier support"
+    ]
+   ],
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "And the note that repeats: the big companies mix, and they do not consider mixing a fault. The fault is for the same information to have two sources in two different shapes. What these companies do is write the pattern decision in the documentation, and stick to it in every new route.",
+   "text": "And the note that repeats: the big companies mix, and they do not consider mixing a fault. The fault is for the same information to have two sources in two different shapes. What these companies do is write the pattern decision in the documentation, and stick to it in every new route.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Frequent questions about the patterns",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "does REST have to be JSON?",
+     "no, REST is a style in the naming and the actions, and the shape is JSON or XML or other"
+    ],
+    [
+     "do I have to use every HTTP action?",
+     "no, GET and POST and DELETE cover most things"
+    ],
+    [
+     "when do I use PUT instead of PATCH?",
+     "PUT when you send the complete resource, and PATCH when you send the changed fields only"
+    ],
+    [
+     "does GraphQL make REST unnecessary?",
+     "no, the two work together, and many companies use both"
+    ],
+    [
+     "what is the difference between 401 and 403 in practice?",
+     "401 means sign in, and 403 means your account is not allowed"
+    ],
+    [
+     "should I return the error message in Arabic?",
+     "better a fixed English message for the code, and the translated text at the client"
+    ],
+    [
+     "how do I make a new version without breaking?",
+     "a version in the route, and the old one stays running with an announcement period"
+    ]
+   ],
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Solved exercises",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 1: an interface returning 200 with {\"error\":\"not found\"} when the resource is not there. What is wrong and how do you fix it? The answer: the status code says success, so the tracking and the cache and the client all treat the response as success. The fix: 404 with a unified error body, and the client reads status not free text.",
+   "text": "Exercise 1: an interface returning 200 with {\"error\":\"not found\"} when the resource is not there. What is wrong and how do you fix it? The answer: the status code says success, so the tracking and the cache and the client all treat the response as success. The fix: 404 with a unified error body, and the client reads status not free text.",
+   "i": 249
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 2: a screen opening with 7 requests, and every request taking 300 milliseconds on a slow network. What is the first thing you do? The answer: count the requests first: 7 trips at 300 milliseconds means 2.1 seconds in the worst case. The answer is not speeding up the server, it is gathering what can be gathered into one request, or returning one tree for the screen, and then measuring the time again.",
+   "text": "Exercise 2: a screen opening with 7 requests, and every request taking 300 milliseconds on a slow network. What is the first thing you do? The answer: count the requests first: 7 trips at 300 milliseconds means 2.1 seconds in the worst case. The answer is not speeding up the server, it is gathering what can be gathered into one request, or returning one tree for the screen, and then measuring the time again.",
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 3: a client complaining they paid twice. What do you look for? The answer: does the payment route take a repetition key? Does the client send it on every attempt? Does the server keep the response with the key? If any of them is no, that is the cause. And the fix is in the interface not in the client.",
+   "text": "Exercise 3: a client complaining they paid twice. What do you look for? The answer: does the payment route take a repetition key? Does the client send it on every attempt? Does the server keep the response with the key? If any of them is no, that is the cause. And the fix is in the interface not in the client.",
+   "i": 251
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A check list before deploy",
+   "id": "h252",
+   "i": 252
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The thing",
+    "The check"
+   ],
+   "rows": [
+    [
+     "1",
+     "every route answers with the right status code",
+     "curl -w \"%{http_code}\" for every case"
+    ],
+    [
+     "2",
+     "the error shape is one in all the routes",
+     "compare two errors from two routes"
+    ],
+    [
+     "3",
+     "the error is in the problem+json shape",
+     "curl -D- on a resource that does not exist"
+    ],
+    [
+     "4",
+     "the lists have pagination",
+     "link or next_cursor is there"
+    ],
+    [
+     "5",
+     "the cache works",
+     "a request with etag returns 304"
+    ],
+    [
+     "6",
+     "a repetition key on every change",
+     "the same key twice makes one resource"
+    ],
+    [
+     "7",
+     "the version is right",
+     "every breaking change has a version"
+    ],
+    [
+     "8",
+     "the limits are applied",
+     "413 and 429 actually answer"
+    ],
+    [
+     "9",
+     "CORS on a list",
+     "a strange source returns 403"
+    ],
+    [
+     "10",
+     "the script runs in the deploy line",
+     "bash check-api.sh prints PASS"
+    ]
+   ],
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The interface as a product: the developer experience",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "The interface has users too, and they are the developers. Their experience is defined by four things, and all of them save time or waste it:",
+   "text": "The interface has users too, and they are the developers. Their experience is defined by four things, and all of them save time or waste it:",
+   "i": 255
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What it does",
+    "What it wastes if it is missing"
+   ],
+   "rows": [
+    [
+     "a real request and response example",
+     "the developer copies and tries in a second",
+     "half an hour guessing the request's shape"
+    ],
+    [
+     "a trial environment",
+     "they try without real data",
+     "testing on customers' data"
+    ],
+    [
+     "understandable errors",
+     "they know how to fix it themselves",
+     "a support ticket for every error"
+    ],
+    [
+     "a version policy",
+     "they plan the update",
+     "a sudden break in production"
+    ]
+   ],
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "And the thing that makes more difference than all of these: one working example. The developer who finds a ready curl command copies it and sees a real response in a second, and the one who finds a text description sits guessing the field names. Documentation with examples saves both teams real time.",
+   "text": "And the thing that makes more difference than all of these: one working example. The developer who finds a ready curl command copies it and sees a real response in a second, and the one who finds a text description sits guessing the field names. Documentation with examples saves both teams real time.",
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix: the interface project's structure",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "p",
+   "html": "The interface in the chapter is a small project, and its structure is the same structure as any real interface: routes, and handlers, and data, and a check script.",
+   "text": "The interface in the chapter is a small project, and its structure is the same structure as any real interface: routes, and handlers, and data, and a check script.",
+   "i": 259
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "demo13/\n  server.js        REST + RPC + a single query (port 8030)\n  extras.js        the repetition key + the webhook signature + CORS (port 8031)\n  check-api.sh     the eight checks, printing PASS or FAIL\n  (the data in memory: items, owners, reviews)",
+   "i": 260
+  },
+  {
+   "kind": "p",
+   "html": "And in a real project, the same things get divided over more files: a file per resource, and a layer for reaching the data, and a layer for checking, and a contract file, and check scripts. The division makes a difference when the team grows, not when the file grows.",
+   "text": "And in a real project, the same things get divided over more files: a file per resource, and a layer for reaching the data, and a layer for checking, and a contract file, and check scripts. The division makes a difference when the team grows, not when the file grows.",
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercise 4: a full check",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 4: you have a working interface and you are not sure it follows the contract. Make a check plan in five steps, and write the result in a table. The answer: (1) Write the contract on one page: routes, codes, error shape. (2) Run curl on every case and write the actual response next to the expected. (3) Any difference between the expected and the actual, classify it: a status code, a body shape, or an error shape. (4) Write the check script from this table, and make it run with one command. (5) Put the script in the deploy line, and make any failure stop the deploy. The result: the contract became protected, and does not depend on someone remembering.",
+   "text": "Exercise 4: you have a working interface and you are not sure it follows the contract. Make a check plan in five steps, and write the result in a table. The answer: (1) Write the contract on one page: routes, codes, error shape. (2) Run curl on every case and write the actual response next to the expected. (3) Any difference between the expected and the actual, classify it: a status code, a body shape, or an error shape. (4) Write the check script from this table, and make it run with one command. (5) Put the script in the deploy line, and make any failure stop the deploy. The result: the contract became protected, and does not depend on someone remembering.",
+   "i": 263
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The table that protects you",
+   "html": "If you have a table holding the case and the expected response and the actual response, any breaking change will show in one row. And without the table, the change breaks at the client after a week, and at that point you search the code instead of looking at a row.",
+   "i": 264
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "After launch: what changes",
+   "id": "h265",
+   "i": 265
+  },
+  {
+   "kind": "p",
+   "html": "An interface that lives changes after launch, and the change has an order that repeats: the first new client, and after it the first request from an old client complaining, and after it the first breaking change, and after it the first new version. This order tells you what to prepare from the start:",
+   "text": "An interface that lives changes after launch, and the change has an order that repeats: the first new client, and after it the first request from an old client complaining, and after it the first breaking change, and after it the first new version. This order tells you what to prepare from the start:",
+   "i": 266
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The stage",
+    "What happens",
+    "What you prepare"
+   ],
+   "rows": [
+    [
+     "the first new client",
+     "they ask about the request and response shape",
+     "ready curl examples, and a trial environment"
+    ],
+    [
+     "the first complaint",
+     "“the request came back wrong”",
+     "a request id in the log, and a clear error shape"
+    ],
+    [
+     "the first breaking change",
+     "an old client stopped",
+     "a written version policy, and an announcement period"
+    ],
+    [
+     "the first new version",
+     "two versions running at the same time",
+     "a plan for switching off the old one, and monitoring its usage"
+    ]
+   ],
+   "i": 267
+  },
+  {
+   "kind": "p",
+   "html": "And the note that repeats: most of the problems after launch are not in the code, they are in the contract. An unclear error shape, or a version changed without an announcement, or a limit missing from the documentation. An interface whose contract is written needs less upkeep, because the client finds the answer before asking.",
+   "text": "And the note that repeats: most of the problems after launch are not in the code, they are in the contract. An unclear error shape, or a version changed without an announcement, or a limit missing from the documentation. An interface whose contract is written needs less upkeep, because the client finds the answer before asking.",
+   "i": 268
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's command dictionary",
+   "id": "h269",
+   "i": 269
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it answers",
+    "The expected result"
+   ],
+   "rows": [
+    [
+     "curl -s -o /dev/null -w \"%{http_code}\" URL",
+     "the status code",
+     "200 or 404 or 422"
+    ],
+    [
+     "curl -s -D- -o /dev/null URL",
+     "the full headers",
+     "etag and link and content-type"
+    ],
+    [
+     "curl -s -H \"If-None-Match: ETAG\" URL",
+     "the cache",
+     "304 with no body"
+    ],
+    [
+     "curl -s -X POST -H \"Idempotency-Key: K\" -d @body.json URL",
+     "the repetition",
+     "the same response, and one resource"
+    ],
+    [
+     "curl -s -X OPTIONS -H 'Origin: ...' URL",
+     "the sources",
+     "204 with access-control-*"
+    ],
+    [
+     "curl -s URL | jq '.data | length'",
+     "the element count",
+     "a number"
+    ],
+    [
+     "bash check-api.sh URL",
+     "the full check",
+     "eight PASS"
+    ]
+   ],
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "One last thing: the contract is older than the code",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "If the code got erased tomorrow and you rewrote it, the contract is what remains: the routes, and the codes, and the error shape, and the version policy. That is why the contract gets written first, and gets kept in a place the whole team reads, and gets verified automatically. The code gets swapped, and the contract is what protects the clients from the swap.",
+   "text": "If the code got erased tomorrow and you rewrote it, the contract is what remains: the routes, and the codes, and the error shape, and the version policy. That is why the contract gets written first, and gets kept in a place the whole team reads, and gets verified automatically. The code gets swapped, and the contract is what protects the clients from the swap.",
+   "i": 272
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The first thing you do tomorrow",
+   "html": "Open your interface, and choose three routes you actually use, and write for every one: the status code on success, and the status code on failure, and the error shape. If the three agree, you have a contract. If they differ, you have three interfaces in one project, and the first step is to unify them.",
+   "i": 273
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A complete example: from an idea to a contract",
+   "id": "h274",
+   "i": 274
+  },
+  {
+   "kind": "p",
+   "html": "So you see the whole method in one place, this is the example I built in the chapter from its beginning to its end: we want an interface for a small shop. The path from the idea to the contract takes five steps:",
+   "text": "So you see the whole method in one place, this is the example I built in the chapter from its beginning to its end: we want an interface for a small shop. The path from the idea to the contract takes five steps:",
+   "i": 275
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The names.</b> We have: items, and owners, and reviews. Three resources, and three routes: <code>/items</code> and <code>/owners</code> and <code>/items/{id}/reviews</code>.",
+   "i": 276
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The operations.</b> On the items: reading a list, and reading one, and creating, and deleting. There are no non-resource operations here, so there is no RPC.",
+   "i": 277
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The response's shape.</b> The item holds <code>id</code> and <code>name</code> and <code>price</code> in cents, and <code>ownerId</code>. The list holds <code>data</code> and <code>next_cursor</code>.",
+   "i": 278
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The errors.</b> 404 for a resource that is not there, 422 for incomplete data, and both in the <code>problem+json</code> shape.",
+   "i": 279
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The check.</b> The eight-check script runs, and every case has a real output.",
+   "i": 280
+  },
+  {
+   "kind": "p",
+   "html": "And the result is that the screen showing an item and its reviews needs three requests: the item, and its owner, and its reviews. And if that is a lot for a certain screen, you add a single-query route for this screen only, and the original routes stay as they are. That is the right mixing: the second pattern serves one case, and does not cancel the official route.",
+   "text": "And the result is that the screen showing an item and its reviews needs three requests: the item, and its owner, and its reviews. And if that is a lot for a certain screen, you add a single-query route for this screen only, and the original routes stay as they are. That is the right mixing: the second pattern serves one case, and does not cancel the official route.",
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "I used it in",
+    "The link"
+   ],
+   "rows": [
+    [
+     "RFC 9110 · HTTP Semantics",
+     "the status codes and the actions and the cache",
+     "rfc-editor.org/rfc/rfc9110"
+    ],
+    [
+     "RFC 9457 · Problem Details",
+     "the unified error shape",
+     "rfc-editor.org/rfc/rfc9457"
+    ],
+    [
+     "RFC 8288 · Web Linking",
+     "the Link header for pagination",
+     "rfc-editor.org/rfc/rfc8288"
+    ],
+    [
+     "MDN · CORS",
+     "the rules of the sources",
+     "developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
+    ],
+    [
+     "graphql.org · Learn",
+     "the single-query idea",
+     "graphql.org/learn"
+    ],
+    [
+     "Stripe · Idempotent requests",
+     "the repetition keys",
+     "docs.stripe.com/api/idempotent_requests"
+    ]
+   ],
+   "i": 283
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "What this chapter does not cover",
+   "html": "Automatic documentation (OpenAPI and Swagger) has complete tools, and is covered in the quality chapter. And authentication and permissions have a chapter of their own. And the full security of interfaces (the vulnerability classes) is in the security chapter. This chapter teaches the contract and the patterns and the checking, and does not cover every tool on the market.",
+   "i": 284
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The interface that lives is the one whose contract is written: a route for every resource, and a status code for every result, and one error shape, and a repetition key for every operation that changes something. The rest are patterns, and patterns change. The contract is what remains.",
+   "i": 285
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
