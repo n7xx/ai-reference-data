@@ -1,0 +1,206 @@
+{
+ "0": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter covers, and where it stops",
+  "id": "h0"
+ },
+ "1": {
+  "kind": "p",
+  "html": "SEO is short for Search Engine Optimization, and in plain words it means: your page becomes understandable to a search engine, so the engine can show it to people looking for something like it. The first part of the work is technical and simple: a page the crawler can reach, a title that says what it is about, content readable without JavaScript, and links that take the crawler to the rest of the pages. The second part is not technical at all: content that deserves to show up, written in the words people actually type."
+ },
+ "2": {
+  "kind": "p",
+  "html": "The chapter stops at a clear limit: how to be eligible. The ordering between sites is not something you can decide, and it is not something you will find in this chapter as a promise. What you will find: commands that show you what the crawler actually sees, a checking list you run on any site before handing it over, and numbers from a local server that ran on 26 December 2026."
+ },
+ "3": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The crawler is not a browser",
+  "html": "The browser runs JavaScript and shows you the result. The crawler receives the HTML as it is, and may run JavaScript later. Whoever builds their page with JavaScript only is building it for people, not for the crawler."
+ },
+ "4": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The title is the signboard",
+  "html": "The page title is what shows in the result. If it says \"Untitled\" or \"Home page\", you are telling the crawler: I do not know what I am."
+ },
+ "5": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Measure before assuming",
+  "html": "\"The site does not show up\" is not a problem, it is a description. The problem gets pinned down by a command: what code did the page return? How many characters is the title? Is there an h1? How many words did the crawler see?"
+ },
+ "6": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to read this chapter",
+  "html": "If you have never opened an HTML page, read 22.1 in full and in order: you will build a small four-page site on your machine, and see with your own eyes the difference between what the browser sees and what the crawler sees. If you are already working and have a site, go to 22.2 and take the ten-item checking list, then 22.3 for measuring and documenting. And if you take work from an AI agent, 22.2b is the part that will save you the biggest embarrassment: the agent invents ranking numbers and rules that do not exist."
+ },
+ "7": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter map",
+  "id": "h7"
+ },
+ "8": {
+  "kind": "table",
+  "head": [
+   "The part",
+   "What is in it",
+   "What you come out with"
+  ],
+  "rows": [
+   [
+    "22.1 from zero",
+    "a local site with four pages: running it, seeing it through the crawler's eyes, the page JavaScript builds, fixing the title and description, links and the canonical, robots.txt and the sitemap, and the structured data.",
+    "you can open any page and say what the crawler sees in it, and fix it with one command."
+   ],
+   [
+    "22.2 at work",
+    "the work cycle with the agent in ten steps: by hand, with the agent, where the agent goes wrong, and how to verify. Along with the three commands that run before handover.",
+    "a request ready to copy, a checking list, and exercises with their solutions."
+   ],
+   [
+    "22.3 under the hood",
+    "the evidence: the real check outputs, the crawl numbers, the status codes 200, 301, 410 and 403, the missing headers, and what you cannot measure without tools."
+   ]
+  ]
+ },
+ "9": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Before you start",
+  "html": "Everything here is on a local server on 127.0.0.1, not on a real site. Not one command in the chapter sends anything to Google or registers a site anywhere, and there is no such thing in it as \"submitting the site to search engines\": Google finds sites by itself, from links and from maps, and does not need you to register anything. And if someone tells you there is a trick that guarantees ranking, that is not SEO, that is selling words."
+ },
+ "10": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The first layer · From zero"
+ },
+ "11": {
+  "kind": "h",
+  "level": 2,
+  "text": "What SEO means in plain words",
+  "id": "h11"
+ },
+ "12": {
+  "kind": "p",
+  "html": "Imagine you have a shop on a street. People will not find it if the signboard says \"shop\", or if there is no address, or if the door is shut in the face of whoever walks past. The shop itself may be the best shop on the street, and still nobody comes in. SEO is the work of the signboard, the address and the door: it does not change the goods, it makes the one looking for them reach them."
+ },
+ "13": {
+  "kind": "p",
+  "html": "On the web, the signboard is called the page title (title), the address is called the link (URL), and the door is the page answering with a 200 code and being readable. And there is a fourth thing that is not in the shop: the roads that lead to it, meaning the links from other pages. A shop in a cut-off spot, however good its signboard, will have nobody walk past it."
+ },
+ "14": {
+  "kind": "h",
+  "level": 2,
+  "text": "What a search engine does in three stages",
+  "id": "h14"
+ },
+ "15": {
+  "kind": "p",
+  "html": "Every search engine, not only Google, does the same three things in order. Crawling: a program walks the links and requests the pages, like someone going round the streets writing down the signboards. Indexing: it understands the page and stores it in a huge database, and that is what makes it able to appear at all. Ranking: when someone searches for a word, the engine orders the stored pages that are relevant, and shows them."
+ },
+ "16": {
+  "kind": "diagram",
+  "label": "Diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>The crawler</b>requests the link and receives the HTML",
+    "text": "The crawler requests the link and receives the HTML"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The index</b>pulls out the title, the text and the links",
+    "text": "The index pulls out the title, the text and the links"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>Ranking</b>chooses and shows when someone searches",
+    "text": "Ranking chooses and shows when someone searches"
+   },
+   {
+    "k": "dnote",
+    "html": "The step you control is the first: what the crawler receives. The second and the majority belong to the engine, and nobody guarantees them.",
+    "text": "The step you control is the first: what the crawler receives. The second and the majority belong to the engine, and nobody guarantees them."
+   }
+  ]
+ },
+ "17": {
+  "kind": "h",
+  "level": 2,
+  "text": "The site we will work on",
+  "id": "h17"
+ },
+ "18": {
+  "kind": "p",
+  "html": "A small site for a copper workshop: five pages and two configuration files. All of them plain text, with no database and no libraries, so you see the problem itself with nothing hiding it."
+ },
+ "19": {
+  "kind": "table",
+  "head": [
+   "The file",
+   "What is in it",
+   "The deliberate problem"
+  ],
+  "rows": [
+   [
+    "index.html",
+    "the home page: a title, a description, an h1, and structured data for the product.",
+    "no internal links to the rest of the pages"
+   ],
+   [
+    "js.html",
+    "a page built with JavaScript: the content is put in after the page loads.",
+    "the crawler sees \"loading...\" and nothing more"
+   ],
+   [
+    "bad.html",
+    "an old page: the title is \"Untitled\", no description, no h1, and an image with no alt.",
+    "everything missing that makes a difference"
+   ],
+   [
+    "robots.txt",
+    "the crawl rules: /admin is disallowed, the rest is allowed, and the sitemap line is in it.",
+    "someone reading it wrong as if it hides the pages"
+   ],
+   [
+    "sitemap.xml",
+    "the list of pages you want crawled, with the last-modified date.",
+    "it tells the crawler where the pages are, and does not force it to visit them"
+   ]
+  ]
+ },
+ "20": {
+  "kind": "p",
+  "html": "For the site to run, it needs a server. Any simple server that serves the files in the folder will do, and it is the same server as in the previous chapter if you read it. If you did not, the next two lines are enough."
+ },
+ "21": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · Run the site and see what it answers",
+  "id": "h21"
+ },
+ "22": {
+  "kind": "code",
+  "lang": null,
+  "text": "# from the site folder, port 8021\npython3 serve.py\n# second terminal: does it answer?\ncurl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8021/\n200"
+ },
+ "23": {
+  "kind": "codecap",
+  "html": "A 200 code means the page exists and the server answered. If you see 404, the file is not where you think it is, and that is the first thing to check before any talk about SEO."
+ }
+}

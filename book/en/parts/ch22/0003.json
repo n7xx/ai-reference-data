@@ -1,0 +1,240 @@
+{
+ "60": {
+  "kind": "code",
+  "lang": null,
+  "text": "# sitemap.xml\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>http://127.0.0.1:8020/</loc><lastmod>2026-12-26</lastmod></url>\n<url><loc>http://127.0.0.1:8020/js.html</loc><lastmod>2026-12-26</lastmod></url>\n</urlset>"
+ },
+ "61": {
+  "kind": "p",
+  "html": "This map holds the js.html page that the crawler sees no content in. That is a real example that the map guarantees nothing: it tells the crawler \"go there\", and it does not tell it \"you will find content\"."
+ },
+ "62": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The mistake that keeps repeating",
+  "html": "robots.txt does not hide a page from search results. If a page is disallowed in robots.txt and someone else reaches it by a link, it can show up in the results with no description, because Google knows its title from the links. To stop it appearing, use noindex on the page itself, or make it require signing in. The source says this plainly on the official robots.txt page, and we will see it in 22.3 with the real output."
+ },
+ "63": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 8 · Structured data: a description for the machine, not for people",
+  "id": "h63"
+ },
+ "64": {
+  "kind": "p",
+  "html": "Structured data is code inside the page describing what is in the page in a way the engine understands: this is a product, its name is this, its price is this, it is in stock or not. The best-known format is called JSON-LD, and it goes in a script tag of a special type, and it does not show to people on screen."
+ },
+ "65": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the Product block from index.html\n<script type=\"application/ld+json\">\n{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Copper Pot 3 Litre\",\n \"offers\":{\"@type\":\"Offer\",\"price\":\"1250\",\"priceCurrency\":\"EGP\",\n           \"availability\":\"https://schema.org/InStock\"}}\n</script>"
+ },
+ "66": {
+  "kind": "codecap",
+  "html": "An exact description: a product, with a price in pounds, and in stock. That does not change the ordering, but it gives the engine information it can show in a richer result (a price and availability next to the title)."
+ },
+ "67": {
+  "kind": "p",
+  "html": "And its condition is that it matches what is on the page. If the code says 1,250 and the price on screen is 1,500, that is not optimisation, that is misleading, and it can cost the site the trust it needs for rich results."
+ },
+ "68": {
+  "kind": "h",
+  "level": 2,
+  "text": "The real time for each step",
+  "id": "h68"
+ },
+ "70": {
+  "kind": "p",
+  "html": "Read the last column carefully: every one of these steps takes minutes, and together they are under a quarter of an hour. What takes time is the content, not the settings. And that is why this chapter focuses on checking: most sites do not need more work, they need the things choking them taken out."
+ },
+ "71": {
+  "kind": "h",
+  "level": 2,
+  "text": "The terms you will hear in every review",
+  "id": "h71"
+ },
+ "73": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Google Search Essentials (developers.google.com/search/docs/essentials) · the title link, snippet, robots.txt, sitemap, structured data and Product pages in Google Search Central (read 26 December 2026) · the local site and the scripts in this chapter, 26 December 2026."
+ },
+ "74": {
+  "kind": "h",
+  "level": 2,
+  "text": "The head: five lines that decide the page's fate",
+  "id": "h74"
+ },
+ "75": {
+  "kind": "p",
+  "html": "Everything we talked about in the past steps is written in one place: inside head, the part that does not show on screen. This is the whole head of the product page after the fix, line by line:"
+ },
+ "76": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the whole head of en-after.html\n<meta charset=\"utf-8\">\n<title>Copper Pot 3 Litre | Handmade Copper Cookware, Cairo</title>\n<meta name=\"description\" content=\"Handmade 3 litre copper pot from Cairo, 1250 EGP with 2 day delivery.\">\n<link rel=\"canonical\" href=\"http://127.0.0.1:8021/en-after.html\">\n<script type=\"application/ld+json\">{...Product...}</script>"
+ },
+ "77": {
+  "kind": "table",
+  "head": [
+   "The line",
+   "What it does",
+   "If it is missing"
+  ],
+  "rows": [
+   [
+    "charset",
+    "tells the browser the text is UTF-8, and that is the condition for Arabic to display right",
+    "Arabic comes out as strange symbols"
+   ],
+   [
+    "title",
+    "the title of the result and of the tab",
+    "the engine invents a title from the page text"
+   ],
+   [
+    "description",
+    "a suggestion for the two lines under the title",
+    "the engine takes any sentence from the page"
+   ],
+   [
+    "canonical",
+    "marks the original address when the content is duplicated",
+    "two copies of the same page compete"
+   ],
+   [
+    "ld+json",
+    "a machine description of the product, the price and availability",
+    "no rich result, and the engine understands less"
+   ]
+  ]
+ },
+ "78": {
+  "kind": "h",
+  "level": 2,
+  "text": "The same page under two addresses: a problem that repeats without you noticing",
+  "id": "h78"
+ },
+ "79": {
+  "kind": "p",
+  "html": "Any server serves / and /index.html with the same content. Both work, and both return exactly the same bytes. The engine sees them as two pages, and each takes a share of the trust and the links instead of it collecting in one."
+ },
+ "80": {
+  "kind": "code",
+  "lang": null,
+  "text": "# both URLs, same bytes\ncurl -s -o /dev/null -w \"  / -> %{http_code} %{size_download} bytes\\n\" http://127.0.0.1:8020/\ncurl -s -o /dev/null -w \"  /index.html -> %{http_code} %{size_download} bytes\\n\" http://127.0.0.1:8020/"
+ },
+ "81": {
+  "kind": "code",
+  "lang": null,
+  "text": "  / -> 200 848 bytes\n  /index.html -> 200 848 bytes"
+ },
+ "82": {
+  "kind": "codecap",
+  "html": "848 bytes in both cases. With no <code>canonical</code>, there is nothing telling the engine which one is the original."
+ },
+ "83": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the fix, one line in the head\n<link rel=\"canonical\" href=\"http://127.0.0.1:8020/\">"
+ },
+ "84": {
+  "kind": "codecap",
+  "html": "Now the page says: if you reached me by any other address, the original is this one. The tag is a strong suggestion, not an order, and the engine mostly respects it when the content really is identical."
+ },
+ "85": {
+  "kind": "h",
+  "level": 2,
+  "text": "Status codes: the difference between \"not there\" and \"there but forbidden\"",
+  "id": "h85"
+ },
+ "86": {
+  "kind": "p",
+  "html": "Every response from the server begins with a number. That number is the most important information for the crawler, and the thing most often read wrong. These are real codes from the local server, for a deliberate page state each:"
+ },
+ "87": {
+  "kind": "code",
+  "lang": null,
+  "text": "# five URLs, five answers\nfor u in / /old /gone /private /nothere; do curl -s -o /dev/null -w \"  $u -> %{http_code}\\n\" http://127.0.0.1:8021$u; done"
+ },
+ "88": {
+  "kind": "code",
+  "lang": null,
+  "text": "  / -> 200\n  /old -> 301\n  /gone -> 410\n  /private -> 403\n  /nothere -> 404"
+ },
+ "89": {
+  "kind": "table",
+  "head": [
+   "The code",
+   "What it means",
+   "What the crawler does"
+  ],
+  "rows": [
+   [
+    "200",
+    "fine, the page is there",
+    "reads it and indexes it"
+   ],
+   [
+    "301",
+    "moved permanently, the new address is in the header",
+    "takes the new one and drops the old from the index over time"
+   ],
+   [
+    "410",
+    "was there and has been removed for good",
+    "drops it from the index faster than 404"
+   ],
+   [
+    "403",
+    "forbidden, not allowed",
+    "stops, and does not treat it as an error on the site"
+   ],
+   [
+    "404",
+    "not there",
+    "drops it over time"
+   ]
+  ]
+ },
+ "90": {
+  "kind": "p",
+  "html": "The common mistake: a page that was removed returns 200 with \"page not found\" written in it. The crawler reads the code, not the words, so it keeps it in the index as an empty page. If the page is gone, make the response 404 or 410; and if it moved, make the response 301 to the new address."
+ },
+ "91": {
+  "kind": "h",
+  "level": 2,
+  "text": "robots.txt or noindex? The choice that gets mixed up",
+  "id": "h91"
+ },
+ "92": {
+  "kind": "p",
+  "html": "To see the difference with your own eyes, this small script reads robots.txt by the official rules and answers for every path:"
+ },
+ "93": {
+  "kind": "code",
+  "lang": null,
+  "text": "# python's own robot parser, reading the file\npython3 -c \"import urllib.robotparser as r; rp=r.RobotFileParser(); rp.set_url('http://127.0.0.1:8020/robots.txt'); rp.read(); print([(p, rp.can_fetch('Googlebot',p)) for p in ['/','/admin','/admin/panel','/js.html']])\""
+ },
+ "94": {
+  "kind": "code",
+  "lang": null,
+  "text": "  / allowed\n  /admin blocked\n  /admin/panel blocked\n  /js.html allowed"
+ },
+ "95": {
+  "kind": "codecap",
+  "html": "The rules work as expected: <code>/admin</code> and everything under it is disallowed, and the rest is allowed. Notice that the block covers the path and what is under it, and that is how <code>Disallow</code> behaves."
+ },
+ "96": {
+  "kind": "p",
+  "html": "But blocking the crawl is not blocking from appearing. The page /secret.html on the same site holds the other tag: &lt;meta name=\"robots\" content=\"noindex\"&gt;. The difference between them is the difference between \"do not come and visit me\" and \"if you come, do not publish me\". The first controls the visit, the second controls publication. For a page to disappear from the results, use the second."
+ },
+ "97": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Things that do nothing",
+  "html": "The meta keywords tag has not been used by Google for years, and writing it is a waste of time. And registering a site by hand in \"100 search engines\" is not a step in Google's guide: a site gets found by links and by the map. And if someone tells you otherwise, ask them for the official source, and watch the answer."
+ },
+ "98": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Google Search Central — title links, snippets, the robots.txt introduction, sitemaps, JavaScript SEO basics (read 26 December 2026) · measurements from the local server on 127.0.0.1:8020 and 8021, 26 December 2026."
+ }
+}

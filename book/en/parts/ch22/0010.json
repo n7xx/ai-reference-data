@@ -1,0 +1,209 @@
+{
+ "214": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 6 · The structured data against the official page's requirement",
+  "id": "h214"
+ },
+ "215": {
+  "kind": "p",
+  "html": "The official Product page asks for specific fields: the name, the price, the currency and the availability. The block on the page holds all four:"
+ },
+ "216": {
+  "kind": "code",
+  "lang": null,
+  "text": "{\"@type\":\"Product\",\"name\":\"Copper Pot 3 Litre\",\n \"offers\":{\"@type\":\"Offer\",\"price\":\"1250\",\"priceCurrency\":\"EGP\",\n           \"availability\":\"https://schema.org/InStock\"}}"
+ },
+ "217": {
+  "kind": "codecap",
+  "html": "Four fields, all of them matching the price and availability written on the page. If the price changes on screen and stays 1,250 in the block, that is misleading, not \"forgetting\"."
+ },
+ "218": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the outputs of audit.py, crawl.py and curl on 127.0.0.1:8020 and 8021, 26 December 2026 · Google Search Central: Product structured data, robots.txt, sitemaps, JavaScript SEO basics (read 26 December 2026)."
+ },
+ "219": {
+  "kind": "h",
+  "level": 2,
+  "text": "What gets measured from outside, and what needs permission",
+  "id": "h219"
+ },
+ "221": {
+  "kind": "p",
+  "html": "The five above are your responsibility, and nobody will do any of them for you. The two below are the engine's own data, and you will not find them by crawling. This chapter teaches you the five, and tells you plainly that the other two are outside its scope."
+ },
+ "222": {
+  "kind": "h",
+  "level": 2,
+  "text": "The small crawler: thirty lines that give you the whole picture",
+  "id": "h222"
+ },
+ "223": {
+  "kind": "p",
+  "html": "You do not need a tool. You need a list of links and a script that walks it. This is the script I used in the chapter, in full:"
+ },
+ "225": {
+  "kind": "codecap",
+  "html": "One script that answers five questions for every page. Run it on your site, and you have in front of you the list of pages that need work, in numbers and not in feelings."
+ },
+ "226": {
+  "kind": "h",
+  "level": 2,
+  "text": "Time and size: numbers from the server itself",
+  "id": "h226"
+ },
+ "227": {
+  "kind": "code",
+  "lang": null,
+  "text": "# five requests, page timing and size\nfor i in 1 2 3 4 5; do curl -s -o /dev/null -w \"  %{time_total}s %{size_download}b\\n\" http://127.0.0.1:8020/; done"
+ },
+ "228": {
+  "kind": "code",
+  "lang": null,
+  "text": "  0.000736s 848b\n  0.000818s 848b\n  0.000787s 848b\n  0.000798s 848b\n  0.000784s 848b"
+ },
+ "229": {
+  "kind": "codecap",
+  "html": "Under a millisecond, because the server is on the same machine and the page is 848 bytes. That number is not a measure of your site's speed on the internet; it is a measure of the part you are responsible for: the page size and the number of requests. The rest (network, server, distance) is out of your hands."
+ },
+ "230": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "How to use the number",
+  "html": "Measure the page before and after any change. If the size went up 400 kilobytes for an image, that is a decision, and if it went up for an analytics script, that is another decision. The measurement turns the discussion from \"it feels slow\" into \"the page became 350 kilobytes, it was 90\"."
+ },
+ "231": {
+  "kind": "h",
+  "level": 2,
+  "text": "What I could not confirm in this chapter",
+  "id": "h231"
+ },
+ "232": {
+  "kind": "p",
+  "html": "So the picture is complete, these are the things the chapter does not prove, and why:"
+ },
+ "234": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the outputs of curl, crawl.py and audit.py on 127.0.0.1:8020 and 8021, 26 December 2026 · Google Search Central: title links, snippets, Product structured data, JavaScript SEO basics (read 26 December 2026)."
+ },
+ "235": {
+  "kind": "h",
+  "level": 2,
+  "text": "The check table: the whole site on one page",
+  "id": "h235"
+ },
+ "236": {
+  "kind": "p",
+  "html": "A useful check does not stop at one page. The table below is the real output of the scripts in the chapter, on every route of the local site, in one place. This is the shape that gets handed to a supervisor or a client:"
+ },
+ "238": {
+  "kind": "codecap",
+  "html": "Eight routes, three sound and three needing work. The last column is the one that gets read, not the first: a page returning 200 and not blocked can be worse than a page returning 404, because the first gets indexed empty and the second gets dropped."
+ },
+ "239": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to write the report that goes with the work",
+  "id": "h239"
+ },
+ "240": {
+  "kind": "p",
+  "html": "The report is not a description of the work, it is evidence. A slot for everything, and not one sentence unsupported by an output:"
+ },
+ "241": {
+  "kind": "code",
+  "lang": null,
+  "text": "# page report, one block per URL\nURL: /en-after.html\nStatus: 200, 1240 bytes\nCrawler text: present, 100 chars, product name and price\nTitle: 52 chars, includes product and city\nDescription: 69 chars, includes price and delivery\nh1: 1   img without alt: 0   canonical: self\nStructured data: Product, price matches the page\nInternal links in: 4 (from /)\nOpen item: none"
+ },
+ "242": {
+  "kind": "code",
+  "lang": null,
+  "text": "# and when something is open\nURL: /js.html\nStatus: 200, 379 bytes\nCrawler text: \"loading...\" only, 0 h1\nOpen item: content is rendered by JS. Fix: render on the server.\nOwner: frontend. Blocking delivery: yes."
+ },
+ "243": {
+  "kind": "codecap",
+  "html": "Notice the last three lines: the problem is written, the fix is written, the owner is written, and whether it blocks delivery. A report saying \"there are some SEO improvements\" is not a report, it is an apology submitted in advance."
+ },
+ "244": {
+  "kind": "h",
+  "level": 2,
+  "text": "The summary you give the supervisor in a minute",
+  "id": "h244"
+ },
+ "246": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Why this format works",
+  "html": "It holds a number, and it holds the problem with its effect (\"the crawler sees empty text\", not \"an SEO problem\"), and it holds the fix and the time, and it points to an output someone else can check. There is no promise of ranking in it, and no claim that is not backed."
+ },
+ "247": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the outputs of audit.py, crawl.py and curl on 127.0.0.1:8020 and 8021, 26 December 2026 · the report template is written for this chapter."
+ },
+ "249": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The last line",
+  "html": "A page that does not show up is not a mystery, it is a list of possibilities ending in one command. What keeps people going round in circles is that they ask \"how do I rank first?\" instead of \"what does the crawler see?\". The second question has an answer, and the first does not."
+ },
+ "254": {
+  "kind": "h",
+  "level": 2,
+  "text": "What to do in your project this week",
+  "id": "h254"
+ },
+ "255": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Run crawl.py on your site, and write in a file: the number of pages, the pages with no title, and the pages with no links.",
+   "Check one page with curl and look at the content without JavaScript. If the text is not there, that is the first thing to fix.",
+   "Review robots.txt and sitemap.xml, and make sure no important page is blocked.",
+   "Compare the price or the information in the structured data with what is on screen.",
+   "Write the project rules file, put it at the root, and make it a condition before any handover."
+  ]
+ },
+ "256": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten questions about any code before you accept it",
+  "id": "h256"
+ },
+ "258": {
+  "kind": "h",
+  "level": 2,
+  "text": "A five-day plan for an existing project",
+  "id": "h258"
+ },
+ "259": {
+  "kind": "p",
+  "html": "If you have a site that is running and you do not know where to start, this is a five-day plan, half an hour and one piece of work a day. The order is deliberate: each day supports the next."
+ },
+ "261": {
+  "kind": "codecap",
+  "html": "Five days, and five written outputs. If day three takes a week, that is not a problem: the order is what makes the difference, not the speed. Whoever starts with the keywords before the check is writing on a page the crawler cannot see."
+ },
+ "262": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five sentences that sum up the chapter",
+  "id": "h262"
+ },
+ "263": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "The crawler receives HTML; any content put in afterwards with JavaScript is not part of what it receives.",
+   "The page title and its description are the first two lines people read it by, and a number, a place or a duration in them is better than any generic words.",
+   "A page with no links reaching it practically does not exist, even when the file is on the server.",
+   "robots.txt controls the visit, and noindex controls appearing; mixing them up costs visibility.",
+   "Checking before handover turns the work from an opinion into evidence: a command output, a table, and a report."
+  ]
+ },
+ "264": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The last thing",
+  "html": "If you forget everything in the chapter, remember this line: you are responsible for what the crawler receives, not for what the browser displays. The first is in your hands, and the second is in your hands too, but the difference between them is what loses sites."
+ }
+}

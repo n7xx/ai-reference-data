@@ -1,0 +1,189 @@
+{
+ "175": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 3 · The agent wrote a rich result with a 4.8 out of 5 rating, and there are no ratings on the site",
+  "id": "h175"
+ },
+ "176": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "This is not optimisation, it is false data. It comes out of the JSON-LD immediately.",
+   "If you want ratings, they have to be real and shown on the page, with a clear source.",
+   "Add a line to the request: \"no structured data that is not on the page\".",
+   "Review the rest of the fields by the same ruler: the price, the availability, the product name."
+  ]
+ },
+ "177": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A note on the exercises",
+  "html": "These three are not a test. They are the same things you will meet in your first week of work: a missing head, a page that does not show up, and an agent inventing data. Whoever trains on them before they happen finds them obvious at execution time."
+ },
+ "178": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Google Search Essentials, Helpful content, title links, snippets and Product structured data (read 26 December 2026) · the commands and scripts in this chapter on 127.0.0.1, 26 December 2026."
+ },
+ "179": {
+  "kind": "h",
+  "level": 2,
+  "text": "The tool sees the pattern, and you see the meaning",
+  "id": "h179"
+ },
+ "180": {
+  "kind": "p",
+  "html": "The tool reads the HTML as it is, and compares it to fixed rules: is there a title? How long is it? Is there an h1? Do the images have an alt? That is very useful as a first check, because it catches the mechanical mistakes in a second. What it does not catch: does this content answer a question anyone has? And are the words in the title the words people actually type?"
+ },
+ "182": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The empty list trap",
+  "html": "A tool returning \"0 problems\" does not mean the page is fine. It means it found nothing from what it knows how to look for. A page whose content is all JavaScript can score full marks while being completely empty of text for the crawler. A clean list is evidence that you checked, not evidence that the work is right."
+ },
+ "183": {
+  "kind": "h",
+  "level": 2,
+  "text": "The order of work that prevents going round in circles",
+  "id": "h183"
+ },
+ "184": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Start with the status: does the page return 200? If not, fix that first, and do not measure anything else.",
+   "Then the content: is the text in the HTML without JavaScript? That is the biggest reason pages do not show up.",
+   "Then discovery: are there internal links reaching the page? And a line in the map?",
+   "Then the head: title, description, canonical, structured data.",
+   "And only at the end: the words and the writing. Polishing the text on a page the crawler cannot see is work on paper."
+  ]
+ },
+ "185": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A note on tools",
+  "html": "There are many tools that compute a \"score\" out of 100. That score does not exist at the search engines, and it is not measured the same way. Use the tool as a task list, not as a mark of success. And any tool promising you a ranking or a guaranteed visit is a tool that sells, not one that checks."
+ },
+ "186": {
+  "kind": "h",
+  "level": 2,
+  "text": "The rules file that saves you the fixing",
+  "id": "h186"
+ },
+ "187": {
+  "kind": "p",
+  "html": "If you work with an agent on a whole site, rules written in one file work better than any fixing after handover. This file goes at the root of the project, and the agent reads it every time."
+ },
+ "189": {
+  "kind": "codecap",
+  "html": "Seven rules and a list of what is not allowed. This file does not prevent every mistake, but it prevents the mistakes that repeat on every page, and it leaves your time for the only thing that needs a brain: the content."
+ },
+ "190": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Google Search Essentials, Helpful content and JavaScript SEO basics (read 26 December 2026) · the rules file is proposed by this chapter, written and tested on the local site on 26 December 2026."
+ },
+ "191": {
+  "kind": "h",
+  "level": 2,
+  "text": "Questions that repeat at the start of every project",
+  "id": "h191"
+ },
+ "192": {
+  "kind": "p",
+  "html": "These questions get asked in the first meeting, and every one of them has an answer from the documentation or from a measurement in the chapter, not from an opinion."
+ },
+ "194": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Notice the answers that hold a \"no\"",
+  "html": "Three answers out of the eight are a clear no: not guaranteed, not for money, and not a manual step. An answer holding a no is clearer than one holding a promise, and that is why whoever sells SEO picks the second kind."
+ },
+ "195": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Google Search Essentials, the robots.txt introduction and the sitemaps overview (read 26 December 2026) · the measurements of the local site, 26 December 2026."
+ },
+ "196": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The third layer · Under the hood"
+ },
+ "197": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 1 · What the crawler receives, page by page",
+  "id": "h197"
+ },
+ "198": {
+  "kind": "p",
+  "html": "The script audit.py requests the link the way the crawler does, and prints five things for every page. These are its real outputs on three pages:"
+ },
+ "200": {
+  "kind": "codecap",
+  "html": "Three pages, three states. The first has everything in it: a 35-character title, a 66-character description, one h1, and structured data. The second has a title only and the text «بيتحميل». And the third has an 8-character title and an image with no description."
+ },
+ "201": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 2 · The same link: browser against crawler",
+  "id": "h201"
+ },
+ "202": {
+  "kind": "p",
+  "html": "This is the difference that loses whole sites. The same page, the same moment, two different tools:"
+ },
+ "203": {
+  "kind": "code",
+  "lang": null,
+  "text": "# crawler view: scripts stripped\n'صفحة بتتبني بالجافاسكريبت بيتحميل...'\n\n# browser view: headless Chrome, after JS runs\nrendered DOM: {\"text\":\"حلة نحاس 3 لتر\\n\\nسعرها 1250 جنيه، والتسليم في القاهرة في يومين.\",\"h1\":1,\"title\":\"صفحة بتتبني بالجافاسكريبت\"}"
+ },
+ "204": {
+  "kind": "codecap",
+  "html": "The crawler: zero h1, and 29 characters of text. The browser: one h1, and full text holding the product, the price and the delivery time. The number that makes the difference is the count of h1 headings: zero against one."
+ },
+ "205": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 3 · The links: from zero to four",
+  "id": "h205"
+ },
+ "206": {
+  "kind": "code",
+  "lang": null,
+  "text": "# before: no navigation\n/              status=200 title=35 chars  h1=1 internal_links=0 noindex=False\n/js.html       status=200 title=25 chars  h1=0 internal_links=0 noindex=False\n/bad.html      status=200 title= 8 chars  h1=0 internal_links=0 noindex=False\n/secret.html   status=200 title=11 chars  h1=1 internal_links=0 noindex=True\n\n# after adding a nav with four links\n/              status=200 title=35 chars  h1=1 internal_links=4 noindex=False"
+ },
+ "207": {
+  "kind": "codecap",
+  "html": "The home page before the fix led nowhere. After adding a list of four links, there is a road to the other pages. And the page <code>/secret.html</code> holds <code>noindex=True</code>, meaning even if it gets crawled, it will not appear."
+ },
+ "208": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 4 · The states and the codes",
+  "id": "h208"
+ },
+ "209": {
+  "kind": "code",
+  "lang": null,
+  "text": "# five deliberate routes, five answers\n  / -> 200\n  /old -> 301  (redirect to /)\n  /gone -> 410\n  /private -> 403\n  /nothere -> 404"
+ },
+ "210": {
+  "kind": "codecap",
+  "html": "The 301 came with a <code>Location: http://127.0.0.1:8021/</code> header, and that is what lets the crawler know the new one. And 410 differs from 404 in meaning: the first is \"it was there and has been removed\", and the second is \"I know nothing about it\"."
+ },
+ "211": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 5 · The missing headers",
+  "id": "h211"
+ },
+ "212": {
+  "kind": "code",
+  "lang": null,
+  "text": "# headers of the home page\nHTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.10.12\nContent-type: text/html\nContent-Length: 848\nLast-Modified: Sat, 26 Dec 2026 00:51:54 GMT\n\n# asking for compression\ncurl -sI -H 'Accept-Encoding: gzip' http://127.0.0.1:8021/ | grep -i 'content-encoding'\n# no output: no Content-Encoding header"
+ },
+ "213": {
+  "kind": "codecap",
+  "html": "There is no <code>Content-Encoding</code>, meaning 848 bytes are sent as they are. On a small page like this it is not a problem; on a 300 kilobyte page, compression saves more than the text. And there is no <code>Cache-Control</code>, meaning every visit goes back to the server."
+ }
+}

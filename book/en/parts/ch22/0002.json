@@ -1,0 +1,203 @@
+{
+ "24": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · See the page through the crawler's eyes",
+  "id": "h24"
+ },
+ "25": {
+  "kind": "p",
+  "html": "The browser displays the page with a layout. The crawler receives text. To see exactly what it receives, use curl: a command-line tool that requests a link and prints the response as it is, with no formatting."
+ },
+ "26": {
+  "kind": "code",
+  "lang": null,
+  "text": "# headers only: what the server says about the page\ncurl -sI http://127.0.0.1:8021/ | tr -d '\\r'"
+ },
+ "27": {
+  "kind": "code",
+  "lang": null,
+  "text": "HTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.10.12\nDate: Sat, 26 Dec 2026 00:52:33 GMT\nContent-type: text/html\nContent-Length: 848\nLast-Modified: Sat, 26 Dec 2026 00:51:54 GMT"
+ },
+ "28": {
+  "kind": "codecap",
+  "html": "Four useful facts in six lines: the page exists (200), its type is HTML, its size is 848 bytes, and when it was last modified. And one fact that is missing, which we will talk about in 22.3: there is no <code>Content-Encoding</code>, meaning the server sends the file with no compression."
+ },
+ "29": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · The page JavaScript builds",
+  "id": "h29"
+ },
+ "30": {
+  "kind": "p",
+  "html": "This is the most important part of the chapter, and it can be the reason a whole site does not show up. The page js.html holds an empty box, and JavaScript puts the product into it after the page loads. The crawler receives the HTML before any JavaScript runs."
+ },
+ "31": {
+  "kind": "code",
+  "lang": null,
+  "text": "# what the crawler gets, with script tags removed\ncurl -s http://127.0.0.1:8021/js.html | python3 -c \"import sys,re;h=sys.stdin.read();h=re.sub(r'(?is)<(script|style)[^>]*>.*?</\\1>','',h);print(repr(re.sub(r'\\s+',' ',re.sub(r'(?s)<[^>]+>',' ',h)).strip()))\""
+ },
+ "32": {
+  "kind": "code",
+  "lang": null,
+  "text": "'صفحة بتتبني بالجافاسكريبت بيتحميل...'"
+ },
+ "33": {
+  "kind": "codecap",
+  "html": "That is everything the crawler sees: the page title and the word «بيتحميل...». No product name, no price, no text to index."
+ },
+ "34": {
+  "kind": "p",
+  "html": "And the same link, opened in a real browser, after the JavaScript runs, holds a full product. The difference between the two states is the lesson:"
+ },
+ "35": {
+  "kind": "code",
+  "lang": null,
+  "text": "# same URL, in headless Chrome, after JS runs\nrendered DOM: {\"text\":\"حلة نحاس 3 لتر\\n\\nسعرها 1250 جنيه، والتسليم في القاهرة في يومين.\",\"h1\":1,\"title\":\"صفحة بتتبني بالجافاسكريبت\"}"
+ },
+ "36": {
+  "kind": "codecap",
+  "html": "The same page: zero h1 for the crawler, and one h1 for the browser. A search engine can run JavaScript, but that happens at a second stage after the crawl, and it is not guaranteed for every page or at every time. The practical rule: the content that makes a difference has to be in the HTML that comes out of the server."
+ },
+ "37": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · The title and the description: the first two lines people see",
+  "id": "h37"
+ },
+ "38": {
+  "kind": "p",
+  "html": "The page title is what shows as a blue line in the search result. The description (meta description) is the two lines under it. Neither is a strong ranking factor, but they are what decides whether people click or scroll past, and that is the difference between appearing and being seen."
+ },
+ "39": {
+  "kind": "p",
+  "html": "On the old page, the title is one word: Untitled, and there is no description at all. After the fix, the title says the product and the city, and the description says the price and the delivery."
+ },
+ "40": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "the page title",
+    "Untitled · 8 characters",
+    "Copper Pot 3 Litre | Handmade Copper Cookware, Cairo · 52 characters"
+   ],
+   [
+    "the description",
+    "none",
+    "69 characters: the product, the price, the delivery time"
+   ],
+   [
+    "the content heading",
+    "one h2, no h1",
+    "one h1 holding the same words as the title"
+   ],
+   [
+    "the image",
+    "empty alt",
+    "an alt describing the image: copper, 3 litre, brass handles"
+   ],
+   [
+    "the structured data",
+    "none",
+    "Product with a price, a currency and availability"
+   ]
+  ]
+ },
+ "41": {
+  "kind": "figure",
+  "src": "/chapters/ch22/ch22-before.png",
+  "alt": "the product page before the fix",
+  "caption": "Screenshot 26-12-2026 — the page before the fix on 127.0.0.1:8021: the tab title is «Untitled», the content starts with an h2, and there is no description for the page or for the image."
+ },
+ "42": {
+  "kind": "figure",
+  "src": "/chapters/ch22/ch22-after.png",
+  "alt": "the product page after the fix",
+  "caption": "Screenshot 26-12-2026 — the same page after the fix: a descriptive title, an h1, a description for the image, and structured data. The look on screen is almost the same, and the whole difference is in what the crawler reads."
+ },
+ "43": {
+  "kind": "p",
+  "html": "Notice that the look on screen barely changed. That is normal: SEO is not a change in appearance, it is a change in the description that lives inside the page."
+ },
+ "44": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 5 · One heading for the content, and a description for every image",
+  "id": "h44"
+ },
+ "45": {
+  "kind": "p",
+  "html": "The h1 is the main heading of the content on the page, and h2 and h3 are the subheadings under it. The order is not sacred, but the idea is that when the crawler finds one h1 it says: this page is about the thing written in it. A page with three h1s, or none, says: I do not know."
+ },
+ "46": {
+  "kind": "p",
+  "html": "And alt is the alternative text for the image. It helps two things: the screen reader for people who cannot see, and image search. An image with no alt is like a picture hung on the wall with no word under it: people see it, and nobody knows what it is."
+ },
+ "47": {
+  "kind": "code",
+  "lang": null,
+  "text": "# before: h2 only, empty alt\n<h2>Copper pot 3 litre</h2>\n<img src=\"pot.jpg\" width=\"260\" height=\"160\">\n\n# after: one h1, and an alt that describes the photo\n<h1>Copper pot 3 litre</h1>\n<img src=\"pot.jpg\" alt=\"Handmade copper pot, 3 litre, with brass handles\" width=\"260\" height=\"160\">"
+ },
+ "48": {
+  "kind": "codecap",
+  "html": "The change is two lines. The gain is not that the page will rank first, the gain is that the crawler now knows what the page is about, and the image now has a description that can be indexed."
+ },
+ "49": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 6 · Links are the roads that reach the pages",
+  "id": "h49"
+ },
+ "50": {
+  "kind": "p",
+  "html": "The crawler walks the links. A page nobody reaches by a link is called an orphan page, and it can stay months without being crawled, even when it is sitting on the server. To see this in numbers, there is a small script that reads every page and counts the internal links in it."
+ },
+ "51": {
+  "kind": "code",
+  "lang": null,
+  "text": "# crawl.py: status, title length, h1 count, internal links, noindex\npython3 crawl.py"
+ },
+ "52": {
+  "kind": "code",
+  "lang": null,
+  "text": "# before: no navigation at all\n/              status=200 title=35 chars  h1=1 internal_links=0 noindex=False\n/js.html       status=200 title=25 chars  h1=0 internal_links=0 noindex=False\n/bad.html      status=200 title= 8 chars  h1=0 internal_links=0 noindex=False\n/secret.html   status=200 title=11 chars  h1=1 internal_links=0 noindex=True"
+ },
+ "53": {
+  "kind": "codecap",
+  "html": "Zero internal links on every page: three pages out of the three, no crawler walking the links will reach them. Only the home page is reachable."
+ },
+ "54": {
+  "kind": "p",
+  "html": "The solution is not magic: a list of links on every page. After it was added, the same command returns a different number:"
+ },
+ "55": {
+  "kind": "code",
+  "lang": null,
+  "text": "# after adding a nav with four links\n/              status=200 title=35 chars  h1=1 internal_links=4 noindex=False"
+ },
+ "56": {
+  "kind": "codecap",
+  "html": "Four internal links from the home page. That is not \"optimisation\", that is the difference between a site the crawler can walk through and a site closed from the inside."
+ },
+ "57": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 7 · robots.txt and sitemap.xml: two completely different tools",
+  "id": "h57"
+ },
+ "58": {
+  "kind": "p",
+  "html": "The two get mixed up, and mixing them up costs many sites their visibility. robots.txt is a file at the root of the site telling the crawler: do not go into these places. sitemap.xml is a different file saying: these pages exist, and this is the last time they were modified."
+ },
+ "59": {
+  "kind": "code",
+  "lang": null,
+  "text": "# robots.txt\nUser-agent: *\nDisallow: /admin\nAllow: /\nSitemap: http://127.0.0.1:8020/sitemap.xml"
+ }
+}

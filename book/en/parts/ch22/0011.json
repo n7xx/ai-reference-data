@@ -1,0 +1,226 @@
+{
+ "220": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "What measures it",
+   "What it proves"
+  ],
+  "rows": [
+   [
+    "what code does the page return?",
+    "curl -w '%{http_code}'",
+    "that it is there, or moved, or gone"
+   ],
+   [
+    "how many words does the crawler see?",
+    "curl + stripping the scripts",
+    "that the content is in the HTML, not in JavaScript"
+   ],
+   [
+    "are the title and the description there?",
+    "audit.py",
+    "that the head is complete, and its length is reasonable"
+   ],
+   [
+    "do links reach the pages?",
+    "crawl.py",
+    "the number of internal links for every page"
+   ],
+   [
+    "is it blocked from the crawl?",
+    "can_fetch",
+    "whether robots.txt allows or blocks"
+   ],
+   [
+    "where does the page appear?",
+    "the webmaster tool",
+    "needs the site registered with the engine"
+   ],
+   [
+    "how many saw it and clicked?",
+    "the webmaster tool",
+    "needs permission on the site"
+   ]
+  ]
+ },
+ "224": {
+  "kind": "code",
+  "lang": null,
+  "text": "import re, urllib.request\nBASE = 'http://127.0.0.1:8021'\ndef get(u):\n    r = urllib.request.urlopen(BASE + u)\n    return r.status, r.read().decode('utf-8', 'ignore')\nfor u in ['/', '/js.html', '/bad.html', '/secret.html']:\n    st, h = get(u)\n    t = re.search(r'(?is)<title>(.*?)</title>', h)\n    t = t.group(1).strip() if t else ''\n    noindex = 'noindex' in h\n    links = re.findall(r'href=\"([^\"]+)\"', h)\n    internal = [l for l in links if not l.startswith('http')]\n    h1 = len(re.findall(r'(?is)<h1[^>]*>',\n             re.sub(r'(?is)<script.*?</script>', '', h)))\n    print(f'{u:14} status={st} title={len(t):2} chars '\n          f'h1={h1} internal_links={len(internal)} noindex={noindex}')",
+  "i": 224
+ },
+ "233": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "I cannot say this page will appear in a real search result, or at any position. Appearing depends on the engine, on what competitors have, and on user behaviour, and nobody can guarantee it.",
+   "I did not measure impressions or clicks, because that needs the site registered in the webmaster tool and permission on a real domain, and the whole chapter is on a local server.",
+   "I am not sure of the exact maximum length at which the title and description get cut. Google says the cut happens by the width of the device, and there is no fixed official number; the common numbers (60 and 160) are a widespread convention, not a published rule.",
+   "I did not measure the effect of structured data on ranking. Google says it understands the page better and it opens a richer result, and does not promise a higher ranking.",
+   "There was no testing on engines other than Google. The rules in the chapter come from Google's documentation, and other engines are similar in the basics and not in every detail.",
+   "There was no measurement of the effect of site speed on ranking. The number in the chapter is the server's response time on the same machine, not a real user experience."
+  ]
+ },
+ "237": {
+  "kind": "table",
+  "head": [
+   "The route",
+   "The status",
+   "The title",
+   "h1",
+   "Links",
+   "noindex",
+   "The verdict"
+  ],
+  "rows": [
+   [
+    "/",
+    "200",
+    "35 characters",
+    "1",
+    "4",
+    "no",
+    "sound"
+   ],
+   [
+    "/en-after.html",
+    "200",
+    "52 characters",
+    "1",
+    "0",
+    "no",
+    "sound, missing internal linking"
+   ],
+   [
+    "/js.html",
+    "200",
+    "25 characters",
+    "0",
+    "0",
+    "no",
+    "content invisible to the crawler"
+   ],
+   [
+    "/bad.html",
+    "200",
+    "8 characters",
+    "0",
+    "0",
+    "no",
+    "missing head and an image with no description"
+   ],
+   [
+    "/secret.html",
+    "200",
+    "11 characters",
+    "1",
+    "0",
+    "yes",
+    "deliberate: internal"
+   ],
+   [
+    "/nothere",
+    "404",
+    "—",
+    "—",
+    "—",
+    "—",
+    "right: not there"
+   ],
+   [
+    "/old",
+    "301",
+    "—",
+    "—",
+    "—",
+    "—",
+    "right: permanent redirect"
+   ],
+   [
+    "/gone",
+    "410",
+    "—",
+    "—",
+    "—",
+    "—",
+    "right: removed"
+   ]
+  ]
+ },
+ "245": {
+  "kind": "p",
+  "html": "\"I checked 8 routes. 3 are sound, 3 need work, and 2 are deliberate. The biggest problem is that the /js.html page builds its content with JavaScript, so the crawler sees empty text; the fix is to render the content from the server, and the estimated time is half a day. The rest of the notes are in the report, and every number in it is a command output you can run yourself.\""
+ },
+ "248": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The rule",
+   "What it does",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "the content in HTML, not in JavaScript",
+    "makes the crawler see the text",
+    "if you remove the JavaScript, does the page have words in it?"
+   ],
+   [
+    "2",
+    "a title saying the thing and the city",
+    "makes the result understandable",
+    "does my title tell anyone what this is?"
+   ],
+   [
+    "3",
+    "one h1, and the rest h2",
+    "pins down the subject of the page",
+    "how many h1s are on the page?"
+   ],
+   [
+    "4",
+    "an alt for every image",
+    "describes the image for people and for search",
+    "if the image does not show, does the text describe it?"
+   ],
+   [
+    "5",
+    "internal links reaching every page",
+    "prevents orphan pages",
+    "where is the link reaching this page from?"
+   ],
+   [
+    "6",
+    "a canonical on every page",
+    "prevents two copies competing",
+    "is there another address for the same content?"
+   ],
+   [
+    "7",
+    "robots.txt for the crawl, noindex for appearing",
+    "prevents the mix-up that costs visibility",
+    "do I want it not crawled, or not shown?"
+   ],
+   [
+    "8",
+    "correct status codes",
+    "tell the engine the truth",
+    "what does a page that is gone return?"
+   ],
+   [
+    "9",
+    "structured data matching what is shown",
+    "opens a richer result",
+    "is the price in the code the price on screen?"
+   ],
+   [
+    "10",
+    "checking before handover, with an output",
+    "turns \"I think\" into \"I know\"",
+    "where is the check output?"
+   ]
+  ]
+ }
+}

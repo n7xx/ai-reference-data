@@ -1,0 +1,2799 @@
+{
+ "number": 22,
+ "slug": "22",
+ "title_ar": "SEO: إزاي موقعك يظهـــر في البحث",
+ "title_en": "SEO: How Your Site Shows Up in Search",
+ "running_head": "Chapter 22 · SEO: How Your Site Shows Up in Search",
+ "opener": {
+  "kicker": "الظهور · من الزحف لحد النتيجة",
+  "title": "SEO: إزاي موقعك يظهـــر في البحث",
+  "lead": "مفيش هنا وعد بالمركز الأول، ومفيش حاجة اسمها حيلة تخلي جوجل يحبك. فيه حاجة أهم: فهم إن محرك البحث بيشوف صفحتك بطريقة تانية غير اللي إنت شايفها على الشاشة، وإن الفرق بين الاتنين هو سبب معظم المواقع اللي مش بتظهر. الفصل ده بيوريك الفرق ده بعينك، على سيرفر شغال على جهازك، وبعدها بيوريك إزاي تصلحه وإزاي تتأكد إنه اتصلح."
+ },
+ "words": 7326,
+ "minutes": 39,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it stops",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "SEO is short for Search Engine Optimization, and in plain words it means: your page becomes understandable to a search engine, so the engine can show it to people looking for something like it. The first part of the work is technical and simple: a page the crawler can reach, a title that says what it is about, content readable without JavaScript, and links that take the crawler to the rest of the pages. The second part is not technical at all: content that deserves to show up, written in the words people actually type.",
+   "text": "SEO is short for Search Engine Optimization, and in plain words it means: your page becomes understandable to a search engine, so the engine can show it to people looking for something like it. The first part of the work is technical and simple: a page the crawler can reach, a title that says what it is about, content readable without JavaScript, and links that take the crawler to the rest of the pages. The second part is not technical at all: content that deserves to show up, written in the words people actually type.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "The chapter stops at a clear limit: how to be eligible. The ordering between sites is not something you can decide, and it is not something you will find in this chapter as a promise. What you will find: commands that show you what the crawler actually sees, a checking list you run on any site before handing it over, and numbers from a local server that ran on 26 December 2026.",
+   "text": "The chapter stops at a clear limit: how to be eligible. The ordering between sites is not something you can decide, and it is not something you will find in this chapter as a promise. What you will find: commands that show you what the crawler actually sees, a checking list you run on any site before handing it over, and numbers from a local server that ran on 26 December 2026.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The crawler is not a browser",
+   "html": "The browser runs JavaScript and shows you the result. The crawler receives the HTML as it is, and may run JavaScript later. Whoever builds their page with JavaScript only is building it for people, not for the crawler.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The title is the signboard",
+   "html": "The page title is what shows in the result. If it says \"Untitled\" or \"Home page\", you are telling the crawler: I do not know what I am.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Measure before assuming",
+   "html": "\"The site does not show up\" is not a problem, it is a description. The problem gets pinned down by a command: what code did the page return? How many characters is the title? Is there an h1? How many words did the crawler see?",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you have never opened an HTML page, read 22.1 in full and in order: you will build a small four-page site on your machine, and see with your own eyes the difference between what the browser sees and what the crawler sees. If you are already working and have a site, go to 22.2 and take the ten-item checking list, then 22.3 for measuring and documenting. And if you take work from an AI agent, 22.2b is the part that will save you the biggest embarrassment: the agent invents ranking numbers and rules that do not exist.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "What is in it",
+    "What you come out with"
+   ],
+   "rows": [
+    [
+     "22.1 from zero",
+     "a local site with four pages: running it, seeing it through the crawler's eyes, the page JavaScript builds, fixing the title and description, links and the canonical, robots.txt and the sitemap, and the structured data.",
+     "you can open any page and say what the crawler sees in it, and fix it with one command."
+    ],
+    [
+     "22.2 at work",
+     "the work cycle with the agent in ten steps: by hand, with the agent, where the agent goes wrong, and how to verify. Along with the three commands that run before handover.",
+     "a request ready to copy, a checking list, and exercises with their solutions."
+    ],
+    [
+     "22.3 under the hood",
+     "the evidence: the real check outputs, the crawl numbers, the status codes 200, 301, 410 and 403, the missing headers, and what you cannot measure without the webmaster tools.",
+     "written evidence for every decision, and clear limits for what is not known."
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Before you start",
+   "html": "Everything here is on a local server on 127.0.0.1, not on a real site. Not one command in the chapter sends anything to Google or registers a site anywhere, and there is no such thing in it as \"submitting the site to search engines\": Google finds sites by itself, from links and from maps, and does not need you to register anything. And if someone tells you there is a trick that guarantees ranking, that is not SEO, that is selling words.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From zero",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What SEO means in plain words",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "Imagine you have a shop on a street. People will not find it if the signboard says \"shop\", or if there is no address, or if the door is shut in the face of whoever walks past. The shop itself may be the best shop on the street, and still nobody comes in. SEO is the work of the signboard, the address and the door: it does not change the goods, it makes the one looking for them reach them.",
+   "text": "Imagine you have a shop on a street. People will not find it if the signboard says \"shop\", or if there is no address, or if the door is shut in the face of whoever walks past. The shop itself may be the best shop on the street, and still nobody comes in. SEO is the work of the signboard, the address and the door: it does not change the goods, it makes the one looking for them reach them.",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "On the web, the signboard is called the page title (title), the address is called the link (URL), and the door is the page answering with a 200 code and being readable. And there is a fourth thing that is not in the shop: the roads that lead to it, meaning the links from other pages. A shop in a cut-off spot, however good its signboard, will have nobody walk past it.",
+   "text": "On the web, the signboard is called the page title (title), the address is called the link (URL), and the door is the page answering with a 200 code and being readable. And there is a fourth thing that is not in the shop: the roads that lead to it, meaning the links from other pages. A shop in a cut-off spot, however good its signboard, will have nobody walk past it.",
+   "i": 13
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What a search engine does in three stages",
+   "id": "h14",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "Every search engine, not only Google, does the same three things in order. Crawling: a program walks the links and requests the pages, like someone going round the streets writing down the signboards. Indexing: it understands the page and stores it in a huge database, and that is what makes it able to appear at all. Ranking: when someone searches for a word, the engine orders the stored pages that are relevant, and shows them.",
+   "text": "Every search engine, not only Google, does the same three things in order. Crawling: a program walks the links and requests the pages, like someone going round the streets writing down the signboards. Indexing: it understands the page and stores it in a huge database, and that is what makes it able to appear at all. Ranking: when someone searches for a word, the engine orders the stored pages that are relevant, and shows them.",
+   "i": 15
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The crawler</b>requests the link and receives the HTML",
+     "text": "The crawlerrequests the link and receives the HTML"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The index</b>pulls out the title, the text and the links",
+     "text": "The indexpulls out the title, the text and the links"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>Ranking</b>chooses and shows when someone searches",
+     "text": "Rankingchooses and shows when someone searches"
+    },
+    {
+     "k": "dnote",
+     "html": "The step you control is the first: what the crawler receives. The second and the majority belong to the engine, and nobody guarantees them.",
+     "text": "The step you control is the first: what the crawler receives. The second and the majority belong to the engine, and nobody guarantees them."
+    }
+   ],
+   "i": 16
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The site we will work on",
+   "id": "h17",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "A small site for a copper workshop: five pages and two configuration files. All of them plain text, with no database and no libraries, so you see the problem itself with nothing hiding it.",
+   "text": "A small site for a copper workshop: five pages and two configuration files. All of them plain text, with no database and no libraries, so you see the problem itself with nothing hiding it.",
+   "i": 18
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The file",
+    "What is in it",
+    "The deliberate problem"
+   ],
+   "rows": [
+    [
+     "index.html",
+     "the home page: a title, a description, an h1, and structured data for the product.",
+     "no internal links to the rest of the pages"
+    ],
+    [
+     "js.html",
+     "a page built with JavaScript: the content is put in after the page loads.",
+     "the crawler sees \"loading...\" and nothing more"
+    ],
+    [
+     "bad.html",
+     "an old page: the title is \"Untitled\", no description, no h1, and an image with no alt.",
+     "everything missing that makes a difference"
+    ],
+    [
+     "robots.txt",
+     "the crawl rules: /admin is disallowed, the rest is allowed, and the sitemap line is in it.",
+     "someone reading it wrong as if it hides the pages"
+    ],
+    [
+     "sitemap.xml",
+     "the list of pages you want crawled, with the last-modified date.",
+     "it tells the crawler where the pages are, and does not force it to visit them"
+    ]
+   ],
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "For the site to run, it needs a server. Any simple server that serves the files in the folder will do, and it is the same server as in the previous chapter if you read it. If you did not, the next two lines are enough.",
+   "text": "For the site to run, it needs a server. Any simple server that serves the files in the folder will do, and it is the same server as in the previous chapter if you read it. If you did not, the next two lines are enough.",
+   "i": 20
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · Run the site and see what it answers",
+   "id": "h21",
+   "i": 21
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# from the site folder, port 8021\npython3 serve.py\n# second terminal: does it answer?\ncurl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8021/\n200",
+   "i": 22
+  },
+  {
+   "kind": "codecap",
+   "html": "A 200 code means the page exists and the server answered. If you see 404, the file is not where you think it is, and that is the first thing to check before any talk about SEO.",
+   "i": 23
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · See the page through the crawler's eyes",
+   "id": "h24",
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "The browser displays the page with a layout. The crawler receives text. To see exactly what it receives, use curl: a command-line tool that requests a link and prints the response as it is, with no formatting.",
+   "text": "The browser displays the page with a layout. The crawler receives text. To see exactly what it receives, use curl: a command-line tool that requests a link and prints the response as it is, with no formatting.",
+   "i": 25
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# headers only: what the server says about the page\ncurl -sI http://127.0.0.1:8021/ | tr -d '\\r'",
+   "i": 26
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "HTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.10.12\nDate: Sat, 26 Dec 2026 00:52:33 GMT\nContent-type: text/html\nContent-Length: 848\nLast-Modified: Sat, 26 Dec 2026 00:51:54 GMT",
+   "i": 27
+  },
+  {
+   "kind": "codecap",
+   "html": "Four useful facts in six lines: the page exists (200), its type is HTML, its size is 848 bytes, and when it was last modified. And one fact that is missing, which we will talk about in 22.3: there is no <code>Content-Encoding</code>, meaning the server sends the file with no compression.",
+   "i": 28
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · The page JavaScript builds",
+   "id": "h29",
+   "i": 29
+  },
+  {
+   "kind": "p",
+   "html": "This is the most important part of the chapter, and it can be the reason a whole site does not show up. The page js.html holds an empty box, and JavaScript puts the product into it after the page loads. The crawler receives the HTML before any JavaScript runs.",
+   "text": "This is the most important part of the chapter, and it can be the reason a whole site does not show up. The page js.html holds an empty box, and JavaScript puts the product into it after the page loads. The crawler receives the HTML before any JavaScript runs.",
+   "i": 30
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# what the crawler gets, with script tags removed\ncurl -s http://127.0.0.1:8021/js.html | python3 -c \"import sys,re;h=sys.stdin.read();h=re.sub(r'(?is)<(script|style)[^>]*>.*?</\\1>','',h);print(repr(re.sub(r'\\s+',' ',re.sub(r'(?s)<[^>]+>',' ',h)).strip()))\"",
+   "i": 31
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "'صفحة بتتبني بالجافاسكريبت بيتحميل...'",
+   "i": 32
+  },
+  {
+   "kind": "codecap",
+   "html": "That is everything the crawler sees: the page title and the word «بيتحميل...». No product name, no price, no text to index.",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "And the same link, opened in a real browser, after the JavaScript runs, holds a full product. The difference between the two states is the lesson:",
+   "text": "And the same link, opened in a real browser, after the JavaScript runs, holds a full product. The difference between the two states is the lesson:",
+   "i": 34
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# same URL, in headless Chrome, after JS runs\nrendered DOM: {\"text\":\"حلة نحاس 3 لتر\\n\\nسعرها 1250 جنيه، والتسليم في القاهرة في يومين.\",\"h1\":1,\"title\":\"صفحة بتتبني بالجافاسكريبت\"}",
+   "i": 35
+  },
+  {
+   "kind": "codecap",
+   "html": "The same page: zero h1 for the crawler, and one h1 for the browser. A search engine can run JavaScript, but that happens at a second stage after the crawl, and it is not guaranteed for every page or at every time. The practical rule: the content that makes a difference has to be in the HTML that comes out of the server.",
+   "i": 36
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · The title and the description: the first two lines people see",
+   "id": "h37",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "The page title is what shows as a blue line in the search result. The description (meta description) is the two lines under it. Neither is a strong ranking factor, but they are what decides whether people click or scroll past, and that is the difference between appearing and being seen.",
+   "text": "The page title is what shows as a blue line in the search result. The description (meta description) is the two lines under it. Neither is a strong ranking factor, but they are what decides whether people click or scroll past, and that is the difference between appearing and being seen.",
+   "i": 38
+  },
+  {
+   "kind": "p",
+   "html": "On the old page, the title is one word: Untitled, and there is no description at all. After the fix, the title says the product and the city, and the description says the price and the delivery.",
+   "text": "On the old page, the title is one word: Untitled, and there is no description at all. After the fix, the title says the product and the city, and the description says the price and the delivery.",
+   "i": 39
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Before",
+    "After"
+   ],
+   "rows": [
+    [
+     "the page title",
+     "Untitled · 8 characters",
+     "Copper Pot 3 Litre | Handmade Copper Cookware, Cairo · 52 characters"
+    ],
+    [
+     "the description",
+     "none",
+     "69 characters: the product, the price, the delivery time"
+    ],
+    [
+     "the content heading",
+     "one h2, no h1",
+     "one h1 holding the same words as the title"
+    ],
+    [
+     "the image",
+     "empty alt",
+     "an alt describing the image: copper, 3 litre, brass handles"
+    ],
+    [
+     "the structured data",
+     "none",
+     "Product with a price, a currency and availability"
+    ]
+   ],
+   "i": 40
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch22/ch22-before.png",
+   "alt": "the product page before the fix",
+   "caption": "Screenshot 26-12-2026 — the page before the fix on 127.0.0.1:8021: the tab title is «Untitled», the content starts with an h2, and there is no description for the page or for the image.",
+   "i": 41
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch22/ch22-after.png",
+   "alt": "the product page after the fix",
+   "caption": "Screenshot 26-12-2026 — the same page after the fix: a descriptive title, an h1, a description for the image, and structured data. The look on screen is almost the same, and the whole difference is in what the crawler reads.",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "Notice that the look on screen barely changed. That is normal: SEO is not a change in appearance, it is a change in the description that lives inside the page.",
+   "text": "Notice that the look on screen barely changed. That is normal: SEO is not a change in appearance, it is a change in the description that lives inside the page.",
+   "i": 43
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5 · One heading for the content, and a description for every image",
+   "id": "h44",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "The h1 is the main heading of the content on the page, and h2 and h3 are the subheadings under it. The order is not sacred, but the idea is that when the crawler finds one h1 it says: this page is about the thing written in it. A page with three h1s, or none, says: I do not know.",
+   "text": "The h1 is the main heading of the content on the page, and h2 and h3 are the subheadings under it. The order is not sacred, but the idea is that when the crawler finds one h1 it says: this page is about the thing written in it. A page with three h1s, or none, says: I do not know.",
+   "i": 45
+  },
+  {
+   "kind": "p",
+   "html": "And alt is the alternative text for the image. It helps two things: the screen reader for people who cannot see, and image search. An image with no alt is like a picture hung on the wall with no word under it: people see it, and nobody knows what it is.",
+   "text": "And alt is the alternative text for the image. It helps two things: the screen reader for people who cannot see, and image search. An image with no alt is like a picture hung on the wall with no word under it: people see it, and nobody knows what it is.",
+   "i": 46
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# before: h2 only, empty alt\n<h2>Copper pot 3 litre</h2>\n<img src=\"pot.jpg\" width=\"260\" height=\"160\">\n\n# after: one h1, and an alt that describes the photo\n<h1>Copper pot 3 litre</h1>\n<img src=\"pot.jpg\" alt=\"Handmade copper pot, 3 litre, with brass handles\" width=\"260\" height=\"160\">",
+   "i": 47
+  },
+  {
+   "kind": "codecap",
+   "html": "The change is two lines. The gain is not that the page will rank first, the gain is that the crawler now knows what the page is about, and the image now has a description that can be indexed.",
+   "i": 48
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 6 · Links are the roads that reach the pages",
+   "id": "h49",
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "The crawler walks the links. A page nobody reaches by a link is called an orphan page, and it can stay months without being crawled, even when it is sitting on the server. To see this in numbers, there is a small script that reads every page and counts the internal links in it.",
+   "text": "The crawler walks the links. A page nobody reaches by a link is called an orphan page, and it can stay months without being crawled, even when it is sitting on the server. To see this in numbers, there is a small script that reads every page and counts the internal links in it.",
+   "i": 50
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# crawl.py: status, title length, h1 count, internal links, noindex\npython3 crawl.py",
+   "i": 51
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# before: no navigation at all\n/              status=200 title=35 chars  h1=1 internal_links=0 noindex=False\n/js.html       status=200 title=25 chars  h1=0 internal_links=0 noindex=False\n/bad.html      status=200 title= 8 chars  h1=0 internal_links=0 noindex=False\n/secret.html   status=200 title=11 chars  h1=1 internal_links=0 noindex=True",
+   "i": 52
+  },
+  {
+   "kind": "codecap",
+   "html": "Zero internal links on every page: three pages out of the three, no crawler walking the links will reach them. Only the home page is reachable.",
+   "i": 53
+  },
+  {
+   "kind": "p",
+   "html": "The solution is not magic: a list of links on every page. After it was added, the same command returns a different number:",
+   "text": "The solution is not magic: a list of links on every page. After it was added, the same command returns a different number:",
+   "i": 54
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# after adding a nav with four links\n/              status=200 title=35 chars  h1=1 internal_links=4 noindex=False",
+   "i": 55
+  },
+  {
+   "kind": "codecap",
+   "html": "Four internal links from the home page. That is not \"optimisation\", that is the difference between a site the crawler can walk through and a site closed from the inside.",
+   "i": 56
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 7 · robots.txt and sitemap.xml: two completely different tools",
+   "id": "h57",
+   "i": 57
+  },
+  {
+   "kind": "p",
+   "html": "The two get mixed up, and mixing them up costs many sites their visibility. robots.txt is a file at the root of the site telling the crawler: do not go into these places. sitemap.xml is a different file saying: these pages exist, and this is the last time they were modified.",
+   "text": "The two get mixed up, and mixing them up costs many sites their visibility. robots.txt is a file at the root of the site telling the crawler: do not go into these places. sitemap.xml is a different file saying: these pages exist, and this is the last time they were modified.",
+   "i": 58
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# robots.txt\nUser-agent: *\nDisallow: /admin\nAllow: /\nSitemap: http://127.0.0.1:8020/sitemap.xml",
+   "i": 59
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# sitemap.xml\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>http://127.0.0.1:8020/</loc><lastmod>2026-12-26</lastmod></url>\n<url><loc>http://127.0.0.1:8020/js.html</loc><lastmod>2026-12-26</lastmod></url>\n</urlset>",
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "This map holds the js.html page that the crawler sees no content in. That is a real example that the map guarantees nothing: it tells the crawler \"go there\", and it does not tell it \"you will find content\".",
+   "text": "This map holds the js.html page that the crawler sees no content in. That is a real example that the map guarantees nothing: it tells the crawler \"go there\", and it does not tell it \"you will find content\".",
+   "i": 61
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that keeps repeating",
+   "html": "robots.txt does not hide a page from search results. If a page is disallowed in robots.txt and someone else reaches it by a link, it can show up in the results with no description, because Google knows its title from the links. To stop it appearing, use noindex on the page itself, or make it require signing in. The source says this plainly on the official robots.txt page, and we will see it in 22.3 with the real output.",
+   "i": 62
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 8 · Structured data: a description for the machine, not for people",
+   "id": "h63",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "Structured data is code inside the page describing what is in the page in a way the engine understands: this is a product, its name is this, its price is this, it is in stock or not. The best-known format is called JSON-LD, and it goes in a script tag of a special type, and it does not show to people on screen.",
+   "text": "Structured data is code inside the page describing what is in the page in a way the engine understands: this is a product, its name is this, its price is this, it is in stock or not. The best-known format is called JSON-LD, and it goes in a script tag of a special type, and it does not show to people on screen.",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the Product block from index.html\n<script type=\"application/ld+json\">\n{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Copper Pot 3 Litre\",\n \"offers\":{\"@type\":\"Offer\",\"price\":\"1250\",\"priceCurrency\":\"EGP\",\n           \"availability\":\"https://schema.org/InStock\"}}\n</script>",
+   "i": 65
+  },
+  {
+   "kind": "codecap",
+   "html": "An exact description: a product, with a price in pounds, and in stock. That does not change the ordering, but it gives the engine information it can show in a richer result (a price and availability next to the title).",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "And its condition is that it matches what is on the page. If the code says 1,250 and the price on screen is 1,500, that is not optimisation, that is misleading, and it can cost the site the trust it needs for rich results.",
+   "text": "And its condition is that it matches what is on the page. If the code says 1,250 and the price on screen is 1,500, that is not optimisation, that is misleading, and it can cost the site the trust it needs for rich results.",
+   "i": 67
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The real time for each step",
+   "id": "h68",
+   "i": 68
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The measured time",
+    "What makes it worth it"
+   ],
+   "rows": [
+    [
+     "1",
+     "running the server and requesting the page",
+     "0.78 milliseconds",
+     "faster than you would notice; the measurement itself is the point"
+    ],
+    [
+     "2",
+     "reading the headers",
+     "under a second",
+     "848 bytes, and no compression"
+    ],
+    [
+     "3",
+     "seeing the page through the crawler's eyes",
+     "a second",
+     "the content built with JavaScript is not there"
+    ],
+    [
+     "4",
+     "fixing the title and the description",
+     "two minutes",
+     "from 8 characters to 52 characters and a 69-character description"
+    ],
+    [
+     "5",
+     "h1 and alt",
+     "a minute",
+     "the page now has a heading, and the images have a description"
+    ],
+    [
+     "6",
+     "the internal links",
+     "a minute",
+     "from zero to 4 links from the home page"
+    ],
+    [
+     "7",
+     "robots.txt and sitemap",
+     "three minutes",
+     "clear rules and a map of the pages"
+    ],
+    [
+     "8",
+     "structured data",
+     "five minutes",
+     "a price and availability written in the engine's language"
+    ]
+   ],
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "Read the last column carefully: every one of these steps takes minutes, and together they are under a quarter of an hour. What takes time is the content, not the settings. And that is why this chapter focuses on checking: most sites do not need more work, they need the things choking them taken out.",
+   "text": "Read the last column carefully: every one of these steps takes minutes, and together they are under a quarter of an hour. What takes time is the content, not the settings. And that is why this chapter focuses on checking: most sites do not need more work, they need the things choking them taken out.",
+   "i": 70
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms you will hear in every review",
+   "id": "h71",
+   "i": 71
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means",
+    "An example from the chapter"
+   ],
+   "rows": [
+    [
+     "Crawling",
+     "requesting the pages, reading them, and moving between them by the links",
+     "the crawler reached the home page, found no links, and stopped"
+    ],
+    [
+     "Indexing",
+     "storing the page in the engine's database so it can appear",
+     "js.html gets indexed by the word «بيتحميل» only"
+    ],
+    [
+     "Ranking",
+     "choosing and ordering the pages when someone searches for a word",
+     "outside your direct control"
+    ],
+    [
+     "Title",
+     "the page title in the tab and in the search result",
+     "«Untitled» against a 52-character title"
+    ],
+    [
+     "Meta description",
+     "the two lines under the title in the result",
+     "no description, so the engine picks from the text"
+    ],
+    [
+     "canonical",
+     "a tag telling the engine: the original address of this page is this one",
+     "/ and /index.html are the same content"
+    ],
+    [
+     "noindex",
+     "a tag inside the page that stops it appearing in the results",
+     "/secret.html holds this tag"
+    ],
+    [
+     "Orphan page",
+     "a page with no links reaching it from inside the site",
+     "every page before the list was added"
+    ],
+    [
+     "Structured data",
+     "code describing the page's content to the engine",
+     "Product with a price, a currency and availability"
+    ]
+   ],
+   "i": 72
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Essentials (developers.google.com/search/docs/essentials) · the title link, snippet, robots.txt, sitemap, structured data and Product pages in Google Search Central (read 26 December 2026) · the local site and the scripts in this chapter, 26 December 2026.",
+   "i": 73
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The head: five lines that decide the page's fate",
+   "id": "h74",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "Everything we talked about in the past steps is written in one place: inside head, the part that does not show on screen. This is the whole head of the product page after the fix, line by line:",
+   "text": "Everything we talked about in the past steps is written in one place: inside head, the part that does not show on screen. This is the whole head of the product page after the fix, line by line:",
+   "i": 75
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the whole head of en-after.html\n<meta charset=\"utf-8\">\n<title>Copper Pot 3 Litre | Handmade Copper Cookware, Cairo</title>\n<meta name=\"description\" content=\"Handmade 3 litre copper pot from Cairo, 1250 EGP with 2 day delivery.\">\n<link rel=\"canonical\" href=\"http://127.0.0.1:8021/en-after.html\">\n<script type=\"application/ld+json\">{...Product...}</script>",
+   "i": 76
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "What it does",
+    "If it is missing"
+   ],
+   "rows": [
+    [
+     "charset",
+     "tells the browser the text is UTF-8, and that is the condition for Arabic to display right",
+     "Arabic comes out as strange symbols"
+    ],
+    [
+     "title",
+     "the title of the result and of the tab",
+     "the engine invents a title from the page text"
+    ],
+    [
+     "description",
+     "a suggestion for the two lines under the title",
+     "the engine takes any sentence from the page"
+    ],
+    [
+     "canonical",
+     "marks the original address when the content is duplicated",
+     "two copies of the same page compete"
+    ],
+    [
+     "ld+json",
+     "a machine description of the product, the price and availability",
+     "no rich result, and the engine understands less"
+    ]
+   ],
+   "i": 77
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same page under two addresses: a problem that repeats without you noticing",
+   "id": "h78",
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "Any server serves / and /index.html with the same content. Both work, and both return exactly the same bytes. The engine sees them as two pages, and each takes a share of the trust and the links instead of it collecting in one.",
+   "text": "Any server serves / and /index.html with the same content. Both work, and both return exactly the same bytes. The engine sees them as two pages, and each takes a share of the trust and the links instead of it collecting in one.",
+   "i": 79
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# both URLs, same bytes\ncurl -s -o /dev/null -w \"  / -> %{http_code} %{size_download} bytes\\n\" http://127.0.0.1:8020/\ncurl -s -o /dev/null -w \"  /index.html -> %{http_code} %{size_download} bytes\\n\" http://127.0.0.1:8020/",
+   "i": 80
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "  / -> 200 848 bytes\n  /index.html -> 200 848 bytes",
+   "i": 81
+  },
+  {
+   "kind": "codecap",
+   "html": "848 bytes in both cases. With no <code>canonical</code>, there is nothing telling the engine which one is the original.",
+   "i": 82
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the fix, one line in the head\n<link rel=\"canonical\" href=\"http://127.0.0.1:8020/\">",
+   "i": 83
+  },
+  {
+   "kind": "codecap",
+   "html": "Now the page says: if you reached me by any other address, the original is this one. The tag is a strong suggestion, not an order, and the engine mostly respects it when the content really is identical.",
+   "i": 84
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Status codes: the difference between \"not there\" and \"there but forbidden\"",
+   "id": "h85",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "Every response from the server begins with a number. That number is the most important information for the crawler, and the thing most often read wrong. These are real codes from the local server, for a deliberate page state each:",
+   "text": "Every response from the server begins with a number. That number is the most important information for the crawler, and the thing most often read wrong. These are real codes from the local server, for a deliberate page state each:",
+   "i": 86
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# five URLs, five answers\nfor u in / /old /gone /private /nothere; do curl -s -o /dev/null -w \"  $u -> %{http_code}\\n\" http://127.0.0.1:8021$u; done",
+   "i": 87
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "  / -> 200\n  /old -> 301\n  /gone -> 410\n  /private -> 403\n  /nothere -> 404",
+   "i": 88
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The code",
+    "What it means",
+    "What the crawler does"
+   ],
+   "rows": [
+    [
+     "200",
+     "fine, the page is there",
+     "reads it and indexes it"
+    ],
+    [
+     "301",
+     "moved permanently, the new address is in the header",
+     "takes the new one and drops the old from the index over time"
+    ],
+    [
+     "410",
+     "was there and has been removed for good",
+     "drops it from the index faster than 404"
+    ],
+    [
+     "403",
+     "forbidden, not allowed",
+     "stops, and does not treat it as an error on the site"
+    ],
+    [
+     "404",
+     "not there",
+     "drops it over time"
+    ]
+   ],
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "The common mistake: a page that was removed returns 200 with \"page not found\" written in it. The crawler reads the code, not the words, so it keeps it in the index as an empty page. If the page is gone, make the response 404 or 410; and if it moved, make the response 301 to the new address.",
+   "text": "The common mistake: a page that was removed returns 200 with \"page not found\" written in it. The crawler reads the code, not the words, so it keeps it in the index as an empty page. If the page is gone, make the response 404 or 410; and if it moved, make the response 301 to the new address.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "robots.txt or noindex? The choice that gets mixed up",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "To see the difference with your own eyes, this small script reads robots.txt by the official rules and answers for every path:",
+   "text": "To see the difference with your own eyes, this small script reads robots.txt by the official rules and answers for every path:",
+   "i": 92
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# python's own robot parser, reading the file\npython3 -c \"import urllib.robotparser as r; rp=r.RobotFileParser(); rp.set_url('http://127.0.0.1:8020/robots.txt'); rp.read(); print([(p, rp.can_fetch('Googlebot',p)) for p in ['/','/admin','/admin/panel','/js.html']])\"",
+   "i": 93
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "  / allowed\n  /admin blocked\n  /admin/panel blocked\n  /js.html allowed",
+   "i": 94
+  },
+  {
+   "kind": "codecap",
+   "html": "The rules work as expected: <code>/admin</code> and everything under it is disallowed, and the rest is allowed. Notice that the block covers the path and what is under it, and that is how <code>Disallow</code> behaves.",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "But blocking the crawl is not blocking from appearing. The page /secret.html on the same site holds the other tag: &lt;meta name=\"robots\" content=\"noindex\"&gt;. The difference between them is the difference between \"do not come and visit me\" and \"if you come, do not publish me\". The first controls the visit, the second controls publication. For a page to disappear from the results, use the second.",
+   "text": "But blocking the crawl is not blocking from appearing. The page /secret.html on the same site holds the other tag: &lt;meta name=\"robots\" content=\"noindex\"&gt;. The difference between them is the difference between \"do not come and visit me\" and \"if you come, do not publish me\". The first controls the visit, the second controls publication. For a page to disappear from the results, use the second.",
+   "i": 96
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Things that do nothing",
+   "html": "The meta keywords tag has not been used by Google for years, and writing it is a waste of time. And registering a site by hand in \"100 search engines\" is not a step in Google's guide: a site gets found by links and by the map. And if someone tells you otherwise, ask them for the official source, and watch the answer.",
+   "i": 97
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Central — title links, snippets, the robots.txt introduction, sitemaps, JavaScript SEO basics (read 26 December 2026) · measurements from the local server on 127.0.0.1:8020 and 8021, 26 December 2026.",
+   "i": 98
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Content that deserves to show up",
+   "id": "h99",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "Everything we have done so far makes the page able to appear. Nothing in it makes it deserve to. The difference between the two is the content, and it is the only part that is not solved by a command.",
+   "text": "Everything we have done so far makes the page able to appear. Nothing in it makes it deserve to. The difference between the two is the content, and it is the only part that is not solved by a command.",
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "Google's page on helpful content suggests you ask yourself questions before publishing. These are four of them, translated, and they are more useful than any list of tricks:",
+   "text": "Google's page on helpful content suggests you ask yourself questions before publishing. These are four of them, translated, and they are more useful than any list of tricks:",
+   "i": 101
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Does this content hold original information or analysis that is not anywhere else, or is it a rephrasing of what is above it in the results?",
+    "Does the main heading describe the content honestly, with no exaggeration and no bait?",
+    "Is this page something you would want to bookmark or send to a friend?",
+    "Does anyone actually benefit from it, or is it written for the search engine only?"
+   ],
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "These questions are not ranking factors, and nobody scores them. But they make the difference between a page that appears and a page that appears and nobody clicks.",
+   "text": "These questions are not ranking factors, and nobody scores them. But they make the difference between a page that appears and a page that appears and nobody clicks.",
+   "i": 103
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A real example: the same information, two phrasings",
+   "id": "h104",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "The description that was on the old page was four generic words. The phrasing below is not \"better style\", it is extra information in roughly the same number of words:",
+   "text": "The description that was on the old page was four generic words. The phrasing below is not \"better style\", it is extra information in roughly the same number of words:",
+   "i": 105
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The generic phrasing",
+    "The phrasing that answers"
+   ],
+   "rows": [
+    [
+     "A copper pot at a fair price and high quality, available to order.",
+     "A 3 litre copper pot, 1.5 mm thick, delivered in Cairo in two days, at 1,250 EGP including delivery inside Cairo."
+    ],
+    [
+     "We offer the best services to our valued customers.",
+     "We repair copper cookware in a maximum of 3 days, and you collect it from the workshop in Sayeda Zeinab."
+    ],
+    [
+     "High quality products at unbeatable prices.",
+     "The pot is 1,250 EGP, and the same size at the nearest competitor is 1,400, and the difference is in the thickness."
+    ]
+   ],
+   "i": 106
+  },
+  {
+   "kind": "codecap",
+   "html": "The difference is not in the eloquence: the left column holds no number, no place and no time. The right column holds three, and each one of them is a question that would have needed an answer from the seller.",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "The practical rule: if you can put in a number, a duration or a place, put them in. Words that would work for any shop in any city do not describe a shop, and that is what the engine sees every day from millions of pages.",
+   "text": "The practical rule: if you can put in a number, a duration or a place, put them in. Words that would work for any shop in any city do not describe a shop, and that is what the engine sees every day from millions of pages.",
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten titles: before and after",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Before",
+    "After",
+    "What got fixed"
+   ],
+   "rows": [
+    [
+     "Home",
+     "Copper cookware in Cairo | Copper House",
+     "the thing and the place"
+    ],
+    [
+     "Our products",
+     "3 and 5 litre copper pots with brass handles | Cairo workshop",
+     "the size and the place"
+    ],
+    [
+     "Contact",
+     "Contact the copper workshop in Sayeda Zeinab",
+     "who and where"
+    ],
+    [
+     "Blog post 1",
+     "How to clean a copper pot without ruining it",
+     "a real question"
+    ],
+    [
+     "Best prices!!!",
+     "Copper pot prices by size",
+     "no exaggeration"
+    ],
+    [
+     "Shop",
+     "All the copper cookware available for delivery",
+     "clarity"
+    ],
+    [
+     "Untitled",
+     "A 3 litre copper pot, 1.5 mm thick",
+     "the product description"
+    ],
+    [
+     "Copper copper copper",
+     "A 3 litre copper pot for everyday cooking",
+     "no repetition"
+    ],
+    [
+     "Welcome to our website",
+     "A copper workshop in Cairo since 2014",
+     "who, and since when"
+    ],
+    [
+     "Page 2",
+     "The questions that keep coming up about copper maintenance",
+     "the content itself"
+    ]
+   ],
+   "i": 110
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Forbidden in a title",
+   "html": "Do not write in the title something that is not on the page. A title promising a price that is not there, or \"cheapest prices\" with no number, gets you one click and a disappointed reader. And that is worse than the page not showing at all, because the one who clicked will not come back.",
+   "i": 111
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Central — Creating helpful, reliable, people-first content, and title links (read 26 December 2026) · the title examples are written for this chapter against the same data as the local product page, 26 December 2026.",
+   "i": 112
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Arabic on the web: two lines that get forgotten",
+   "id": "h113",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "An Arabic site needs two things in its first line: to tell the browser the content is Arabic, and that the reading direction is right to left. Both are in one tag, and here it is on the local page:",
+   "text": "An Arabic site needs two things in its first line: to tell the browser the content is Arabic, and that the reading direction is right to left. Both are in one tag, and here it is on the local page:",
+   "i": 114
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the first line of index.html\n<html lang=\"ar\" dir=\"rtl\">",
+   "i": 115
+  },
+  {
+   "kind": "codecap",
+   "html": "<code>lang</code> tells the engine the language, and the screen reader uses it to pronounce things right. And <code>dir</code> tells the browser the direction, and if it is missing Arabic comes out chopped up on a page that reads from the left.",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "And if the page holds English text inside Arabic text, like a product name or code, you put dir=\"ltr\" on it so it reads right. Try reading this number without setting its direction: 1250 EGP. If you put it inside Arabic text with no direction set, it can show in a different order, and the reader gets confused.",
+   "text": "And if the page holds English text inside Arabic text, like a product name or code, you put dir=\"ltr\" on it so it reads right. Try reading this number without setting its direction: 1250 EGP. If you put it inside Arabic text with no direction set, it can show in a different order, and the reader gets confused.",
+   "i": 117
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something important about measuring",
+   "html": "Any command that prints Arabic text to the terminal comes out in order. But any PDF or image generated from Arabic text needs a proper Arabic font, or the extraction comes out as symbols. That is why the images in this chapter are all of English pages: an image with Arabic in it looks right on screen and breaks in copying and extraction.",
+   "i": 118
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Links from other sites: the short truth",
+   "id": "h119",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "A page that has links from other sites becomes better known, because the crawler reaches it from somewhere other than your own site. That is what is called backlinks, and it is the thing everyone selling SEO promises you.",
+   "text": "A page that has links from other sites becomes better known, because the crawler reaches it from somewhere other than your own site. That is what is called backlinks, and it is the thing everyone selling SEO promises you.",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "Google's guide says something simpler and more honest: tell people about your site, and be active in communities where people care about what you offer. There is not one line in the guide saying \"buy links\" or \"swap links with other sites\". And in the same guide there is a whole section called spam policies, and selling links and automated swapping are among them.",
+   "text": "Google's guide says something simpler and more honest: tell people about your site, and be active in communities where people care about what you offer. There is not one line in the guide saying \"buy links\" or \"swap links with other sites\". And in the same guide there is a whole section called spam policies, and selling links and automated swapping are among them.",
+   "i": 121
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What is said",
+    "What the documentation says",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "\"buy 100 links and you will show up\"",
+     "buying and swapping are in the spam policies",
+     "do not buy, and do not take work built on it"
+    ],
+    [
+     "\"register with 100 search engines\"",
+     "there is no such step; discovery is by links and the map",
+     "add the map, and link your pages"
+    ],
+    [
+     "\"the site has to be years old\"",
+     "there is no published rule like that",
+     "focus on the content and the checking"
+    ],
+    [
+     "\"the ranking improves in a day\"",
+     "crawling and indexing take their own time",
+     "measure eligibility, and do not promise a date"
+    ]
+   ],
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "What you can do about links: make your site easy to share, and put links to your pages in the places where you actually are (your social page, your listing on Google Maps, any community you take part in). That is slow work and not guaranteed, and it is the real thing.",
+   "text": "What you can do about links: make your site easy to share, and put links to your pages in the places where you actually are (your social page, your listing on Google Maps, any community you take part in). That is slow work and not guaranteed, and it is the real thing.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The quick checking list before any publish",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "&lt;html lang=\"ar\" dir=\"rtl\"&gt; is there, and the English texts inside it are marked with dir=\"ltr\".",
+    "the page returns 200, and a file that is not there returns 404.",
+    "the main content is in the curl, not in JavaScript only.",
+    "a title and a description are written, and they hold a number, a place or a duration.",
+    "one h1, and every image has an alt describing it.",
+    "every page has a link from another page, or from the list.",
+    "a canonical on the page, pointing at itself.",
+    "the structured data matches the price and the availability shown."
+   ],
+   "i": 125
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Essentials, the spam policies and Creating helpful content (read 26 December 2026) · the local page <code>index.html</code> on 127.0.0.1:8021, 26 December 2026.",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Build the map with a command, not by hand",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "A map written by hand goes stale after a week: a new page gets added and the file forgets it. The solution is a small script that reads the files and produces the map, and it runs with every publish. This is the whole script, ten lines:",
+   "text": "A map written by hand goes stale after a week: a new page gets added and the file forgets it. The solution is a small script that reads the files and produces the map, and it runs with every publish. This is the whole script, ten lines:",
+   "i": 128
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "import os, datetime\nBASE = 'http://127.0.0.1:8021'\ntoday = datetime.date.today().isoformat()\npages = sorted(f for f in os.listdir('.') if f.endswith('.html') and f != 'secret.html')\nprint('<?xml version=\"1.0\" encoding=\"UTF-8\"?>')\nprint('<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">')\nfor f in pages:\n    loc = BASE + '/' + ('' if f == 'index.html' else f)\n    print(f'<url><loc>{loc}</loc><lastmod>{today}</lastmod></url>')\nprint('</urlset>')",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "And this is its output on the local site, on 26 December 2026:",
+   "text": "And this is its output on the local site, on 26 December 2026:",
+   "i": 130
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>http://127.0.0.1:8021/bad.html</loc><lastmod>2026-12-26</lastmod></url>\n<url><loc>http://127.0.0.1:8021/en-after.html</loc><lastmod>2026-12-26</lastmod></url>\n<url><loc>http://127.0.0.1:8021/en-before.html</loc><lastmod>2026-12-26</lastmod></url>\n<url><loc>http://127.0.0.1:8021/</loc><lastmod>2026-12-26</lastmod></url>\n<url><loc>http://127.0.0.1:8021/js.html</loc><lastmod>2026-12-26</lastmod></url>\n</urlset>",
+   "i": 131
+  },
+  {
+   "kind": "codecap",
+   "html": "Notice two lines in the script: <code>secret.html</code> is excluded explicitly because it is internal, and the home page is written as <code>/</code> not <code>/index.html</code> so we do not end up with two addresses for the same page. Those two decisions are the difference between a map that helps and a map that makes problems.",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The trap of robots.txt and noindex together",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "There is a combination that repeats on new sites and does the opposite of what is wanted: the page is disallowed in robots.txt, and it also holds noindex. What happens is that the crawler does not read the page at all, so it does not see the tag inside it, and it keeps the title from the links pointing at it. The result: the page can show up in the results with no description, and the blocking tag does not work at all.",
+   "text": "There is a combination that repeats on new sites and does the opposite of what is wanted: the page is disallowed in robots.txt, and it also holds noindex. What happens is that the crawler does not read the page at all, so it does not see the tag inside it, and it keeps the title from the links pointing at it. The result: the page can show up in the results with no description, and the blocking tag does not work at all.",
+   "i": 134
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The combination",
+    "What happens",
+    "The right thing"
+   ],
+   "rows": [
+    [
+     "robots.txt only",
+     "the crawler does not read the page, and the title can show up from the links",
+     "fine for paths that do not matter, not for a page you want hidden"
+    ],
+    [
+     "noindex only",
+     "the crawler reads the page and drops it from the results",
+     "that is what you want for an internal page"
+    ],
+    [
+     "both together",
+     "the tag is not read, and the page can show up",
+     "do not use them together"
+    ]
+   ],
+   "i": 135
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The rule",
+   "html": "If the page should not appear: noindex, and let it be crawled. And if it should not be crawled because it does not matter: robots.txt, and do not be surprised if its title shows up.",
+   "i": 136
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "lastmod: the date that lies",
+   "id": "h137",
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "Every line in the map holds a lastmod, which is the date of the last change. If you put the same today's date on every page every day, the crawler learns the date is not accurate and stops relying on it. The solution: the date from the file itself, not from the clock the script happens to run at.",
+   "text": "Every line in the map holds a lastmod, which is the date of the last change. If you put the same today's date on every page every day, the crawler learns the date is not accurate and stops relying on it. The solution: the date from the file itself, not from the clock the script happens to run at.",
+   "i": 138
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# wrong: same date for everything, every deploy\n<lastmod>2026-12-26</lastmod>\n\n# right: the file's own modification time\nlastmod = datetime.date.fromtimestamp(os.path.getmtime(f)).isoformat()",
+   "i": 139
+  },
+  {
+   "kind": "codecap",
+   "html": "One line, and a big difference: the map now tells the truth, and the crawler can tell what actually changed.",
+   "i": 140
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Central — the sitemaps overview, and the robots.txt introduction (read 26 December 2026) · the output of gen_sitemap.py on the local site, 26 December 2026.",
+   "i": 141
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Where you see what the search engine actually did",
+   "id": "h142",
+   "i": 142
+  },
+  {
+   "kind": "p",
+   "html": "This whole chapter is on a local server, and that is deliberate: so you see what the crawler sees without waiting for anyone. But once the site is on the internet, there is one place where you see what the engine did: Search Console, or the equivalent tool at another engine.",
+   "text": "This whole chapter is on a local server, and that is deliberate: so you see what the crawler sees without waiting for anyone. But once the site is on the internet, there is one place where you see what the engine did: Search Console, or the equivalent tool at another engine.",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "Search Console is a free service from Google, where you confirm you own the site (with a file, a tag or a DNS record), and after that it shows you things you will not find anywhere else: the pages that were checked, the pages that were rejected and why, the search queries that reached the site, and the real performance numbers at users.",
+   "text": "Search Console is a free service from Google, where you confirm you own the site (with a file, a tag or a DNS record), and after that it shows you things you will not find anywhere else: the pages that were checked, the pages that were rejected and why, the search queries that reached the site, and the real performance numbers at users.",
+   "i": 144
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The report",
+    "What question it answers",
+    "What it meets in this chapter"
+   ],
+   "rows": [
+    [
+     "Pages (indexing)",
+     "which pages got indexed, and which were rejected and for what reason",
+     "the 200, 404 and noindex states in 22.1"
+    ],
+    [
+     "Performance",
+     "which queries brought impressions and clicks",
+     "no local equivalent: this is a field number, not measured from your machine"
+    ],
+    [
+     "Core Web Vitals",
+     "the performance numbers at real users",
+     "mentioned here, and explained in the performance chapter"
+    ],
+    [
+     "Sitemaps",
+     "whether the map was read, and how many links it holds",
+     "the map generated in 22.1"
+    ]
+   ],
+   "i": 145
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What I could not do here",
+   "html": "I could not open Search Console and show you a real report, because I do not own any site on the internet. Meaning what is in this section is a description of what you will find, not a screenshot from my account. And if someone tells you they \"activated the site in Google\" on a local server, that is not true: 127.0.0.1 is not a site on the internet, and Google does not visit it.",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What to do in the first week after publishing",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Confirm you own the site, and upload the map.",
+    "Open the indexing report two days later, and look at the rejected pages and their reason.",
+    "Compare what you saw with the local report: the same pages that were returning 200 and noindex?",
+    "Write the numbers down in a file with their date, so any comparison a month later is between two numbers, not between two memories."
+   ],
+   "i": 148
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What happens on the phone: the page experience",
+   "id": "h149",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "The crawler fetches the page, and the user uses it on a phone on a network that is not ideal. There are numbers that measure this second part, and Google shows them in Search Console under the name Core Web Vitals: the largest element that appeared (LCP), the response time to interaction (INP), and the shifting of the layout (CLS). These numbers are not measured from the server, and they are measured at 75% of visits.",
+   "text": "The crawler fetches the page, and the user uses it on a phone on a network that is not ideal. There are numbers that measure this second part, and Google shows them in Search Console under the name Core Web Vitals: the largest element that appeared (LCP), the response time to interaction (INP), and the shifting of the layout (CLS). These numbers are not measured from the server, and they are measured at 75% of visits.",
+   "i": 150
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "What it measures",
+    "The published limit"
+   ],
+   "rows": [
+    [
+     "LCP",
+     "when the largest element on screen appeared",
+     "2.5 seconds or less"
+    ],
+    [
+     "INP",
+     "how long the screen took to respond to an interaction",
+     "200 milliseconds or less"
+    ],
+    [
+     "CLS",
+     "how much the elements shifted while you were reading",
+     "0.1 or less"
+    ]
+   ],
+   "i": 151
+  },
+  {
+   "kind": "p",
+   "html": "And the link between this chapter and the performance chapter is simple: here you make the page eligible (it is reachable, it gets indexed, and it is understood), and there you make it fast and stable. An eligible page that is slow will not give a good experience, and a fast page disallowed in robots.txt will not show up at all.",
+   "text": "And the link between this chapter and the performance chapter is simple: here you make the page eligible (it is reachable, it gets indexed, and it is understood), and there you make it fast and stable. An eligible page that is slow will not give a good experience, and a fast page disallowed in robots.txt will not show up at all.",
+   "i": 152
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something to not say more than you are sure of",
+   "html": "Google describes page experience signals as part of its systems, and it has no published number saying \"every 100 milliseconds in LCP is worth this much in ranking\". What I am sure of: these numbers are shown in Search Console, they measure a real experience, and improving them helps the user even if you do not know their weight in ranking. What I am not sure of is written at the chapter's limits.",
+   "i": 153
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Console — the indexing, performance and Core Web Vitals reports (learned from the official support pages on 26 December 2026) · the LCP, INP and CLS limits from web.dev on the same date · what I could not do is written in the section itself.",
+   "i": 154
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · At work",
+   "i": 155
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The cycle that protects the work",
+   "id": "h156",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "Every page that comes out of the agent goes down the same path. The difference between professional work and work that looks professional is that step four is not skipped.",
+   "text": "Every page that comes out of the agent goes down the same path. The difference between professional work and work that looks professional is that step four is not skipped.",
+   "i": 157
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · The request</b>what the page is about, and for whom",
+     "text": "1 · The requestwhat the page is about, and for whom"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The build</b>HTML holding the content, not JavaScript only",
+     "text": "2 · The buildHTML holding the content, not JavaScript only"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The check</b>three commands on the server",
+     "text": "3 · The checkthree commands on the server"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · The fix</b>and then the check again",
+     "text": "4 · The fixand then the check again"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>5 · The handover</b>with the check output alongside",
+     "text": "5 · The handoverwith the check output alongside"
+    },
+    {
+     "k": "dnote",
+     "html": "If step four comes back with the same problem, do not hand over. A page that shows up with a mistake is worse than a page that does not show up, because someone will read the first one.",
+     "text": "If step four comes back with the same problem, do not hand over. A page that shows up with a mistake is worse than a page that does not show up, because someone will read the first one."
+    }
+   ],
+   "i": 158
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request that saves you half the work",
+   "id": "h159",
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "The agent does not know the audience, or the city, or what makes the product different, and if you do not tell it, it will invent. The request below closes the three things it fails on: who the audience is, what word people search with, and what is not allowed to be said.",
+   "text": "The agent does not know the audience, or the city, or what makes the product different, and if you do not tell it, it will invent. The request below closes the three things it fails on: who the audience is, what word people search with, and what is not allowed to be said.",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "Build one product page for [the product] in [the city]. The audience: [who]. The word people search with: [the word]. It has to be in the HTML itself, without JavaScript: a descriptive title under 60 characters, a meta description holding the price and the delivery, one h1, and an alt for every image. Add Product structured data with a price, a currency and availability, and its values matching the price written on the page. Not allowed: ranking numbers, promises of \"first place\", repeated keywords, or any talk about competitors. Hand over with the page the output of the command python3 audit.py on the link.",
+   "text": "Build one product page for [the product] in [the city]. The audience: [who]. The word people search with: [the word]. It has to be in the HTML itself, without JavaScript: a descriptive title under 60 characters, a meta description holding the price and the delivery, one h1, and an alt for every image. Add Product structured data with a price, a currency and availability, and its values matching the price written on the page. Not allowed: ranking numbers, promises of \"first place\", repeated keywords, or any talk about competitors. Hand over with the page the output of the command python3 audit.py on the link.",
+   "i": 161
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Why this request works",
+   "html": "Every sentence in it closes a door on invention: the audience stops generic text, the word stops a vague title, and banning ranking numbers stops the agent writing \"our site is number one in Egypt\". And the list at the end ties the handover to an output, not to a promise.",
+   "i": 162
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The ten: everything in four lines",
+   "id": "h163",
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "This list is the whole check. The first column is you, the second is the agent, the third is the most common mistake, and the fourth is the line that proves the work is right.",
+   "text": "This list is the whole check. The first column is you, the second is the agent, the third is the most common mistake, and the fourth is the line that proves the work is right.",
+   "i": 164
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "By hand",
+    "With the agent in 2026",
+    "The check"
+   ],
+   "rows": [
+    [
+     "1 · the title",
+     "a title saying the product and the city",
+     "\"write a descriptive title under 60 characters, holding the product name and the city\"",
+     "grep -o '&lt;title&gt;.*&lt;/title&gt;' and the length"
+    ],
+    [
+     "2 · the description",
+     "two lines holding the price and the delivery",
+     "\"write a description holding the price and the delivery time, with no exaggeration\"",
+     "look for name=\"description\"; if it is not there, the agent left it out"
+    ],
+    [
+     "3 · the content in the HTML",
+     "the text is there before JavaScript",
+     "\"do not use JavaScript for the main content\", and it does it anyway",
+     "check with curl with no JS; if the text is not there, the work is broken"
+    ],
+    [
+     "4 · one h1",
+     "one heading for the content",
+     "it puts an h1 on every section because it sees them as \"headings\"",
+     "count the &lt;h1; it has to be 1"
+    ],
+    [
+     "5 · the images",
+     "an alt describing the image",
+     "it writes an alt holding repeated keywords",
+     "every img has an alt; an empty one or padding is refused"
+    ],
+    [
+     "6 · the links",
+     "a list of links to the rest of the pages",
+     "it forgets linking the pages at all",
+     "crawl.py: internal links above zero"
+    ],
+    [
+     "7 · canonical",
+     "one tag for the original address",
+     "it puts the same link on every page",
+     "every page's canonical points at itself"
+    ],
+    [
+     "8 · robots and sitemap",
+     "blocking the sensitive paths and a map of the pages",
+     "it blocks the whole site by mistake, or forgets the map",
+     "check both files, and can_fetch on two paths"
+    ],
+    [
+     "9 · the structured data",
+     "Product matching the price shown",
+     "it invents ratings and stars that do not exist",
+     "compare the JSON-LD with the price on screen"
+    ],
+    [
+     "10 · the status",
+     "200 for the page, 301 for what moved, 404 for what is not there",
+     "it returns 200 for a page with \"not found\" written in it",
+     "curl -o /dev/null -w '%{http_code}'"
+    ]
+   ],
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The three commands that run before handover",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# 1. what the crawler receives, with scripts removed\ncurl -s URL | python3 -c \"import sys,re;h=sys.stdin.read();h=re.sub(r'(?is)<(script|style)[^>]*>.*?</\\1>','',h);print(re.sub(r'\\s+',' ',re.sub(r'(?s)<[^>]+>',' ',h)).strip()[:300])\"\n\n# 2. title, description, h1 count, images without alt, JSON-LD\npython3 audit.py URL\n\n# 3. status code and size\ncurl -s -o /dev/null -w '%{http_code} %{size_download}\\n' URL",
+   "i": 167
+  },
+  {
+   "kind": "codecap",
+   "html": "Three commands, under a minute. If all three come out clean, you handed over something you know everything about, and you do not need to say \"I think\".",
+   "i": 168
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, and their solutions",
+   "id": "h169",
+   "i": 169
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1 · What is wrong with this head?",
+   "id": "h170",
+   "i": 170
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<title>Home</title>\n<meta name=\"keywords\" content=\"copper, copper, cookware, copper\">\n<h1>Products</h1>\n<h1>Contact us</h1>",
+   "i": 171
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The title \"Home\" says nothing, with neither the product nor the city in it. It changes to a descriptive title.",
+    "meta keywords is not used by Google; that line gets removed.",
+    "There are two h1s, and one of them is about contact and not about the page. One is better, describing the main content, and the other becomes an h2.",
+    "There is no description at all, so the engine will pick a sentence from the page."
+   ],
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2 · A page is not showing up and you do not know why. What do you check in order?",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The status: curl -o /dev/null -w '%{http_code}'. If it is 403 or 404, the problem is not SEO.",
+    "The crawl: does robots.txt block the path? Check with can_fetch.",
+    "The indexing: does the page hold noindex? Look for the tag in the HTML.",
+    "The content: look at the curl; if the content is inside JavaScript, that is the reason.",
+    "Discovery: are there links reaching it? If not, add it to the list and the map."
+   ],
+   "i": 174
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3 · The agent wrote a rich result with a 4.8 out of 5 rating, and there are no ratings on the site",
+   "id": "h175",
+   "i": 175
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "This is not optimisation, it is false data. It comes out of the JSON-LD immediately.",
+    "If you want ratings, they have to be real and shown on the page, with a clear source.",
+    "Add a line to the request: \"no structured data that is not on the page\".",
+    "Review the rest of the fields by the same ruler: the price, the availability, the product name."
+   ],
+   "i": 176
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note on the exercises",
+   "html": "These three are not a test. They are the same things you will meet in your first week of work: a missing head, a page that does not show up, and an agent inventing data. Whoever trains on them before they happen finds them obvious at execution time.",
+   "i": 177
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Essentials, Helpful content, title links, snippets and Product structured data (read 26 December 2026) · the commands and scripts in this chapter on 127.0.0.1, 26 December 2026.",
+   "i": 178
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tool sees the pattern, and you see the meaning",
+   "id": "h179",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "The tool reads the HTML as it is, and compares it to fixed rules: is there a title? How long is it? Is there an h1? Do the images have an alt? That is very useful as a first check, because it catches the mechanical mistakes in a second. What it does not catch: does this content answer a question anyone has? And are the words in the title the words people actually type?",
+   "text": "The tool reads the HTML as it is, and compares it to fixed rules: is there a title? How long is it? Is there an h1? Do the images have an alt? That is very useful as a first check, because it catches the mechanical mistakes in a second. What it does not catch: does this content answer a question anyone has? And are the words in the title the words people actually type?",
+   "i": 180
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of problem",
+    "Does the tool read it?",
+    "What covers it"
+   ],
+   "rows": [
+    [
+     "a missing or repeated title",
+     "yes",
+     "an automatic check in a second"
+    ],
+    [
+     "no h1, or more than one",
+     "yes",
+     "an automatic check"
+    ],
+    [
+     "images with no alt",
+     "yes",
+     "an automatic check"
+    ],
+    [
+     "a page disallowed in robots.txt",
+     "yes, if the tool reads the file",
+     "an automatic check"
+    ],
+    [
+     "content put in by JavaScript",
+     "not always",
+     "curl + a browser, comparing the two"
+    ],
+    [
+     "an orphan page with no links reaching it",
+     "no",
+     "crawling the site itself"
+    ],
+    [
+     "content that does not answer anyone's question",
+     "not at all",
+     "you, after reading the page as a visitor"
+    ],
+    [
+     "the ranking in search results",
+     "no",
+     "nobody can measure it from outside"
+    ]
+   ],
+   "i": 181
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The empty list trap",
+   "html": "A tool returning \"0 problems\" does not mean the page is fine. It means it found nothing from what it knows how to look for. A page whose content is all JavaScript can score full marks while being completely empty of text for the crawler. A clean list is evidence that you checked, not evidence that the work is right.",
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The order of work that prevents going round in circles",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Start with the status: does the page return 200? If not, fix that first, and do not measure anything else.",
+    "Then the content: is the text in the HTML without JavaScript? That is the biggest reason pages do not show up.",
+    "Then discovery: are there internal links reaching the page? And a line in the map?",
+    "Then the head: title, description, canonical, structured data.",
+    "And only at the end: the words and the writing. Polishing the text on a page the crawler cannot see is work on paper."
+   ],
+   "i": 184
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note on tools",
+   "html": "There are many tools that compute a \"score\" out of 100. That score does not exist at the search engines, and it is not measured the same way. Use the tool as a task list, not as a mark of success. And any tool promising you a ranking or a guaranteed visit is a tool that sells, not one that checks.",
+   "i": 185
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The rules file that saves you the fixing",
+   "id": "h186",
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "If you work with an agent on a whole site, rules written in one file work better than any fixing after handover. This file goes at the root of the project, and the agent reads it every time.",
+   "text": "If you work with an agent on a whole site, rules written in one file work better than any fixing after handover. This file goes at the root of the project, and the agent reads it every time.",
+   "i": 187
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# SEO-RULES.md - in the project root\n## Every page\n1. Title under 60 characters, describes the page, no repeats.\n2. Meta description under 160 characters, says the price or the service and the delivery.\n3. One h1. Every img has a descriptive alt.\n4. Content must be in the HTML. No JS-only content.\n5. Canonical on every page, pointing at itself.\n6. Status: 200 live, 301 moved, 404 gone.\n## Never\n- No ranking numbers or promises.\n- No structured data that is not visible on the page.\n- No meta keywords.\n- No pages blocked by robots.txt that must be indexed.",
+   "i": 188
+  },
+  {
+   "kind": "codecap",
+   "html": "Seven rules and a list of what is not allowed. This file does not prevent every mistake, but it prevents the mistakes that repeat on every page, and it leaves your time for the only thing that needs a brain: the content.",
+   "i": 189
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Essentials, Helpful content and JavaScript SEO basics (read 26 December 2026) · the rules file is proposed by this chapter, written and tested on the local site on 26 December 2026.",
+   "i": 190
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Questions that repeat at the start of every project",
+   "id": "h191",
+   "i": 191
+  },
+  {
+   "kind": "p",
+   "html": "These questions get asked in the first meeting, and every one of them has an answer from the documentation or from a measurement in the chapter, not from an opinion.",
+   "text": "These questions get asked in the first meeting, and every one of them has an answer from the documentation or from a measurement in the chapter, not from an opinion.",
+   "i": 192
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "does showing up in Google cost money?",
+     "No. Google's guide says plainly that appearing in the results costs nothing, and however much someone tells you otherwise, ads are one thing and the results are another."
+    ],
+    [
+     "if I do everything right, am I guaranteed to show up?",
+     "No. The same guide says that meeting the conditions does not mean the page will be crawled, indexed or shown. The work raises the chance, and does not guarantee the result."
+    ],
+    [
+     "should I write keywords in the site?",
+     "The words get written in the title, the description and the content, naturally. The meta keywords tag is not used by Google, and its presence neither harms nor helps."
+    ],
+    [
+     "should I add the site by hand to search engines?",
+     "There is no such step in the guide. A site gets found from links and from the map. The map helps discovery, and does not guarantee the crawl."
+    ],
+    [
+     "the site is new and has no links to it, what do I do?",
+     "The guide says new sites with no links reaching them are the case that most needs a map. Start with the map and the internal links, and then tell people about the site."
+    ],
+    [
+     "the biggest reason a page does not show up?",
+     "From what I saw in the chapter: the content inside JavaScript. The crawler receives a page holding «بيتحميل...» and zero h1, and the real content is not in the response."
+    ],
+    [
+     "does speed affect ranking?",
+     "I will not give you a number I did not measure. What I can prove: the local page is 848 bytes and answers in under a millisecond on the same machine. The effect of speed on ranking needs a measurement on a real site, and that is outside this chapter."
+    ],
+    [
+     "should I get a paid tool?",
+     "Start with the commands in the chapter: status, visible content, title, links, structured data. Tools save time, and they do not make up for you not knowing what the crawler sees."
+    ]
+   ],
+   "i": 193
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Notice the answers that hold a \"no\"",
+   "html": "Three answers out of the eight are a clear no: not guaranteed, not for money, and not a manual step. An answer holding a no is clearer than one holding a promise, and that is why whoever sells SEO picks the second kind.",
+   "i": 194
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Google Search Essentials, the robots.txt introduction and the sitemaps overview (read 26 December 2026) · the measurements of the local site, 26 December 2026.",
+   "i": 195
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · Under the hood",
+   "i": 196
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Evidence 1 · What the crawler receives, page by page",
+   "id": "h197",
+   "i": 197
+  },
+  {
+   "kind": "p",
+   "html": "The script audit.py requests the link the way the crawler does, and prints five things for every page. These are its real outputs on three pages:",
+   "text": "The script audit.py requests the link the way the crawler does, and prints five things for every page. These are its real outputs on three pages:",
+   "i": 198
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# python3 audit.py\nURL http://127.0.0.1:8020/ bytes 848\n  title: 'متجر النحاس | أواني مطبخ نحاس يدوية' len 35\n  description: 66\n  h1 count: 1 حلة نحاس 3 لتر\n  imgs: 0 without alt: 0\n  json-ld blocks: 1 Product\n  visible text (crawler, no JS): 'متجر النحاس | أواني مطبخ نحاس يدوية حلة نحاس 3 لتر سعرها 1250 جنيه، والتسليم في القاهرة في'\n\nURL http://127.0.0.1:8020/js.html bytes 379\n  title: 'صفحة بتتبني بالجافاسكريبت' len 25\n  description: MISSING\n  h1 count: 0\n  imgs: 0 without alt: 0\n  json-ld blocks: 0\n  visible text (crawler, no JS): 'صفحة بتتبني بالجافاسكريبت بيتحميل...'\n\nURL http://127.0.0.1:8020/bad.html bytes 149\n  title: 'Untitled' len 8\n  description: MISSING\n  h1 count: 0\n  imgs: 1 without alt: 1\n  json-ld blocks: 0\n  visible text (crawler, no JS): 'Untitled قائمة منتجات'",
+   "i": 199
+  },
+  {
+   "kind": "codecap",
+   "html": "Three pages, three states. The first has everything in it: a 35-character title, a 66-character description, one h1, and structured data. The second has a title only and the text «بيتحميل». And the third has an 8-character title and an image with no description.",
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Evidence 2 · The same link: browser against crawler",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "This is the difference that loses whole sites. The same page, the same moment, two different tools:",
+   "text": "This is the difference that loses whole sites. The same page, the same moment, two different tools:",
+   "i": 202
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# crawler view: scripts stripped\n'صفحة بتتبني بالجافاسكريبت بيتحميل...'\n\n# browser view: headless Chrome, after JS runs\nrendered DOM: {\"text\":\"حلة نحاس 3 لتر\\n\\nسعرها 1250 جنيه، والتسليم في القاهرة في يومين.\",\"h1\":1,\"title\":\"صفحة بتتبني بالجافاسكريبت\"}",
+   "i": 203
+  },
+  {
+   "kind": "codecap",
+   "html": "The crawler: zero h1, and 29 characters of text. The browser: one h1, and full text holding the product, the price and the delivery time. The number that makes the difference is the count of h1 headings: zero against one.",
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Evidence 3 · The links: from zero to four",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# before: no navigation\n/              status=200 title=35 chars  h1=1 internal_links=0 noindex=False\n/js.html       status=200 title=25 chars  h1=0 internal_links=0 noindex=False\n/bad.html      status=200 title= 8 chars  h1=0 internal_links=0 noindex=False\n/secret.html   status=200 title=11 chars  h1=1 internal_links=0 noindex=True\n\n# after adding a nav with four links\n/              status=200 title=35 chars  h1=1 internal_links=4 noindex=False",
+   "i": 206
+  },
+  {
+   "kind": "codecap",
+   "html": "The home page before the fix led nowhere. After adding a list of four links, there is a road to the other pages. And the page <code>/secret.html</code> holds <code>noindex=True</code>, meaning even if it gets crawled, it will not appear.",
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Evidence 4 · The states and the codes",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# five deliberate routes, five answers\n  / -> 200\n  /old -> 301  (redirect to /)\n  /gone -> 410\n  /private -> 403\n  /nothere -> 404",
+   "i": 209
+  },
+  {
+   "kind": "codecap",
+   "html": "The 301 came with a <code>Location: http://127.0.0.1:8021/</code> header, and that is what lets the crawler know the new one. And 410 differs from 404 in meaning: the first is \"it was there and has been removed\", and the second is \"I know nothing about it\".",
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Evidence 5 · The missing headers",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# headers of the home page\nHTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.10.12\nContent-type: text/html\nContent-Length: 848\nLast-Modified: Sat, 26 Dec 2026 00:51:54 GMT\n\n# asking for compression\ncurl -sI -H 'Accept-Encoding: gzip' http://127.0.0.1:8021/ | grep -i 'content-encoding'\n# no output: no Content-Encoding header",
+   "i": 212
+  },
+  {
+   "kind": "codecap",
+   "html": "There is no <code>Content-Encoding</code>, meaning 848 bytes are sent as they are. On a small page like this it is not a problem; on a 300 kilobyte page, compression saves more than the text. And there is no <code>Cache-Control</code>, meaning every visit goes back to the server.",
+   "i": 213
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Evidence 6 · The structured data against the official page's requirement",
+   "id": "h214",
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "The official Product page asks for specific fields: the name, the price, the currency and the availability. The block on the page holds all four:",
+   "text": "The official Product page asks for specific fields: the name, the price, the currency and the availability. The block on the page holds all four:",
+   "i": 215
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "{\"@type\":\"Product\",\"name\":\"Copper Pot 3 Litre\",\n \"offers\":{\"@type\":\"Offer\",\"price\":\"1250\",\"priceCurrency\":\"EGP\",\n           \"availability\":\"https://schema.org/InStock\"}}",
+   "i": 216
+  },
+  {
+   "kind": "codecap",
+   "html": "Four fields, all of them matching the price and availability written on the page. If the price changes on screen and stays 1,250 in the block, that is misleading, not \"forgetting\".",
+   "i": 217
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the outputs of audit.py, crawl.py and curl on 127.0.0.1:8020 and 8021, 26 December 2026 · Google Search Central: Product structured data, robots.txt, sitemaps, JavaScript SEO basics (read 26 December 2026).",
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What gets measured from outside, and what needs permission",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What measures it",
+    "What it proves"
+   ],
+   "rows": [
+    [
+     "what code does the page return?",
+     "curl -w '%{http_code}'",
+     "that it is there, or moved, or gone"
+    ],
+    [
+     "how many words does the crawler see?",
+     "curl + stripping the scripts",
+     "that the content is in the HTML, not in JavaScript"
+    ],
+    [
+     "are the title and the description there?",
+     "audit.py",
+     "that the head is complete, and its length is reasonable"
+    ],
+    [
+     "do links reach the pages?",
+     "crawl.py",
+     "the number of internal links for every page"
+    ],
+    [
+     "is it blocked from the crawl?",
+     "can_fetch",
+     "whether robots.txt allows or blocks"
+    ],
+    [
+     "where does the page appear?",
+     "the webmaster tool",
+     "needs the site registered with the engine"
+    ],
+    [
+     "how many saw it and clicked?",
+     "the webmaster tool",
+     "needs permission on the site"
+    ]
+   ],
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "The five above are your responsibility, and nobody will do any of them for you. The two below are the engine's own data, and you will not find them by crawling. This chapter teaches you the five, and tells you plainly that the other two are outside its scope.",
+   "text": "The five above are your responsibility, and nobody will do any of them for you. The two below are the engine's own data, and you will not find them by crawling. This chapter teaches you the five, and tells you plainly that the other two are outside its scope.",
+   "i": 221
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The small crawler: thirty lines that give you the whole picture",
+   "id": "h222",
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "You do not need a tool. You need a list of links and a script that walks it. This is the script I used in the chapter, in full:",
+   "text": "You do not need a tool. You need a list of links and a script that walks it. This is the script I used in the chapter, in full:",
+   "i": 223
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "import re, urllib.request\nBASE = 'http://127.0.0.1:8021'\ndef get(u):\n    r = urllib.request.urlopen(BASE + u)\n    return r.status, r.read().decode('utf-8', 'ignore')\nfor u in ['/', '/js.html', '/bad.html', '/secret.html']:\n    st, h = get(u)\n    t = re.search(r'(?is)<title>(.*?)</title>', h)\n    t = t.group(1).strip() if t else ''\n    noindex = 'noindex' in h\n    links = re.findall(r'href=\"([^\"]+)\"', h)\n    internal = [l for l in links if not l.startswith('http')]\n    h1 = len(re.findall(r'(?is)<h1[^>]*>',\n             re.sub(r'(?is)<script.*?</script>', '', h)))\n    print(f'{u:14} status={st} title={len(t):2} chars '\n          f'h1={h1} internal_links={len(internal)} noindex={noindex}')",
+   "i": 224
+  },
+  {
+   "kind": "codecap",
+   "html": "One script that answers five questions for every page. Run it on your site, and you have in front of you the list of pages that need work, in numbers and not in feelings.",
+   "i": 225
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Time and size: numbers from the server itself",
+   "id": "h226",
+   "i": 226
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# five requests, page timing and size\nfor i in 1 2 3 4 5; do curl -s -o /dev/null -w \"  %{time_total}s %{size_download}b\\n\" http://127.0.0.1:8020/; done",
+   "i": 227
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "  0.000736s 848b\n  0.000818s 848b\n  0.000787s 848b\n  0.000798s 848b\n  0.000784s 848b",
+   "i": 228
+  },
+  {
+   "kind": "codecap",
+   "html": "Under a millisecond, because the server is on the same machine and the page is 848 bytes. That number is not a measure of your site's speed on the internet; it is a measure of the part you are responsible for: the page size and the number of requests. The rest (network, server, distance) is out of your hands.",
+   "i": 229
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "How to use the number",
+   "html": "Measure the page before and after any change. If the size went up 400 kilobytes for an image, that is a decision, and if it went up for an analytics script, that is another decision. The measurement turns the discussion from \"it feels slow\" into \"the page became 350 kilobytes, it was 90\".",
+   "i": 230
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What I could not confirm in this chapter",
+   "id": "h231",
+   "i": 231
+  },
+  {
+   "kind": "p",
+   "html": "So the picture is complete, these are the things the chapter does not prove, and why:",
+   "text": "So the picture is complete, these are the things the chapter does not prove, and why:",
+   "i": 232
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "I cannot say this page will appear in a real search result, or at any position. Appearing depends on the engine, on what competitors have, and on user behaviour, and nobody can guarantee it.",
+    "I did not measure impressions or clicks, because that needs the site registered in the webmaster tool and permission on a real domain, and the whole chapter is on a local server.",
+    "I am not sure of the exact maximum length at which the title and description get cut. Google says the cut happens by the width of the device, and there is no fixed official number; the common numbers (60 and 160) are a widespread convention, not a published rule.",
+    "I did not measure the effect of structured data on ranking. Google says it understands the page better and it opens a richer result, and does not promise a higher ranking.",
+    "There was no testing on engines other than Google. The rules in the chapter come from Google's documentation, and other engines are similar in the basics and not in every detail.",
+    "There was no measurement of the effect of site speed on ranking. The number in the chapter is the server's response time on the same machine, not a real user experience."
+   ],
+   "i": 233
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the outputs of curl, crawl.py and audit.py on 127.0.0.1:8020 and 8021, 26 December 2026 · Google Search Central: title links, snippets, Product structured data, JavaScript SEO basics (read 26 December 2026).",
+   "i": 234
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The check table: the whole site on one page",
+   "id": "h235",
+   "i": 235
+  },
+  {
+   "kind": "p",
+   "html": "A useful check does not stop at one page. The table below is the real output of the scripts in the chapter, on every route of the local site, in one place. This is the shape that gets handed to a supervisor or a client:",
+   "text": "A useful check does not stop at one page. The table below is the real output of the scripts in the chapter, on every route of the local site, in one place. This is the shape that gets handed to a supervisor or a client:",
+   "i": 236
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The route",
+    "The status",
+    "The title",
+    "h1",
+    "Links",
+    "noindex",
+    "The verdict"
+   ],
+   "rows": [
+    [
+     "/",
+     "200",
+     "35 characters",
+     "1",
+     "4",
+     "no",
+     "sound"
+    ],
+    [
+     "/en-after.html",
+     "200",
+     "52 characters",
+     "1",
+     "0",
+     "no",
+     "sound, missing internal linking"
+    ],
+    [
+     "/js.html",
+     "200",
+     "25 characters",
+     "0",
+     "0",
+     "no",
+     "content invisible to the crawler"
+    ],
+    [
+     "/bad.html",
+     "200",
+     "8 characters",
+     "0",
+     "0",
+     "no",
+     "missing head and an image with no description"
+    ],
+    [
+     "/secret.html",
+     "200",
+     "11 characters",
+     "1",
+     "0",
+     "yes",
+     "deliberate: internal"
+    ],
+    [
+     "/nothere",
+     "404",
+     "—",
+     "—",
+     "—",
+     "—",
+     "right: not there"
+    ],
+    [
+     "/old",
+     "301",
+     "—",
+     "—",
+     "—",
+     "—",
+     "right: permanent redirect"
+    ],
+    [
+     "/gone",
+     "410",
+     "—",
+     "—",
+     "—",
+     "—",
+     "right: removed"
+    ]
+   ],
+   "i": 237
+  },
+  {
+   "kind": "codecap",
+   "html": "Eight routes, three sound and three needing work. The last column is the one that gets read, not the first: a page returning 200 and not blocked can be worse than a page returning 404, because the first gets indexed empty and the second gets dropped.",
+   "i": 238
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to write the report that goes with the work",
+   "id": "h239",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "The report is not a description of the work, it is evidence. A slot for everything, and not one sentence unsupported by an output:",
+   "text": "The report is not a description of the work, it is evidence. A slot for everything, and not one sentence unsupported by an output:",
+   "i": 240
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# page report, one block per URL\nURL: /en-after.html\nStatus: 200, 1240 bytes\nCrawler text: present, 100 chars, product name and price\nTitle: 52 chars, includes product and city\nDescription: 69 chars, includes price and delivery\nh1: 1   img without alt: 0   canonical: self\nStructured data: Product, price matches the page\nInternal links in: 4 (from /)\nOpen item: none",
+   "i": 241
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# and when something is open\nURL: /js.html\nStatus: 200, 379 bytes\nCrawler text: \"loading...\" only, 0 h1\nOpen item: content is rendered by JS. Fix: render on the server.\nOwner: frontend. Blocking delivery: yes.",
+   "i": 242
+  },
+  {
+   "kind": "codecap",
+   "html": "Notice the last three lines: the problem is written, the fix is written, the owner is written, and whether it blocks delivery. A report saying \"there are some SEO improvements\" is not a report, it is an apology submitted in advance.",
+   "i": 243
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The summary you give the supervisor in a minute",
+   "id": "h244",
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "\"I checked 8 routes. 3 are sound, 3 need work, and 2 are deliberate. The biggest problem is that the /js.html page builds its content with JavaScript, so the crawler sees empty text; the fix is to render the content from the server, and the estimated time is half a day. The rest of the notes are in the report, and every number in it is a command output you can run yourself.\"",
+   "text": "\"I checked 8 routes. 3 are sound, 3 need work, and 2 are deliberate. The biggest problem is that the /js.html page builds its content with JavaScript, so the crawler sees empty text; the fix is to render the content from the server, and the estimated time is half a day. The rest of the notes are in the report, and every number in it is a command output you can run yourself.\"",
+   "i": 245
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Why this format works",
+   "html": "It holds a number, and it holds the problem with its effect (\"the crawler sees empty text\", not \"an SEO problem\"), and it holds the fix and the time, and it points to an output someone else can check. There is no promise of ranking in it, and no claim that is not backed.",
+   "i": 246
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the outputs of audit.py, crawl.py and curl on 127.0.0.1:8020 and 8021, 26 December 2026 · the report template is written for this chapter.",
+   "i": 247
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The rule",
+    "What it does",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "the content in HTML, not in JavaScript",
+     "makes the crawler see the text",
+     "if you remove the JavaScript, does the page have words in it?"
+    ],
+    [
+     "2",
+     "a title saying the thing and the city",
+     "makes the result understandable",
+     "does my title tell anyone what this is?"
+    ],
+    [
+     "3",
+     "one h1, and the rest h2",
+     "pins down the subject of the page",
+     "how many h1s are on the page?"
+    ],
+    [
+     "4",
+     "an alt for every image",
+     "describes the image for people and for search",
+     "if the image does not show, does the text describe it?"
+    ],
+    [
+     "5",
+     "internal links reaching every page",
+     "prevents orphan pages",
+     "where is the link reaching this page from?"
+    ],
+    [
+     "6",
+     "a canonical on every page",
+     "prevents two copies competing",
+     "is there another address for the same content?"
+    ],
+    [
+     "7",
+     "robots.txt for the crawl, noindex for appearing",
+     "prevents the mix-up that costs visibility",
+     "do I want it not crawled, or not shown?"
+    ],
+    [
+     "8",
+     "correct status codes",
+     "tell the engine the truth",
+     "what does a page that is gone return?"
+    ],
+    [
+     "9",
+     "structured data matching what is shown",
+     "opens a richer result",
+     "is the price in the code the price on screen?"
+    ],
+    [
+     "10",
+     "checking before handover, with an output",
+     "turns \"I think\" into \"I know\"",
+     "where is the check output?"
+    ]
+   ],
+   "i": 248
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The last line",
+   "html": "A page that does not show up is not a mystery, it is a list of possibilities ending in one command. What keeps people going round in circles is that they ask \"how do I rank first?\" instead of \"what does the crawler see?\". The second question has an answer, and the first does not.",
+   "i": 249
+  },
+  {
+   "kind": "glossary",
+   "items": [
+    {
+     "html": "<b>زاحف</b> <span class=\"en\">Crawler</span><br>برنامج بيطلب الصفحات ويمشي على روابطها."
+    },
+    {
+     "html": "<b>فهرسة</b> <span class=\"en\">Indexing</span><br>تخزين الصفحة في قاعدة بيانات المحرك."
+    },
+    {
+     "html": "<b>ترتيب</b> <span class=\"en\">Ranking</span><br>اختيار وترتيب الصفحات لسؤال معين."
+    },
+    {
+     "html": "<b>عنوان الصفحة</b> <span class=\"en\">Title</span><br>عنوان النتيجة والتبويب."
+    },
+    {
+     "html": "<b>وصف</b> <span class=\"en\">Meta description</span><br>اقتراح للسطرين تحت العنوان."
+    },
+    {
+     "html": "<b>العنوان الأصلي</b> <span class=\"en\">Canonical</span><br>وسام بيحدد النسخة الأصلية من الصفحة."
+    },
+    {
+     "html": "<b>منع الفهرسة</b> <span class=\"en\">noindex</span><br>وسام جوه الصفحة بيمنع ظهورها."
+    },
+    {
+     "html": "<b>قواعد الزحف</b> <span class=\"en\">robots.txt</span><br>ملف بيقول للزاحف يدخل فين ويمتنع عن إيه."
+    },
+    {
+     "html": "<b>خريطة الموقع</b> <span class=\"en\">sitemap.xml</span><br>قايمة الصفحات وتاريخ آخر تعديل."
+    },
+    {
+     "html": "<b>بيانات منظمة</b> <span class=\"en\">Structured data</span><br>كود بيوصف المحتوى للآلة."
+    },
+    {
+     "html": "<b>نص بديل</b> <span class=\"en\">alt text</span><br>وصف مكتوب للصورة."
+    },
+    {
+     "html": "<b>صفحة يتيمة</b> <span class=\"en\">Orphan page</span><br>صفحة مفيش روابط بتوصلها."
+    },
+    {
+     "html": "<b>تحويل دائم</b> <span class=\"en\">301</span><br>كود بيقول: اتنقلت نهائي للعنوان الجديد."
+    },
+    {
+     "html": "<b>اتشالت</b> <span class=\"en\">410</span><br>كود بيقول: كانت هنا واختفت خلاص."
+    },
+    {
+     "html": "<b>نسبة النقر</b> <span class=\"en\">CTR</span><br>نسبة اللي ضغطوا على النتيجة من اللي شافوها."
+    }
+   ],
+   "i": 250
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The part",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "what is the difference between what the browser sees and what the crawler sees?",
+     "22.1",
+     "The browser runs JavaScript and shows the result, and the crawler receives HTML; content put in by JavaScript is not in the first receipt."
+    ],
+    [
+     "how do you see the page through the crawler's eyes?",
+     "22.1",
+     "curl on the link, then strip the script tags, and look at the text that is left."
+    ],
+    [
+     "what difference does the page title make?",
+     "22.1",
+     "in the line people read in the result, and in the engine understanding what the page is about; it is not a strong ranking factor."
+    ],
+    [
+     "what is the difference between robots.txt and noindex?",
+     "22.3",
+     "The first controls the visit, and the second controls publication. A page disallowed in robots.txt can show up with no description."
+    ],
+    [
+     "why is an orphan page not crawled?",
+     "22.1",
+     "Because the crawler walks the links; with no link, there is no road."
+    ],
+    [
+     "what happens if a page was removed and returns 200?",
+     "22.3",
+     "The crawler keeps it in the index as an empty page, because the code says it is there."
+    ],
+    [
+     "does structured data guarantee a higher ranking?",
+     "22.2",
+     "No. It helps the engine understand the content better, and it can open a richer result, and it does not promise a ranking."
+    ],
+    [
+     "if a tool said zero problems, is the work done?",
+     "22.2",
+     "No. The tool sees the patterns it knows; a page empty of crawler text can score full marks."
+    ]
+   ],
+   "i": 251
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What a good answer holds"
+   ],
+   "rows": [
+    [
+     "how do you find out a page is not showing up?",
+     "In order: the status code, robots.txt, noindex, the content in the HTML, then the links. And they say the ranking is not under their control."
+    ],
+    [
+     "how do you deal with a site that is all JavaScript?",
+     "They lay out the options: rendering from the server, or generating HTML ahead of time, or confirming the engine runs JavaScript; and they do not say Google does not run JS."
+    ],
+    [
+     "what is the difference between crawling, indexing and ranking?",
+     "Three stages, and control over the first is greater than the second and the third."
+    ],
+    [
+     "when do you use 301 and when 302?",
+     "301 for a permanent redirect that carries into the index, 302 for a temporary redirect that stays on the original."
+    ],
+    [
+     "what is the worst mistake you have seen in SEO?",
+     "A real example: content in JavaScript only, or a robots.txt blocking the whole site, or a noindex left over from a staging environment."
+    ],
+    [
+     "how do you stop a page from appearing at all?",
+     "noindex, or requiring sign-in. And they make clear that robots.txt is not enough."
+    ],
+    [
+     "how do you measure your work without a webmaster tool?",
+     "the page status, the content visible to the crawler, the title and description, the internal links, matching the structured data."
+    ],
+    [
+     "what will you not be able to do on your own?",
+     "Appearing, clicks and position; those are the engine's data and need permission."
+    ]
+   ],
+   "i": 252
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "Google Search Essentials",
+     "the technical minimum, the list of best practices, and that appearing is not guaranteed even if you meet everything"
+    ],
+    [
+     "Title links (Google Search Central)",
+     "the length, the repetition, the padding, and that the title can be cut by the width of the device"
+    ],
+    [
+     "Snippets / meta description",
+     "that the engine picks from the content, that the description is a suggestion, and how to stop the snippet"
+    ],
+    [
+     "robots.txt introduction",
+     "the warning that robots.txt does not hide a page from the results"
+    ],
+    [
+     "Sitemaps overview",
+     "the map helps discovery and does not guarantee the crawl or the indexing"
+    ],
+    [
+     "JavaScript SEO basics",
+     "crawling, indexing and rendering as stages, and that rendering is a second stage"
+    ],
+    [
+     "Product structured data",
+     "the fields required for a product: the name, the price, the currency, the availability"
+    ],
+    [
+     "Creating helpful, reliable, people-first content",
+     "questions for judging the content itself, and that ranking is not a trick"
+    ],
+    [
+     "the outputs of audit.py, crawl.py and curl",
+     "every number in the chapter: 848 bytes, a 35-character title, zero against one h1, 0 against 4 links, the codes 200/301/410/403/404"
+    ]
+   ],
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What to do in your project this week",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run crawl.py on your site, and write in a file: the number of pages, the pages with no title, and the pages with no links.",
+    "Check one page with curl and look at the content without JavaScript. If the text is not there, that is the first thing to fix.",
+    "Review robots.txt and sitemap.xml, and make sure no important page is blocked.",
+    "Compare the price or the information in the structured data with what is on screen.",
+    "Write the project rules file, put it at the root, and make it a condition before any handover."
+   ],
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten questions about any code before you accept it",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "If the answer is \"I don't know\""
+   ],
+   "rows": [
+    [
+     "is this content in the HTML without JavaScript?",
+     "ask for the curl output, and see for yourself"
+    ],
+    [
+     "what exactly does the title say?",
+     "open the page, and look at the tab title"
+    ],
+    [
+     "how many h1s are on the page?",
+     "count them in the code"
+    ],
+    [
+     "does every image have an alt?",
+     "look for &lt;img and check"
+    ],
+    [
+     "where does a link to this page come from?",
+     "if there is none, it is an orphan page"
+    ],
+    [
+     "is there a canonical? And what does it point at?",
+     "look for rel=\"canonical\""
+    ],
+    [
+     "is this page supposed to appear or not?",
+     "if you do not know, do not hand it over"
+    ],
+    [
+     "if it moved, is there a 301?",
+     "test the old link"
+    ],
+    [
+     "does the structured data match the price?",
+     "compare the two side by side"
+    ],
+    [
+     "where is the check output?",
+     "there is no handover without an output"
+    ]
+   ],
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A five-day plan for an existing project",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "p",
+   "html": "If you have a site that is running and you do not know where to start, this is a five-day plan, half an hour and one piece of work a day. The order is deliberate: each day supports the next.",
+   "text": "If you have a site that is running and you do not know where to start, this is a five-day plan, half an hour and one piece of work a day. The order is deliberate: each day supports the next.",
+   "i": 259
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "The work",
+    "The output"
+   ],
+   "rows": [
+    [
+     "1",
+     "run crawl.py on every page of the site, and record the status, the title, the h1 count and the links",
+     "a table holding every page and its verdict"
+    ],
+    [
+     "2",
+     "check one page with curl, and compare the text the crawler sees with what is on screen",
+     "the list of pages whose content is in JavaScript"
+    ],
+    [
+     "3",
+     "fix the titles, the descriptions and the missing pages, one page at a time",
+     "before and after for every page"
+    ],
+    [
+     "4",
+     "review robots.txt and sitemap.xml, and make sure no important page is blocked",
+     "both files updated and matching the site"
+    ],
+    [
+     "5",
+     "run the whole check again, and write the report with five slots per page",
+     "a report that can be handed over, with an output behind it"
+    ]
+   ],
+   "i": 260
+  },
+  {
+   "kind": "codecap",
+   "html": "Five days, and five written outputs. If day three takes a week, that is not a problem: the order is what makes the difference, not the speed. Whoever starts with the keywords before the check is writing on a page the crawler cannot see.",
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five sentences that sum up the chapter",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The crawler receives HTML; any content put in afterwards with JavaScript is not part of what it receives.",
+    "The page title and its description are the first two lines people read it by, and a number, a place or a duration in them is better than any generic words.",
+    "A page with no links reaching it practically does not exist, even when the file is on the server.",
+    "robots.txt controls the visit, and noindex controls appearing; mixing them up costs visibility.",
+    "Checking before handover turns the work from an opinion into evidence: a command output, a table, and a report."
+   ],
+   "i": 263
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The last thing",
+   "html": "If you forget everything in the chapter, remember this line: you are responsible for what the crawler receives, not for what the browser displays. The first is in your hands, and the second is in your hands too, but the difference between them is what loses sites.",
+   "i": 264
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}

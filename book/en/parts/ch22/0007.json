@@ -1,0 +1,129 @@
+{
+ "158": {
+  "kind": "diagram",
+  "label": "Diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · The request</b>what the page is about, and for whom",
+    "text": "1 · The request what the page is about, and for whom"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · The build</b>HTML holding the content, not JavaScript only",
+    "text": "2 · The build HTML holding the content, not JavaScript only"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · The check</b>three commands on the server",
+    "text": "3 · The check three commands on the server"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 · The fix</b>and then the check again",
+    "text": "4 · The fix and then the check again"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>5 · The handover</b>with the check output alongside",
+    "text": "5 · The handover with the check output alongside"
+   },
+   {
+    "k": "dnote",
+    "html": "If step four comes back with the same problem, do not hand over. A page that shows up with a mistake is worse than a page that does not show up, because someone will read the first one.",
+    "text": "If step four comes back with the same problem, do not hand over. A page that shows up with a mistake is worse than a page that does not show up, because someone will read the first one."
+   }
+  ]
+ },
+ "165": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "By hand",
+   "With the agent in 2026",
+   "The check"
+  ],
+  "rows": [
+   [
+    "1 · the title",
+    "a title saying the product and the city",
+    "\"write a descriptive title under 60 characters, holding the product name and the city\"",
+    "grep -o '&lt;title&gt;.*&lt;/title&gt;' and the length"
+   ],
+   [
+    "2 · the description",
+    "two lines holding the price and the delivery",
+    "\"write a description holding the price and the delivery time, with no exaggeration\"",
+    "look for name=\"description\"; if it is not there, the agent left it out"
+   ],
+   [
+    "3 · the content in the HTML",
+    "the text is there before JavaScript",
+    "\"do not use JavaScript for the main content\", and it does it anyway",
+    "check with curl with no JS; if the text is not there, the work is broken"
+   ],
+   [
+    "4 · one h1",
+    "one heading for the content",
+    "it puts an h1 on every section because it sees them as \"headings\"",
+    "count the &lt;h1; it has to be 1"
+   ],
+   [
+    "5 · the images",
+    "an alt describing the image",
+    "it writes an alt holding repeated keywords",
+    "every img has an alt; an empty one or padding is refused"
+   ],
+   [
+    "6 · the links",
+    "a list of links to the rest of the pages",
+    "it forgets linking the pages at all",
+    "crawl.py: internal links above zero"
+   ],
+   [
+    "7 · canonical",
+    "one tag for the original address",
+    "it puts the same link on every page",
+    "every page's canonical points at itself"
+   ],
+   [
+    "8 · robots and sitemap",
+    "blocking the sensitive paths and a map of the pages",
+    "it blocks the whole site by mistake, or forgets the map",
+    "check both files, and can_fetch on two paths"
+   ],
+   [
+    "9 · the structured data",
+    "Product matching the price shown",
+    "it invents ratings and stars that do not exist",
+    "compare the JSON-LD with the price on screen"
+   ],
+   [
+    "10 · the status",
+    "200 for the page, 301 for what moved, 404 for what is not there",
+    "it returns 200 for a page with \"not found\" written in it",
+    "curl -o /dev/null -w '%{http_code}'"
+   ]
+  ]
+ }
+}
