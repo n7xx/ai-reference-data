@@ -1,0 +1,272 @@
+{
+ "87": {
+  "text": "What actually makes the difference, without language numbers"
+ },
+ "88": {
+  "html": "From my work on real projects, the order that makes a difference in a server's speed is not the language. This order is built on everything in it being measured:"
+ },
+ "89": {
+  "head": [
+   "#",
+   "The factor",
+   "Why it matters more than the language"
+  ],
+  "rows": [
+   [
+    "1",
+    "the number of database queries",
+    "one slow query loses the gain of any language, and twenty queries going back and forth in one request breaks any server"
+   ],
+   [
+    "2",
+    "a cache in front of the server",
+    "a response from the cache costs parts of a millisecond, and no language or framework makes a difference in it"
+   ],
+   [
+    "3",
+    "the response size and compression",
+    "a 200 kilobyte response on a mobile network costs more than any improvement in the server"
+   ],
+   [
+    "4",
+    "the shape of handling (concurrency)",
+    "this is what the table above measured, and it makes a 20 times difference on a slow route"
+   ],
+   [
+    "5",
+    "the language itself",
+    "it makes a difference in heavy computation, and at very high load, and makes no difference on an ordinary page"
+   ]
+  ]
+ },
+ "90": {
+  "html": "And that is why the right question is not “which language is faster”, it is “who on the team knows this language, and what will stop my project a year from now”. The language your team knows and writes clear code in is faster than a language faster by a microsecond and a team that does not understand it."
+ },
+ "91": {
+  "text": "Where you find each language at work"
+ },
+ "92": {
+  "html": "The job market is not a list of “the best languages”, it is a map of kinds of companies and projects. What matters in your choice is not the ranking, it is knowing which kind of work you find this language in, so you know what to learn next and what to apply for:"
+ },
+ "93": {
+  "head": [
+   "The language / environment",
+   "Where you find it",
+   "What it is distinguished by"
+  ],
+  "rows": [
+   [
+    "JavaScript / TypeScript",
+    "most of the modern web, the interfaces and the servers, the build tools",
+    "one language in the browser and the server, and the largest library ecosystem"
+   ],
+   [
+    "Python",
+    "data and artificial intelligence, automation, servers, scripts",
+    "easy reading, rich scientific libraries, and fast learning"
+   ],
+   [
+    "PHP",
+    "sites and stores and content systems standing for years",
+    "cheap and widespread hosting, and existing code being maintained"
+   ],
+   [
+    "Java / Kotlin",
+    "large enterprise systems, banks, Android applications",
+    "stability and tools that grew over years"
+   ],
+   [
+    "C# / .NET",
+    "enterprise systems, Windows applications, games in Unity",
+    "an integrated environment and good performance"
+   ],
+   [
+    "Go",
+    "network services, command-line tools, infrastructure",
+    "simple execution, a single file to deploy, built-in concurrency"
+   ],
+   [
+    "Ruby",
+    "old startups, content systems, internal tools",
+    "fast development, and a small close-knit community"
+   ],
+   [
+    "SQL",
+    "everywhere holding data",
+    "not an alternative backend language, it is a language you must know alongside anything above"
+   ]
+  ]
+ },
+ "94": {
+  "html": "And the observation that repeats in the market: the company does not hire a “language”, it hires someone who understands a problem. Someone who knows the basics of the network and databases and reading the log moves between languages in weeks. And someone who memorised one framework struggles the moment the framework changes. That is why this chapter measures and understands, rather than memorising a ranking."
+ },
+ "95": {
+  "text": "Things not measured in this chapter, and why"
+ },
+ "96": {
+  "head": [
+   "The thing",
+   "Why it is not measured",
+   "How you measure it"
+  ],
+  "rows": [
+   [
+    "the other languages (Go and Java and PHP and Ruby and C#)",
+    "they need complete runtime environments, and measuring without them becomes guessing",
+    "the same load tool on a simple server in each language"
+   ],
+   [
+    "a real database",
+    "it is not in the experiment, and the queries are what decide performance",
+    "measure a route holding a real query, not data in memory"
+   ],
+   [
+    "load from more than one machine",
+    "the experiment is on one machine, and the network is local",
+    "a load tool from another machine, and measure the network time beside the server time"
+   ],
+   [
+    "load balancing and several processes",
+    "it has a chapter later",
+    "run two processes in front of a balancer, and measure the distribution"
+   ],
+   [
+    "attack security",
+    "it needs an isolated environment and specialised tools",
+    "follow the OWASP categories, and test the entry points yourself"
+   ]
+  ]
+ },
+ "97": {
+  "html": "And admitting this is not a weakness in the chapter, it is part of the method: a number you did not measure, you say is not measured, and you do not say it was measured on something else. The numbers in the chapter are all from the same machine and the same moment, and that is what makes them comparable with each other, and does not mean they are your numbers."
+ },
+ "98": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you choose the language with the team's knowledge and the available libraries in mind, and you measure your own server rather than someone else's.",
+    "you have a number for your server on a real route, not a number from an article"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for a load on a real route, and ask for the numbers: requests a second, and a median, and the slowest request.",
+    "you run the load yourself, and compare the numbers with what it said"
+   ],
+   [
+    "the agent's mistake here",
+    "it says “this language is faster” and brings a number from an article on the internet, without measuring your route or your data.",
+    "the check: ask for a number on a route from your project, not a general number"
+   ]
+  ]
+ },
+ "99": {
+  "items": [
+   "Choose one important route in your project, send it 20 requests at the same moment, and record the three numbers: requests a second, the median, and the slowest request.",
+   "Repeat the load on a route holding an outside call or a query, and look at the difference. That is the number that actually matters.",
+   "If the difference is large, start with the cache and the query count before you think about changing the language."
+  ]
+ },
+ "100": {
+  "html": "Source: all the numbers from an actual run on 26 December 2026 on the same machine, with a load tool I wrote in the project (demo12/load.js), and Node 22.24.0 and Python 3.10.12, and routes from demo12. The comparison is between two standard libraries, not between the two languages as an idea, and that is written in the section itself."
+ },
+ "101": {
+  "text": "The idea from zero: one waiter or a waiter per table"
+ },
+ "102": {
+  "html": "A restaurant holds one waiter. They take a table's order, hand it to the kitchen, and come back to take the second table's order. If they stand waiting for the kitchen to finish, all the tables wait. And if they leave the order and walk away, the kitchen finishes and rings, and they come back to serve it."
+ },
+ "103": {
+  "html": "That is the difference between two models. The first model is called blocking: the request holds the processor until it finishes. And the second is called non-blocking: the request lets the processor serve others, and when the result is ready it comes back to it."
+ },
+ "104": {
+  "text": "The term: the event loop"
+ },
+ "105": {
+  "html": "Node works on an event loop: one process, and one thread running the code, and a list of work waiting. Any slow operation (network, file, timer) gets registered, and when it finishes its result is put in the queue, and the loop runs it. That is why a Node server takes thousands of requests on one thread: most of the time it is waiting, and waiting does not block anything."
+ },
+ "106": {
+  "html": "And the drawback is in the same idea: if you put something consuming the processor in the code (a long loop, heavy computation, reading a large file synchronously), the loop stops, and all the waiting requests wait with it. There is no other thread to serve them."
+ },
+ "107": {
+  "text": "The proof: 500 milliseconds stopping another request"
+ },
+ "108": {
+  "html": "I added a route called /block doing a synchronous loop for 500 milliseconds (like heavy computation or a synchronous query), and another route answering immediately. I requested both at the same moment, and the difference between them is 100 milliseconds:"
+ },
+ "110": {
+  "html": "The second request, which has nothing to do with the computation, waited 400 milliseconds while it actually takes 0.7 milliseconds when it is alone. Meaning the heavy computation blocked 570 times the natural time. And if that happened on a server holding 50 visitors, all fifty would wait the 500 milliseconds, and each of them would feel the site is down."
+ },
+ "111": {
+  "text": "How the time divides: first byte and last byte"
+ },
+ "112": {
+  "html": "A request's time is not one number. There is the time to the first byte of the response (TTFB), and the time to the last byte (the total). And the difference between them tells you where the time goes: in the server preparing it, or in transferring the data. I measured two routes on the same server:"
+ },
+ "113": {
+  "head": [
+   "The route",
+   "First byte",
+   "The total",
+   "The size"
+  ],
+  "rows": [
+   [
+    "/json (200 elements)",
+    "3.85 ms",
+    "3.88 ms",
+    "8783 bytes"
+   ],
+   [
+    "/slow (sleeping 100 ms)",
+    "100.8 ms",
+    "100.9 ms",
+    "4 bytes"
+   ]
+  ]
+ },
+ "114": {
+  "html": "On the first route, the difference between the first byte and the last byte is 0.03 milliseconds: the response is small and ready, and all the time is in preparing it. On the second route, the first byte came after 100.8 milliseconds, and that is the 100 the code sleeps. Meaning the number that gets improved is the one before the first byte, and that sleep is not the network, it is code waiting."
+ },
+ "115": {
+  "html": "And when you raise the load, the numbers move in one direction: the time lengthens. I raised the concurrency to 200 on the same slow route (500 requests), and the result: 1333 requests a second, the median 119 milliseconds, and the slowest request 160 milliseconds. And on a fast route with 100 concurrent and 1000 requests: 4902 requests a second, the median 16 milliseconds, and the slowest request 54 milliseconds. Note that the time did not collapse: the route that sleeps handles concurrency better than a route that computes, because waiting does not consume the processor."
+ },
+ "116": {
+  "head": [
+   "The case",
+   "The measured time",
+   "What happens"
+  ],
+  "rows": [
+   [
+    "an ordinary request alone",
+    "0.7 ms",
+    "the loop is empty, and the response immediate"
+   ],
+   [
+    "an ordinary request during synchronous computation",
+    "400 ms",
+    "the loop is busy with the computation, and the request waits"
+   ],
+   [
+    "the computation itself",
+    "500 ms",
+    "whoever requested it waits the full 500"
+   ],
+   [
+    "100 requests on a route sleeping 100 ms (Node)",
+    "the slowest request 120 ms",
+    "sleeping does not block: the loop serves others"
+   ],
+   [
+    "the same load in Python with threads",
+    "the slowest request 4449 ms",
+    "a thread per connection, and a ceiling on threads, and the queue lengthens"
+   ]
+  ]
+ }
+}
