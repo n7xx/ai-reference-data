@@ -1,0 +1,158 @@
+{
+ "117": {
+  "title": "Blocking is not only a Node problem",
+  "html": "Any environment holding one thread for running the code gets stopped by blocking. Python has threads, but real execution is locked to one thread because of the global interpreter lock (GIL), so heavy computation stops the rest as well. And the answer in both cases is one: heavy computation leaves the web process, to another process or another service."
+ },
+ "118": {
+  "text": "How to fix it"
+ },
+ "119": {
+  "html": "Three answers, in order from easiest to hardest. The first: use the asynchronous version of any slow operation (await fs.promises.readFile instead of the synchronous read, and fetch instead of any synchronous call). The second: any heavy computation goes to a worker process or another service, and the server receives the request and answers “in progress” and continues later. The third: split the load across more than one process, and put a request balancer in front of them."
+ },
+ "120": {
+  "html": "And in all cases, the measurement is what tells you whether the problem exists: run a slow route, and request a fast route at the same moment, and see how long the fast one waited. That number is the indicator you put in monitoring."
+ },
+ "121": {
+  "text": "When you need more than one process"
+ },
+ "122": {
+  "html": "One process serves all the requests up to a ceiling. And the ceiling is not a magic number: it is the moment the time starts rising with every increase in concurrency. When you reach that ceiling, you have three ways:"
+ },
+ "123": {
+  "head": [
+   "The way",
+   "What it gains",
+   "What it costs you"
+  ],
+  "rows": [
+   [
+    "another process on the same machine",
+    "using all the processor's cores",
+    "the state must live outside the process, and the memory doubles"
+   ],
+   [
+    "another machine + a balancer",
+    "surviving one machine going down",
+    "more complexity: addresses, shared sessions, coordinated deploys"
+   ],
+   [
+    "an outside service for the slow part",
+    "the web stays fast and the heavy computation is outside",
+    "network limits, retries, and extra monitoring"
+   ]
+  ]
+ },
+ "124": {
+  "html": "And the right order is to start with the easiest: if the time rises because of code computing, take the computation out of the process before you think about another machine. And if the time rises because of a query, fix the query before anything. Adding machines doubles the cost and covers the problem, it does not solve it."
+ },
+ "125": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you use the asynchronous functions, take any heavy computation out of the web route, and measure a slow route with a fast route at the same moment.",
+    "the fast route's time during the slow load is close to its time alone"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it explicitly: no synchronous operations in a web route, and any heavy work stays in a queue or a separate process.",
+    "you look in the code for readFileSync and while and sleep inside the routes"
+   ],
+   [
+    "the agent's mistake here",
+    "it writes a while retrying inside the request, or makes a large report inside the response route, so the site stops under crowding.",
+    "the check: measuring the fast route while a slow route is running"
+   ]
+  ]
+ },
+ "126": {
+  "items": [
+   "Look in your project for any synchronous operation inside a route: readFileSync and execSync and waiting loops.",
+   "Do the test: a slow route running, and a fast route at the same moment, and measure the time.",
+   "If the difference is large, take the heavy computation out of the web process before any other improvement."
+  ]
+ },
+ "127": {
+  "html": "Source: Node's documentation for the event loop and setTimeout · Python's documentation for ThreadingHTTPServer and the GIL · all the times from an actual run on 26 December 2026 on demo12."
+ },
+ "128": {
+  "text": "Memory: two different numbers said wrongly"
+ },
+ "129": {
+  "html": "When someone says “the server takes 56 megabytes”, you must ask: which 56? There is the memory the process reserved from the system (RSS), and the memory the code actually uses (the heap). The first is much larger, and the difference is not a leak: it is space reserved for the system, shared files, and compilers."
+ },
+ "130": {
+  "html": "In the experiment, I measured both after a load of 500 requests on a route answering 200 elements. Node came out 56 megabytes RSS and 5 megabytes heap, and Python 18 megabytes RSS. The difference between 56 and 5 is not a leak: most of the 56 was reserved by the runtime itself before it received the first request."
+ },
+ "131": {
+  "head": [
+   "The number",
+   "Its meaning",
+   "The measurement",
+   "When it worries you"
+  ],
+  "rows": [
+   [
+    "RSS",
+    "the process's memory as the system sees it",
+    "Node 56 megabytes · Python 18 megabytes",
+    "when it rises continuously with every load and does not come down"
+   ],
+   [
+    "heap",
+    "the memory of the objects the code makes",
+    "Node 5 megabytes",
+    "when it grows over time without coming back"
+   ],
+   [
+    "the process count",
+    "how many processes serve the same route",
+    "one in the experiment",
+    "when it rises without limit under crowding"
+   ]
+  ]
+ },
+ "132": {
+  "html": "And the practical test for a leak is not complicated: run the same load five times, and measure RSS after each time. If the number rises every time and does not settle, you have a leak. If it settled after the second load, that is the process's natural size and that is it."
+ },
+ "133": {
+  "text": "The log: the line that tells what happened"
+ },
+ "134": {
+  "html": "When the server falls over or answers wrongly, nobody sees the screen. The log is the only witness. And the useful log is not “an error happened”: it is a line per request holding at least five things: the method, the path, the response code, the time, and an identifier for the request."
+ },
+ "136": {
+  "html": "These four lines tell a complete story: the server started on 8020, a JSON request succeeded in 3 milliseconds, a wrong route request returned 404 as it should, and a purchase request failed after 812 milliseconds because of the database timeout. Without the fourth line, whoever sees the problem is the customer, an hour later."
+ },
+ "137": {
+  "html": "And the request id is the thing that saves more time than anything else: the same id gets printed in the log, and sent in the response, and put in any internal call. When a customer says “request number such and such failed”, you look up the id and see the whole path in a second."
+ },
+ "138": {
+  "text": "State in memory: the thing that gets lost"
+ },
+ "139": {
+  "html": "Anything you keep in a variable inside the process gets lost when the process stops. And that is not a fault, it is nature: the process's memory gets erased with it. The problem is that people put things in it that are supposed to stay: counters, and user sessions, and waiting lists."
+ },
+ "140": {
+  "html": "And there is a more dangerous problem: if you run more than one process for the same server, each has its own memory. The user signs in on the first process, and the next request goes to the second, so they are told “not signed in”. And the answer in both cases is one: any state that must stay belongs in a store outside the process (a database or a shared cache), not a variable in the code."
+ },
+ "141": {
+  "text": "The proof: the counter that resets"
+ },
+ "142": {
+  "html": "So that state in memory becomes felt rather than theoretical, I made a small server holding one variable: a counter rising with every request on /count. I requested the route three times, then stopped the process and ran it again:"
+ },
+ "144": {
+  "html": "The counter went back to its first value. No error and no warning: the state was in the process's memory, and the memory got erased with it. And if that was a visit counter or a sign-in attempt count or an invoice number, the number is gone. And if there was more than one process running, each would have a different counter, and the user would see numbers jumping from one process to another."
+ },
+ "145": {
+  "html": "And the answer is not “save the counter in a file”: the file gets locked the moment two processes write to it at the same time. The answer is that state that must stay goes to a store handling concurrency (a database or a shared cache), and the server becomes stateless: any process can serve any request."
+ },
+ "146": {
+  "text": "Reading a real log: what is not written"
+ }
+}
