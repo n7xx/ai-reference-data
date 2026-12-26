@@ -1,0 +1,477 @@
+{
+ "140": {
+  "kind": "p",
+  "html": "The first: “the backup was made”. The agent takes a backup, sees the file exists with a sensible size, and tells you it is done. And nothing confirmed the backup opens or holds the rows. The check that catches this: open the backup in a separate file, count the rows, and compare with the expected number."
+ },
+ "141": {
+  "kind": "p",
+  "html": "The second: “the restore succeeded”. The command finished with code zero, so it wrote “succeeded”. It may have restored the wrong backup, or restored over the running file, or brought the rows back incomplete. The check: the row count before and after, the integrity check, and the service answering, all three written in the output."
+ },
+ "142": {
+  "kind": "p",
+  "html": "The third: “the cause was such and such”. The most dangerous, because it convinces you. The agent finds a pattern in the data, invents a story for it, and tells it with confidence. The check: every cause has to have a line of log or command output beside it. A sentence with no evidence gets removed, not tidied."
+ },
+ "143": {
+  "kind": "p",
+  "html": "The fourth: “the monitoring works”. The agent writes the monitoring script, runs it, and tells you the monitoring works. But if the script measures from the same machine, or the alert goes somewhere nobody reads, then the monitoring exists on paper only. The check: stop the service with your own hands once, and see whether the alert arrived, and in how many seconds."
+ },
+ "144": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "One question that exposes any report",
+  "html": "When the agent tells you “done”, ask it: “what was the number you saw, and what command produced it?”. If it has a number and a command, what it says is evidence. If it has only a description, what it says is an opinion. That question saves you a lot of incidents, and an agent working properly does not take offence at it."
+ },
+ "145": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to check everything yourself",
+  "id": "h145"
+ },
+ "146": {
+  "kind": "table",
+  "head": [
+   "What the agent said",
+   "The check you do yourself"
+  ],
+  "rows": [
+   [
+    "“the backup was made”",
+    "open the backup in a separate file, count the rows, look at the fingerprint in the log line"
+   ],
+   [
+    "“the restore succeeded”",
+    "read the output: rows before, rows after, integrity, the service answering, and the time"
+   ],
+   [
+    "“the monitoring works”",
+    "stop the service with your own hands, wait for the alert, and record how long it took"
+   ],
+   [
+    "“the incident was caused by such and such”",
+    "ask for the log line or command output saying so, and with no line there is no cause"
+   ],
+   [
+    "“the cost will be such and such”",
+    "open the pricing page yourself, compute with your own numbers, and compare with what it said"
+   ]
+  ]
+ },
+ "148": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "149": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r193",
+    "html": "<b>By hand</b> you write one line in the monitoring file: “any report without a number and a command is not a report”. And you put a check after each step in the backup script, and the restore script prints the row count before and after, and stops if the number is not the expected one."
+   },
+   {
+    "id": "r194",
+    "html": "<b>With the agent in 2026</b> the agent does all this work quickly and well if you give it the condition: “read the output, compare the numbers, and tell me the number you saw”. And that is the difference between an agent that works and one that reassures you for nothing."
+   },
+   {
+    "id": "r195",
+    "html": "<b>Where it goes wrong, and how you check</b> the most famous mistake is that it reads “success” in the tool's output and closes the file. That is why, in every report it brings, you look for the number. If there is no number, ask for it. And if the number is there and not what was expected, that is not a success, that is an incident on its way. And you are the one deciding, not it."
+   }
+  ]
+ },
+ "150": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the monitoring, backup and restore experiments in this chapter (26 December 2026) · the behaviour of exit codes in Unix systems (0 = the command succeeded, not that the result is right) · the SQLite documentation for backup and checking (sqlite.org)."
+ },
+ "151": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "152": {
+  "kind": "h",
+  "level": 2,
+  "text": "The five lines",
+  "id": "h152"
+ },
+ "153": {
+  "kind": "table",
+  "head": [
+   "The line",
+   "How it is computed",
+   "What makes it grow"
+  ],
+  "rows": [
+   [
+    "data transfer",
+    "gigabytes leaving the server for visitors",
+    "the visitor count and the page size and the images"
+   ],
+   [
+    "requests",
+    "the number of requests to the server or the network",
+    "every image and file opens a request, not just the page"
+   ],
+   [
+    "storage",
+    "gigabytes per month (a database, files)",
+    "the number of users and orders and images"
+   ],
+   [
+    "backups",
+    "gigabytes stored + read and write operations",
+    "how many backups and how long you keep them"
+   ],
+   [
+    "compute time",
+    "seconds or hours of running",
+    "the slow queries and the code that loops a lot"
+   ]
+  ]
+ },
+ "154": {
+  "kind": "p",
+  "html": "And a sixth line that is not in the table because it is not counted in gigabytes: the limit. Most free plans do not bill you when you exceed, they stop the work or make you wait. And that is more dangerous than money, because its cost is not money, its cost is a site that is down while you do not know."
+ },
+ "155": {
+  "kind": "h",
+  "level": 2,
+  "text": "The prices as they are on their pages",
+  "id": "h155"
+ },
+ "156": {
+  "kind": "p",
+  "html": "All these numbers were read from the official pages on 26 December 2026. Prices change, so what matters to learn here is the shape: where the limit is, where the bill is, and what stops the work."
+ },
+ "158": {
+  "kind": "p",
+  "html": "Note two things in the table. The first: Vercel and Cloudflare charge for different things. Vercel puts a limit on the request count, and Cloudflare puts the limit on money and charges nothing for data transfer. The second: DigitalOcean gives you no permanent free thing, but gives you a fixed number you can compute: 6 dollars a month, done. That steadiness is itself worth something at budget time."
+ },
+ "159": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something I confirmed on the page",
+  "html": "Vercel's page says that when most limits are exceeded, the answer is to wait 30 days, not to pay more. And that is a practical piece of information: if your site exceeds the request limit mid-month, you will not pay, you will stop. The paid plan is what removes that limit. So the decision is not “do I pay or not”, the decision is “can I wait 30 days with my site down or not”."
+ },
+ "160": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "What I could not confirm",
+  "html": "The prices here are from official pages on one day, with no tax and no currency conversion fees on them. And I could not confirm every platform's prices in every region, because some pages change the price by country. Whoever is computing a real budget has to open the pricing page themselves on the day of the calculation, and add the tax."
+ },
+ "161": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "162": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r208",
+    "html": "<b>By hand</b> you open the pricing page yourself, and write five lines in a file: data transfer, requests, storage, backups, compute time. And next to each line you write the limit and the price of exceeding it. That file saves you more surprises than any tool."
+   },
+   {
+    "id": "r209",
+    "html": "<b>With the agent in 2026</b> the agent can read the pricing pages and gather them into a table, and compute your expected usage if you give it your numbers (visitors, page size, image count). And that is a real gain, because gathering and comparing is tedious work."
+   },
+   {
+    "id": "r210",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent brings prices from its memory (meaning from a year ago or more) and presents them as today's, and that is the most dangerous mistake in the whole chapter because it is counted in money. And it also mixes the plan's price with the overage. The check: ask it for the link and the date for every number, and open the link yourself. And if the number is not on the page, it is not a price, it is a guess."
+   }
+  ]
+ },
+ "163": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> vercel.com/pricing (read 26 December 2026) · developers.cloudflare.com/workers/platform/pricing (26 December 2026) · neon.com/pricing (26 December 2026) · digitalocean.com/pricing/droplets (26 December 2026) · developers.cloudflare.com/r2/pricing (26 December 2026)."
+ },
+ "164": {
+  "kind": "h",
+  "level": 2,
+  "text": "The project's numbers",
+  "id": "h164"
+ },
+ "165": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The number",
+   "Where we got it"
+  ],
+  "rows": [
+   [
+    "visits per month",
+    "50,000",
+    "an estimate from the project's owner"
+   ],
+   [
+    "full page size",
+    "300 kilobytes",
+    "HTML + images + stylesheet files"
+   ],
+   [
+    "requests per visit",
+    "18",
+    "the page + 12 images + 3 files + small requests"
+   ],
+   [
+    "database size",
+    "60 megabytes",
+    "40,000 orders × about 1.5 kilobytes"
+   ],
+   [
+    "backups stored",
+    "2 gigabytes",
+    "7 daily backups + one a month"
+   ]
+  ]
+ },
+ "166": {
+  "kind": "h",
+  "level": 2,
+  "text": "The calculation: three lines",
+  "id": "h166"
+ },
+ "167": {
+  "kind": "p",
+  "html": "Data transfer: 50,000 visits × 0.3 megabytes = 15,000 megabytes, which is about 15 gigabytes a month."
+ },
+ "168": {
+  "kind": "p",
+  "html": "Requests: 50,000 × 18 = 900,000 requests a month, which is 900 thousand."
+ },
+ "169": {
+  "kind": "p",
+  "html": "Backups: 2 gigabytes × 0.0185 dollars = 0.037 dollars a month, which is under four cents."
+ },
+ "170": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The number that stops the project",
+  "html": "Requests. Vercel's free limit is one million requests a month, and we are at 900 thousand. Meaning we have only 10% of room. If visits grow 11%, the site stops, it does not pay. This is a real example of the line that breaks not always being the line you expect. Data transfer (15 of 100 gigabytes) is comfortable, and requests are at the limit."
+ },
+ "171": {
+  "kind": "h",
+  "level": 2,
+  "text": "Four ways, four bills",
+  "id": "h171"
+ },
+ "172": {
+  "kind": "table",
+  "head": [
+   "The way",
+   "The month",
+   "What comes with it"
+  ],
+  "rows": [
+   [
+    "Vercel Hobby + Neon Free + R2",
+    "0.04 dollars",
+    "very cheap, and liable to snap at any moment because requests are at the limit"
+   ],
+   [
+    "Vercel Pro + Neon Free + R2",
+    "20 dollars",
+    "removes the request limit, and brings protection and monitoring ready-made"
+   ],
+   [
+    "A DigitalOcean server at 6 dollars + Neon Free + R2",
+    "6.04 dollars",
+    "a fixed number and no request limit, but the updates, monitoring and backups are your job"
+   ],
+   [
+    "Cloudflare Workers + Neon Free + R2",
+    "5.04 dollars",
+    "a 5 dollar minimum, and no charge for data transfer"
+   ]
+  ]
+ },
+ "173": {
+  "kind": "p",
+  "html": "This table is not a ranking from cheapest to dearest. The first way is the cheapest, and it is the most dangerous, because the difference between 0.04 and 20 dollars is not 20 dollars, the difference is the site stopping mid-month. And the third way has a fixed, friendly number, but the price that is not in the table is your time: security updates, backups, monitoring, and an hour fixing the server at 3 in the morning."
+ },
+ "174": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to decide in a minute",
+  "html": "Write three questions on paper: (1) if the site is down for two days, how much does that cost me? (2) do I have two hours a month to spend on server maintenance? (3) who will do the backups and the restore? If the second answer is “no”, do not take a server on yourself however cheap it is. If the first is a big number, pay for the plan that removes the limits."
+ },
+ "175": {
+  "kind": "h",
+  "level": 2,
+  "text": "When the project grows: how the calculation changes",
+  "id": "h175"
+ },
+ "176": {
+  "kind": "p",
+  "html": "Prices are not a straight line. On a small project, the dominant line is the fixed plan. On a medium project, requests and data transfer become the dominant ones. On a large project, the line that hurts is the slow queries: a database scanning many rows eats compute time, and that time turns into money."
+ },
+ "177": {
+  "kind": "table",
+  "head": [
+   "The project's size",
+   "The dominant line in the bill",
+   "The first thing you do"
+  ],
+  "rows": [
+   [
+    "small (up to 10 thousand visits)",
+    "the fixed plan",
+    "stay on the free one and set an alert on the limits"
+   ],
+   [
+    "medium (10 to 200 thousand)",
+    "requests and data transfer",
+    "reduce requests: compressed images, caching, and merged files"
+   ],
+   [
+    "large (over 200 thousand)",
+    "compute time and queries",
+    "index the queries, and cut the reads from the database"
+   ]
+  ]
+ },
+ "178": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "179": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r227",
+    "html": "<b>By hand</b> you compute it yourself on paper or in a file: visits × page size = data transfer, visits × requests = requests, and database size × backup count = storage. Three lines, and then you compare against the limits of the plan you will choose."
+   },
+   {
+    "id": "r228",
+    "html": "<b>With the agent in 2026</b> the agent takes your numbers and computes the four ways in a minute, and tells you which limit gets exceeded first. And that is an ideal use: a clear calculation, the numbers from you, and a mistake in it easy to see because you can redo the arithmetic by hand."
+   },
+   {
+    "id": "r229",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent mixes megabytes with gigabytes (a thousand times difference), computes requests from the visit count instead of the request count, and takes prices from its memory. The check: redo the arithmetic by hand at least once, confirm the units (mega or giga), and open the pricing page yourself. And any number in the report with no unit written is wrong by definition."
+   }
+  ]
+ },
+ "180": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the Vercel Hobby plan limits from vercel.com/pricing (26 December 2026) · DigitalOcean's prices from digitalocean.com/pricing/droplets (26 December 2026) · the 5 dollar minimum for a Workers account from developers.cloudflare.com/workers/platform/pricing (26 December 2026) · the Neon Free limits from neon.com/pricing (26 December 2026) · the R2 storage price from developers.cloudflare.com/r2/pricing (26 December 2026). The calculations in this section are mine, on those numbers."
+ },
+ "181": {
+  "kind": "h",
+  "level": 2,
+  "text": "The six failures",
+  "id": "h181"
+ },
+ "182": {
+  "kind": "table",
+  "head": [
+   "The failure",
+   "How it shows",
+   "The check that catches it"
+  ],
+  "rows": [
+   [
+    "a backup from the wrong place",
+    "the file gets made every day and its size is constant and small",
+    "open the backup and read a table holding real data, and count its rows"
+   ],
+   [
+    "a backup taken after the damage",
+    "the backup is sound and holds incomplete data (like the example in 20.4)",
+    "count the rows in every backup, and compare with expectations"
+   ],
+   [
+    "a backup that will not open",
+    "the file exists with a sensible size, and at the moment you need it, it fails",
+    "a trial restore into a separate file every month"
+   ],
+   [
+    "the disk filling up",
+    "the backups succeed for two months, then fail silently or get cut",
+    "an alert on free space, and a review of how many backups are kept"
+   ],
+   [
+    "a backup on the same machine",
+    "everything is fine until the machine itself dies",
+    "confirm there is a backup somewhere else, and look at it yourself"
+   ],
+   [
+    "encrypted, with the key lost",
+    "the files exist and need a password that is not there",
+    "try decrypting with a copy of the key, and keep the key somewhere other than the backups"
+   ]
+  ]
+ },
+ "183": {
+  "kind": "p",
+  "html": "Note that all these failures have the same shape: everything looks fine. The file exists, the command finished, the script printed “done”. The difference between whoever catches this failure early and whoever catches it late is one check done every month: a trial restore into a separate file, and comparing the numbers."
+ },
+ "184": {
+  "kind": "h",
+  "level": 2,
+  "text": "The eight checks: once a month, ten minutes",
+  "id": "h184"
+ },
+ "185": {
+  "kind": "p",
+  "html": "This is a short list, and every item in it takes a minute or less. Whoever does it every month does not get surprised on the day they need it."
+ },
+ "186": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The check",
+   "What success looks like"
+  ],
+  "rows": [
+   [
+    "1",
+    "when was the last backup?",
+    "within the expected period (for example under 24 hours)"
+   ],
+   [
+    "2",
+    "is the last backup's size sensible?",
+    "close to last week's size, not much smaller"
+   ],
+   [
+    "3",
+    "the row count in the backup?",
+    "close to the row count in the original"
+   ],
+   [
+    "4",
+    "the integrity check?",
+    "sound (and that does not mean the data is complete, as you saw)"
+   ],
+   [
+    "5",
+    "does the backup open in a separate file?",
+    "it opens, and yields rows"
+   ],
+   [
+    "6",
+    "is there a backup off the machine?",
+    "it exists somewhere else, and you confirmed it yourself"
+   ],
+   [
+    "7",
+    "is there enough free space?",
+    "there is room for next month's backups"
+   ],
+   [
+    "8",
+    "do the alerts arrive?",
+    "you stopped something with your own hands once, and the alert arrived"
+   ]
+  ]
+ },
+ "187": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The item that always gets forgotten: the eighth",
+  "html": "People check the backups and forget to check the alert itself. The monitoring script runs, computes right, and sends the alert somewhere nobody goes, or to an inbox that gets forwarded to an archive. Meaning the whole system works and nobody will hear. The check: stop something with your own hands once, and see whether the alert reached you personally, on your phone, at the time expected."
+ },
+ "188": {
+  "kind": "p",
+  "html": "And if one of the eight fails, do not move on and forget it: finish the rest of the check so you know the size of the problem, record the failed item with its date, and fix it before next month. And an item that fails twice in a row does not need another try, it needs a change in the system itself. A check that leaves a failed item with no fix date turns into a routine, and a routine does not stop an incident."
+ }
+}
