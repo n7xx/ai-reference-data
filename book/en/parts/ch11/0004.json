@@ -1,0 +1,290 @@
+{
+ "91": {
+  "html": "And the difference is not in the file sizes: the files here are smaller. The HTML is 439 bytes instead of 1501, but there is one extra trip before any content appears. On a slow network the delay costs more than the size, and that is what gets forgotten when someone says “the site is light”."
+ },
+ "92": {
+  "text": "The most dangerous number in the table: the first paint of the page"
+ },
+ "93": {
+  "html": "There is a measure called First Contentful Paint that says the first moment any content appeared on screen. On this page the number is 840 milliseconds, and in the component version a little later 436 milliseconds, and the product in both cases is not there until 1246 to 1256 milliseconds."
+ },
+ "94": {
+  "html": "Meaning the measure saw “the page painted” while it was seeing the heading and the word «بيجهز…». The user saw something, but not what they came for. And that is why relying on one measure makes you think the page is fast while it is still building itself."
+ },
+ "95": {
+  "text": "From browser rendering to server generation: the same page"
+ },
+ "96": {
+  "html": "The clearest way to understand the difference is to see the same page in the two versions. In the browser version, the empty page and the code that draws it are two separate files, and the content gets built later. In the server version, the code that was drawing now runs on the server and sends the result ready. The difference in the files:"
+ },
+ "97": {
+  "head": [
+   "The file",
+   "The browser version",
+   "The server version"
+  ],
+  "rows": [
+   [
+    "index.html",
+    "439 bytes, holding &lt;div id=\"root\"&gt;بيجهز…&lt;/div&gt;",
+    "1501 bytes, holding the three cards written out"
+   ],
+   [
+    "app.js",
+    "446 bytes, fetching the data and drawing",
+    "166 bytes, holding the button only"
+   ],
+   [
+    "server.js",
+    "none",
+    "1246 bytes, reading the data and building the page"
+   ],
+   [
+    "data.json",
+    "requested from the browser after load",
+    "read on the server before the response"
+   ],
+   [
+    "the round trips before content",
+    "3",
+    "1"
+   ],
+   [
+    "the product's first appearance",
+    "1256 milliseconds",
+    "431 milliseconds"
+   ]
+  ]
+ },
+ "98": {
+  "html": "And the conversion itself is not a rewrite: the same draw function moves from the browser file to the server file, the data gets read in its new place, and the HTML comes out ready. What gets removed is the two extra trips, and what gets added is that the server now works with every request."
+ },
+ "99": {
+  "title": "The conversion is not always right",
+  "html": "If the page holds a lot of interaction and a state changing with every tap, converting it to server only will make you rebuild the interaction in a harder way. The right conversion is for pages whose content is only displayed, or whose content must appear in search."
+ },
+ "100": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you use it in screens behind a sign-in, and in interactive applications needing live updates, and you make the initial state visible to the user.",
+    "displaying the page with JavaScript stopped: the user must see that something is happening, not a dead page."
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it to separate the data from the drawing, and to put in a loading state and an error state, and you ask it for the time the first product appeared rather than the page load time.",
+    "you measure yourself: performance.now() at the first element's appearance, not at the load event."
+   ],
+   [
+    "the agent's mistake here",
+    "it uses it for a page whose content is static and important for search engines, so the visitor sees emptiness and the crawler sees an empty page.",
+    "the check: curl the page, and look for the product's text in the response. If it is not there, the content is not documented."
+   ]
+  ]
+ },
+ "101": {
+  "items": [
+   "Request the page with curl and search for a word from your content: curl -s URL | grep -c \"the product's name\".",
+   "If the result is zero, this page will not appear in search, and will appear empty to anyone whose network is slow.",
+   "If it must stay that way, put at least a skeleton and initial content in the HTML, and let the JavaScript build on it."
+  ]
+ },
+ "102": {
+  "html": "Source: MDN's documentation for First Contentful Paint and for fetch · the measurements from the experiment page in Chrome 159.0.8154.58 on 26 December 2026, on a 400 millisecond and 1.6 megabit network, and the middle of three attempts."
+ },
+ "103": {
+  "text": "Before the table: what takes the time"
+ },
+ "104": {
+  "html": "To read the numbers correctly, you must know that the time is not lost in the file sizes, it is lost in the round trips. A round trip is: the browser requests, and the server answers. On a network with 400 milliseconds of delay, every trip takes at least 400 milliseconds, even if the response is 100 bytes."
+ },
+ "105": {
+  "label": "Diagram · two paths for one page",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>The server path</b>the browser requests ← the server builds the complete HTML with the content ← the browser draws. <b>One round trip.</b>",
+    "text": "The server path the browser requests ← the server builds the complete HTML with the content ← the browser draws. One round trip."
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The browser path</b>the browser requests ← the server answers with an empty structure ← the browser requests the JavaScript and the data ← the server answers ← the browser draws. <b>Three round trips.</b>",
+    "text": "The browser path the browser requests ← the server answers with an empty structure ← the browser requests the JavaScript and the data ← the server answers ← the browser draws. Three round trips."
+   },
+   {
+    "k": "dbox",
+    "html": "<b>Why that matters</b>the difference between 431 and 1256 milliseconds is not faster code, it is two extra round trips. The same code, the same data, one extra trip.",
+    "text": "Why that matters the difference between 431 and 1256 milliseconds is not faster code, it is two extra round trips. The same code, the same data, one extra trip."
+   },
+   {
+    "k": "arrow",
+    "html": "=",
+    "text": "="
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The rule</b>the time the content appears ≈ the round trip count × the trip time + the calculation time. Reduce the round trips first, and then reduce the calculation.",
+    "text": "The rule the time the content appears ≈ the round trip count × the trip time + the calculation time. Reduce the round trips first, and then reduce the calculation."
+   }
+  ]
+ },
+ "106": {
+  "text": "The table: every way on the same network"
+ },
+ "107": {
+  "html": "The measurement on 26 December 2026, in Chrome version 159.0.8154.58 and Node version 22.24.0, with 400 milliseconds of delay and 1.6 megabits of speed, the cache off, and the middle of three attempts per row. The times in milliseconds from the moment of the request."
+ },
+ "108": {
+  "head": [
+   "The way",
+   "HTML transferred",
+   "Content in the HTML?",
+   "JavaScript",
+   "The product's first appearance",
+   "First paint",
+   "Trips"
+  ],
+  "rows": [
+   [
+    "static",
+    "1414 B",
+    "yes",
+    "166 B",
+    "433",
+    "440",
+    "1"
+   ],
+   [
+    "prebuilt (SSG)",
+    "1477 B",
+    "yes",
+    "166 B",
+    "431",
+    "436",
+    "1"
+   ],
+   [
+    "generated on the server (SSR)",
+    "1501 B",
+    "yes",
+    "166 B",
+    "431",
+    "436",
+    "1"
+   ],
+   [
+    "streamed server",
+    "streamed",
+    "yes",
+    "166 B",
+    "438",
+    "444",
+    "1"
+   ],
+   [
+    "server component",
+    "1381 B",
+    "yes",
+    "0 B",
+    "436",
+    "448",
+    "1"
+   ],
+   [
+    "browser component",
+    "1024 B",
+    "no",
+    "259 B",
+    "1246",
+    "436",
+    "3"
+   ],
+   [
+    "rendering in the browser (CSR)",
+    "439 B",
+    "no",
+    "446 B",
+    "1256",
+    "840",
+    "3"
+   ]
+  ]
+ },
+ "109": {
+  "text": "What the table says exactly"
+ },
+ "110": {
+  "html": "The first thing: the four ways that send content in the HTML are all in the same region, from 431 to 438 milliseconds. The difference between them is 7 milliseconds, and that is less than the measurement's own noise. Meaning the choice between static, prebuilt, generated and streamed is not a speed decision: it is a decision about updating and cost. The speed is one across the four."
+ },
+ "111": {
+  "html": "The second thing: the two ways that make the browser build the content jump to 1246 and 1256. The difference from the second region is about 800 milliseconds, and that is two extra trips. And it does not matter that the files are smaller (1024 and 439 bytes): the size is not what decides the time here."
+ },
+ "112": {
+  "html": "The third thing: the “first paint” column lies in two rows. The browser component paints at 436 milliseconds, and the product is not there until after 1246. That paint is the structure and the word saying «بيجهز…». If you look at that column alone, you would think the page is faster than the static one, while it is in fact three times slower in what matters to the user."
+ },
+ "113": {
+  "text": "Streaming: send what is ready, and carry on with the rest"
+ },
+ "114": {
+  "html": "In the previous section, the page generated on the server waits for all the data and then sends. There is another way: send the first part immediately and carry on with the rest as it is calculated. I did that on the same page, so that the first product appears straight away and the second and third after half a second:"
+ },
+ "116": {
+  "html": "The result: the first product appeared at 438 milliseconds, and all the products at 518. Meaning the visitor saw content at the same time as the static page, and the delay in the rest of the data did not stop them. The difference between 518 and 431 is the 500 milliseconds I put in the code, not a network delay."
+ },
+ "117": {
+  "title": "Streaming is not magic",
+  "html": "Streaming improves the feeling of speed: the user sees something quickly. But the number that actually decides the page's quality is the largest element on screen (LCP), and if the part arriving after 500 milliseconds is the large image, the gain from streaming shrinks. Streaming is useful when the content arriving first is what the user is waiting for."
+ },
+ "118": {
+  "text": "Diagnosing a real site in thirty seconds"
+ },
+ "119": {
+  "html": "This method is not only for the pages you build. The same commands tell you which pattern any running site uses. I tried them on three sites on 26 December 2026, and this is what came out:"
+ },
+ "120": {
+  "head": [
+   "The site",
+   "HTML",
+   "TTFB",
+   "The title in the HTML",
+   "Scripts",
+   "The verdict"
+  ],
+  "rows": [
+   [
+    "MDN · a property page",
+    "355 KB",
+    "0.20 s",
+    "yes",
+    "7",
+    "content in the HTML and stored at the edge"
+   ],
+   [
+    "vercel.com",
+    "622 KB",
+    "0.11 s",
+    "yes",
+    "171",
+    "content in the HTML with a lot of interaction on top"
+   ],
+   [
+    "cloudflare.com",
+    "1374 KB",
+    "0.03 s",
+    "yes",
+    "27",
+    "content in the HTML, and storing forbidden"
+   ]
+  ]
+ }
+}
