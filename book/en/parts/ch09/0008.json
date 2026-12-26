@@ -1,0 +1,273 @@
+{
+ "217": {
+  "head": [
+   "A bad request",
+   "A good request"
+  ],
+  "rows": [
+   [
+    "“make a task app in React”",
+    "“5 components only: Home, Header, TaskList, TaskItem and About. No wrapper components just for the sake of it”"
+   ],
+   [
+    "no place for the state",
+    "“the state in Home, the text in the same component, and no copy of a prop in state”"
+   ],
+   [
+    "no keys",
+    "“the key from task.id, and index or Math.random() banned”"
+   ],
+   [
+    "no routing",
+    "“3 routes: / and /about and /task/:id, and the address is the state”"
+   ],
+   [
+    "no output",
+    "“send: the component count, the change count when adding a task at the top, and the bundle size”"
+   ]
+  ]
+ },
+ "218": {
+  "text": "What the agent does when the request is vague"
+ },
+ "219": {
+  "head": [
+   "The mistake",
+   "What it looks like in the code",
+   "What happens"
+  ],
+  "rows": [
+   [
+    "keys from the order",
+    "key={i}",
+    "rebuilt elements, and lost focus"
+   ],
+   [
+    "a copy of the prop",
+    "useState(task)",
+    "stale data on the screen"
+   ],
+   [
+    "a direct edit",
+    "tasks.push(t)",
+    "a screen that does not update, and a forced render"
+   ],
+   [
+    "routing with state",
+    "useState('home')",
+    "a link that does not work, and back erasing the work"
+   ],
+   [
+    "wrapper components",
+    "TaskListWrapper",
+    "props passing 4 layers"
+   ]
+  ]
+ },
+ "220": {
+  "html": "Those five are not language mistakes, they are architectural decisions. And the agent makes them because they are faster to generate, not because it does not know the alternative. That is why the request must define the decision, not the result."
+ },
+ "221": {
+  "html": "<b>The check after every handoff</b> three commands and two reads: <code>grep</code> on <code>key={i}</code>, <code>useState(</code> and <code>push(</code>, reading the tree in the browser after adding an element, and opening a direct link. If those three pass, the work is reviewable."
+ },
+ "222": {
+  "items": [
+   "Why does every component exist? If a component has no answer, remove it.",
+   "Where is every state, and why in that place?",
+   "What happens to the state if the user goes to another page and comes back?",
+   "If you are not sure about one of the three, say “not sure”."
+  ]
+ },
+ "223": {
+  "text": "9.7.5 Reviewing the agent's handoff: five minutes"
+ },
+ "224": {
+  "html": "Once the agent hands over, there are five things read quickly that tell you whether you are facing ready work or a draft. Each has one command or one action:"
+ },
+ "225": {
+  "head": [
+   "The thing",
+   "The command or action",
+   "What it tells you"
+  ],
+  "rows": [
+   [
+    "the keys",
+    "grep -n \"key={\"",
+    "if there is i or random, the work is a draft"
+   ],
+   [
+    "copies of props",
+    "grep -n \"useState(\"",
+    "if a prop is in there, the state is duplicated"
+   ],
+   [
+    "the direct edit",
+    "grep -n \"push\\|splice\"",
+    "if they are on the state, the screen will not update"
+   ],
+   [
+    "routing",
+    "open a direct link",
+    "if it does not work, the routing is in state"
+   ],
+   [
+    "the size",
+    "a production build + wc -c",
+    "if it is large for no reason, there are unused libraries"
+   ]
+  ]
+ },
+ "226": {
+  "html": "Those five are not a substitute for reading the code, but they catch 80% of what reaches production in framework applications. And each of them returns a number or a yes/no, so there is no discussion about “the work is nice”."
+ },
+ "227": {
+  "text": "9.7.6 Questions to ask before you accept"
+ },
+ "228": {
+  "html": "These questions expose the decisions that do not show in the code, and they pay back quickly. One of them prevents a week of work."
+ },
+ "229": {
+  "head": [
+   "The question",
+   "The answer that reassures",
+   "The answer that worries"
+  ],
+  "rows": [
+   [
+    "where is every state, and why there?",
+    "a defined place for each, with a reason",
+    "“in the components” with no detail"
+   ],
+   [
+    "what happens if the user goes to a page and comes back?",
+    "the important data stays",
+    "“it does not matter” or “I do not know”"
+   ],
+   [
+    "why this key?",
+    "from the data because it persists",
+    "“because of the order” or “it does not matter”"
+   ],
+   [
+    "what is the largest place that gets re-rendered?",
+    "a number from a counter",
+    "“the framework handles it”"
+   ],
+   [
+    "how big is the bundle, and what is in it?",
+    "a number, and a library list",
+    "“not large”"
+   ],
+   [
+    "what are you not sure about?",
+    "a short, clear list",
+    "“it is all fine”"
+   ]
+  ]
+ },
+ "230": {
+  "html": "<b>The last question is the important one</b> an agent that knows the limits of its work hands over work that lasts. And an agent that says “it is all fine” hands you misplaced confidence, and you are the one who pays."
+ },
+ "231": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Thinking in React</span>, <span class=\"ltr\" dir=\"ltr\">React · Preserving and Resetting State</span> and <span class=\"ltr\" dir=\"ltr\">React Router · Guides</span> (read 26 December 2026) · the behaviour from a local run in Chrome 159, 26 December 2026."
+ },
+ "232": {
+  "html": "Third layer · under the hood"
+ },
+ "233": {
+  "text": "9.8 Under the hood: how the framework knows to update the screen"
+ },
+ "234": {
+  "html": "The framework does not rebuild the page from scratch. It does something simpler and cleverer: it calls your functions (the components), takes a new description of the tree from them, compares the new description with the old, and changes only the difference on screen. This step is called reconciliation."
+ },
+ "235": {
+  "label": "Diagram 1 · from a state change to a change on screen"
+ },
+ "236": {
+  "items": [
+   {
+    "n": "1",
+    "html": "<span><b>An event</b>: a button press calls a state update function</span>"
+   },
+   {
+    "n": "2",
+    "html": "<span><b>Rendering the components</b>: the framework calls the affected components and takes a new description</span>"
+   },
+   {
+    "n": "3",
+    "html": "<span><b>Comparison</b>: the new description is compared with the old element by element, and the keys are what say “this is the same element”</span>"
+   },
+   {
+    "n": "4",
+    "html": "<span><b>An actual change</b>: only the difference gets applied to the real tree</span>"
+   }
+  ]
+ },
+ "237": {
+  "html": "Step 2 is what makes “the framework renders a lot” true, and step 4 is what makes the work in the browser small. Both are true at the same time."
+ },
+ "238": {
+  "text": "Why the key changes everything"
+ },
+ "239": {
+  "html": "In step 3, the framework asks: is this element the same one that was here? The key is the answer. If the key is from the order, the framework considers the element in the first place to be the same one, so it gives it new data, and rebuilds the one after it. And if the key is from the data, it knows the new element and adds only one."
+ },
+ "240": {
+  "html": "And the measurement in 9.3 shows you the difference: 1 added and 0 removed with the right key, against 2 added and 1 removed with the order key. The difference is not cosmetic: an element that was rebuilt loses its internal state (focus, typed text, open state)."
+ },
+ "241": {
+  "text": "When the framework becomes the wrong answer"
+ },
+ "242": {
+  "head": [
+   "The case",
+   "What the framework gives you",
+   "What you pay"
+  ],
+  "rows": [
+   [
+    "a static display page",
+    "nothing",
+    "266 kilobytes, and 56 ms extra on load"
+   ],
+   [
+    "a content site with text and images",
+    "component splitting you do not need",
+    "a build and tools, and complexity for nothing"
+   ],
+   [
+    "a small widget inside an existing page",
+    "it may be larger than the problem",
+    "a whole bundle for one widget"
+   ],
+   [
+    "an application with a lot of state and components sharing it",
+    "precise updating, and clear splitting",
+    "learning time, and an acceptable size"
+   ],
+   [
+    "a team of 3 developers on the same screens",
+    "a written agreement on the shape",
+    "rules that must be learned"
+   ]
+  ]
+ },
+ "243": {
+  "title": "The decision made backwards",
+  "html": "Most projects pick a framework before knowing the size of the problem. And the measurement that decides is simple: how many interactions a minute, how many developers, and how much size is acceptable. If the answers are small, ordinary JavaScript works, and its size is 2144 bytes like the one in 9.5."
+ },
+ "244": {
+  "html": "<b>The framework is not a religious decision</b> the same application was built both ways in this chapter. The framework won on changes (1 against 3), and JavaScript won on size (2144 against 268689) and time (21 against 77 ms). The decision depends on which you pay more: size and time once, or the changes every day."
+ },
+ "245": {
+  "items": [
+   "Write down the number of screens, the number of interactions on a screen, and the number of developers.",
+   "Build one screen both ways if you are unsure. The time you spend on the test is less than a year on the wrong framework.",
+   "Measure the size and time yourself on a slow network, not from blog numbers."
+  ]
+ },
+ "246": {
+  "text": "9.9 Checking the application in five minutes"
+ }
+}
