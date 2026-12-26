@@ -1,0 +1,425 @@
+{
+ "215": {
+  "kind": "p",
+  "html": "The order in this table is the order of diagnosis. If you start by purging the CDN cache while the problem is in the browser, you will waste time and conclude the fix does not work."
+ },
+ "216": {
+  "kind": "h",
+  "level": 2,
+  "text": "The headers that control the cache",
+  "id": "h216"
+ },
+ "217": {
+  "kind": "table",
+  "head": [
+   "The header or value",
+   "What it means in practice"
+  ],
+  "rows": [
+   [
+    "Cache-Control: max-age=60",
+    "the browser keeps the answer for 60 seconds without asking"
+   ],
+   [
+    "s-maxage=600",
+    "the same thing, but for the intermediaries (such as the CDN) only"
+   ],
+   [
+    "must-revalidate",
+    "once the period is over, it has to ask before using the copy"
+   ],
+   [
+    "no-store",
+    "do not keep it at all. For private things"
+   ],
+   [
+    "immutable",
+    "this file will never change, so do not ask about it"
+   ]
+  ]
+ },
+ "218": {
+  "kind": "p",
+  "html": "In the example we published, the server was sending public, max-age=60, must-revalidate, which means: keep the copy for a minute, then ask me. The number is small on purpose, so an update arrives quickly on a small site that does not change much."
+ },
+ "219": {
+  "kind": "p",
+  "html": "The thing that confuses people: the age header on a real site said 27,760 seconds, even though the cache policy was max-age=0, must-revalidate. That number means the edge keeps the copy and revalidates against the origin, but it tells you how long it has been holding it. That is why age is useful for diagnosis, and not evidence that the cache is serving without revalidating."
+ },
+ "220": {
+  "kind": "h",
+  "level": 2,
+  "text": "103: the answer that arrives before the answer",
+  "id": "h220"
+ },
+ "221": {
+  "kind": "p",
+  "html": "There is something odd that shows up in the headers of a big site, and it is easy to get lost in:"
+ },
+ "222": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI https://www.cloudflare.com/ | grep -iE '^(HTTP|server|cf-|cache-control|age)'\nHTTP/2 103 \nHTTP/2 200 \ncache-control: no-store\nserver: cloudflare\ncf-ray: a6fc4935abea75ce-SEA\nserver-timing: earlyhints"
+ },
+ "223": {
+  "kind": "codecap",
+  "html": "Two HTTP lines, not one: 103 first and 200 after it. The 103 means “early hints”, and there is a server-timing line saying earlyhints."
+ },
+ "224": {
+  "kind": "p",
+  "html": "The 103 Early Hints is an optional message sent before the page, telling the browser: start loading these files now. The gain is that the browser saves time instead of waiting for the whole page to learn which files it needs. If you see it on your site, that is not a problem, it is an improvement. If it is not there, that is not a problem either."
+ },
+ "225": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to break the cache without making yourself miserable",
+  "id": "h225"
+ },
+ "226": {
+  "kind": "p",
+  "html": "The best way is not to forbid the cache, it is to make it impossible for it to serve something old. The way: every version of the files gets a new name."
+ },
+ "227": {
+  "kind": "table",
+  "head": [
+   "The method",
+   "When it works"
+  ],
+  "rows": [
+   [
+    "app.3f9a1c.css",
+    "always. The name changes with the content, so the cache finds a new file"
+   ],
+   [
+    "app.css?v=2",
+    "in the browser usually, and on some CDNs no, because they ignore the part after the question mark"
+   ],
+   [
+    "purging the whole cache",
+    "when you get the names wrong. It reloads the whole network from scratch"
+   ],
+   [
+    "dropping the period to zero",
+    "it makes every request reach the origin. Slower and more expensive, and a last resort"
+   ]
+  ]
+ },
+ "228": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "229": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r265",
+    "html": "<b>By hand</b> you request the file twice: once normally and once with <code>-H 'Cache-Control: no-cache'</code>, and compare the headers. If the two differ, you have a cache problem. The command takes two seconds, and saves a whole argument with the client."
+   },
+   {
+    "id": "r266",
+    "html": "<b>With the agent in 2026</b> the agent sets the cache policies per file type (short pages, long-lived assets), and adds the changing names at build time. That is precise, useful work, and the agent does it better than most people."
+   },
+   {
+    "id": "r267",
+    "html": "<b>Where it goes wrong, and how you check</b> the most famous mistake: it puts <code>immutable</code> and a one-year <code>max-age</code> on a file with a fixed name (<code>app.css</code> with no fingerprint). The result is that the change does not arrive for months, and the client says “the site is not updating”. The check before the client: open the headers and confirm that every long-lived file has a fingerprint in its name, and that HTML pages have a short cache period. Those two lines are the difference between a useful cache and a cache that lies."
+   }
+  ]
+ },
+ "230": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something I have not confirmed here",
+  "html": "How long a copy lives at a particular provider, and the rules for ignoring the part after the question mark, differ from provider to provider and change. What is in the table above is the prevailing behaviour, and the final reference is the documentation of the provider you work with."
+ },
+ "231": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl -I</code> for three sites, 26 December 2026 · RFC 9111 (HTTP Caching) for the meanings of max-age, s-maxage and must-revalidate · RFC 8297 (103 Early Hints) · Cloudflare's documentation on <code>cf-cache-status</code> and <code>cf-ray</code>."
+ },
+ "232": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "233": {
+  "kind": "h",
+  "level": 2,
+  "text": "The table",
+  "id": "h233"
+ },
+ "234": {
+  "kind": "table",
+  "head": [
+   "The symptom",
+   "The command",
+   "If that is the cause, what you will see"
+  ],
+  "rows": [
+   [
+    "error 502 or 503",
+    "curl -sS -o /dev/null -w '%{http_code}' https://site/healthz",
+    "a number other than 200, and the program is not running or has fallen over"
+   ],
+   [
+    "the page opens only for you",
+    "dig +short @1.1.1.1 site and dig +short @8.8.8.8 site",
+    "two different answers, meaning the cache is still on the old one"
+   ],
+   [
+    "a certificate warning for some people",
+    "openssl s_client -connect site:443 -servername site",
+    "an expired date, or the name not present in the certificate"
+   ],
+   [
+    "the page spins and does not open",
+    "curl -sSIL https://site | grep -i '^location'",
+    "the same path returning to itself, or http and https redirecting to each other"
+   ],
+   [
+    "404 after the update on an inner page",
+    "curl -sS -o /dev/null -w '%{http_code}' https://site/some/route",
+    "404 on a path that works in the browser, meaning the server does not know the routes"
+   ],
+   [
+    "broken layout after switching to HTTPS",
+    "curl -sS https://site | grep -o 'http://[^\"]*'",
+    "http:// links inside the page, meaning mixed content"
+   ],
+   [
+    "a change was deployed and does not show",
+    "curl -sSI -H 'Cache-Control: no-cache' https://site",
+    "a large age, or cf-cache-status: HIT with old content"
+   ],
+   [
+    "the deploy stops at the build",
+    "the last 30 lines of the build log",
+    "one error line, usually a library or memory or a missing variable"
+   ],
+   [
+    "the site goes slow suddenly and then falls over",
+    "df -h and free -m",
+    "a full disk or exhausted memory"
+   ],
+   [
+    "everything works and the version is wrong",
+    "readlink current and curl -sS site | grep data-build",
+    "the pointer on one version, and the page saying another"
+   ]
+  ]
+ },
+ "235": {
+  "kind": "h",
+  "level": 2,
+  "text": "The first five minutes of any deploy fault",
+  "id": "h235"
+ },
+ "236": {
+  "kind": "p",
+  "html": "This order saves most of the time, because it walks from the cheapest to the most expensive. Do not start with the code."
+ },
+ "237": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The answer itself</b> — <code>curl -I</code> tells you the status code and the headers. If the answer is 502, the problem is in the server, not in the code you deployed."
+ },
+ "238": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The running version</b> — <code>readlink current</code>, or the version number on the page. If the pointer is on an old version, there is no reason to open any file."
+ },
+ "239": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The log</b> — the last 50 lines. The real error is written there, and the summary loses the line holding the cause."
+ },
+ "240": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The diff</b> — what changed in the last version? <code>git log --oneline -5</code>. Most faults start from the last edit."
+ },
+ "241": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The rollback</b> — if you still do not know the cause, roll back to the previous version first, and then investigate in comfort."
+ },
+ "242": {
+  "kind": "h",
+  "level": 2,
+  "text": "Three faults that take more time than they deserve",
+  "id": "h242"
+ },
+ "243": {
+  "kind": "h",
+  "level": 3,
+  "text": "1. “It works on my machine”",
+  "id": "h243"
+ },
+ "244": {
+  "kind": "p",
+  "html": "That is not a fault, it is an environment difference. The repeated causes: an environment variable present on your machine and not on the server, or a different library version, or a local data file, or a cache. The check: run the same command from another machine and from the server, and compare. If the result differs, the problem is in the environment, not the code."
+ },
+ "245": {
+  "kind": "h",
+  "level": 3,
+  "text": "2. The deploy succeeded and the page did not change",
+  "id": "h245"
+ },
+ "246": {
+  "kind": "p",
+  "html": "Three possibilities in order: a cache (see 19.8), or a deploy to another place (another project, or another folder), or the version was deployed and the file you are looking at is not the one being loaded. The check that settles it: a value written in the page itself, such as the version number, requested without a cache."
+ },
+ "247": {
+  "kind": "h",
+  "level": 3,
+  "text": "3. The certificate renewed and the browser still warns",
+  "id": "h247"
+ },
+ "248": {
+  "kind": "p",
+  "html": "Usually the certificate renewed on the main name only, and the visitor is entering on www. Or the renewal succeeded and the browser still remembers the old certificate. The check: the same openssl command on both names, one at a time."
+ },
+ "249": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "At fault time",
+  "html": "Roll back first, and investigate afterwards. The decision taken under pressure is the worst decision of the day, and the rollback takes seconds in the shape from 19.4."
+ },
+ "250": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> real faults I ran into while building the example in the chapter (including the header that lied in 19.7) · the HTTP status code documentation in RFC 9110 · the deploy diagnosis guides common in operations teams."
+ },
+ "251": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "252": {
+  "kind": "h",
+  "level": 2,
+  "text": "The first check: the server before the domain",
+  "id": "h252"
+ },
+ "253": {
+  "kind": "p",
+  "html": "The most important check on the list, and the least used. Before you change any record, you can request the site from the server's address while still using the domain name. The command is called --resolve, and it tells curl: treat this name as going to this address, without touching DNS."
+ },
+ "254": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI --resolve example.com:443:104.20.23.154 https://example.com/ | head -4\nHTTP/2 200 \ndate: Sat, 26 Dec 2026 01:24:27 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare\n$ dig +short example.com A\n104.20.23.154\n172.66.147.243"
+ },
+ "255": {
+  "kind": "codecap",
+  "html": "The request by name, and the connection to the address I chose. That means you are testing the server and the certificate before touching the domain."
+ },
+ "256": {
+  "kind": "p",
+  "html": "If this check passes, the server is ready and the certificate covers the name. If it fails, you do not need to touch the domain at all. This check saves a whole incident, because it exposes the mistake while you can still fix it unseen."
+ },
+ "257": {
+  "kind": "h",
+  "level": 2,
+  "text": "The full list",
+  "id": "h257"
+ },
+ "258": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The check",
+   "The command",
+   "What success looks like"
+  ],
+  "rows": [
+   [
+    "1",
+    "the server answers on the name",
+    "curl -sSI --resolve site:443:IP https://site/",
+    "200 or 301, and not 500"
+   ],
+   [
+    "2",
+    "the certificate covers both names",
+    "openssl s_client -connect site:443 -servername www.site",
+    "the name is in the certificate, and the date is sound"
+   ],
+   [
+    "3",
+    "http redirects to https",
+    "curl -sSI http://site/",
+    "301 with Location: https://…"
+   ],
+   [
+    "4",
+    "www and the main name both work",
+    "curl -sSI https://www.site/",
+    "200, or 301 to the main name"
+   ],
+   [
+    "5",
+    "the error page is decent",
+    "curl -sS -o /dev/null -w '%{http_code}' https://site/nope",
+    "404, and an understandable page, not a white screen"
+   ],
+   [
+    "6",
+    "the crawl files are there",
+    "curl -sS -o /dev/null -w '%{http_code}' https://site/robots.txt",
+    "200, or 404 if you do not want indexing"
+   ],
+   [
+    "7",
+    "an outside health check",
+    "a checking service hitting /healthz every minute",
+    "the alert actually reached your phone"
+   ],
+   [
+    "8",
+    "the rollback command",
+    "the command written in the handoff file, and tried once",
+    "you actually went back on a preview version"
+   ],
+   [
+    "9",
+    "a lowered TTL",
+    "dig +noall +answer site a day before the change",
+    "the number 300 or less"
+   ],
+   [
+    "10",
+    "the handoff file",
+    "six lines (like the one in 19.7)",
+    "anyone on the team can roll back without you"
+   ]
+  ]
+ },
+ "259": {
+  "kind": "p",
+  "html": "And these are the results of the third and fourth checks on a real domain, so you see the right shape:"
+ },
+ "260": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI http://github.com/ | head -6\nHTTP/1.1 301 Moved Permanently\nContent-Length: 0\nLocation: https://github.com/"
+ },
+ "261": {
+  "kind": "codecap",
+  "html": "A request on http, and the answer 301 with an https address. That is what stops the insecure version from staying alive."
+ },
+ "262": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI https://www.example.com/ | head -4\nHTTP/2 200 \ndate: Sat, 26 Dec 2026 01:24:27 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare"
+ },
+ "263": {
+  "kind": "codecap",
+  "html": "The name with www answers 200. If it had returned 404, that would mean the name is not connected in the server at all."
+ },
+ "264": {
+  "kind": "h",
+  "level": 2,
+  "text": "Before you press the button: what has to be in your hand",
+  "id": "h264"
+ }
+}
