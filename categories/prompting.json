@@ -54,6 +54,14 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: دالة تتحقق من الإيميل",
+      "text": "قبل:\nاعمل لي function تتحقق من الإيميل\n\nبعد:\nالدور: مطور TypeScript بيشتغل على مكتبة validation صغيرة.\nالسياق: Node 20 + TypeScript، مفيش dependencies جديدة مسموحة.\nالمهمة: اكتب دالة isValidEmail.\nالقيود: بترجع { ok: boolean; reason?: string } ومش بترمي exception. أقصى طول 254. ترفض أي مسافة. تقبل النقطة والـ plus في الجزء اللي قبل @. الـ regex مش أطول من ٣ سطور.\nالمخرجات: ملف واحد src/lib/email.ts وبعده ٥ أسطر استخدام. مفيش كلام تاني.\nمثال:\nisValidEmail(\"a+tag@b.co\") => { ok: true }\nisValidEmail(\"a b@c.com\") => { ok: false, reason: \"space\" }"
+     },
+     {
+      "title": "القالب الفاضي اللي تملاه",
+      "text": "السياق: [لغة + فريمورك + نسخة + مكان الكود]\nالمهمة: [فعل واحد + الشيء المحدد]\nالقيود: [٣ لـ ٥ قيود كل واحدة تتحقق]\nالمخرجات: [شكل الرد بالظبط، وإيه اللي مطلوب تسيبه]\nمثال: [دخل → خروج]"
+     },
+     {
       "title": "طلب كامل",
       "text": "الدور: انت مراجع تقني. المهمة: راجع الـdiff الجاي. السياق: مشروع [النوع]، والفريق [الحجم]. القيود: متقترحش مكتبات جديدة. الصيغة: جدول فيه الملف، المشكلة، الخطورة، والتعديل المقترح."
      }
@@ -90,6 +98,14 @@
      "If you do not know the right shape yet, ask for three options first and pick one. An open request is sometimes better than a locked one at the start."
     ],
     "prompts": [
+     {
+      "title": "Before / after: an email validator",
+      "text": "Before:\nwrite me a function that validates email\n\nAfter:\nRole: a TypeScript developer working on a small validation library.\nContext: Node 20 + TypeScript project, no new dependencies allowed.\nTask: write a function isValidEmail.\nConstraints: returns { ok: boolean; reason?: string } and never throws. Max length 254. Reject any whitespace. Accept dots and plus tags in the part before @. Regex no longer than 3 lines.\nOutput: one file, src/lib/email.ts, followed by 5 lines of usage. Nothing else.\nExample:\nisValidEmail(\"a+tag@b.co\") => { ok: true }\nisValidEmail(\"a b@c.com\") => { ok: false, reason: \"space\" }"
+     },
+     {
+      "title": "The empty template",
+      "text": "Context: [language + framework + version + where the code lives]\nTask: [one verb + the specific thing]\nConstraints: [3 to 5, each one checkable]\nOutput: [exact reply shape, and what to leave out]\nExample: [input -> output]"
+     },
      {
       "title": "A complete request",
       "text": "Role: you are a technical reviewer. Task: review the diff below. Context: a [type] project, a team of [size]. Constraints: do not suggest new libraries. Format: a table with file, problem, severity, suggested fix."
@@ -177,6 +193,14 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: نفس الـ bug مرتين",
+      "text": "قبل:\nالمشروع بيرمي error وأنا مش فاهم. [٨٠٠ سطر لوج + ١٥ ملف ملصوقين]\n\nبعد:\nعندي bug في مسار الدفع. ده اللي محتاجه بس:\n١) شجرة الملفات (مستويين)، تحت.\n٢) الملفات التلاتة اللي الـ error بيشاور عليها، تحت.\n٣) نص الـ error كامل زي ما ظهر، تحت.\n٤) اللي جربته: شيلت الكاش، رفعت الـ timeout لـ 30s، المشكلة زي ما هي.\nلو محتاج ملف تاني، قول اسمه وبس. متفترضش محتوى ملف مش شايفه."
+     },
+     {
+      "title": "قالب الـ context pack",
+      "text": "١) الهدف في سطر.\n٢) شجرة الملفات (مستويين).\n٣) الملفات ذات العلاقة بس.\n٤) نص الخطأ / الـ output الحقيقي.\n٥) القرارات اللي اتاخدت.\n٦) اللي جربته وفشل.\n٧) \"لو محتاج حاجة تانية اطلبها\"."
+     },
+     {
       "title": "سياق قبل السؤال",
       "text": "اقرا الملفات دي الأول: [الملفات]. بعدين جاوب: [السؤال]. استشهد بالملف والسطر لكل حاجة بتقولها، ولو المعلومة مش في الملفات قول كده."
      }
@@ -213,6 +237,14 @@
      "If two files contradict each other, the model will not tell you. You have to know."
     ],
     "prompts": [
+     {
+      "title": "Before / after: the same bug twice",
+      "text": "Before:\nThe project throws an error and I don't get it. [800 lines of logs + 15 pasted files]\n\nAfter:\nI have a bug in the payment flow. This is all I need you to have:\n1) The file tree (two levels) below.\n2) The three files the error points at, below.\n3) The full error text as it appeared, below.\n4) What I tried: cleared the cache, raised the timeout to 30s, no change.\nIf you need another file, name it and stop. Do not assume the contents of a file you cannot see."
+     },
+     {
+      "title": "The context pack template",
+      "text": "1) Goal in one line.\n2) File tree (two levels).\n3) Only the relevant files.\n4) The real error / output text.\n5) Decisions already made.\n6) What I tried that failed.\n7) \"Ask me for anything else you need.\""
+     },
      {
       "title": "Context before question",
       "text": "Read these files first: [files]. Then answer: [question]. Cite file and line for every claim, and say so when the answer is not in the files."
@@ -300,6 +332,10 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: commit messages",
+      "text": "قبل:\nاكتبلي commit messages حلوة للمشروع ده.\n(النتيجة: \"Update files\"، \"fix bug\"، \"changes\")\n\nبعد:\nاكتب commit message واحد للتغيير اللي تحت. اتبع الأمثلة بالحرف.\n\nمثال ١ (إصلاح صغير):\nfix(auth): reject expired refresh token\n\nمثال ٢ (ميزة):\nfeat(cart): apply coupon before shipping estimate\n\nمثال ٣ (تغيير كاسر):\nfeat(api)!: rename /orders/list to /orders\nBREAKING CHANGE: clients must use GET /orders\n\nالقواعد: سطر أول تحت ٧٢ حرف، نوع من (feat, fix, refactor, docs, test, chore)، النطاق بين قوسين، والباقي في الوصف مش في العنوان.\n\nالتغيير:\n[الـ diff هنا]"
+     },
+     {
       "title": "أمثلة قبل الحالة",
       "text": "شوف الأمثلة دي:\nمدخل: \"الطلب اتأخر ٣ أيام\" → التصنيف: شكوى\nمدخل: \"إمتى بيوصل؟\" → التصنيف: استفسار\nدلوقتي صنف: [المدخل]"
      }
@@ -336,6 +372,10 @@
      "The near-miss example matters more than the perfect one: it draws the line."
     ],
     "prompts": [
+     {
+      "title": "Before / after: commit messages",
+      "text": "Before:\nwrite me good commit messages for this project\n(Result: \"Update files\", \"fix bug\", \"changes\")\n\nAfter:\nWrite one commit message for the change below. Follow the examples exactly.\n\nExample 1 (small fix):\nfix(auth): reject expired refresh token\n\nExample 2 (feature):\nfeat(cart): apply coupon before shipping estimate\n\nExample 3 (breaking change):\nfeat(api)!: rename /orders/list to /orders\nBREAKING CHANGE: clients must use GET /orders\n\nRules: subject under 72 chars, type from (feat, fix, refactor, docs, test, chore), scope in parentheses, details in the body not the subject.\n\nChange:\n[the diff]"
+     },
      {
       "title": "Examples first",
       "text": "Here are examples:\nInput: \"The order is three days late\" → Category: complaint\nInput: \"When will it arrive?\" → Category: question\nNow classify: [input]"
@@ -423,6 +463,14 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: مراجعة كود",
+      "text": "قبل:\nراجع الكود ده وقولي فيه مشاكل.\n(النتيجة: نص طويل، نصه نصايح عامة، ومفيش سطر ولا ملف)\n\nبعد:\nقبل ما ترد، امشي على ده بالترتيب:\n١) دور على كل مكان بيتحسب فيه فلوس أو خصم.\n٢) شوف كل path بيرمي exception وهل بيتعالج.\n٣) شوف أي query جوه loop.\n٤) قارن الأسماء بالـ schema.\n\nبعد كده اطلع جدول بس، الأعمدة: file:line | severity (high/med/low/unsure) | المشكلة في سطر | الإصلاح في سطر.\nمفيش مقدمة، مفيش شرح، مفيش ملاحظات ستايل. لو ملقيتش حاجة في بند من الأربعة، اكتب \"مفيش\" في صف لوحده.\n\nالكود:\n[الملف هنا]"
+     },
+     {
+      "title": "بلوك التحليل",
+      "text": "<تحليل>\nامشي على: [خطوة ١]، [خطوة ٢]، [خطوة ٣].\nاكتب ٥ سطور بالكتير، وسطر \"مش متأكد من: ...\" في الآخر.\n</تحليل>\n<مخرج>\n[الشكل المطلوب بالظبط]\n</مخرج>"
+     },
+     {
       "title": "تفكير منفصل عن الناتج",
       "text": "فكر الأول بصوت عالي جوه <thinking>، وبعدين اطلع الجواب النهائي بس جوه <answer>. الجواب النهائي من غير أي إشارة لطريقة تفكيرك."
      }
@@ -459,6 +507,14 @@
      "Do not rely on seeing the model's hidden reasoning through an API. Ask for a short written summary of the checks instead."
     ],
     "prompts": [
+     {
+      "title": "Before / after: code review",
+      "text": "Before:\nreview this code and tell me the problems\n(Result: a long reply, half of it generic advice, no file or line)\n\nAfter:\nBefore you answer, walk through this in order:\n1) Every place money or a discount is calculated.\n2) Every path that throws and whether it is handled.\n3) Any query inside a loop.\n4) Whether names match the schema.\n\nThen output a table only, columns: file:line | severity (high/med/low/unsure) | problem in one line | fix in one line.\nNo intro, no explanation, no style notes. If a category has nothing, write \"none\" in its own row.\n\nCode:\n[the file]"
+     },
+     {
+      "title": "The two-block skeleton",
+      "text": "<analysis>\nWalk through: [step 1], [step 2], [step 3].\nMaximum 5 lines, then a line \"not sure about: ...\".\n</analysis>\n<output>\n[the exact required shape]\n</output>"
+     },
      {
       "title": "Thinking apart from output",
       "text": "Think out loud inside <thinking>, then put only the final answer inside <answer>. The final answer must not refer to your reasoning."
@@ -546,6 +602,10 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: استخراج بيانات فاتورة",
+      "text": "قبل:\nاستخرج بيانات الفاتورة ورد بـ JSON فيه name و price و currency.\n(النتيجة: \"إليك الـ JSON:\" + ```json + \"price\": \"1,284.50 جنيه\")\n\nبعد:\nالـ schema اللي الرد لازم يتبعه:\n{\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\"vendor\", \"total\", \"currency\", \"confidence\"],\n  \"properties\": {\n    \"vendor\": {\"type\": \"string\"},\n    \"total\": {\"type\": \"number\"},\n    \"currency\": {\"type\": \"string\", \"enum\": [\"EGP\", \"USD\", \"EUR\", \"other\"]},\n    \"confidence\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1},\n    \"notes\": {\"type\": \"string\"}\n  }\n}\nلو قيمة مش موجودة في النص، متخترعهاش: حط confidence أقل من 0.5 واكتب السبب في notes."
+     },
+     {
       "title": "مخرجات بمخطط",
       "text": "رجع JSON بس بالمفاتيح دي: {\"title\": string, \"risk\": \"low|medium|high\", \"steps\": string[]}. أي حقل مش معروف حط null، ومتضيفش مفاتيح تانية."
      }
@@ -582,6 +642,10 @@
      "Test 20 cases, not 2. The ones with missing data are the ones that break."
     ],
     "prompts": [
+     {
+      "title": "Before / after: invoice extraction",
+      "text": "Before:\nextract the invoice data and reply in JSON with name, price and currency\n(Result: \"Here is the JSON:\" + ```json + \"price\": \"1,284.50 EGP\")\n\nAfter:\nThe reply must follow this schema:\n{\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\"vendor\", \"total\", \"currency\", \"confidence\"],\n  \"properties\": {\n    \"vendor\": {\"type\": \"string\"},\n    \"total\": {\"type\": \"number\"},\n    \"currency\": {\"type\": \"string\", \"enum\": [\"EGP\", \"USD\", \"EUR\", \"other\"]},\n    \"confidence\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1},\n    \"notes\": {\"type\": \"string\"}\n  }\n}\nIf a value is not in the text, do not invent it: set confidence below 0.5 and say why in notes."
+     },
      {
       "title": "Schema-bound output",
       "text": "Return JSON only with these keys: {\"title\": string, \"risk\": \"low|medium|high\", \"steps\": string[]}. Use null for anything unknown and add no other keys."
@@ -669,6 +733,10 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: أول ١٠ أسطر",
+      "text": "قبل (أو مفيش ملف خالص):\nagent بيعمل npm install في مشروع pnpm، وبيشغل npm test اللي مش موجود، وبيعمل commit بصيغة مختلفة كل مرة.\n\nبعد:\n# AGENTS.md\n## Commands\n- install: pnpm install --frozen-lockfile\n- dev: pnpm dev (port 3000)\n- test: pnpm test -- --run   (vitest, not jest)\n- lint: pnpm lint && pnpm typecheck\n\n## Layout\n- app/ = routes, lib/ = pure functions, db/ = schema + migrations\n- Never edit files in db/migrations that are already applied\n\n## Conventions\n- Errors: return Result<T, E>. Do not throw in lib/.\n- Money: integers in piasters. Never floats.\n- Commits: conventional commits, scope = module name\n\n## Do not\n- Do not add dependencies without asking.\n- Do not reformat files you did not change.\n- Do not touch .env or anything in /infra."
+     },
+     {
       "title": "ملف قواعد للمشروع",
       "text": "اقرا الريبو ده واكتب ملف قواعد قصير: أوامر التشغيل والاختبار، النمط اللي الملفات ماشية عليه، والحاجات الممنوعة. ٢٠ سطر بالكتير."
      }
@@ -705,6 +773,10 @@
      "Review the file monthly. Stale rules do more damage than missing ones."
     ],
     "prompts": [
+     {
+      "title": "Before / after: the first ten lines",
+      "text": "Before (or no file at all):\nthe agent runs npm install in a pnpm project, runs npm test which does not exist, and writes a different commit style every time.\n\nAfter:\n# AGENTS.md\n## Commands\n- install: pnpm install --frozen-lockfile\n- dev: pnpm dev (port 3000)\n- test: pnpm test -- --run   (vitest, not jest)\n- lint: pnpm lint && pnpm typecheck\n\n## Layout\n- app/ = routes, lib/ = pure functions, db/ = schema + migrations\n- Never edit files in db/migrations that are already applied\n\n## Conventions\n- Errors: return Result<T, E>. Do not throw in lib/.\n- Money: integers in piasters. Never floats.\n- Commits: conventional commits, scope = module name\n\n## Do not\n- Do not add dependencies without asking.\n- Do not reformat files you did not change.\n- Do not touch .env or anything in /infra."
+     },
      {
       "title": "A project rules file",
       "text": "Read this repo and write a short rules file: the run and test commands, the pattern the files follow, and what is off-limits. Twenty lines at most."
@@ -796,6 +868,14 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: \"صلح اللوجين\"",
+      "text": "قبل:\nصلح اللوجين\n(النتيجة: عدل ٩ ملفات، غير تنسيق، وعمل commit، ومقالكش إن فيه اختبار فشل)\n\nبعد:\nالهدف: المستخدم بيفضل مسجل دخول بعد ما الـ refresh token يخلص.\n\nإزاي تكرر المشكلة:\n١) سجل دخول.\n٢) غير الـ expiry في .env لـ 5 ثواني.\n٣) استنى ١٠ ثواني واعمل refresh للصفحة.\nالنتيجة: بيترمي على صفحة اللوجين بدل ما يجدد التوكن.\n\nخلصت لما: pnpm test auth -- --run يعدي، ومفيش test اتعدل عشان يعدي.\n\nالنطاق: src/auth/** بس. متلمسش ملفات تانية.\nبره النطاق: تغيير التنسيق، تحديث dependencies، migrations.\n\nقف وقول لو: محتاج dependency جديدة، أو الاختبار الفاشل مش في auth، أو عدت ٣ محاولات.\n\nقبل أي commit: اعرض الـ diff.\n\nالـ output الحالي للاختبار:\n[لصق زي ما هو]"
+     },
+     {
+      "title": "قالب المهمة للوكيل",
+      "text": "الهدف:\nالـ repro (خطوات + النتيجة الحالية):\nخلصت لما (أمر):\nالنطاق (ملفات/مجلدات):\nبره النطاق:\nقف وقول لو:\nقبل الـ commit: اعرض الـ diff."
+     },
+     {
       "title": "تعليمات لوكيل",
       "text": "انت وكيل بيشتغل في الريبو ده. اعمل [المهمة]، اختبر بعد كل تعديل، ووقف وابعتلي لو احتجت قرار أو لو هتلمس أكتر من ٣ ملفات."
      }
@@ -833,6 +913,14 @@
      "Make it paste command output. You want to see it, not read \"completed successfully\"."
     ],
     "prompts": [
+     {
+      "title": "Before / after: \"fix login\"",
+      "text": "Before:\nfix login\n(Result: nine files changed, formatting churn, a commit, and no mention of a failing test)\n\nAfter:\nGoal: the user stays signed in after the refresh token expires.\n\nRepro:\n1) Sign in.\n2) Set the token expiry in .env to 5 seconds.\n3) Wait 10 seconds and reload.\nResult: redirected to the login page instead of refreshing the token.\n\nDone when: pnpm test auth -- --run passes, and no test was edited to make it pass.\n\nScope: src/auth/** only. Do not touch other files.\nOut of scope: formatting, dependency updates, migrations.\n\nStop and say so if: a new dependency is needed, the failing test is outside auth, or you have made three attempts.\n\nBefore any commit: show me the diff.\n\nCurrent test output:\n[paste verbatim]"
+     },
+     {
+      "title": "The agent task template",
+      "text": "Goal:\nRepro (steps + current result):\nDone when (command):\nScope (files/folders):\nOut of scope:\nStop and say so if:\nBefore commit: show the diff."
+     },
      {
       "title": "Instructions for an agent",
       "text": "You are an agent working in this repo. Do [task], test after every change, and stop and tell me if you need a decision or would touch more than three files."
@@ -925,6 +1013,10 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: مراجعة PR",
+      "text": "قبل:\nراجع الـ PR ده وقولي رأيك.\n(النتيجة: \"looks good overall, maybe add some tests\")\n\nبعد:\nراجع الـ diff ده على المخاطر دي بس، بالترتيب:\n١) صلاحيات: هل أي endpoint جديد بيتحقق من المستخدم والـ tenant؟\n٢) فلوس: أي حساب لمبلغ أو خصم أو ضريبة، والـ rounding.\n٣) قاعدة بيانات: query جوه loop، أو معاملة مفتوحة عبر نداء شبكة.\n٤) أخطاء: أي path بيرمي ومش بيتعالج، وأي catch بيسكت.\n٥) التوافق: هل في عميل قديم بيعتمد على الشكل القديم؟\n\nالمخرج: جدول بس.\nfile:line | severity (high/med/low/unsure) | إيه اللي بيبوظ في جملة | الإصلاح في جملة\nلو بند ملقيتش فيه حاجة اكتب none. مفيش ملاحظات ستايل. مفيش ملاحظة من غير سطر.\n\nلو محتاج تشوف ملف مش موجود في الـ diff، قول اسمه ومتكملش.\n\nالـ diff:\n[هنا]\nالدوال اللي بتستدعي الكود المتغير:\n[هنا]"
+     },
+     {
       "title": "مراجعة بدليل",
       "text": "راجع الكود ده. لكل ملاحظة: الملف والسطر، المشكلة، الخطورة (عالية/متوسطة/منخفضة)، والتعديل المقترح. متكتبش ملاحظة من غير سطر."
      }
@@ -961,6 +1053,10 @@
      "Keep style out of the prompt. Style is a linter's job."
     ],
     "prompts": [
+     {
+      "title": "Before / after: reviewing a PR",
+      "text": "Before:\nreview this PR and tell me what you think\n(Result: \"looks good overall, maybe add some tests\")\n\nAfter:\nReview this diff for these risks only, in order:\n1) Permissions: does every new endpoint check the user and the tenant?\n2) Money: any amount, discount or tax math, and the rounding.\n3) Database: a query inside a loop, or a transaction held open across a network call.\n4) Errors: any path that throws unhandled, any catch that swallows.\n5) Compatibility: does an older client depend on the old shape?\n\nOutput: a table only.\nfile:line | severity (high/med/low/unsure) | what breaks in one line | fix in one line\nWrite none for an empty category. No style notes. No finding without a line.\n\nIf you need a file that is not in the diff, name it and stop.\n\nDiff:\n[here]\nCallers of the changed code:\n[here]"
+     },
      {
       "title": "A review with evidence",
       "text": "Review this code. For each finding give the file and line, the problem, severity (high/medium/low), and the suggested fix. No finding without a line."
@@ -1049,6 +1145,14 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: اختبار فاشل",
+      "text": "قبل:\nالاختبار بيفشل، صلحه.\n\nبعد:\nالاختبار checkout.test.ts بيفشل بعد آخر تعديل.\n\nالمتوقع: total = 100 + 14% ضريبة = 114.00\nالحاصل: 113.99999999999999\n\nمخرجات الفشل (زي ما هي):\nAssertionError: expected 113.99999999999999 to be 114\n  at src/cart/checkout.test.ts:42:18\n\nجربت:\n- شغلت الاختبار لوحده: بيفشل برضو.\n- غيرت toBe لـ toBeCloseTo: بيعدي، بس مش عايز أغير الاختبار.\n- شوفت حساب الضريبة: بيضرب في 1.14 كـ float.\n\nاطلب مني ٣ فرضيات مرتبة. لكل واحدة: إيه اللي يأكدها، وأرخص أمر أشغله للتحقق منها. متعدلش كود لحد ما أختار."
+     },
+     {
+      "title": "قالب تقرير العطل",
+      "text": "إيه اللي بيفشل (اختبار/مسار):\nالمتوقع:\nالحاصل:\nنص الخطأ كامل:\nجربت (وكل محاولة نتيجتها):\nبيئة التشغيل (نسخة، نظام، CI ولا محلي):\nاطلب ٣ فرضيات + طريقة تحقق لكل واحدة، ومتعدلش قبل الموافقة."
+     },
+     {
       "title": "اختبار فاشل",
       "text": "الاختبار [الاسم] فاشل. اذكر ٣ فرضيات للسبب، واختبرهم بالترتيب من الأرخص، وقولي أنهي واحدة اتأكدت وبأي دليل."
      }
@@ -1085,6 +1189,14 @@
      "When there is no test yet, have it write the failing test first, then fix."
     ],
     "prompts": [
+     {
+      "title": "Before / after: a failing test",
+      "text": "Before:\nthe test is failing, fix it\n\nAfter:\ncheckout.test.ts fails after the last change.\n\nExpected: total = 100 + 14% tax = 114.00\nActual: 113.99999999999999\n\nFailure output (verbatim):\nAssertionError: expected 113.99999999999999 to be 114\n  at src/cart/checkout.test.ts:42:18\n\nTried:\n- Ran the test alone: still fails.\n- Swapped toBe for toBeCloseTo: passes, but I do not want to change the test.\n- Looked at the tax math: it multiplies by 1.14 as a float.\n\nGive me three ranked hypotheses. For each: what would confirm it, and the cheapest command to check it. Do not change code until I pick one."
+     },
+     {
+      "title": "The bug report template",
+      "text": "What fails (test/path):\nExpected:\nActual:\nFull error text:\nTried (and the result of each):\nEnvironment (version, OS, CI or local):\nAsk for three hypotheses with a check each, no edits before approval."
+     },
      {
       "title": "A failing test",
       "text": "Test [name] is failing. Give three hypotheses for the cause, test them cheapest first, and tell me which one held and on what evidence."
@@ -1173,6 +1285,10 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: ريبو جديد",
+      "text": "قبل:\nاشرحلي المشروع ده.\n(النتيجة: وصف واثق، نصه من الـ README، وفيه فولدرات مش موجودة)\n\nبعد:\nمعاك شجرة الملفات و package.json بس. متوصفش أي حاجة مش شايفها، واكتب \"تخمين\" جنب أي استنتاج.\n\nعايز:\n١) ٥ نقاط دخول (ملف + سطر) ووظيفة كل واحدة في سطر.\n٢) مسار الطلب لـ POST /orders من أول الـ route لحد الكتابة في الداتابيز، بملف:سطر في كل خطوة.\n٣) ٣ أسئلة لازم أجاوبها قبل ما أعدل أي حاجة في مسار الدفع.\n٤) أول ملف تفتحه انت لو كنت مكاني، وليه.\n\nلو حاجة منهم مش موجودة في اللي معاك، اكتب \"مش موجود في اللي عندي\" ومتخمنهاش.\n\nشجرة الملفات:\n[هنا]\npackage.json:\n[هنا]"
+     },
+     {
       "title": "خريطة مشروع",
       "text": "اقرا المشروع ده وقولي: نقطة الدخول، أهم ٥ ملفات، مسار الطلب من الواجهة للداتابيز، وأين بيتحط الاختبارات."
      }
@@ -1209,6 +1325,10 @@
      "Keep a notes file in the repo with what you confirmed. It halves the next session's work."
     ],
     "prompts": [
+     {
+      "title": "Before / after: a new repo",
+      "text": "Before:\nexplain this project to me\n(Result: a confident description, half of it from the README, naming folders that do not exist)\n\nAfter:\nYou have the file tree and package.json only. Describe nothing you cannot see, and mark every inference as a guess.\n\nI want:\n1) Five entry points (file + line) and each one's job in a line.\n2) The request path for POST /orders, from the route to the database write, with file:line at every step.\n3) Three questions I must answer before touching the payment path.\n4) The first file you would open if you were me, and why.\n\nIf any of this is not in what you have, write \"not in what I have\" instead of guessing.\n\nFile tree:\n[here]\npackage.json:\n[here]"
+     },
      {
       "title": "Map a codebase",
       "text": "Read this project and tell me: the entry point, the five most important files, the path a request takes from UI to database, and where tests go."
@@ -1297,6 +1417,10 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: تقييم استخراج بيانات",
+      "text": "قبل:\nجربت البرومبت على ٣ فواتير وطلع كويس.\n\nبعد:\n٢٠ فاتورة حقيقية في مجلد cases/، ولكل واحدة ملف expected.json.\n\nالشروط:\n١) الـ JSON بيطابق الـ schema (validate بالكود).\n٢) total بيطابق expected بـ 0.01.\n٣) لو الفاتورة فيها خصم، لازم discount موجود. لو مفيش، لازم يكون null.\n\nالسكربت:\nfor f in cases/*.json: run(prompt, f) -> validate -> print PASS/FAIL + reason\n\nخط الأساس (2026-12-26, model X): 15/20.\nأي تعديل في البرومبت لازم يعدي ١٨/٢٠ على الأقل، وميفشلش في الحالة رقم ٧ اللي بتكسر كل مرة."
+     },
+     {
       "title": "حالات تقييم",
       "text": "اعمل ١٠ حالات اختبار للبرومبت ده: ٣ عادية، ٤ حدية، ٣ المفروض يرفضها. لكل حالة: المدخل، الناتج المقبول، وسبب الرفض."
      }
@@ -1333,6 +1457,10 @@
      "After any model upgrade, rerun the set. What worked is not guaranteed to keep working."
     ],
     "prompts": [
+     {
+      "title": "Before / after: scoring an extraction prompt",
+      "text": "Before:\nI tried the prompt on three invoices and it looked good.\n\nAfter:\nTwenty real invoices in cases/, each with an expected.json.\n\nChecks:\n1) The JSON validates against the schema (code, not a model).\n2) total matches expected within 0.01.\n3) If the invoice has a discount, discount must be present. If not, it must be null.\n\nScript:\nfor f in cases/*.json: run(prompt, f) -> validate -> print PASS/FAIL + reason\n\nBaseline (2026-12-26, model X): 15/20.\nAny prompt change must reach at least 18/20 and must not fail case 7, which breaks every time."
+     },
      {
       "title": "Eval cases",
       "text": "Write ten test cases for this prompt: three normal, four edge, three it should refuse. For each: input, acceptable output, and the reason for refusal."
@@ -1420,6 +1548,14 @@
     ],
     "prompts": [
      {
+      "title": "قبل / بعد: رأي في خطة",
+      "text": "قبل:\nإيه رأيك في الخطة دي؟ هتنجح؟\n(النتيجة: \"خطة ممتازة! بس ممكن تضيف tests\")\n\nبعد:\nهاجم الخطة دي. عايز:\n١) ٣ أسباب ممكن تخليها تفشل، كل واحد بسيناريو محدد.\n٢) إيه اللي لازم يكون صح عشان تنجح، وإزاي أعرف إنه صح.\n٣) الدليل اللي لو شفته أعتبر الخطة غلط.\n٤) الحل الأبسط اللي بيوصل لنفس النتيجة.\n\nلو الخطة فعلا سليمة، قول كده وقول ليه، بس بعد ما تجاوب الأربعة.\n\nالخطة:\n[هنا]"
+     },
+     {
+      "title": "حراس جاهزة للصق",
+      "text": "- استخدم بس ما هو موجود في الملفات اللي بعتهالك. لو محتاج حاجة مش موجودة: اكتب MISSING وقف.\n- متقولش \"تم\" من غير ما تشغل [الأمر] وتحط المخرجات.\n- كل ادعاء عن الكود يجي معاه file:line.\n- لو مش متأكد، اكتب unsure بدل ما تخمن.\n- متعدلش ملفات بره [النطاق]."
+     },
+     {
       "title": "أخطاء متكررة",
       "text": "بص على المحاولات دي [المحاولات]. قولي الأخطاء اللي بتتكرر، واكتب قاعدة واحدة تمنع كل خطأ منها في المرة الجاية."
      }
@@ -1456,6 +1592,14 @@
      "Some of these are solved by a tool rather than words: a test, a linter, a search. If words do not work, change the tool."
     ],
     "prompts": [
+     {
+      "title": "Before / after: an opinion on a plan",
+      "text": "Before:\nwhat do you think of this plan? will it work?\n(Result: \"Great plan! You might want to add some tests.\")\n\nAfter:\nAttack this plan. I want:\n1) Three ways it could fail, each with a concrete scenario.\n2) What would have to be true for it to work, and how I would know that is true.\n3) The evidence that would make me call the plan wrong.\n4) The simpler approach that reaches the same outcome.\n\nIf the plan is genuinely sound, say so and say why, but only after answering all four.\n\nPlan:\n[here]"
+     },
+     {
+      "title": "Guards to paste",
+      "text": "- Use only what exists in the files I sent. If you need something that is not there: write MISSING and stop.\n- Never say done without running [the command] and pasting its output.\n- Every claim about the code carries file:line.\n- If you are not sure, write unsure instead of guessing.\n- Do not edit files outside [scope]."
+     },
      {
       "title": "Repeating failures",
       "text": "Look at these attempts: [attempts]. Tell me which mistakes repeat and write one rule that prevents each next time."
