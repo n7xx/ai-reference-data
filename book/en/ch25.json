@@ -1,0 +1,3217 @@
+{
+ "number": 25,
+ "slug": "25",
+ "title_ar": "أدوات المتصـــفح: عينك على الشـــغل",
+ "title_en": "Browser Tools: Keeping an Eye on the Work",
+ "running_head": "Chapter 25 · Browser Tools: Keeping an Eye on the Work",
+ "opener": {
+  "kicker": "أدوات المتصفح · عينك على الشغل",
+  "title": "أدوات المتصـــفح: عينك على الشـــغل",
+  "lead": "أغلب المشاكل في الويب مش بتتحل بالتفكير، بتتحل بالنظر: تشوف الخطأ في الكونسول، وتشوف الطلب اللي رجع ٤٠٤، وتشوف الصورة اللي مش موجودة. الفصل ده عن المكان اللي بتشوف فيه كل ده: أدوات المتصفح. وهنشوف كمان إيه اللي الإيجنت يقدر يشوفه وإيه اللي ميقدرش."
+ },
+ "words": 6549,
+ "minutes": 34,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it stops",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "The browser has built-in tools that need no installing: a console that shows you the errors, a network panel that shows you every request, an elements panel that shows you the tree, and a storage panel that shows you the cookies and the local storage. This chapter walks through those four with one page holding deliberate errors, and shows you the real output from each tool.",
+   "text": "The browser has built-in tools that need no installing: a console that shows you the errors, a network panel that shows you every request, an elements panel that shows you the tree, and a storage panel that shows you the cookies and the local storage. This chapter walks through those four with one page holding deliberate errors, and shows you the real output from each tool.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "And the chapter stops at a limit that has to be said up front: these tools run in your browser, and you are the one who opens them. I ran a browser with no interface through the control protocol, so I collected the same information (the console, the requests, the elements, the storage) without opening the developer panel itself. Meaning what is in this chapter is the tool's output, not screenshots of the panel. And that is written in the limits too.",
+   "text": "And the chapter stops at a limit that has to be said up front: these tools run in your browser, and you are the one who opens them. I ran a browser with no interface through the control protocol, so I collected the same information (the console, the requests, the elements, the storage) without opening the developer panel itself. Meaning what is in this chapter is the tool's output, not screenshots of the panel. And that is written in the limits too.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The tool is not a luxury",
+   "html": "\"The page is broken\" is not a report. \"The console holds a ReferenceError at line 24\" is a report. The tool is what turns a complaint into a report.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "One error stops the rest",
+   "html": "In JavaScript, the first error in the file stops what comes after it. That is why one line in the console can explain five problems.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The agent sees something else",
+   "html": "The agent reads the DOM and the console, and it does not see the screen the way the user does. That difference is the reason behind most of the \"I fixed it\" that is not fixed.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "Open your browser on any page, and press F12, or right-click and choose \"Inspect\". If it is your first time, read 25.1 in full: you will open the page holding the errors and see the console yourself. And if you are already working, 25.2 holds the verification cycle with the agent, and 25.3 holds the evidence and the limits.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "What is in it",
+    "What you come out with"
+   ],
+   "rows": [
+    [
+     "25.1 from zero",
+     "one page holding a JavaScript error and a missing image, and the four panels that show you the cause: the console, the network, the elements, the storage.",
+     "you can open any page and state the cause in one line, not \"there is a problem\"."
+    ],
+    [
+     "25.2 at work",
+     "the verification cycle with the agent: what it sees, what it says without checking, and the commands you run before accepting \"fixed\".",
+     "a checking list, exercises with solutions, and written rules."
+    ],
+    [
+     "25.3 under the hood",
+     "the raw outputs from the page, the limits of measuring without the panel interface, and a report ready to hand over.",
+     "written evidence, and explicit limits."
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Before you start",
+   "html": "Everything is on a local server on 127.0.0.1:8050, on 26 December 2026. The page holds deliberate errors: a call to a function that does not exist, an image that does not exist, and an invalid email. No command in the chapter touches a real site, and there is no real user data in any step.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From zero",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What these tools are, and how to open them",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "Every modern browser has developer tools built in. They open with F12, or by right-clicking any element and choosing \"Inspect\", or from the menu. They need no installation and no account, and they work on any page you open, even on your own machine.",
+   "text": "Every modern browser has developer tools built in. They open with F12, or by right-clicking any element and choosing \"Inspect\", or from the menu. They need no installation and no account, and they work on any page you open, even on your own machine.",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "The panels that matter in daily work are four. You do not need to know the rest to start:",
+   "text": "The panels that matter in daily work are four. You do not need to know the rest to start:",
+   "i": 13
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The panel",
+    "What question it answers",
+    "The first thing you open in it"
+   ],
+   "rows": [
+    [
+     "Console",
+     "what is the error?",
+     "the red errors, and the first of them"
+    ],
+    [
+     "Network",
+     "which request failed or was slow?",
+     "the Status column, sorted by time"
+    ],
+    [
+     "Elements",
+     "what is actually on the page?",
+     "the element you are after, and the images' naturalWidth value"
+    ],
+    [
+     "Application",
+     "what is stored?",
+     "the cookies and the local storage for the domain"
+    ]
+   ],
+   "i": 14
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The page holding the problem",
+   "id": "h15",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "This is an order page for a print shop: a quantity, a paper choice, an email, and a \"continue\" button. It holds a script that works out the price, a sample image, and a line saying the price date. The page looks ordinary, and the problem does not show on screen.",
+   "text": "This is an order page for a print shop: a quantity, a paper choice, an email, and a \"continue\" button. It holds a script that works out the price, a sample image, and a line saying the price date. The page looks ordinary, and the problem does not show on screen.",
+   "i": 16
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<!-- order.html, the important part -->\n<form id=\"order\">\n  <input id=\"qty\" value=\"500\">\n  <input id=\"email\" placeholder=\"you@example.com\">\n  <button type=\"submit\">Continue</button>\n  <div id=\"total\"></div>\n</form>\n<img src=\"img/missing-sample.png\" alt=\"sample flyer\" width=\"300\" height=\"200\">\n<script src=\"app.js\"></script>",
+   "i": 17
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// app.js, the end of the file\nmissingFunction();                    // a function that does not exist\nlocalStorage.setItem('nw_last_visit', new Date().toISOString());\ndocument.cookie = 'nw_session=demo-123; path=/';",
+   "i": 18
+  },
+  {
+   "kind": "codecap",
+   "html": "The first line at the end is the problem: <code>missingFunction()</code> is not defined anywhere. And the two lines after it will not run, because the error stops the file.",
+   "i": 19
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first panel: the console",
+   "id": "h20",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "The moment you open the console, you find four lines. The first line is the important one:",
+   "text": "The moment you open the console, you find four lines. The first line is the important one:",
+   "i": 21
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the console output as it appeared, 26 December 2026\npageerror: missingFunction is not defined\nerror: Failed to load resource: the server responded with a status of 404 (File not found)\nerror: Failed to load resource: the server responded with a status of 404 (File not found)\nerror: validation: bad email not-an-email",
+   "i": 22
+  },
+  {
+   "kind": "codecap",
+   "html": "Four lines, and every one of them has a different cause. The first is a JavaScript error, the second and third are missing resources, and the fourth is a line the script itself wrote when the email was wrong.",
+   "i": 23
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to read the first line right",
+   "id": "h24",
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "\"missingFunction is not defined\" means the file is calling a function that does not exist. If you click the file name next to the line, the browser opens it at that exact line. And that is the most important difference between whoever uses the tools and whoever guesses: the line and the file are written down, you do not need to hunt for them.",
+   "text": "\"missingFunction is not defined\" means the file is calling a function that does not exist. If you click the file name next to the line, the browser opens it at that exact line. And that is the most important difference between whoever uses the tools and whoever guesses: the line and the file are written down, you do not need to hunt for them.",
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "And the lesson that keeps repeating: this error is not \"the button does nothing\". The button does something, but the code after it did not run. That is why any report of the kind \"the button does not work\" starts from the console, not from the button.",
+   "text": "And the lesson that keeps repeating: this error is not \"the button does nothing\". The button does something, but the code after it did not run. That is why any report of the kind \"the button does not work\" starts from the console, not from the button.",
+   "i": 26
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1. A report</b>\"the button does nothing\"",
+     "text": "1. A report\"the button does nothing\""
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2. The console</b>the first red error",
+     "text": "2. The consolethe first red error"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3. A line</b>the file and the line number",
+     "text": "3. A linethe file and the line number"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4. A cause</b>\"a function that does not exist\"",
+     "text": "4. A cause\"a function that does not exist\""
+    },
+    {
+     "k": "dnote",
+     "html": "Four steps from the report to the cause. Whoever jumps to the fourth step without the second fixes something else.",
+     "text": "Four steps from the report to the cause. Whoever jumps to the fourth step without the second fixes something else."
+    }
+   ],
+   "i": 27
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the outputs from <code>127.0.0.1:8050/order.html</code> on 26 December 2026, collected through <code>console</code> and <code>pageerror</code> in the browser control protocol · the panel names from Chrome's developer tools interface.",
+   "i": 28
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The second panel: the network",
+   "id": "h29",
+   "i": 29
+  },
+  {
+   "kind": "p",
+   "html": "The console told you there are missing resources, and the network tells you exactly which one and how many. The network panel records every request the page made: the file, the status, the size and the time. Open it before you reload the page, so it records from the start.",
+   "text": "The console told you there are missing resources, and the network tells you exactly which one and how many. The network panel records every request the page made: the file, the status, the size and the time. Open it before you reload the page, so it records from the start.",
+   "i": 30
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch25/vendor-network-panel.png",
+   "alt": "the network panel in Chrome DevTools",
+   "caption": "An image from Chrome DevTools' official documentation — developer.chrome.com/docs/devtools/network/reference, read on 26 December 2026. The panel with its columns: Name, Status, Type and Waterfall, and the column list open. This image belongs to the browser's vendor, not to me, and it is here to show the shape of the panel.",
+   "i": 31
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The real output",
+   "id": "h32",
+   "i": 32
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the requests as they appeared, 26 December 2026\n200 /order.html\n200 /app.js\n404 /img/missing-sample.png\n404 /favicon.ico",
+   "i": 33
+  },
+  {
+   "kind": "codecap",
+   "html": "Four requests: two came back 200, and two 404. One of them is the page's image, and the other is the site icon the browser asks for on its own.",
+   "i": 34
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The request",
+    "The status",
+    "What it means at work"
+   ],
+   "rows": [
+    [
+     "/order.html",
+     "200",
+     "the page itself arrived"
+    ],
+    [
+     "/app.js",
+     "200",
+     "the file arrived, and the error is inside it, not in loading it"
+    ],
+    [
+     "/img/missing-sample.png",
+     "404",
+     "the image is not at this path"
+    ],
+    [
+     "/favicon.ico",
+     "404",
+     "the site icon is missing, and it does not affect the function"
+    ]
+   ],
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "An important difference: a 404 is not proof the file is missing elsewhere",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "A 404 means the server has no file at the requested path. The file might exist under a different name, or in another folder, or with a capital letter in the name. The answer is not \"so it does not exist\", the answer is to look at the path the code asks for, and compare it with the real path on disk.",
+   "text": "A 404 means the server has no file at the requested path. The file might exist under a different name, or in another folder, or with a capital letter in the name. The answer is not \"so it does not exist\", the answer is to look at the path the code asks for, and compare it with the real path on disk.",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "And on this page, the browser asked for img/missing-sample.png, and the file is not in img/. The answer: put the image in, or change the path, or remove the tag if the image is not needed. All three answers are right, and the choice depends on what the page needs.",
+   "text": "And on this page, the browser asked for img/missing-sample.png, and the file is not in img/. The answer: put the image in, or change the path, or remove the tag if the image is not needed. All three answers are right, and the choice depends on what the page needs.",
+   "i": 38
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The column that gets forgotten: the size",
+   "id": "h39",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "The network panel has a size column and a time column. On a small page like this it does not matter, but on a page with 40 requests, those two columns are what tell you what is slowing the page. Sorting by size exposes the big image, and sorting by time exposes the request that is waiting.",
+   "text": "The network panel has a size column and a time column. On a small page like this it does not matter, but on a page with 40 requests, those two columns are what tell you what is slowing the page. Sorting by size exposes the big image, and sorting by time exposes the request that is waiting.",
+   "i": 40
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something to do in the first minute",
+   "html": "Open the network panel, reload, and sort by size. You will most likely find one request or two making up most of the weight. That is the fastest diagnosis on the web, and it needs no other tool.",
+   "i": 41
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the requests and statuses from <code>127.0.0.1:8050/order.html</code> on 26 December 2026 through the <code>response</code> event in the control protocol · the meaning of 404 from the HTTP status code page (MDN, 26 December 2026).",
+   "i": 42
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The third panel: the elements",
+   "id": "h43",
+   "i": 43
+  },
+  {
+   "kind": "p",
+   "html": "The elements panel shows you the page's tree as the browser sees it, not as the file is written. The difference matters: if JavaScript changes something, the tree changes and the file does not. And if an image is missing, the tag stays in the tree, but the image itself is not drawn.",
+   "text": "The elements panel shows you the page's tree as the browser sees it, not as the file is written. The difference matters: if JavaScript changes something, the tree changes and the file does not. And if an image is missing, the tag stays in the tree, but the image itself is not drawn.",
+   "i": 44
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came out of the page",
+   "id": "h45",
+   "i": 45
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# a read from the DOM after the page loaded, 26 December 2026\ntitle: Northwind Print Studio — order form\nh1: [\"Northwind Print Studio — order\"]\nimg: [{ src: \"img/missing-sample.png\", natural: 0, alt: \"sample flyer\" }]\ntotal: \"\"            // the box where the price is supposed to appear\nfields: input#qty, select#paper, input#email, button",
+   "i": 46
+  },
+  {
+   "kind": "codecap",
+   "html": "Four pieces of information from one read: the title, the h1, the image, and the price box. The image at <code>natural: 0</code> means the browser found no file to draw, and the price box is empty because the script did not run.",
+   "i": 47
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to use it in diagnosis",
+   "id": "h48",
+   "i": 48
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "You find the element by eye on the page, press Inspect, and it takes you to it in the tree.",
+    "You look at the tag and the attributes: is the path right? Are the dimensions there? Is the text there?",
+    "You see whether JavaScript changed it: is the element in the tree and not in the original file?",
+    "You change a value in the tree and look at the result, without touching the file. That change is temporary and goes on reload."
+   ],
+   "i": 49
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Changing the tree is not a fix",
+   "html": "The elements panel lets you change text or hide an element and see the result immediately. That is useful for experimenting, and it is not a fix: the moment you reload, everything goes back. The fix is in the file, and the confirmation is after the reload.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The missing image: three different answers",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you saw",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "the path is wrong",
+     "the image exists under another name, or in another folder"
+    ],
+    [
+     "the image does not exist at all",
+     "you need to add it, or remove the tag"
+    ],
+    [
+     "the image exists and the path is right",
+     "the problem is the server or the permissions, and look at the network"
+    ]
+   ],
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "And in this case, the browser draws a placeholder frame for the missing image, and the alternative text (alt) shows in its place. The alternative text here is \"sample flyer\", and that is what the user with a screen reader sees, and it is also what shows when the image is missing. A small thing that makes a difference.",
+   "text": "And in this case, the browser draws a placeholder frame for the missing image, and the alternative text (alt) shows in its place. The alternative text here is \"sample flyer\", and that is what the user with a screen reader sees, and it is also what shows when the image is missing. A small thing that makes a difference.",
+   "i": 53
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the read from the DOM on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 (<code>document.title</code>, <code>document.images</code>, <code>naturalWidth</code>) · the behaviour of missing images and alternative text from MDN's documentation (26 December 2026).",
+   "i": 54
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fourth panel: the storage",
+   "id": "h55",
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "The storage panel (Application in Chrome) shows you the cookies, the local storage (localStorage), the session storage (sessionStorage), the cache, and the service worker. This is the panel that explains many things that show up for the user with no known source: why I am signed in without signing in, why the cart is empty after I came back, and why old settings are still in place after the code changed.",
+   "text": "The storage panel (Application in Chrome) shows you the cookies, the local storage (localStorage), the session storage (sessionStorage), the cache, and the service worker. This is the panel that explains many things that show up for the user with no known source: why I am signed in without signing in, why the cart is empty after I came back, and why old settings are still in place after the code changed.",
+   "i": 56
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came out of the page",
+   "id": "h57",
+   "i": 57
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# a read from the page, 26 December 2026\ncookie: \"\"\nstorage: []",
+   "i": 58
+  },
+  {
+   "kind": "codecap",
+   "html": "Both are empty, even though the script holds two lines that write a cookie and a local storage entry. The cause is the same: the two lines come after the line that failed, so they never ran. <b>The absence of storage here is not a setting, it is the result of an error.</b>",
+   "i": 59
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to read this panel right",
+   "id": "h60",
+   "i": 60
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Where you find it",
+    "Its question"
+   ],
+   "rows": [
+    [
+     "Cookie",
+     "under Cookies, for the page's domain",
+     "is this cookie read on the server, or in the browser only?"
+    ],
+    [
+     "localStorage",
+     "under Local Storage",
+     "does this data stay after you close the browser?"
+    ],
+    [
+     "sessionStorage",
+     "under Session Storage",
+     "does this data disappear with the tab?"
+    ],
+    [
+     "Cache",
+     "under Cache Storage",
+     "is the page reading from an old copy?"
+    ],
+    [
+     "Service Worker",
+     "under Service Workers",
+     "is there a script controlling the requests?"
+    ]
+   ],
+   "i": 61
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A problem that repeats: an old setting still working",
+   "id": "h62",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "Someone says \"I changed the colour in the code and nothing changed\". The usual cause is that the browser reads the value from the local storage before reading it from the code. The answer is not to clear the storage every time, the answer is to know when that storage is written and when it is read.",
+   "text": "Someone says \"I changed the colour in the code and nothing changed\". The usual cause is that the browser reads the value from the local storage before reading it from the code. The answer is not to clear the storage every time, the answer is to know when that storage is written and when it is read.",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "And when working with an agent, this is a question that has to be asked: \"where is this stored?\" If the answer is \"in localStorage\", then the test has to start from clean storage, otherwise you will be testing an old copy and saying the fix does not work.",
+   "text": "And when working with an agent, this is a question that has to be asked: \"where is this stored?\" If the answer is \"in localStorage\", then the test has to start from clean storage, otherwise you will be testing an old copy and saying the fix does not work.",
+   "i": 64
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A safety rule that has to be said",
+   "html": "The storage panel shows you sensitive values: a sign-in token, and a session cookie. Do not screenshot this panel into a report, do not paste it into a chat, and do not share it with any agent working on the code. If you need to tell someone there is a token, say there is a token, without the value.",
+   "i": 65
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A cookie is not one thing",
+   "id": "h66",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "The cookie written from JavaScript (document.cookie) is not the cookie the server sends with a Set-Cookie header. Both show in the same panel, and they differ in things that matter: HttpOnly stops JavaScript reading the cookie, Secure stops it being sent over an unencrypted connection, and SameSite controls whether it is sent with requests from other sites. If the cookie you are after is not showing in the panel, it is probably HttpOnly, and that is not a fault.",
+   "text": "The cookie written from JavaScript (document.cookie) is not the cookie the server sends with a Set-Cookie header. Both show in the same panel, and they differ in things that matter: HttpOnly stops JavaScript reading the cookie, Secure stops it being sent over an unencrypted connection, and SameSite controls whether it is sent with requests from other sites. If the cookie you are after is not showing in the panel, it is probably HttpOnly, and that is not a fault.",
+   "i": 67
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the read from <code>document.cookie</code> and <code>localStorage</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the cookie attributes (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>) from MDN's documentation (26 December 2026).",
+   "i": 68
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The experiment's surroundings: the screen, the network and the device",
+   "id": "h69",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "The tools hold something that gets forgotten: you can simulate a device and a network without leaving your desk. The page that looks good on your screen can be broken on a phone, and the request that comes back in 200 milliseconds for you can take 3 seconds on a slow network.",
+   "text": "The tools hold something that gets forgotten: you can simulate a device and a network without leaving your desk. The page that looks good on your screen can be broken on a phone, and the request that comes back in 200 milliseconds for you can take 3 seconds on a slow network.",
+   "i": 70
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The device mode",
+   "id": "h71",
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "The elements panel has a button that turns the page into a phone size: width and height, pixel density, and the kind of touch. The numbers you pick are not a mood: 390×844 is a common size, 360×740 is widespread on older devices, and 768 for tablets. Try all three, and look at the element that goes off the screen or gets cut.",
+   "text": "The elements panel has a button that turns the page into a phone size: width and height, pixel density, and the kind of touch. The numbers you pick are not a mood: 390×844 is a common size, 360×740 is widespread on older devices, and 768 for tablets. Try all three, and look at the element that goes off the screen or gets cut.",
+   "i": 72
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Throttling the network and the processor",
+   "id": "h73",
+   "i": 73
+  },
+  {
+   "kind": "p",
+   "html": "The network panel has a setting to simulate a slow network (Slow 3G, Fast 3G), and elsewhere you can throttle the processor. These numbers are not an estimate: they are ready-made profiles in the browser. And if you want a specific number, there are scripts that set the speed and the latency themselves, like the one in the performance chapter.",
+   "text": "The network panel has a setting to simulate a slow network (Slow 3G, Fast 3G), and elsewhere you can throttle the processor. These numbers are not an estimate: they are ready-made profiles in the browser. And if you want a specific number, there are scripts that set the speed and the latency themselves, like the one in the performance chapter.",
+   "i": 74
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The setting",
+    "What it simulates",
+    "When you use it"
+   ],
+   "rows": [
+    [
+     "Slow 3G",
+     "a very weak network",
+     "when you want to see the page open on a bad network"
+    ],
+    [
+     "Fast 3G",
+     "an average mobile network",
+     "the reasonable default for a mobile experience"
+    ],
+    [
+     "Offline",
+     "no network at all",
+     "to test the failure messages and the cache"
+    ],
+    [
+     "CPU ×4",
+     "a processor four times slower",
+     "to test heavy scripts"
+    ]
+   ],
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things that show in the simulation and do not show for you",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Text that goes off the screen: a long heading or a wide table gets cut on a phone.",
+    "Small buttons: a 30 pixel button is hard to hit with a finger.",
+    "Horizontal scrolling: an element wider than the screen creates horizontal scrolling, and that shows immediately in the simulation.",
+    "Files that download and are not used: on a slow network you notice there are many images that do not show in the first screen."
+   ],
+   "i": 77
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A simulation is not a real device",
+   "html": "The simulation changes the size and the network, and it does not change the device: the same processor and the same memory. Meaning performance in the simulation is better than on a real old phone. That is why the simulation shows you layout problems (which depend on size) precisely, and does not show you real performance precisely.",
+   "i": 78
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "One thing to do every time",
+   "id": "h79",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "Before you hand over any page: turn on device mode at 360 pixels, scroll from top to bottom, and look: is there horizontal scrolling? Is there cut text? Is there a small button? Three questions, one minute, and they prevent most mobile reports.",
+   "text": "Before you hand over any page: turn on device mode at 360 pixels, scroll from top to bottom, and look: is there horizontal scrolling? Is there cut text? Is there a small button? Three questions, one minute, and they prevent most mobile reports.",
+   "i": 80
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the names and values of the simulation settings from Chrome's developer tools interface (26 December 2026) · the common screen sizes from the published viewport statistics (26 December 2026) · the network throttling numbers used in the performance chapter.",
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A fifth panel that gets forgotten: the accessibility tree",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "The tools hold a panel showing you the page as a screen reader sees it: the accessibility tree. It is not an image, and it is not styles: these are names and roles. Every button has a name, every input has a role, and every image has alternative text. And if any of them is missing, the page works for the eye and is broken for someone else.",
+   "text": "The tools hold a panel showing you the page as a screen reader sees it: the accessibility tree. It is not an image, and it is not styles: these are names and roles. Every button has a name, every input has a role, and every image has alternative text. And if any of them is missing, the page works for the eye and is broken for someone else.",
+   "i": 83
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came out of the page",
+   "id": "h84",
+   "i": 84
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the accessibility tree, 26 December 2026\nheading   name=\"Northwind Print Studio — order\"\nimage     name=\"sample flyer\"\ntextbox   name=\"Quantity\"  invalid=false focusable=true required=false\ncombobox  name=\"Paper\"     invalid=false focusable=true\ntextbox   name=\"Email\"     invalid=false focusable=true required=false\nbutton    name=\"Continue\"  invalid=false focusable=true",
+   "i": 85
+  },
+  {
+   "kind": "codecap",
+   "html": "Six elements, all of them with names. The names come from the <code>label</code>, the <code>alt</code> and the text inside the button, not from a guess. And that is the difference between a page that can be read and a page that looks good.",
+   "i": 86
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Something I found on the page itself",
+   "id": "h87",
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "The page rejects a wrong email, and the console says validation: bad email. But the accessibility tree says invalid=false and required=false for the field. Meaning whoever uses a screen reader will not know the field is required, nor that what they typed is wrong, because there is no link between the error message and the field.",
+   "text": "The page rejects a wrong email, and the console says validation: bad email. But the accessibility tree says invalid=false and required=false for the field. Meaning whoever uses a screen reader will not know the field is required, nor that what they typed is wrong, because there is no link between the error message and the field.",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "That is a real example that \"the page works\" and \"the page is understandable\" are two different things. The fix is simple: required on the field, aria-invalid=\"true\" after the failure, and linking the error message to the field with aria-describedby.",
+   "text": "That is a real example that \"the page works\" and \"the page is understandable\" are two different things. The fix is simple: required on the field, aria-invalid=\"true\" after the failure, and linking the error message to the field with aria-describedby.",
+   "i": 89
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What you see in the tree and what goes missing",
+   "id": "h90",
+   "i": 90
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Does it show?",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the button's name",
+     "yes",
+     "from the text inside the button"
+    ],
+    [
+     "the image's name",
+     "yes",
+     "from alt, even when the image is missing"
+    ],
+    [
+     "the field's name",
+     "yes",
+     "from the label linked with for"
+    ],
+    [
+     "that the field is wrong",
+     "no, on this page",
+     "there is no aria-invalid and no link to a message"
+    ],
+    [
+     "the visual order",
+     "no",
+     "the tree is ordered by the code, not by the look"
+    ]
+   ],
+   "i": 91
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A one-minute test",
+   "html": "Open the accessibility tree, and walk only the elements you interact with (buttons and fields). Every one of them has to have an understandable name. If you find name=\"\", there is an element that will not be read, and it needs a label or an aria-label.",
+   "i": 92
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "And why this matters when working with an agent",
+   "id": "h93",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "The agent can read this tree faster than you, and it can tell you which elements have no name. But more important: if you do not ask it to, it usually will not look at it, because it looks at the look and the console. Put in the request: \"send the elements with no name in the accessibility tree\".",
+   "text": "The agent can read this tree faster than you, and it can tell you which elements have no name. But more important: if you do not ask it to, it usually will not look at it, because it looks at the look and the console. Put in the request: \"send the elements with no name in the accessibility tree\".",
+   "i": 94
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the accessibility tree from <code>Accessibility.getFullAXTree</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the <code>aria-invalid</code>, <code>aria-describedby</code> and <code>required</code> attributes from MDN's documentation (26 December 2026).",
+   "i": 95
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request and the response: what is said on the wire",
+   "id": "h96",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "The network panel shows you the request, but there is a detail that gets forgotten: you see the status and the size, and you do not see what was sent or what came back in the headers. In the tools, when you click any request, you find a tab for the headers and a tab for the payload. Both hold the answers you are after.",
+   "text": "The network panel shows you the request, but there is a detail that gets forgotten: you see the status and the size, and you do not see what was sent or what came back in the headers. In the tools, when you click any request, you find a tab for the headers and a tab for the payload. Both hold the answers you are after.",
+   "i": 97
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came out of the page",
+   "id": "h98",
+   "i": 98
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the form request, 26 December 2026\nREQUEST  POST /api/quote\n  body = {\"qty\":\"500\",\"email\":\"buyer@example.com\"}\nRESPONSE 200\n  content-type = application/json\n  set-cookie   = nw_quote=1; Path=/; HttpOnly; SameSite=Lax\n  cache-control = no-store\n  body = {\"total\": 1450}\nDOM total = \"Server total: 1450 EGP\"\ndocument.cookie = \"\"",
+   "i": 99
+  },
+  {
+   "kind": "codecap",
+   "html": "The request went, the response came back 200, and the price appeared. And the cookie box in the browser is empty, even though the server sent a cookie. The reason: <code>HttpOnly</code>, and that is not a problem, that is protection.",
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Three things you learn from those lines",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The payload: what actually gets sent. If the field holds a wrong value, you see it here before you blame the server.",
+    "The headers: the type of the response, the cookie, the cache. What is not in the headers does not exist, whatever the code says.",
+    "The difference between document.cookie and the cookie: an HttpOnly cookie is sent with every request to the server, and JavaScript cannot read it. That is what prevents a session being stolen when there is a script flaw."
+   ],
+   "i": 102
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header",
+    "Its value here",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "content-type",
+     "application/json",
+     "the response is data, not a page"
+    ],
+    [
+     "set-cookie",
+     "HttpOnly; SameSite=Lax",
+     "the cookie is protected from JavaScript, and sent with ordinary navigation"
+    ],
+    [
+     "cache-control",
+     "no-store",
+     "this response is not to be stored, because it belongs to the request"
+    ]
+   ],
+   "i": 103
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When to blame the server and when to blame the page",
+   "id": "h104",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "If the response is 200, the payload is right and the result does not show, the problem is in the page (the JavaScript is not displaying it). And if the response is 400 and the payload is wrong, the problem is in the page (it is sending wrong data). And if the response is 500 and the payload is right, the problem is the server. Separating those three saves hours, and the first step in it is looking at the payload and the response, not only the status.",
+   "text": "If the response is 200, the payload is right and the result does not show, the problem is in the page (the JavaScript is not displaying it). And if the response is 400 and the payload is wrong, the problem is in the page (it is sending wrong data). And if the response is 500 and the payload is right, the problem is the server. Separating those three saves hours, and the first step in it is looking at the payload and the response, not only the status.",
+   "i": 105
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Something not to do",
+   "html": "Do not screenshot the headers tab while it holds set-cookie or authorization, and do not paste it into a chat. That value opens a session, and whoever takes it gets in as you. If you need to say a cookie exists, say its name without its value.",
+   "i": 106
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the request and response from <code>127.0.0.1:8050/api/quote</code> on 26 December 2026 through the <code>request</code> and <code>response</code> events in the control protocol · the meanings of <code>HttpOnly</code>, <code>SameSite</code> and <code>no-store</code> from MDN's documentation (26 December 2026).",
+   "i": 107
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "حالة كاملة: من بلاغ المستخدم للتقرير",
+   "id": "h108",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "ده المشهد اللي بيتكرر كل أسبوع، بالخطوات والمخرجات الحقيقية اللي جمعناها في الفصل. البلاغ: «الزر مش بيعمل حاجة، والصورة مش ظاهرة». الوقت: عشر دقايق.",
+   "text": "ده المشهد اللي بيتكرر كل أسبوع، بالخطوات والمخرجات الحقيقية اللي جمعناها في الفصل. البلاغ: «الزر مش بيعمل حاجة، والصورة مش ظاهرة». الوقت: عشر دقايق.",
+   "i": 109
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minute 1 · The report becomes steps",
+   "id": "h110",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "Before any tool, you write the steps that reproduce the problem: open the page, type a wrong email, press continue. Those steps are what gets repeated after every change, and without them there is no comparison.",
+   "text": "Before any tool, you write the steps that reproduce the problem: open the page, type a wrong email, press continue. Those steps are what gets repeated after every change, and without them there is no comparison.",
+   "i": 111
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minutes 2–3 · The console",
+   "id": "h112",
+   "i": 112
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# after the reload\npageerror: missingFunction is not defined\nerror: Failed to load resource: 404 (File not found)\nerror: Failed to load resource: 404 (File not found)\nerror: validation: bad email not-an-email",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "The decision: the first error is the cause. The rest are consequences or symptoms. We do not fix the 404 before the error, because the error might be what is preventing something from loading.",
+   "text": "The decision: the first error is the cause. The rest are consequences or symptoms. We do not fix the 404 before the error, because the error might be what is preventing something from loading.",
+   "i": 114
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minute 4 · The network",
+   "id": "h115",
+   "i": 115
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "200 /order.html   200 /app.js   404 /img/missing-sample.png   404 /favicon.ico",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "The decision: the image really is missing, and the icon is cosmetic. The script's 200 means the file arrived, so the error is inside it and not in loading it.",
+   "text": "The decision: the image really is missing, and the icon is cosmetic. The script's 200 means the file arrived, so the error is inside it and not in loading it.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minute 5 · The elements",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "img: natural=0 (missing-sample.png)   total: \"\"",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "The decision: the image is not being drawn, and the price box is empty. The second is a direct consequence of the first error.",
+   "text": "The decision: the image is not being drawn, and the price box is empty. The second is a direct consequence of the first error.",
+   "i": 120
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minute 6 · The storage",
+   "id": "h121",
+   "i": 121
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "cookie: \"\"    storage: []",
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "The decision: the two lines that write a cookie and a storage entry did not run, because they come after the error. Not a setting, this is an effect.",
+   "text": "The decision: the two lines that write a cookie and a storage entry did not run, because they come after the error. Not a setting, this is an effect.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minute 7 · The fix",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "You fix the call: either you add the function, or you remove the line if it is not needed. If you removed it, you have to say why, because removing is not a fix if the function was needed.",
+   "text": "You fix the call: either you add the function, or you remove the line if it is not needed. If you removed it, you have to say why, because removing is not a fix if the function was needed.",
+   "i": 125
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minute 8 · The verification",
+   "id": "h126",
+   "i": 126
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# after the fix\nconsole: (clean of the error)\nrequests: 200 /order.html   200 /app.js   200 /quote (POST)   404 /favicon.ico\nDOM: total = \"Server total: 1450 EGP\"\ncookie: \"\"    // HttpOnly, and that is expected",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "The decision: the work is done. The error is gone, the request came back 200, the result appeared, and the cookie is not readable from JavaScript because it is protected.",
+   "text": "The decision: the work is done. The error is gone, the request came back 200, the result appeared, and the cookie is not readable from JavaScript because it is protected.",
+   "i": 128
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Minutes 9–10 · The report",
+   "id": "h129",
+   "i": 129
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the fault report\nPage: /order.html    Date: 26 December 2026    Size: 390 pixels\nThe cause: a call to a function that does not exist in app.js, which stopped the rest of the file\nThe effect: the price box is empty, and the cookie and storage were not written\nAlso: the sample image is 404 (the path is wrong)\nThe fix: correcting the call + adding the image\nThe check: a clean console, every request 200 except the icon, the price showing\nNot measured: another browser, and a real screen reader",
+   "i": 130
+  },
+  {
+   "kind": "codecap",
+   "html": "Nine lines. Anyone reading them knows what was, what was done, and what is confirmed. That is the difference between work that gets handed over and work that gets talked about.",
+   "i": 131
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> every output from the runs of <code>inspect.js</code> and <code>post.js</code> on <code>127.0.0.1:8050</code> on 26 December 2026 · the meanings of the codes from MDN on the same date.",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The error's trail: from the line to the function",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "The console tells you the error's name, and the stack trace tells you which file and which line the error happened on, and who called the function that failed. In this simple case the trace is one line, and that is all you need.",
+   "text": "The console tells you the error's name, and the stack trace tells you which file and which line the error happened on, and who called the function that failed. In this simple case the trace is one line, and that is all you need.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came out of the page",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the error's trail, 26 December 2026\nEXCEPTION Uncaught\n   at (anon) app.js:20:1",
+   "i": 136
+  },
+  {
+   "kind": "codecap",
+   "html": "The file <code>app.js</code>, line 20, column 1. That is exactly where <code>missingFunction()</code> is called. You do not need to search the file, and you do not need to guess.",
+   "i": 137
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to read a long trace",
+   "id": "h138",
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "The trace is read from top to bottom: the first line is where the error happened, the one after it is what called that function, and so on until you reach your own code. If the trace holds many library files, look for the first line holding one of your files: that is what you fix.",
+   "text": "The trace is read from top to bottom: the first line is where the error happened, the one after it is what called that function, and so on until you reach your own code. If the trace holds many library files, look for the first line holding one of your files: that is what you fix.",
+   "i": 139
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What is in the trace",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "app.js:20:1",
+     "your file, line 20"
+    ],
+    [
+     "(anon)",
+     "a function with no name, normal in scripts"
+    ],
+    [
+     "Uncaught",
+     "the error was not caught with try/catch"
+    ],
+    [
+     "library files in the trace",
+     "the error happened inside them, but its cause is usually in your code"
+    ]
+   ],
+   "i": 140
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The cache trap: you are testing an old copy",
+   "id": "h141",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "In the same run, app.js was requested twice: the first load, and after reloading the page. The output:",
+   "text": "In the same run, app.js was requested twice: the first load, and after reloading the page. The output:",
+   "i": 142
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the state of app.js on load and on reload\napp.js responses: 200 fromCache=true | 200 fromCache=true",
+   "i": 143
+  },
+  {
+   "kind": "codecap",
+   "html": "Both from the cache. Meaning if you change the file and forget to disable the cache, you can test the old copy and say \"the fix does not work\". The answer: open the tools and tick \"Disable cache\", or do a hard reload (Ctrl+Shift+R).",
+   "i": 144
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things that get forgotten in testing",
+   "id": "h145",
+   "i": 145
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The cache: off or on?",
+    "The file you are editing: is it the one being loaded? (one path, not another copy)",
+    "The tab: is there an old tab open on the same site interfering with the storage?",
+    "The extensions: is a browser add-on injecting code and showing up in the console?"
+   ],
+   "i": 146
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The testing rule",
+   "html": "Before any before/after test, confirm those three are right: cache off, the same link, one tab. If any of them is off, the comparison is meaningless, and you lose time chasing a fix that already works.",
+   "i": 147
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the error's trail and the cache state from <code>trace.js</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 through <code>Runtime.exceptionThrown</code> and <code>response.fromCache()</code> · the behaviour of a hard reload from Chrome's tools documentation (26 December 2026).",
+   "i": 148
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The performance panel: when the problem is speed",
+   "id": "h149",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "Everything we have done so far was about function: does the page work or not. There is another kind of problem: the page works, but it takes time. That is where the performance panel comes in, and it records everything that happened from the request until the page went quiet.",
+   "text": "Everything we have done so far was about function: does the page work or not. There is another kind of problem: the page works, but it takes time. That is where the performance panel comes in, and it records everything that happened from the request until the page went quiet.",
+   "i": 150
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What you see in it",
+   "id": "h151",
+   "i": 151
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "What it shows you",
+    "When it concerns you"
+   ],
+   "rows": [
+    [
+     "the timeline",
+     "every second: request, paint, script, waiting",
+     "when you feel time is being lost"
+    ],
+    [
+     "the long tasks",
+     "scripts that blocked the processor",
+     "when the page is late answering a tap"
+    ],
+    [
+     "the painting",
+     "recalculating the styles and the paint",
+     "when scrolling stutters"
+    ],
+    [
+     "the final numbers",
+     "the load time and the first paint",
+     "when you compare two versions"
+    ]
+   ],
+   "i": 152
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The difference between it and the network",
+   "id": "h153",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "The network tells you when a file arrived. The performance panel tells you what happened after it arrived: when it ran, and when the screen updated. A page whose files are small can still be slow, if the script in it runs for a whole second before drawing anything.",
+   "text": "The network tells you when a file arrived. The performance panel tells you what happened after it arrived: when it ran, and when the screen updated. A page whose files are small can still be slow, if the script in it runs for a whole second before drawing anything.",
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Something important: the numbers here are not user numbers",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "The performance panel measures on your machine and your network. That is why the performance chapter used network and processor throttling, and talks about the difference between lab measurement and field measurement. If you need the numbers that matter to users, those come from the webmaster tools after release, not from your machine.",
+   "text": "The performance panel measures on your machine and your network. That is why the performance chapter used network and processor throttling, and talks about the difference between lab measurement and field measurement. If you need the numbers that matter to users, those come from the webmaster tools after release, not from your machine.",
+   "i": 156
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The use that makes a difference",
+   "html": "Record once while doing the thing the user is complaining about: loading the page, or tapping a button, or scrolling. A recording not tied to a complaint produces many numbers and no answer.",
+   "i": 157
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Cookies: three attributes that protect the session",
+   "id": "h158",
+   "i": 158
+  },
+  {
+   "kind": "p",
+   "html": "In the case we saw, the server sent a cookie with HttpOnly and SameSite=Lax. Those two attributes are not details: they are what prevents a session being stolen in many cases. And the third attribute gets forgotten too.",
+   "text": "In the case we saw, the server sent a cookie with HttpOnly and SameSite=Lax. Those two attributes are not details: they are what prevents a session being stolen in many cases. And the third attribute gets forgotten too.",
+   "i": 159
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The attribute",
+    "What it prevents",
+    "What happens if it is missing"
+   ],
+   "rows": [
+    [
+     "HttpOnly",
+     "the cookie being read from JavaScript",
+     "any script flaw can read the session and send a copy"
+    ],
+    [
+     "Secure",
+     "the cookie being sent over an unencrypted connection",
+     "the cookie travels the network as exposed text"
+    ],
+    [
+     "SameSite",
+     "the cookie being sent with requests from other sites",
+     "other sites can make requests as you"
+    ]
+   ],
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "And every attribute has a small cost: HttpOnly stops JavaScript reading the cookie (and that is what we saw: document.cookie empty), Secure requires HTTPS, and SameSite=Lax stops the cookie on some requests coming from other sites. The choice depends on how the cookie is used, and the rule: the session always protected, and a tracking cookie set up to suit itself.",
+   "text": "And every attribute has a small cost: HttpOnly stops JavaScript reading the cookie (and that is what we saw: document.cookie empty), Secure requires HTTPS, and SameSite=Lax stops the cookie on some requests coming from other sites. The choice depends on how the cookie is used, and the rule: the session always protected, and a tracking cookie set up to suit itself.",
+   "i": 161
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "When working with an agent",
+   "html": "If the agent tells you \"the cookie is not working because it does not show in document.cookie\", that conclusion is wrong in most cases. The right thing is to look at the set-cookie header in the network panel, and to look at it being sent on the requests after it.",
+   "i": 162
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the parts of the performance panel from Chrome's tools interface (26 December 2026) · the difference between lab and field from the web.dev pages (26 December 2026) · the cookie attributes from MDN's documentation (26 December 2026) · the measured <code>set-cookie</code> header from <code>127.0.0.1:8050</code> on the same date.",
+   "i": 163
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A special case: the request is blocked by the browser",
+   "id": "h164",
+   "i": 164
+  },
+  {
+   "kind": "p",
+   "html": "There is a kind of error that gets confused with 404 a lot: the request is sent, the server answers, and the browser refuses the response. That is not a server fault, it is a security policy called CORS. And the difference between it and 404 is the difference between \"there is no file\" and \"there is no permission\".",
+   "text": "There is a kind of error that gets confused with 404 a lot: the request is sent, the server answers, and the browser refuses the response. That is not a server fault, it is a security policy called CORS. And the difference between it and 404 is the difference between \"there is no file\" and \"there is no permission\".",
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came out of the page",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# a page on 8050 trying to read from 8051, 26 December 2026\nerror: Access to fetch at 'http://127.0.0.1:8051/api/quote' from origin\n'http://127.0.0.1:8050' has been blocked by CORS policy: No\n'Access-Control-Allow-Origin' header is present on the requested resource.\nrequestfailed: http://127.0.0.1:8051/api/quote net::ERR_FAILED\nerror: fetch failed: Failed to fetch\nDOM out = \"\"",
+   "i": 167
+  },
+  {
+   "kind": "codecap",
+   "html": "The server did answer, but the browser did not let the page read the response, because the response holds no <code>Access-Control-Allow-Origin</code> header. The page saw \"failed\" and did not see the data, and the result box stayed empty.",
+   "i": 168
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What an \"origin\" means",
+   "id": 169,
+   "i": 169
+  },
+  {
+   "kind": "p",
+   "html": "The origin is those three together: the protocol (http or https), the domain, and the port. 127.0.0.1:8050 and 127.0.0.1:8051 are different origins, because the port is different. The browser treats any difference in the three as \"another origin\", and applies the security policy to it.",
+   "text": "The origin is those three together: the protocol (http or https), the domain, and the port. 127.0.0.1:8050 and 127.0.0.1:8051 are different origins, because the port is different. The browser treats any difference in the three as \"another origin\", and applies the security policy to it.",
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to read the message right",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "Access to fetch at ...",
+     "the request that was blocked, with its full address"
+    ],
+    [
+     "from origin ...",
+     "the page that made the request"
+    ],
+    [
+     "blocked by CORS policy",
+     "the browser is what blocked it, not the server"
+    ],
+    [
+     "No 'Access-Control-Allow-Origin' header",
+     "the response holds no permission"
+    ],
+    [
+     "net::ERR_FAILED",
+     "the request failed on the network side, as the browser sees it"
+    ]
+   ],
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The difference between it and 404 and 500",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The status",
+    "Whose problem",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "404",
+     "the path does not exist on the server",
+     "correct the path or add the file"
+    ],
+    [
+     "500",
+     "the server failed while processing",
+     "read the server log"
+    ],
+    [
+     "CORS",
+     "the response exists and is forbidden to the browser",
+     "the server sends the permission header, or the request comes from the same origin"
+    ]
+   ],
+   "i": 174
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A common mistake in diagnosis",
+   "html": "When you see CORS, do not say \"the server is down\". The server answered. What was blocked is the page on another origin reading the response. And the answer is not in the page, it is in the server's settings or in the path of the request.",
+   "i": 175
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the message as it appeared from <code>127.0.0.1:8050/cors.html</code> while reading from <code>127.0.0.1:8051/api/quote</code> on 26 December 2026 · the definition of origin and the CORS policy from MDN's documentation (26 December 2026).",
+   "i": 176
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · At work",
+   "i": 177
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four steps for every \"it is fixed\"",
+   "id": "h178",
+   "i": 178
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1. The console</b>are there errors?",
+     "text": "1. The consoleare there errors?"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2. The network</b>are all the requests 200?",
+     "text": "2. The networkare all the requests 200?"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3. The elements</b>is the result showing?",
+     "text": "3. The elementsis the result showing?"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4. The storage</b>was the data written?",
+     "text": "4. The storagewas the data written?"
+    },
+    {
+     "k": "dnote",
+     "html": "Four steps, and four answers. The agent tells you the result, and you look at the four yourself.",
+     "text": "Four steps, and four answers. The agent tells you the result, and you look at the four yourself."
+    }
+   ],
+   "i": 179
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · The console",
+   "id": "h180",
+   "i": 180
+  },
+  {
+   "kind": "p",
+   "html": "Open the console, reload the page, and look at the first error. If there is an error, there is no point going on: the fix is not a fix. And if the console is clean, go on to the second step.",
+   "text": "Open the console, reload the page, and look at the first error. If there is an error, there is no point going on: the fix is not a fix. And if the console is clean, go on to the second step.",
+   "i": 181
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# what you tell the agent\nOpen the page, reload it, and send me every console line as it is,\nwithout explaining it. If there is an error, state the line, the file and the line number.",
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · The network",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "p",
+   "html": "Every request has to be 200 or 304, or 401 if it needs a sign-in. Any 404 or 500 is a likely cause, even when the look is sound. And if every request is 200 and the page does not work, the problem is in the JavaScript, not in the network.",
+   "text": "Every request has to be 200 or 304, or 401 if it needs a sign-in. Any 404 or 500 is a likely cause, even when the look is sound. And if every request is 200 and the page does not work, the problem is in the JavaScript, not in the network.",
+   "i": 184
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · The elements",
+   "id": "h185",
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "The result has to be there in the tree, not only in the code. If the agent says \"I added the line\", the question is: does the line show in the DOM after loading? And if the result is text, is that text in the element, or is the element empty?",
+   "text": "The result has to be there in the tree, not only in the code. If the agent says \"I added the line\", the question is: does the line show in the DOM after loading? And if the result is text, is that text in the element, or is the element empty?",
+   "i": 186
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · The storage",
+   "id": "h187",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "If the work writes a cookie or a local storage entry, confirm it was actually written. On the experiment page, the two lines writing the storage did not run because an error before them stopped the file, and the panel was empty. The absence of storage was evidence of the error, not of a setting.",
+   "text": "If the work writes a cookie or a local storage entry, confirm it was actually written. On the experiment page, the two lines writing the storage did not run because an error before them stopped the file, and the panel was empty. The absence of storage was evidence of the error, not of a setting.",
+   "i": 188
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you hand the agent: ten things",
+   "id": "h189",
+   "i": 189
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The thing",
+    "How you hand it over",
+    "Why"
+   ],
+   "rows": [
+    [
+     "1",
+     "the page link",
+     "one at a time",
+     "so the output is comparable"
+    ],
+    [
+     "2",
+     "the steps that reproduce the problem",
+     "type / fill / press",
+     "without them the agent guesses"
+    ],
+    [
+     "3",
+     "the console lines",
+     "copied as they are",
+     "explaining hides the cause"
+    ],
+    [
+     "4",
+     "the requests and their statuses",
+     "a list of status and path",
+     "a 404 shows before anything else"
+    ],
+    [
+     "5",
+     "the size being simulated",
+     "360 or 390 pixels",
+     "mobile problems do not show on desktop"
+    ],
+    [
+     "6",
+     "what is not allowed",
+     "\"do not say fixed without a console\"",
+     "the most important line in the request"
+    ],
+    [
+     "7",
+     "the shape of the output",
+     "before/after + the raw output",
+     "so you review in a minute"
+    ],
+    [
+     "8",
+     "the files allowed to change",
+     "a list of paths",
+     "so it does not change something outside the scope"
+    ],
+    [
+     "9",
+     "what must not change",
+     "text or design",
+     "so the fix does not break something else"
+    ],
+    [
+     "10",
+     "what was not measured",
+     "an explicit line",
+     "so the report is believed"
+    ]
+   ],
+   "i": 190
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The three commands before you accept",
+   "id": "h191",
+   "i": 191
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# 1) the console and the requests, with no interface\nnode inspect.js\n# 2) the status and the size of every request\ncurl -sS -o /dev/null -w '%{http_code} %{size_download} %{url_effective}\\n' http://127.0.0.1:8050/order.html\n# 3) the look at a phone size\nnode shot.js",
+   "i": 192
+  },
+  {
+   "kind": "codecap",
+   "html": "Three commands: one for the outputs, one for the status and the size, and one for the look. Whoever accepts \"it is fixed\" without them is accepting words.",
+   "i": 193
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, and their solutions",
+   "id": "h194",
+   "i": 194
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1 · The button does nothing",
+   "id": "h195",
+   "i": 195
+  },
+  {
+   "kind": "p",
+   "html": "A user says the button does nothing. What do you do, in order?",
+   "text": "A user says the button does nothing. What do you do, in order?",
+   "i": 196
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "You open the console and look at the first error, and read the file and the line number.",
+    "If there is an error, you fix it, reload, and look at the console again.",
+    "If there is no error, you look at the network: what did the request the button makes come back with?",
+    "If the request is 200 and the result does not show, you look at the elements: was the result put into the DOM?"
+   ],
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2 · The image does not show",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "An image does not show, and you do not know why. What is the first thing you look at?",
+   "text": "An image does not show, and you do not know why. What is the first thing you look at?",
+   "i": 199
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The network: did the image come back 200 or 404? If 404, the path is wrong or the file is missing.",
+    "If 200, the elements: is naturalWidth above zero? If it is zero, the file is not a valid image.",
+    "If the image is valid, you look at the styles: display:none, or a zero size?",
+    "You write in the report exactly what you saw, not \"the image is broken\"."
+   ],
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3 · \"I fixed it\" and the result is unchanged",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "An agent says it is fixed, and the page is unchanged. What do you ask it?",
+   "text": "An agent says it is fixed, and the page is unchanged. What do you ask it?",
+   "i": 202
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "\"Send the console lines after the reload\": if there is an error, the fix is not complete.",
+    "\"Send the status of every request\": if there is a 404, a file is missing.",
+    "\"Is the result showing in the DOM? Send the text inside the element.\"",
+    "\"Is the page you tested the same link you sent me?\" The reload does not happen by itself."
+   ],
+   "i": 203
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the steps and outputs are built on the run of <code>inspect.js</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the meanings of the status codes from MDN (26 December 2026).",
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The agent and the tools: five mistakes",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "The agent uses the tools fast, and that is its weapon, and that same weapon is what it falls on: it reads the outputs that confirm what it said, and it does not read the ones that contradict it.",
+   "text": "The agent uses the tools fast, and that is its weapon, and that same weapon is what it falls on: it reads the outputs that confirm what it said, and it does not read the ones that contradict it.",
+   "i": 206
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The mistake",
+    "How it looks in the output",
+    "The check"
+   ],
+   "rows": [
+    [
+     "1",
+     "\"fixed\" with no console",
+     "\"I changed the file, it should work\"",
+     "ask for the console lines after the reload"
+    ],
+    [
+     "2",
+     "a screenshot as evidence",
+     "a picture of the page with no date and no link",
+     "ask for the link, the date and the size"
+    ],
+    [
+     "3",
+     "confusing a 404 with CORS",
+     "\"it is a policy problem, I need a server\"",
+     "look at the request: 404 means a missing file, not a policy"
+    ],
+    [
+     "4",
+     "a fix that hides the error",
+     "deleting the line that fails instead of fixing it",
+     "ask: was the cause fixed, or removed?"
+    ],
+    [
+     "5",
+     "testing on an old copy",
+     "\"I tested and the result is unchanged\"",
+     "the cache and the storage get cleared before the test"
+    ]
+   ],
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fourth mistake is the most dangerous",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "When the agent finds missingFunction() stopping the file, the easiest thing is to delete the line. The error disappears from the console, the page \"works\", and the function that was supposed to be called never gets called. That is a fix that looks successful and results in a hidden fault. The difference between \"the error disappeared\" and \"the cause was fixed\" is the most important question in reviewing an agent's work.",
+   "text": "When the agent finds missingFunction() stopping the file, the easiest thing is to delete the line. The error disappears from the console, the page \"works\", and the function that was supposed to be called never gets called. That is a fix that looks successful and results in a hidden fault. The difference between \"the error disappeared\" and \"the cause was fixed\" is the most important question in reviewing an agent's work.",
+   "i": 209
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "One line that prevents half the mistakes",
+   "html": "Put in the request: \"deleting a line to make the error disappear is forbidden. If the line is not needed, explain why, and send the diff before and after, and the console lines after the change\". That line turns the review from trust into checking.",
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The rules file: DEVTOOLS-RULES.md",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# DEVTOOLS-RULES.md\n## before any change\n- Open the page, reload, and send every console line as it is.\n- Send the status of every request (200/304/404/500) and the path of every failed request.\n\n## after any change\n- The same two steps again, with the same link and the same size.\n- Send the text inside the element after the change, not a description.\n\n## forbidden\n- Deleting a line so an error disappears.\n- Saying \"it is fixed\" with no console after the change.\n- Editing files outside the allowed list.\n\n## the output\n- before/after + the console lines + the request statuses + a \"what was not measured\" line.",
+   "i": 212
+  },
+  {
+   "kind": "codecap",
+   "html": "Four sections, and every one holds one order. This file gets read at the start of any task, and it prevents the mistake before it happens.",
+   "i": 213
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to review an agent's output in two minutes",
+   "id": "h214",
+   "i": 214
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "You open the console yourself, reload, and look at the first error.",
+    "You open the network, and look at the requests that are not 200.",
+    "You read the text inside the element that was supposed to be fixed.",
+    "You ask: the line that changed, what was it doing? If the answer is \"it was failing\", then it was removed and not fixed."
+   ],
+   "i": 215
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the mistakes are drawn from the real case on <code>127.0.0.1:8050</code> on 26 December 2026 (an error that stops the file, and a 404 for an image) · the meanings of the status codes from MDN (26 December 2026).",
+   "i": 216
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Questions that keep coming, and answers holding a \"no\"",
+   "id": "h217",
+   "i": 217
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "Do the tools work on any browser?",
+     "Yes on modern browsers, but the names and the panels differ a little. What is in this chapter is from Chrome."
+    ],
+    [
+     "Does a change in the elements panel stay after the reload?",
+     "No. The change is temporary and disappears. The fix is in the file."
+    ],
+    [
+     "Is deleting the line that fails a fix?",
+     "No, if the line was doing something. The error disappears and the fault stays."
+    ],
+    [
+     "Does an empty document.cookie mean there is no cookie?",
+     "No. An HttpOnly cookie does not show to JavaScript, and that is normal and required."
+    ],
+    [
+     "Does a 404 mean the file is gone for good?",
+     "No. It means the path you requested holds no file. The file may be under another name or another path."
+    ],
+    [
+     "Does the simulation stand in for a real device?",
+     "No. It shows you the size, and it does not show you the real performance."
+    ],
+    [
+     "Is a screenshot enough evidence?",
+     "No. It needs the link, the date and the size with it, and better still the tool's output."
+    ],
+    [
+     "Can I work without opening the tools at all?",
+     "You can, but you will be guessing. The tools are the difference between a report and a guess."
+    ]
+   ],
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A checking list before you hand over a page",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "How"
+   ],
+   "rows": [
+    [
+     "1",
+     "the console is clean of errors",
+     "reload + read the first line"
+    ],
+    [
+     "2",
+     "every request is 200 or 304",
+     "the network panel"
+    ],
+    [
+     "3",
+     "no image with natural=0",
+     "reading document.images"
+    ],
+    [
+     "4",
+     "every input field has a name",
+     "the accessibility tree"
+    ],
+    [
+     "5",
+     "the result shows in the DOM",
+     "reading the element's text"
+    ],
+    [
+     "6",
+     "the storage gets written if it is needed",
+     "the application panel"
+    ],
+    [
+     "7",
+     "no horizontal scrolling at 360 pixels",
+     "device mode"
+    ],
+    [
+     "8",
+     "no clipped text on mobile",
+     "a screenshot at the size"
+    ],
+    [
+     "9",
+     "no sensitive data in any image or report",
+     "a review before sending"
+    ],
+    [
+     "10",
+     "the report holds \"what was not measured\"",
+     "reading the report"
+    ]
+   ],
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "More exercises",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 4 · The cookie does not show",
+   "id": "h222",
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "The server sends a cookie, and document.cookie is empty. What is the likely explanation?",
+   "text": "The server sends a cookie, and document.cookie is empty. What is the likely explanation?",
+   "i": 223
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The cookie is HttpOnly, and that is the most common reason and not a problem.",
+    "Or the cookie is on another domain, or its Path does not cover the page.",
+    "Or the server sent it in a different response from the one you are looking at.",
+    "The check: the headers tab in the network panel, and look at set-cookie with its values."
+   ],
+   "i": 224
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 5 · A field with no name",
+   "id": "h225",
+   "i": 225
+  },
+  {
+   "kind": "p",
+   "html": "The accessibility tree holds textbox name=\"\". What is the problem and what is the answer?",
+   "text": "The accessibility tree holds textbox name=\"\". What is the problem and what is the answer?",
+   "i": 226
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The field is not linked to a label, so the screen reader will not know what it is for.",
+    "The answer: a label for matching the id, or an aria-label if the design does not allow a visible label.",
+    "You read the tree again and see the name appear.",
+    "You add this check to the handover list, so it does not repeat."
+   ],
+   "i": 227
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the outputs from <code>127.0.0.1:8050</code> on 26 December 2026 · the cookie attributes and the accessibility tree from MDN and Chrome's tools interface (26 December 2026).",
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The whole script: open the eye with a command",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "p",
+   "html": "The tools panel works by hand, and the script works by command. Both do the same thing, but the script repeats and gets recorded. This is the script every output in the chapter came from, in full, so you can run it on any page you have.",
+   "text": "The tools panel works by hand, and the script works by command. Both do the same thing, but the script repeats and gets recorded. This is the script every output in the chapter came from, in full, so you can run it on any page you have.",
+   "i": 230
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// inspect.js — opens the page and collects the console, the requests and the DOM\nconst puppeteer = require('puppeteer-core');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    executablePath: '/usr/bin/google-chrome', headless: 'new',\n    args: ['--no-sandbox', '--disable-dev-shm-usage'],\n  });\n  const page = await browser.newPage();\n\n  page.on('console', (m) => console.log(m.type() + ': ' + m.text()));\n  page.on('pageerror', (e) => console.log('pageerror: ' + e.message));\n  page.on('response', (r) => {\n    const u = r.url().replace('http://127.0.0.1:8050', '');\n    if (!u.startsWith('data:')) console.log(r.status() + ' ' + u);\n  });\n\n  await page.goto('http://127.0.0.1:8050/order.html', { waitUntil: 'networkidle2' });\n\n  await page.type('#email', 'not-an-email');\n  await page.click('button[type=submit]');\n  await new Promise((r) => setTimeout(r, 600));\n\n  const dom = await page.evaluate(() => ({\n    title: document.title,\n    imgs: [...document.images].map((i) => ({\n      src: i.getAttribute('src'), natural: i.naturalWidth, alt: i.alt,\n    })),\n    total: document.getElementById('total').textContent,\n    cookie: document.cookie,\n    storage: Object.keys(localStorage),\n  }));\n  console.log(JSON.stringify(dom, null, 1));\n\n  await page.screenshot({ path: 'out/page.png' });\n  await browser.close();\n})();",
+   "i": 231
+  },
+  {
+   "kind": "codecap",
+   "html": "Five parts: starting the browser, recording the events, running the steps, reading the page, and saving an image. Any one of them can be removed or changed on its own, and the rest keeps working.",
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What to change for your own page",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "What to change it to",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the browser path",
+     "the path to Chrome on your machine",
+     "the path in the script is Linux"
+    ],
+    [
+     "the link",
+     "your page",
+     "this is what gets measured"
+    ],
+    [
+     "the interaction steps",
+     "the steps that reproduce the problem",
+     "without them the script reads a static page"
+    ],
+    [
+     "the DOM read",
+     "the elements that matter to you",
+     "so the output is useful"
+    ],
+    [
+     "the screen size",
+     "390 pixels for mobile",
+     "so you see what the user sees"
+    ]
+   ],
+   "i": 234
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What the script does not do",
+   "id": "h235",
+   "i": 235
+  },
+  {
+   "kind": "p",
+   "html": "The script collects, and it does not judge. It will not tell you whether the design is good, and it will not tell you whether the text is clear. The judgement is yours, and the numbers and the messages arrive before the judgement. And that is the right order: output first, then opinion.",
+   "text": "The script collects, and it does not judge. It will not tell you whether the design is good, and it will not tell you whether the text is clear. The judgement is yours, and the numbers and the messages arrive before the judgement. And that is the right order: output first, then opinion.",
+   "i": 236
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "How to use it in the team",
+   "html": "Put it in the project under a clear name, and put its command in the README: \"before any handover, run node inspect.js, and send the output\". That command unifies the shape of the reports, and it prevents the argument that goes round \"I see it\" and \"you see it\".",
+   "i": 237
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the script is <code>inspect.js</code> as used in the chapter, run on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the <code>page.on</code> and <code>page.evaluate</code> interfaces from the <code>puppeteer-core</code> documentation used in the run.",
+   "i": 238
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · Under the lid",
+   "i": 239
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix 1 · the complete run output",
+   "id": "h240",
+   "i": 240
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# inspect.js on 127.0.0.1:8050/order.html, 26 December 2026\n== console\n  pageerror: missingFunction is not defined\n  error: Failed to load resource: the server responded with a status of 404 (File not found)\n  error: Failed to load resource: the server responded with a status of 404 (File not found)\n  error: validation: bad email not-an-email\n== requests\n  200 /order.html\n  200 /app.js\n  404 /img/missing-sample.png\n  404 /favicon.ico\n== dom\n  title: Northwind Print Studio — order form\n  h1: [\"Northwind Print Studio — order\"]\n  img: [{ src: \"img/missing-sample.png\", natural: 0, alt: \"sample flyer\" }]\n  total: \"\"\n  cookie: \"\"\n  storage: []",
+   "i": 241
+  },
+  {
+   "kind": "codecap",
+   "html": "The same output as in the first layer, but complete and in one go. Every judgement in the chapter is built on these lines, and there is no number or result that is not in them.",
+   "i": 242
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix 2 · the script that collected the outputs",
+   "id": "h243",
+   "i": 243
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// the important parts of inspect.js\npage.on('console', m => log(`${m.type()}: ${m.text()}`));\npage.on('pageerror', e => log(`pageerror: ${e.message}`));\npage.on('response', r => log(`${r.status()} ${short(r.url())}`));\nawait page.goto(url, { waitUntil: 'networkidle2' });\nawait page.type('#email', 'not-an-email');\nawait page.click('button[type=submit]');\nconst dom = await page.evaluate(() => ({\n  title: document.title,\n  imgs: [...document.images].map(i => ({ src: i.getAttribute('src'), natural: i.naturalWidth })),\n  total: document.getElementById('total').textContent,\n  cookie: document.cookie,\n  storage: Object.keys(localStorage),\n}));",
+   "i": 244
+  },
+  {
+   "kind": "codecap",
+   "html": "Four events from the browser, and one read from the page. This is the same thing the tools panel does, but written in a file so it repeats and gets recorded.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix 3 · the difference between the tools panel and the script",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The tools panel",
+    "The script"
+   ],
+   "rows": [
+    [
+     "the visual look",
+     "you see the page and the tools beside it",
+     "you do not see the look, but you get a screenshot"
+    ],
+    [
+     "the interaction",
+     "you press and type by hand",
+     "it programs the pressing and the typing"
+    ],
+    [
+     "the recording",
+     "lost with the reload",
+     "stored in a file"
+    ],
+    [
+     "the repetition",
+     "every time from the start",
+     "one command every time"
+    ],
+    [
+     "the visual judgement",
+     "you are the one judging",
+     "you have to look at the screenshot yourself"
+    ]
+   ],
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What I could not do in this chapter",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Written here on purpose, and it cannot be removed",
+   "html": "I could not photograph the tools panel itself, because I ran a browser with no interface. What is in the chapter is the tool's output, not a picture of its screen. There is no trial on any browser other than Chrome, and the names and the panels differ a little between browsers. There is no real page on the internet: everything is on 127.0.0.1, so there are no real network problems, no certificates and no domains. There is no performance measurement here: this chapter is about the tools, and the measurement is in the performance chapter. There is no real screen-reader test: the talk about alt is built on the documentation, not on a trial with a user.",
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The report, and the one-minute template",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# page fault report\nPage:\nDate:\nSize: 390 pixels / desktop\nReproducing the problem: (steps)\nConsole: (first error, file, line)\nFailed requests: (status + path)\nResult in the DOM: (the text or \"empty\")\nCause: (one line)\nFix: (one file)\nAfter the fix: is the console clean? are the requests 200? is the result showing?\nWhat was not measured:",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "\"The page holds one error in app.js: a call to a function that does not exist, and that stopped the rest of the file. The result: the price field is empty, and the cookie and the storage were not written. And the sample image came back 404. I fixed the call, and after the reload the console is clean, and every request is 200 except the site icon, and the price showed. What was not measured: a trial on another browser.\"",
+   "text": "\"The page holds one error in app.js: a call to a function that does not exist, and that stopped the rest of the file. The result: the price field is empty, and the cookie and the storage were not written. And the sample image came back 404. I fixed the call, and after the reload the console is clean, and every request is 200 except the site icon, and the price showed. What was not measured: a trial on another browser.\"",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "Five sentences, holding one error, its effect, a fix, and a check. Whoever says \"I sorted the page\" without them will not be able to defend the work a week later.",
+   "text": "Five sentences, holding one error, its effect, a fix, and a check. Whoever says \"I sorted the page\" without them will not be able to defend the work a week later.",
+   "i": 253
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> <code>inspect.js</code> and its output from <code>127.0.0.1:8050</code> on 26 December 2026 · the names of the panels and their behaviour from Chrome's tools interface (26 December 2026) · the behaviour of <code>alt</code> and missing images from MDN (26 December 2026).",
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A quick reference: every panel and three uses",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "p",
+   "html": "This page is for going back to, not for reading once. Every panel, the three uses you make of it every day, and the three mistakes that repeat in it.",
+   "text": "This page is for going back to, not for reading once. Every panel, the three uses you make of it every day, and the three mistakes that repeat in it.",
+   "i": 256
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The console",
+   "id": "h257",
+   "i": 257
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Use",
+    "A common mistake"
+   ],
+   "rows": [
+    [
+     "reading the first error after the reload",
+     "reading the last line instead of the first"
+    ],
+    [
+     "copying the whole trace into the report",
+     "copying the message with no file and no line"
+    ],
+    [
+     "filtering the messages by type",
+     "relying on the look and the colour alone"
+    ]
+   ],
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The network",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Use",
+    "A common mistake"
+   ],
+   "rows": [
+    [
+     "finding the requests that are not 200",
+     "settling for the visible look"
+    ],
+    [
+     "reading the payload and the headers",
+     "blaming the server without reading the response"
+    ],
+    [
+     "sorting by size to find the heaviest",
+     "optimising the first request in the list rather than the largest"
+    ]
+   ],
+   "i": 260
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The elements and the accessibility tree",
+   "id": "h261",
+   "i": 261
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Use",
+    "A common mistake"
+   ],
+   "rows": [
+    [
+     "confirming the result is in the DOM",
+     "relying on \"the code has the line\""
+    ],
+    [
+     "checking the images (naturalWidth)",
+     "relying on the eye alone"
+    ],
+    [
+     "reading the element names in the accessibility tree",
+     "forgetting that the look is not the name"
+    ]
+   ],
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The application (storage)",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Use",
+    "A common mistake"
+   ],
+   "rows": [
+    [
+     "knowing what is saved and when",
+     "assuming the state is always fresh"
+    ],
+    [
+     "confirming an HttpOnly cookie is not readable",
+     "treating the emptiness as a fault"
+    ],
+    [
+     "clearing the storage before a clean test",
+     "testing on old data"
+    ]
+   ],
+   "i": 264
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The use that makes the most difference",
+   "html": "Reading the headers and the payload. Most people look at the status, and the status alone does not say what was sent or what came back. When you open the headers tab once and look at set-cookie and content-type, you will understand a lot that was unclear.",
+   "i": 265
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the uses and the mistakes are drawn from the practical case on <code>127.0.0.1:8050</code> on 26 December 2026 · the names of the tabs from Chrome's tools interface (26 December 2026).",
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's decisions, and other tools",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "p",
+   "html": "This chapter chose that the work starts from the built-in tools, not from extensions. The reason: the built-in ones are there for everybody, they work on any page, and they need no account. Extensions are useful, but they are not a condition for the basic work.",
+   "text": "This chapter chose that the work starts from the built-in tools, not from extensions. The reason: the built-in ones are there for everybody, they work on any page, and they need no account. Extensions are useful, but they are not a condition for the basic work.",
+   "i": 268
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The decision",
+    "The choice",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "the main diagnosis tool",
+     "the built-in browser panels",
+     "always there, and they show you the source, not the summary"
+    ],
+    [
+     "the evidence",
+     "the command's output, not a screenshot",
+     "a screenshot with no link and no date cannot be checked"
+    ],
+    [
+     "the repetition",
+     "a script for the repeated commands",
+     "the panel is lost with the reload, and the script gets recorded"
+    ],
+    [
+     "the judgement on the look",
+     "your eye on a screenshot",
+     "the script measures, and it does not judge the design"
+    ],
+    [
+     "sensitive data",
+     "do not photograph it and do not share it",
+     "the cookie and the token open a session"
+    ]
+   ],
+   "i": 269
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Other tools, and when to turn to them",
+   "id": "h270",
+   "i": 270
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The tool",
+    "What it adds",
+    "When"
+   ],
+   "rows": [
+    [
+     "a browser script (like inspect.js)",
+     "repetition and recording",
+     "when you need to compare before and after"
+    ],
+    [
+     "the performance tools",
+     "the loading and painting numbers",
+     "when the problem is in the speed, not the function"
+    ],
+    [
+     "the administrators' tools",
+     "numbers from real users",
+     "when the site is published and you hold ownership"
+    ],
+    [
+     "a human review",
+     "a judgement on the design and the content",
+     "when the numbers are sound and the look is not comfortable"
+    ]
+   ],
+   "i": 271
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the tools do not tell you",
+   "id": "h272",
+   "i": 272
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "They do not tell you what the user saw: they tell you what the page holds, not what caught their eye.",
+    "They do not always tell you the cause: they show you the symptoms, and the cause needs reading the code.",
+    "They do not measure a real experience: your machine and your network are not the user's machine.",
+    "They do not judge the content: wrong text shows on a technically sound page.",
+    "They do not prevent the mistake: they reveal it after it happens."
+   ],
+   "i": 273
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A decisions log for one page",
+   "id": "h274",
+   "i": 274
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The note",
+    "The decision",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "a JavaScript error on line 20",
+     "fix the call",
+     "it stopped the rest of the file, and it affected the price and the storage"
+    ],
+    [
+     "a 404 image",
+     "add the image",
+     "part of the content, not a luxury"
+    ],
+    [
+     "a 404 icon",
+     "ignore for now",
+     "it does not affect the function, and it gets added later"
+    ],
+    [
+     "the email field invalid=false",
+     "add aria-invalid",
+     "the message is not linked to the field"
+    ],
+    [
+     "an HttpOnly cookie",
+     "leave it as it is",
+     "this is the right behaviour, and the emptiness in document.cookie is expected"
+    ]
+   ],
+   "i": 275
+  },
+  {
+   "kind": "codecap",
+   "html": "Five rows, every row holding a note, a decision and a reason. This table is what gets handed over with the report, because it shows you why you did it, not only what you did.",
+   "i": 276
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the decisions are built on the outputs of <code>127.0.0.1:8050</code> on 26 December 2026 (console, network, DOM, accessibility tree, headers) · the limits of the tools are written from the running experience in the chapter, and not taken from a source.",
+   "i": 277
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Seven days with the tools",
+   "id": "h278",
+   "i": 278
+  },
+  {
+   "kind": "p",
+   "html": "This plan makes you learn the tools while you work, not after you finish. Ten minutes a day, and one written output.",
+   "text": "This plan makes you learn the tools while you work, not after you finish. Ten minutes a day, and one written output.",
+   "i": 279
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "The work",
+    "The output"
+   ],
+   "rows": [
+    [
+     "1",
+     "open the console on your page, and record every error with its file and line",
+     "a list of errors"
+    ],
+    [
+     "2",
+     "open the network, and record every request that is not 200",
+     "a table of status and path"
+    ],
+    [
+     "3",
+     "check the page's images (naturalWidth)",
+     "a list of missing images or ones with no alt"
+    ],
+    [
+     "4",
+     "open the accessibility tree, and record the elements with no name",
+     "a list of elements needing a label"
+    ],
+    [
+     "5",
+     "review the storage and the cookies",
+     "a line per key: when it gets written"
+    ],
+    [
+     "6",
+     "open device mode at 360 pixels",
+     "a list of size problems"
+    ],
+    [
+     "7",
+     "run the script and write one report",
+     "a report holding \"what was not measured\""
+    ]
+   ],
+   "i": 280
+  },
+  {
+   "kind": "p",
+   "html": "Seven days, seven outputs. And after that week, the tools become a habit: the first thing you open when you hear \"there is a problem\", and the last thing you leave when you hand over work.",
+   "text": "Seven days, seven outputs. And after that week, the tools become a habit: the first thing you open when you hear \"there is a problem\", and the last thing you leave when you hand over work.",
+   "i": 281
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A last piece of advice",
+   "html": "If you will remember only one thing: do not say \"it does not work\" before you open the console. The line you find there saves you an hour, and it lets the person you are talking to know they are talking to someone checking, not someone guessing.",
+   "i": 282
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the plan is built on the tools and the commands used in the chapter, and on the real outputs from <code>127.0.0.1:8050</code> on 26 December 2026.",
+   "i": 283
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's summary, ten rules",
+   "id": "h284",
+   "i": 284
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "\"It does not work\" is not a report. The report holds a panel, a line and a number.",
+    "The first error in the console explains most of the problems after it.",
+    "One error in a JavaScript file stops everything after it, so the storage and the cookie may not get written.",
+    "A 404 is not \"gone for good\": the path is wrong, or the file is under another name.",
+    "naturalWidth at zero means the image is not painting, not that it is hidden.",
+    "A change in the elements panel is temporary, and the fix is in the file.",
+    "The storage explains old settings coming back, and photographing or sharing it is forbidden.",
+    "The simulation shows you size problems, and it does not show you the real performance.",
+    "\"It is fixed\" is built on an output after the change, not on a description.",
+    "Deleting a line so the error disappears is not a fix, it is concealment."
+   ],
+   "i": 285
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h286",
+   "i": 286
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means in this chapter"
+   ],
+   "rows": [
+    [
+     "Console",
+     "the panel of errors and the messages the script writes"
+    ],
+    [
+     "Network",
+     "the panel of every request: the status, the size and the time"
+    ],
+    [
+     "Elements",
+     "the page's tree as the browser sees it"
+    ],
+    [
+     "Application",
+     "the panel of cookies, storage and cache"
+    ],
+    [
+     "pageerror",
+     "an uncaught JavaScript error, it stops the file"
+    ],
+    [
+     "naturalWidth",
+     "the image's real width; zero means it is not painting"
+    ],
+    [
+     "404",
+     "the server has no file at the requested path"
+    ],
+    [
+     "HttpOnly",
+     "a cookie attribute that stops JavaScript reading it"
+    ],
+    [
+     "SameSite",
+     "a cookie attribute that controls sending it with other sites"
+    ],
+    [
+     "localStorage",
+     "storage that stays after the browser is closed"
+    ],
+    [
+     "Device mode",
+     "simulating a screen size and a phone"
+    ],
+    [
+     "Throttling",
+     "throttling the network or the processor to simulate a slower machine"
+    ]
+   ],
+   "i": 287
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h288",
+   "i": 288
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "Why can one error leave the storage empty?",
+     "Because it stops the file, and the lines after it did not run."
+    ],
+    [
+     "What is the first thing you look at if the button does not work?",
+     "The console, and the first error in it."
+    ],
+    [
+     "What is the difference between 404 and 500?",
+     "404: the path does not exist. 500: the server failed while processing the request."
+    ],
+    [
+     "How do you know an image is not painting?",
+     "naturalWidth at zero, or a 404 status in the network panel."
+    ],
+    [
+     "Why is a change in the elements panel not a fix?",
+     "Because it goes with the reload, and the file is still as it was."
+    ],
+    [
+     "What is the danger of photographing the storage panel?",
+     "It exposes session tokens and cookies."
+    ],
+    [
+     "What does the simulation not measure?",
+     "The real performance on a slower machine."
+    ],
+    [
+     "How do you confirm an agent actually fixed it?",
+     "You open the console, the network and the elements yourself after the change."
+    ]
+   ],
+   "i": 289
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h290",
+   "i": 290
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What a good answer holds"
+   ],
+   "rows": [
+    [
+     "How do you diagnose a page that does not work?",
+     "An order: console, network, elements, storage, and then one fix"
+    ],
+    [
+     "What is the difference between an error in the console and an error in the network?",
+     "The first is in the code, and the second is in loading a resource"
+    ],
+    [
+     "How do you test on a phone without a phone?",
+     "Simulating the size and the network, while knowing its limits"
+    ],
+    [
+     "When do you use a script instead of the tools panel?",
+     "When you need repetition, recording and comparison"
+    ],
+    [
+     "How do you protect sensitive data while diagnosing?",
+     "You do not share the cookie and token values, and you say they exist without their value"
+    ],
+    [
+     "An agent says \"it is fixed\", what is the first thing you do?",
+     "You open the console and reload yourself"
+    ],
+    [
+     "What is the most dangerous fix?",
+     "Deleting the line that fails, because the fault carries on hidden"
+    ],
+    [
+     "How do you tie the tools to the daily work?",
+     "Written rules: an output before and after, and clear prohibitions"
+    ]
+   ],
+   "i": 291
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources, in full",
+   "id": "h292",
+   "i": 292
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "The date",
+    "What it covers"
+   ],
+   "rows": [
+    [
+     "MDN — HTTP response status codes",
+     "26 December 2026",
+     "the meanings of 200, 304, 404 and 500"
+    ],
+    [
+     "MDN — Cookie attributes",
+     "26 December 2026",
+     "HttpOnly, Secure and SameSite"
+    ],
+    [
+     "MDN — HTMLImageElement.naturalWidth",
+     "26 December 2026",
+     "what zero means for an image that does not paint"
+    ],
+    [
+     "Chrome DevTools — the Console, Network, Elements and Application panels",
+     "26 December 2026",
+     "the names of the panels and their behaviour"
+    ],
+    [
+     "a local run: inspect.js and serve.py on 127.0.0.1:8050",
+     "26 December 2026",
+     "every output in the chapter"
+    ]
+   ],
+   "i": 293
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The week's work",
+   "id": "h294",
+   "i": 294
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "The work",
+    "The output"
+   ],
+   "rows": [
+    [
+     "1",
+     "open the console on your page and record every error",
+     "a list of errors with their files"
+    ],
+    [
+     "2",
+     "record every request that is not 200",
+     "a table of status and path"
+    ],
+    [
+     "3",
+     "open device mode and scroll the page",
+     "a list of size problems"
+    ],
+    [
+     "4",
+     "review the storage: what gets written and when",
+     "a line per key"
+    ],
+    [
+     "5",
+     "fix one error and re-run the check",
+     "before/after"
+    ],
+    [
+     "6",
+     "write the rules file for the agent",
+     "DEVTOOLS-RULES.md"
+    ],
+    [
+     "7",
+     "write the report with its templates",
+     "a report holding \"what was not measured\""
+    ]
+   ],
+   "i": 295
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten questions before you accept \"it is fixed\"",
+   "id": "h296",
+   "i": 296
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "If the answer is \"I do not know\""
+   ],
+   "rows": [
+    [
+     "What is the first line in the console now?",
+     "ask for the output as it is"
+    ],
+    [
+     "Is there a request that is not 200?",
+     "ask for the status of every request"
+    ],
+    [
+     "Is the result showing in the DOM?",
+     "ask for the text inside the element"
+    ],
+    [
+     "Was the storage written?",
+     "ask for the storage keys only, with no values"
+    ],
+    [
+     "Did you test on the same link?",
+     "ask for the link and the date"
+    ],
+    [
+     "Did you test at a phone size?",
+     "ask for a screenshot at the size"
+    ],
+    [
+     "What was the line that changed doing?",
+     "if the answer is \"it was failing\", then it was removed"
+    ],
+    [
+     "Were any files edited outside the scope?",
+     "ask for the file diff"
+    ],
+    [
+     "Did the look change?",
+     "ask for a picture before and after"
+    ],
+    [
+     "What was not measured?",
+     "if there is no line, the report is incomplete"
+    ]
+   ],
+   "i": 297
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five sentences that sum up the chapter",
+   "id": "h298",
+   "i": 298
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Four panels answer four questions: an error, a request, an element, storage.",
+    "One error stops the file, and the absence of storage can be evidence of it.",
+    "A 404 and naturalWidth at zero tell the truth faster than any guess.",
+    "The simulation shows you the size, not the real performance.",
+    "\"It is fixed\" is built on an output after the change, not on a description."
+   ],
+   "i": 299
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five scenarios, and the first panel you open",
+   "id": "h300",
+   "i": 300
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The complaint",
+    "The first panel",
+    "The first question"
+   ],
+   "rows": [
+    [
+     "\"the button does nothing\"",
+     "the console",
+     "is there a JavaScript error?"
+    ],
+    [
+     "\"the page is slow\"",
+     "the network",
+     "how many bytes is the largest request?"
+    ],
+    [
+     "\"the image does not show\"",
+     "the network, then the elements",
+     "a 404, or naturalWidth at zero?"
+    ],
+    [
+     "\"it signs in on its own\"",
+     "the application",
+     "is there an old session cookie?"
+    ],
+    [
+     "\"the look is broken on mobile\"",
+     "device mode",
+     "is there horizontal scrolling at 360 pixels?"
+    ]
+   ],
+   "i": 301
+  },
+  {
+   "kind": "codecap",
+   "html": "Five complaints covering most of the day. Every one has a first panel, and every panel has a first question. This order saves more time than any extra tool.",
+   "i": 302
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Mistakes that repeat in fault reports",
+   "id": "h303",
+   "i": 303
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What is written",
+    "What is missing"
+   ],
+   "rows": [
+    [
+     "\"the page was broken\"",
+     "what exactly was broken, and what changed"
+    ],
+    [
+     "\"the problem was fixed\"",
+     "a fix of what, in which file, and the check after it"
+    ],
+    [
+     "\"the error was in the code\"",
+     "which line, and which message"
+    ],
+    [
+     "\"I tested and it worked\"",
+     "the link, the date, the size and the cache"
+    ],
+    [
+     "\"everything is fine\"",
+     "what was not measured"
+    ]
+   ],
+   "i": 304
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The commands reference",
+   "id": "h305",
+   "i": 305
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it outputs"
+   ],
+   "rows": [
+    [
+     "node inspect.js",
+     "the console, the requests, the DOM read and a screenshot"
+    ],
+    [
+     "node post.js",
+     "the request, the response, the headers and the payload"
+    ],
+    [
+     "node ax.js",
+     "the accessibility tree: the roles and the names"
+    ],
+    [
+     "node trace.js",
+     "the error trace and the state of the cache"
+    ],
+    [
+     "node cors.js",
+     "the CORS message as it shows in the console"
+    ],
+    [
+     "curl -sS -o /dev/null -w '%{http_code} %{size_download}\\n' URL",
+     "the status and the size of any path"
+    ]
+   ],
+   "i": 306
+  },
+  {
+   "kind": "codecap",
+   "html": "Six commands covering the whole chapter. Keep them in one folder, and write in the <code>README</code> what each one outputs, so anyone on the team uses them without asking you.",
+   "i": 307
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The last thing",
+   "html": "If you will remember one thing from this chapter, let it be: the console first. Every time you hear \"it does not work\", open the console before any words. The line you find will save you an hour of guessing, and it turns the report you send to someone into a respectable report.",
+   "i": 308
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
