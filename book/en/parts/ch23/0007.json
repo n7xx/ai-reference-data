@@ -1,0 +1,123 @@
+{
+ "85": {
+  "kind": "p",
+  "html": "A table gets taken as one unit if its row makes sense on its own. That is why a table with a \"quantity\" column, a \"price\" column and a \"duration\" column works better than a paragraph with the same numbers scattered in it. But the table alone is not enough: when the engine writes a sentence it needs a sentence, not a cell. That is why the best thing on a real page is: a complete sentence holding the numbers, and the table under it for the detail."
+ },
+ "86": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "What gets taken",
+  "html": "A complete sentence holding a number and a duration, under it a table with the same numbers, and under that a line with the check date and the source. Three layers for the same information, and all of them agreeing."
+ },
+ "87": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "What gets lost",
+  "html": "A sentence holding \"depending on the quantity\" with no table, or a table with no header row, or numbers inside an image instead of text. An image is not read as information, and nobody quotes from it."
+ },
+ "89": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Google Search Central — Optimizing your website for generative AI features on Google Search (26 December 2026): the RAG, fan-out and \"Overfocusing on structured data\" sections · Google Search Central — Intro to structured data (26 December 2026) · the outputs and sentences from the experiment server <code>127.0.0.1:8030</code> on the same day."
+ },
+ "90": {
+  "kind": "h",
+  "level": 2,
+  "text": "The real disagreement: the llms.txt file",
+  "id": "h90"
+ },
+ "91": {
+  "kind": "p",
+  "html": "If you go into any group about this topic, you will find someone telling you \"put an llms.txt file at the root of the site and you will show up\". That talk is not forum guessing: behind it is a written, published proposal, and behind it are people applying it. And on the other side, Google published an explicit line on its official page saying the opposite. Both are available to read, and this chapter presents them as they are, and then presents a measurement I made myself."
+ },
+ "92": {
+  "kind": "h",
+  "level": 3,
+  "text": "What the proposal says",
+  "id": "h92"
+ },
+ "93": {
+  "kind": "p",
+  "html": "This file is a proposal published on llmstxt.org, by Jeremy Howard, published on 3 September 2024, and the latest version of it at the time of measuring was version 2.1. The idea is simple: a markdown file at the root of the site, holding the site's name, one line describing it, and links to important pages in a format that is clean for a machine to read. The proposal says thousands of sites now publish it, that documentation platforms generate it automatically, that Lighthouse checks it, and that the AI labs themselves publish it for their documentation."
+ },
+ "94": {
+  "kind": "p",
+  "html": "The reason it exists is real and convincing: a web page is built for people, with menus and bars and ads and JavaScript, and turning it into clean text is hard. This file gives the agent text that is ready. Meaning the file is useful for the agent reading documentation, and that is a different use from \"appearing in an answer\"."
+ },
+ "95": {
+  "kind": "h",
+  "level": 3,
+  "text": "And what Google says",
+  "id": "h95"
+ },
+ "97": {
+  "kind": "h",
+  "level": 3,
+  "text": "The measurement: who actually publishes the file",
+  "id": "h97"
+ },
+ "98": {
+  "kind": "p",
+  "html": "So the talk would not be something passed along, I tried it myself on 26 December 2026 on nine links, with one curl command for each, following the redirects so the number would be fair."
+ },
+ "99": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ for u in openai.com/llms.txt docs.claude.com/llms.txt ... ; do curl -sSL -o /dev/null -w '%{http_code} %{size_download} -> %{url_effective}\\n' https://$u; done\ndocs.claude.com/llms.txt        200 162593  -> platform.claude.com/llms.txt\nplatform.openai.com/llms.txt    200   6785  -> developers.openai.com/llms.txt\nai.google.dev/llms.txt          200  93043  -> aistudio.google.com/llms.txt\ndocs.perplexity.ai/llms.txt     200  53546\nstripe.com/llms.txt             200  69815\nwww.shopify.com/llms.txt        200  12642\nopenai.com/llms.txt             404 134589  (صفحة خطأ HTML)\nwww.anthropic.com/llms.txt      404  85903  (صفحة خطأ HTML)\ndevelopers.google.com/llms.txt  404  47673  (صفحة خطأ HTML)",
+  "i": 99
+ },
+ "100": {
+  "kind": "codecap",
+  "html": "The result is more precise than \"thousands of sites publish it\" and \"Google ignores it\": the file is plentiful on <b>developer documentation sites</b> (Anthropic, OpenAI, Gemini, Perplexity) and on the sites of companies serving developers (Stripe, Shopify), and it is not there on the companies' own home pages. Meaning whoever publishes it does it for <b>the agents reading documentation</b>, not to appear in a search answer. That measurement supports the proposal in its place, and agrees with Google in its place."
+ },
+ "101": {
+  "kind": "h",
+  "level": 3,
+  "text": "What I cannot confirm here",
+  "id": "h101"
+ },
+ "102": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "the number of sites publishing the file. The proposal says \"thousands\", and I measured nine links only. There is no public counter.",
+   "that Lighthouse checks the file. That is written in the proposal, and I did not try running Lighthouse myself in this chapter.",
+   "that any answer engine actually reads the file. No company says it reads it, and there is no way from outside to see that."
+  ]
+ },
+ "103": {
+  "kind": "h",
+  "level": 3,
+  "text": "The decision, and its reason",
+  "id": "h103"
+ },
+ "104": {
+  "kind": "p",
+  "html": "There are people saying \"do not waste your time, Google ignores it\". And there are people saying \"put it in, it is the future\". The choice in this chapter: put it in, but do not count it as optimisation work. The reason is that it costs ten minutes, and its real benefit is that the agent reading your site finds clean text, and there is no measured harm. But if someone tells you \"we put the file in, that is enough\", that is not work: a page with no answer in it will still have no answer, and the file does not manufacture information."
+ },
+ "106": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> llmstxt.org — The /llms.txt file, v2.1 (read 26 December 2026) · Google Search Central — Optimizing your website for generative AI features on Google Search, the Mythbusting section (26 December 2026) · the measurement: <code>curl -sSL</code> on nine links on 26 December 2026, the outputs copied as they appeared."
+ },
+ "107": {
+  "kind": "h",
+  "level": 2,
+  "text": "The new visitors: who reads your site now",
+  "id": "h107"
+ },
+ "108": {
+  "kind": "p",
+  "html": "Before you optimise anything, there is an earlier question: is the visitor who wants to read your page even allowed in? The new visitors are not browsers and not ordinary search crawlers: they are programs that read the page to get information, or to train on text, or to answer a user who asked a question. All of them respect robots.txt, and all of them have a different name, and mixing them up is the most expensive mistake in this field."
+ },
+ "109": {
+  "kind": "h",
+  "level": 3,
+  "text": "The official names, from the companies' own pages",
+  "id": "h109"
+ },
+ "111": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A precise thing in the companies' tables",
+  "html": "OpenAI says on its page that ChatGPT-User requests start from a user, and that is why robots.txt rules \"may not apply\" to them. That is an important difference: there is no guarantee that every visit respects the file. That is why any real security decision (a page holding customer data) is not solved with robots.txt, it is solved with signing in."
+ }
+}
