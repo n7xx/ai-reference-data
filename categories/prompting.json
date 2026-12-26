@@ -2,78 +2,1457 @@
  "category": "prompting",
  "entries": [
   {
-   "id": "few-shot",
-   "name": "Few-shot prompting",
-   "nameAr": "البرومبت بأمثلة",
+   "id": "anatomy-of-a-request",
+   "name": "The anatomy of a complete request",
+   "nameAr": "تشريح الطلب الكامل",
    "category": "prompting",
-   "vendor": "",
-   "depth": "full",
+   "vendor": "model-agnostic",
    "logoDomain": "",
    "links": {
-    "site": "",
-    "docs": "",
+    "site": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "docs": "https://platform.openai.com/docs/guides/prompt-engineering",
+    "github": "https://github.com/anthropics/prompt-eng-interactive-tutorial"
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; you pay only for the model you call."
+   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "لو هتاخد حاجة واحدة من القسم ده، خدها: الطلب الناقص الموديل بيتمله بنفسه، وبالغلط.",
+    "en": "If you take one thing from this section: a request with missing parts gets filled in by the model, and it fills them wrong."
+   },
+   "signals": {
+    "githubStars": 40987,
+    "lastRelease": "",
+    "popularity": "Anthropic's interactive tutorial repo: 40,987 stars, last push 2026-12-21 (GitHub API, checked 2026-12-26)."
+   },
+   "ar": {
+    "what": "أي طلب ناجح فيه خمس حاجات: الدور والسياق (انت مين في المهمة دي، وفي مشروع ايه)، والمهمة نفسها، والقيود، وشكل المخرجات، ومثال واحد. الطلب اللي فيه الخمسة بيبقى أطول بحوالي ٦ سطور، وبيرجع من أول مرة قريب من اللي في دماغك.",
+    "why": "الموديل مش بيسأل عن اللي انت مقلتهوش، بيفترض. وافتراضه دايما هو الحل الشائع في التدريب، مش حالتك: validation بالإيميل العادي، function بترمي exception، كود من غير tests، أسماء إنجليزية لموقع عربي. لما تكتب الخمس حاجات، انت بتقفل الأماكن اللي كان هيفترض فيها. وده الفرق بين رد محتاج تصلحه تلات مرات ورد بتستخدمه.",
+    "install": [
+     "اكتب الدور والسياق في سطرين: انت مين في المهمة دي (مطور backend، مراجع أمان، مدرس)، واللغة والفريمورك والنسخة والمكان اللي الكود هيعيش فيه.",
+     "اكتب المهمة بفعل واحد: \"اعمل\"، \"صلح\"، \"راجع\"، \"اشرح\". مش \"موضوع كذا\".",
+     "اكتب القيود اللي تتحقق: مفيش dependency جديدة، مايتعدلش الملف الفلاني، أقصى طول كذا.",
+     "حدد شكل المخرجات: ملف واحد بس، أو جدول بأعمدة محددة، أو JSON بالشكل اللي انت عايزه.",
+     "حط مثال واحد للدخل والخروج اللي انت راضي عنه، وسيبه آخر حاجة في البرومبت."
+    ],
+    "firstRun": [
+     "هات آخر طلب بعته وكانت النتيجة مش عاجباك.",
+     "حدد أي واحد من الخمسة كان ناقص فيه.",
+     "اكتبه تاني بالخمسة، وابعت القديم والجديد في محادثتين منفصلتين على نفس الموديل.",
+     "قارن رقمين بس: كام رد احتجت تصلحه، وكام سؤال سألك الموديل."
+    ],
+    "tips": [
+     "القيد لازم يتحقق. \"كود نضيف\" مش قيد، \"مفيش any في TypeScript\" قيد.",
+     "لو المهمة كبيرة، قسمها لطلبات كل واحد فيه مخرجاته. الطلب اللي فيه خمس مهام بيرجع خمس أنصاف.",
+     "اكتب المخرج المطلوب قبل ما تكتب المهمة. كتير بتكتشف إنك مش متأكد انت عايز ايه.",
+     "خلي المثال آخر سطر. آخر حاجة في البرومبت هي أقرب حاجة لدماغ الموديل.",
+     "لو مش عارف الشكل الصح، اطلب ٣ اقتراحات الأول واختار منهم. الطلب المفتوح في الأول أحيانا أصح من المحدد."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: دالة تتحقق من الإيميل",
+      "body": "قبل:\nاعمل لي function تتحقق من الإيميل\n\nبعد:\nالدور: مطور TypeScript بيشتغل على مكتبة validation صغيرة.\nالسياق: Node 20 + TypeScript، مفيش dependencies جديدة مسموحة.\nالمهمة: اكتب دالة isValidEmail.\nالقيود: بترجع { ok: boolean; reason?: string } ومش بترمي exception. أقصى طول 254. ترفض أي مسافة. تقبل النقطة والـ plus في الجزء اللي قبل @. الـ regex مش أطول من ٣ سطور.\nالمخرجات: ملف واحد src/lib/email.ts وبعده ٥ أسطر استخدام. مفيش كلام تاني.\nمثال:\nisValidEmail(\"a+tag@b.co\") => { ok: true }\nisValidEmail(\"a b@c.com\") => { ok: false, reason: \"space\" }"
+     },
+     {
+      "title": "القالب الفاضي اللي تملاه",
+      "body": "السياق: [لغة + فريمورك + نسخة + مكان الكود]\nالمهمة: [فعل واحد + الشيء المحدد]\nالقيود: [٣ لـ ٥ قيود كل واحدة تتحقق]\nالمخرجات: [شكل الرد بالظبط، وإيه اللي مطلوب تسيبه]\nمثال: [دخل → خروج]"
+     }
+    ],
+    "gotchas": [
+     "قيود بتتناقض: \"سريع\" و\"مفيش dependencies\" و\"اشتغل على Node 14\" مع بعض. الموديل هيختار واحدة ويسكت.",
+     "الإفراط في التحديد بيقفل التصميم بدري. لو لسه بتستكشف، اطلب خيارات مش تنفيذ.",
+     "مثال غلط بيعلم الغلط، ومثال طويل بيخلي الموديل ينسخ تفاصيل مش مطلوبة.",
+     "فوق ٦ أو ٧ قيود في طلب واحد، ابدأ تشك إنه هيتجاهل بعضها. اقسمهم.",
+     "حدود: بيقف ينفع وانت لسه بتستكشف ومش عارف الشكل الصح. طلب محدد بالكامل بيقفل قرار لسه مش متخذه، وساعتها اطلب خيارات الأول."
+    ]
+   },
+   "en": {
+    "what": "A request that works has five parts: role and context (who the model is acting as, and what the project is), the task itself, the constraints, the shape of the output, and one example. Filling all five adds about six lines and gets you a first answer that is close to what you had in mind.",
+    "why": "The model does not ask about what you left out, it assumes. And its assumption is the most common answer in its training data, not your case: ordinary email validation, a function that throws, code with no tests, English names on an Arabic site. Writing the five parts closes the places it would have guessed in. That is the difference between an answer you fix three times and an answer you use.",
+    "install": [
+     "Write role and context in two lines: who the model is in this task (backend developer, security reviewer, teacher), and the language, framework, version and where the code will live.",
+     "Write the task with one verb: build, fix, review, explain. Not a topic.",
+     "Write constraints that can be checked: no new dependencies, do not touch this file, maximum length.",
+     "Define the output shape: one file only, or a table with named columns, or JSON in this shape.",
+     "Add one input and output example you would accept, and leave it as the last thing in the prompt."
+    ],
+    "firstRun": [
+     "Take the last request you sent where the result disappointed you.",
+     "Mark which of the five parts was missing.",
+     "Rewrite it with all five, then send old and new in two separate chats on the same model.",
+     "Compare two numbers only: how many replies you had to fix, and how many questions it asked you."
+    ],
+    "tips": [
+     "A constraint must be checkable. \"Clean code\" is not a constraint. \"No any in TypeScript\" is.",
+     "If the task is big, split it into requests that each have their own output. A request holding five tasks returns five halves.",
+     "Write the required output before you write the task. You often discover you are not sure what you want.",
+     "Put the example last. The end of the prompt is the closest thing to the model's attention.",
+     "If you do not know the right shape yet, ask for three options first and pick one. An open request is sometimes better than a locked one at the start."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: an email validator",
+      "body": "Before:\nwrite me a function that validates email\n\nAfter:\nRole: a TypeScript developer working on a small validation library.\nContext: Node 20 + TypeScript project, no new dependencies allowed.\nTask: write a function isValidEmail.\nConstraints: returns { ok: boolean; reason?: string } and never throws. Max length 254. Reject any whitespace. Accept dots and plus tags in the part before @. Regex no longer than 3 lines.\nOutput: one file, src/lib/email.ts, followed by 5 lines of usage. Nothing else.\nExample:\nisValidEmail(\"a+tag@b.co\") => { ok: true }\nisValidEmail(\"a b@c.com\") => { ok: false, reason: \"space\" }"
+     },
+     {
+      "title": "The empty template",
+      "body": "Context: [language + framework + version + where the code lives]\nTask: [one verb + the specific thing]\nConstraints: [3 to 5, each one checkable]\nOutput: [exact reply shape, and what to leave out]\nExample: [input -> output]"
+     }
+    ],
+    "gotchas": [
+     "Contradicting constraints: fast, no dependencies, and must run on Node 14. The model picks one and stays quiet.",
+     "Over-specifying locks the design too early. If you are still exploring, ask for options, not an implementation.",
+     "A wrong example teaches the wrong thing, and a long one makes the model copy details nobody asked for.",
+     "Past six or seven constraints in one request, assume some get dropped. Split them.",
+     "Limit: it stops working while you are still exploring and do not know the right shape. A fully specified request locks a decision you have not made yet, so ask for options first."
+    ]
+   },
+   "alternatives": [
+    "Ask for three options, then pick one",
+    "Spec-first: write the acceptance test first and paste it"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "https://platform.openai.com/docs/guides/prompt-engineering",
+    "https://github.com/anthropics/prompt-eng-interactive-tutorial",
+    "https://ai.google.dev/gemini-api/docs/prompting-strategies"
+   ]
+  },
+  {
+   "id": "context-engineering",
+   "name": "Context engineering",
+   "nameAr": "هندسة السياق",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+    "docs": "https://ai.google.dev/gemini-api/docs/prompting-strategies",
     "github": ""
    },
    "pricing": {
     "model": "free",
     "fromUsd": 0,
-    "note": ""
+    "note": "Technique is free; context is what you pay for in tokens."
    },
-   "platforms": [],
-   "ar": {
-    "what": "بتديله مثالين أو تلاتة على الشكل اللي عايزه، بدل ما توصف الشكل بالكلام.",
-    "why": "المثال بيحدد التنسيق والطول والنبرة أكتر من أي وصف.",
-    "install": [],
-    "firstRun": [],
-    "tips": [
-     "خلي الأمثلة من شغلك الحقيقي، مش أمثلة عامة"
-    ],
-    "prompts": [
-     {
-      "title": "قالب جاهز",
-      "body": "هات لي ٣ أمثلة على الشكل المطلوب، وبعدين حوّل كل سطر من البيانات دي لنفس الشكل."
-     }
-    ],
-    "gotchas": [
-     "مثالين كفاية؛ عشرة أمثلة بتاكل التوكنز وبتحير الموديل"
-    ],
-    "before": "اكتب لي وصف للمنتج ده في سطر.",
-    "after": "اكتب سطر واحد لكل منتج بالشكل ده بالظبط:\n«اسم المنتج — اللي بيعمله في ٦ كلمات — لمين»\nمثال: «كلود كود — إيجنت بيعدل الكود من التيرمنال — للمطورين»",
-    "template": "اكتب [العنصر] بالشكل ده بالظبط:\n«[اسم] — [الوظيفة في ٦ كلمات] — [الجمهور]»\nمثال: «[مثال حقيقي من شغلك]»"
-   },
-   "en": {
-    "what": "Give two or three examples of the shape you want instead of describing it.",
-    "why": "An example fixes format, length and tone better than any description.",
-    "install": [],
-    "firstRun": [],
-    "tips": [
-     "Use examples from your real work, not generic ones"
-    ],
-    "prompts": [
-     {
-      "title": "Template",
-      "body": "Here are 3 examples of the required shape. Convert each row of this data into that shape."
-     }
-    ],
-    "gotchas": [
-     "Two examples are enough; ten burn tokens and confuse the model"
-    ],
-    "before": "Write a one-line description for this product.",
-    "after": "Write one line per product in exactly this shape:\n\"Name — what it does in 6 words — for whom\"\nExample: \"Claude Code — edits code from the terminal — for developers\"",
-    "template": "Write [item] in exactly this shape:\n\"[name] — [job in 6 words] — [audience]\"\nExample: \"[a real example from your work]\""
-   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
    "verdict": {
-    "ar": "لما التنسيق مهم وثابت. مش لازم لما تكون بتسأل سؤال مفتوح.",
-    "en": "Use when the format is fixed and matters. Not for open-ended questions."
+    "ar": "أكتر حاجة بتفرق في الشغل اليومي مش البرومبت، هي اللي بتختار يدخل إيه. نص أقل وسببه أوضح = رد أحسن.",
+    "en": "The thing that moves daily work most is not the prompt, it is what you let into it. Less text, better chosen, better answer."
    },
    "signals": {
     "githubStars": 0,
     "lastRelease": "",
     "popularity": ""
    },
-   "alternatives": [],
+   "ar": {
+    "what": "هندسة السياق هي اختيار اللي يدخل الـ context window واللي يفضل بره: الملفات اللي ليها علاقة، نص الخطأ زي ما هو، القرارات اللي اتاخدت، واللي انت شيلته عمدا. مش \"ابعت كل حاجة\"، ده اختيار بتحاسب عليه.",
+    "why": "الـ context مورد محدود. لما تحط ٣٠٠٠ سطر لوج، الموديل بيوزع انتباهه عليهم كلهم، والتعليمات المهمة بتغرق. النتيجة اللي بتشوفها كل يوم: بيرد على آخر حاجة شافها، أو بينسى حاجة في النص، أو يبدأ يخترع تفاصيل ملهاش وجود في الملفات. Anthropic بتوصف السياق كمورد بيقل عائده كل ما كبر، وبتنصح بأقل مجموعة كافية. وفيه سبب تاني عملي: كل token زيادة بتدفعها فلوس وبتستنى وقت أطول.",
+    "install": [
+     "ابدأ بأقل حاجة ممكنة: السؤال، والملف اللي فيه المشكلة، ونص الخطأ.",
+     "زود ملف واحد كل ما تحتاجه، ومتشيلش ملفات عشوائية عشان \"تبقى في الأمان\".",
+     "الصق نص الخطأ كامل زي ما ظهر، من غير تلخيص. التلخيص بيشيل السطر اللي فيه السبب.",
+     "اكتب القرارات اللي اتاخدت في سطرين: \"قررنا Postgres، مفيش ORM، الـ IDs UUID\".",
+     "قول للموديل: لو محتاج ملف تاني قول اسمه. خليه يطلب بدل ما يخترع."
+    ],
+    "firstRun": [
+     "خد bug حقيقي عندك واعمل منه context pack: شجرة الملفات، ٣ ملفات، الخطأ، اللي جربته.",
+     "اسأل الموديل وهو معاه الـ pack بس.",
+     "بعدين افتح محادثة تانية وابعت نفس السؤال مع الريبو كله.",
+     "قارن مين اللي جاب السبب، وكام token دفعت في كل واحدة."
+    ],
+    "tips": [
+     "شجرة الملفات مستويين بتحل كتير من الأسئلة \"الملف ده فين\" من غير ما تبعت الملفات.",
+     "في المحادثة الطويلة، افتح واحدة جديدة وابعت الـ pack من الأول. المحادثة الطويلة بتعرقل الرد.",
+     "اللي انت شيلته جزء من التصميم: بعد ساعة في نفس المشكلة، الملف اللي شيلته في الأول بقى هو المهم.",
+     "مع الـ agent، سيبه هو اللي يجيب الملفات بأدواته. انت محتاج توصله للمكان الصح مش تحفظه الملفات.",
+     "لو الملفين بيتعارضوا، الموديل مش هيقولك. انت اللي لازم تعرف."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: نفس الـ bug مرتين",
+      "body": "قبل:\nالمشروع بيرمي error وأنا مش فاهم. [٨٠٠ سطر لوج + ١٥ ملف ملصوقين]\n\nبعد:\nعندي bug في مسار الدفع. ده اللي محتاجه بس:\n١) شجرة الملفات (مستويين)، تحت.\n٢) الملفات التلاتة اللي الـ error بيشاور عليها، تحت.\n٣) نص الـ error كامل زي ما ظهر، تحت.\n٤) اللي جربته: شيلت الكاش، رفعت الـ timeout لـ 30s، المشكلة زي ما هي.\nلو محتاج ملف تاني، قول اسمه وبس. متفترضش محتوى ملف مش شايفه."
+     },
+     {
+      "title": "قالب الـ context pack",
+      "body": "١) الهدف في سطر.\n٢) شجرة الملفات (مستويين).\n٣) الملفات ذات العلاقة بس.\n٤) نص الخطأ / الـ output الحقيقي.\n٥) القرارات اللي اتاخدت.\n٦) اللي جربته وفشل.\n٧) \"لو محتاج حاجة تانية اطلبها\"."
+     }
+    ],
+    "gotchas": [
+     "الموديل مش عارف إيه المهم وإيه الضوضاء، انت اللي عارف.",
+     "لصق نفس الملف مرتين بشوية اختلاف بيخليه يختار النسخة الغلط ويسكت.",
+     "الملفات الكبيرة بتحرق المساحة اللي كان ممكن تستخدمها للرد نفسه.",
+     "لما تكون انت مش فاهم المشكلة، الـ pack بيطلع ناقص. ساعتها اطلب منه يقولك هو محتاج إيه.",
+     "حدود: بيقف ينفع لما تكون انت نفسه مش عارف إيه المهم، زي ريبو جديد عليك. ساعتها استخدم بحث وقراءة بدل ما تخمن الـ pack."
+    ]
+   },
+   "en": {
+    "what": "Context engineering is choosing what enters the context window and what stays out: the files that matter, the exact error text, the decisions already made, and the things you deliberately left out. It is not sending everything, it is selecting.",
+    "why": "Context is a finite resource. Paste 3,000 lines of logs and the model spreads attention across all of them, and the instruction that mattered drowns. The symptoms are familiar: it answers the last thing it saw, forgets something in the middle, or invents details that were never in the files. Anthropic describes context as a resource with diminishing returns as it grows, and recommends the smallest sufficient set. There is a practical reason too: every extra token costs money and latency.",
+    "install": [
+     "Start with the minimum: the question, the file where the problem lives, the error text.",
+     "Add one file at a time as you need it, and do not pad for safety.",
+     "Paste the error exactly as it appeared, never summarized. A summary drops the line with the cause.",
+     "Write the decisions already made in two lines: \"Postgres, no ORM, UUID ids\".",
+     "Tell the model to ask for a file by name instead of guessing at one it cannot see."
+    ],
+    "firstRun": [
+     "Take a real bug and build a context pack for it: file tree, three files, the error, what you tried.",
+     "Ask the model with only the pack.",
+     "Then open a second chat and send the same question with the whole repo.",
+     "Compare which one found the cause, and how many tokens each cost."
+    ],
+    "tips": [
+     "A two-level file tree answers most where-is-it questions without sending the files.",
+     "In a long session, start a new chat and send the pack again. Long conversations degrade.",
+     "What you left out is part of the design. An hour into a problem, the file you dropped at the start is often the one that matters.",
+     "With an agent, let it fetch files with its own tools. Your job is to get it to the right place, not to memorize the files for it.",
+     "If two files contradict each other, the model will not tell you. You have to know."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: the same bug twice",
+      "body": "Before:\nThe project throws an error and I don't get it. [800 lines of logs + 15 pasted files]\n\nAfter:\nI have a bug in the payment flow. This is all I need you to have:\n1) The file tree (two levels) below.\n2) The three files the error points at, below.\n3) The full error text as it appeared, below.\n4) What I tried: cleared the cache, raised the timeout to 30s, no change.\nIf you need another file, name it and stop. Do not assume the contents of a file you cannot see."
+     },
+     {
+      "title": "The context pack template",
+      "body": "1) Goal in one line.\n2) File tree (two levels).\n3) Only the relevant files.\n4) The real error / output text.\n5) Decisions already made.\n6) What I tried that failed.\n7) \"Ask me for anything else you need.\""
+     }
+    ],
+    "gotchas": [
+     "The model cannot tell what matters from what is noise. You can.",
+     "Pasting the same file twice with small differences makes it pick the wrong copy silently.",
+     "Huge files burn the room the answer needed.",
+     "When you do not understand the problem yet, your pack will be incomplete. Ask it what it needs.",
+     "Limit: it stops working when you cannot tell what matters yourself, as in a repo you have never seen. Use search and reading instead of guessing the pack."
+    ]
+   },
+   "alternatives": [
+    "Retrieval with a search tool instead of pasting",
+    "Summarize, verify, then start a fresh chat"
+   ],
    "verifiedAt": "2026-12-26",
-   "sources": []
+   "sources": [
+    "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+    "https://ai.google.dev/gemini-api/docs/prompting-strategies",
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "https://www.promptingguide.ai/"
+   ]
+  },
+  {
+   "id": "few-shot-examples",
+   "name": "Few-shot examples that actually work",
+   "nameAr": "أمثلة قليلة بتشتغل",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "docs": "https://platform.openai.com/docs/guides/prompt-engineering",
+    "github": "https://github.com/anthropics/prompt-eng-interactive-tutorial"
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; examples cost tokens."
+   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "٣ أمثلة صح أحسن من ١٠ أسطر وصف. بس الأمثلة بتعلم الشكل أسرع ما بتعلم الصح.",
+    "en": "Three good examples beat ten lines of description. But examples teach shape faster than they teach correctness."
+   },
+   "signals": {
+    "githubStars": 40987,
+    "lastRelease": "",
+    "popularity": "Anthropic's interactive tutorial repo: 40,987 stars, last push 2026-12-21 (GitHub API, checked 2026-12-26)."
+   },
+   "ar": {
+    "what": "أمثلة قليلة معناها ٢ لـ ٤ أمثلة دخل ← خروج، بتبين الشكل والحكم اللي انت عايزه. مش شرح للقاعدة، أمثلة عليها.",
+    "why": "الموديل بيقلد النمط أسرع بكتير ما بيتبع وصف. لما تقول \"رسالة ترحيب ودودة بس مش رسمية\"، كل واحد عنده \"ودود\" تانية. لما تحط تلات رسائل انت راضي عنها، التعريف بقى محدد ومش محتاج تتفاوض عليه. والأهم: الأمثلة بتعلم الحالات اللي ملهاش قاعدة واضحة، زي العميل الزعلان، أو الطلب الناقص، أو الخطأ اللي بيتكرر.",
+    "install": [
+     "اختار ٣ أمثلة: واحد عادي، واحد حالة طرفية، وواحد كان قريب من الغلط.",
+     "خلي التلاتة بنفس الشكل بالحرف: نفس العناوين، نفس عدد السطور، نفس علامات الترقيم.",
+     "اكتبهم بصيغة \"دخل:\" و\"خروج:\" واضحة، أو في XML tags لو البرومبت طويل.",
+     "حدد قواعد مستخرجة من الأمثلة في سطرين، وحطهم قبلها.",
+     "حط الأمثلة قبل المدخل الحقيقي، وسيب المدخل الحقيقي آخر حاجة."
+    ],
+    "firstRun": [
+     "هات ٣ مخرجات من شغلك انت راضي عنها ١٠٠٪.",
+     "حولهم لأمثلة دخل ← خروج.",
+     "شغل نفس المهمة من غير أمثلة، وبعدين معاهم.",
+     "قارن الشكل والتفاصيل. لو الفرق مش باين، الأمثلة مش بتضيف حاجة في الحالة دي."
+    ],
+    "tips": [
+     "لو مثال واحد فيهم انت مش متأكد منه، شيله. مثال غلط بيلوث الباقي.",
+     "الأمثلة بتعلم التنسيق والحدود، مش الحقائق. لو محتاج دقة في الأرقام، حط خطوة تحقق.",
+     "خلي الأمثلة من نفس نوع البيانات الحقيقية. أمثلة بمجال تاني بتلخبط.",
+     "لو وصلت ١٠ أمثلة، غالبا انت محتاج schema أو rules مش أمثلة.",
+     "مثال \"قريب من الغلط\" أهم من مثال مثالي: بيبين الحد."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: commit messages",
+      "body": "قبل:\nاكتبلي commit messages حلوة للمشروع ده.\n(النتيجة: \"Update files\"، \"fix bug\"، \"changes\")\n\nبعد:\nاكتب commit message واحد للتغيير اللي تحت. اتبع الأمثلة بالحرف.\n\nمثال ١ (إصلاح صغير):\nfix(auth): reject expired refresh token\n\nمثال ٢ (ميزة):\nfeat(cart): apply coupon before shipping estimate\n\nمثال ٣ (تغيير كاسر):\nfeat(api)!: rename /orders/list to /orders\nBREAKING CHANGE: clients must use GET /orders\n\nالقواعد: سطر أول تحت ٧٢ حرف، نوع من (feat, fix, refactor, docs, test, chore)، النطاق بين قوسين، والباقي في الوصف مش في العنوان.\n\nالتغيير:\n[الـ diff هنا]"
+     }
+    ],
+    "gotchas": [
+     "أمثلة كلها نفس الشكل بتعلم حالة واحدة بس، والموديل بيتفاجئ بالباقي.",
+     "مثال أطول من المهمة نفسها بيخلي الموديل يقلد الطول مش المحتوى.",
+     "أمثلة بلغات أو نبرات مختلفة بتبلبل النبرة النهائية.",
+     "الأمثلة بتاكل مساحة، ومع ٢٠ مثال بتبدأ تخسر التعليمات.",
+     "حدود: بيقف ينفع لما التصنيفات كتير (١٠ وأكتر) أو المهمة كتابة مفتوحة. الأمثلة ساعتها بتحيز لآخر مثال وبتضيق النبرة بدل ما توضحها."
+    ]
+   },
+   "en": {
+    "what": "Few-shot means two to four input and output pairs that show the shape and the judgment you want. Not a description of the rule, examples of it.",
+    "why": "Models imitate patterns more reliably than they follow adjectives. Say \"a friendly but not informal welcome message\" and everyone has a different friendly. Give three messages you would actually send and the definition stops being negotiable. Examples also carry the cases that have no clean rule: the angry customer, the incomplete request, the recurring mistake.",
+    "install": [
+     "Pick three: one ordinary case, one edge case, and one that was close to going wrong.",
+     "Make all three identical in form: same labels, same line count, same punctuation.",
+     "Mark them clearly as Input and Output, or wrap them in XML tags if the prompt is long.",
+     "Write the rules you extracted from them in two lines, above the examples.",
+     "Put the examples before the real input, and leave the real input last."
+    ],
+    "firstRun": [
+     "Collect three outputs of your own work you would sign off on.",
+     "Turn them into input and output pairs.",
+     "Run the task once without examples and once with them.",
+     "Compare shape and detail. If you cannot see a difference, examples add nothing here."
+    ],
+    "tips": [
+     "If one example is not quite right, delete it. One bad example poisons the set.",
+     "Examples teach format and boundaries, not facts. For numeric accuracy, add a verification step.",
+     "Use examples from the same kind of data as the real input. Another domain confuses the pattern.",
+     "At ten examples, you probably need a schema or a rules file, not more examples.",
+     "The near-miss example matters more than the perfect one: it draws the line."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: commit messages",
+      "body": "Before:\nwrite me good commit messages for this project\n(Result: \"Update files\", \"fix bug\", \"changes\")\n\nAfter:\nWrite one commit message for the change below. Follow the examples exactly.\n\nExample 1 (small fix):\nfix(auth): reject expired refresh token\n\nExample 2 (feature):\nfeat(cart): apply coupon before shipping estimate\n\nExample 3 (breaking change):\nfeat(api)!: rename /orders/list to /orders\nBREAKING CHANGE: clients must use GET /orders\n\nRules: subject under 72 chars, type from (feat, fix, refactor, docs, test, chore), scope in parentheses, details in the body not the subject.\n\nChange:\n[the diff]"
+     }
+    ],
+    "gotchas": [
+     "Examples that all look alike teach one case, and the model is surprised by the rest.",
+     "An example longer than the task makes it copy the length instead of the content.",
+     "Mixed languages or registers in the examples blur the final voice.",
+     "Examples consume context. Past twenty, they start costing you the instructions.",
+     "Limit: it stops working with many labels (ten or more) or open-ended writing. Examples then bias toward the last one and narrow the voice instead of clarifying it."
+    ]
+   },
+   "alternatives": [
+    "A JSON schema instead of examples",
+    "A rules list with one worked example"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "https://platform.openai.com/docs/guides/prompt-engineering",
+    "https://github.com/anthropics/prompt-eng-interactive-tutorial",
+    "https://learnprompting.org/"
+   ]
+  },
+  {
+   "id": "think-vs-produce",
+   "name": "How to think vs. what to produce",
+   "nameAr": "وجهه إزاي يفكر، وحدد له يطلع إيه",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "docs": "https://ai.google.dev/gemini-api/docs/thinking",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; longer thinking costs tokens and time."
+   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "افصل \"فكر إزاي\" عن \"طلع إيه\". الأول بتشيله في الـ production، والتاني بتسيبه.",
+    "en": "Separate how to think from what to produce. You delete the first in production and keep the second."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "تعليمتين مختلفتين في البرومبت: واحدة بتقول للموديل يمشي على إيه (يراجع إيه، يقارن إيه، يرتب إيه)، وتانية بتقول الرد النهائي شكله إيه. لما تخلطهم في جملة واحدة، بيطلعلك واحد من اتنين: تحليل ملخبط في نص الرد، أو رد سريع من غير أي مراجعة.",
+    "why": "الموديل بيعمل الحاجتين بنفس الـ tokens، فلو انت عايز مخرج نضيف، لازم تعرف هو بيفكر فين. الفصل بيديك تحكم: في التنقيح عايز أشوف التحليل عشان ألاقي الغلط، وفي الكود اللي بيشتغل في الـ production عايز المخرج بس. ونفس البرومبت بيخدمك في الحالتين بتغيير سطرين. وكمان لما تحدد خطوات المراجعة، الموديل بيمشي عليها بدل ما يرد بانطباع أول.",
+    "install": [
+     "اكتب بلوك \"قبل ما ترد\": ٣ لـ ٦ حاجات يمشي عليها بالترتيب.",
+     "اكتب بلوك \"المخرج\": شكل الرد بالظبط، وعدد السطور، وإيه اللي ممنوع يظهر فيه.",
+     "حدد مكان التحليل: داخل <تحليل>، أو \"متكتبش تحليل خالص\".",
+     "حدد إزاي يقول إنه مش متأكد: حقل unsure أو سطر \"مش متأكد من\".",
+     "جرب نسختين: واحدة بتحليل وواحدة من غيره، وقارن الجودة."
+    ],
+    "firstRun": [
+     "خد مهمة مراجعة كود حقيقية عندك.",
+     "شغلها بجملة واحدة مختلطة: \"راجع الكود ده وقولي فيه مشاكل\".",
+     "شغلها تاني بالتعليمتين منفصلين.",
+     "قارن: كام ملاحظة كانت قابلة للتنفيذ، وكام واحدة كانت كلام عام."
+    ],
+    "tips": [
+     "خلي التحليل في بلوك منفصل عشان تقدر تشيله بسهولة.",
+     "حدد أقصى طول للتحليل. خمس سطور كفاية لمعظم المهام.",
+     "اطلب منه يقول إيه اللي مش متأكد منه. السطر ده بيوفر عليك وقت أكتر من أي حاجة.",
+     "على موديلات reasoning، شيل \"فكر خطوة بخطوة\" وجرب من غيرها. ساعات بتبقى زيادة أو بتلخبط.",
+     "متعتمدش على إنك تشوف تفكير الموديل المخفي في الـ API. اطلب منه يكتب ملخص التحليل اللي انت محتاجه."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: مراجعة كود",
+      "body": "قبل:\nراجع الكود ده وقولي فيه مشاكل.\n(النتيجة: نص طويل، نصه نصايح عامة، ومفيش سطر ولا ملف)\n\nبعد:\nقبل ما ترد، امشي على ده بالترتيب:\n١) دور على كل مكان بيتحسب فيه فلوس أو خصم.\n٢) شوف كل path بيرمي exception وهل بيتعالج.\n٣) شوف أي query جوه loop.\n٤) قارن الأسماء بالـ schema.\n\nبعد كده اطلع جدول بس، الأعمدة: file:line | severity (high/med/low/unsure) | المشكلة في سطر | الإصلاح في سطر.\nمفيش مقدمة، مفيش شرح، مفيش ملاحظات ستايل. لو ملقيتش حاجة في بند من الأربعة، اكتب \"مفيش\" في صف لوحده.\n\nالكود:\n[الملف هنا]"
+     },
+     {
+      "title": "بلوك التحليل",
+      "body": "<تحليل>\nامشي على: [خطوة ١]، [خطوة ٢]، [خطوة ٣].\nاكتب ٥ سطور بالكتير، وسطر \"مش متأكد من: ...\" في الآخر.\n</تحليل>\n<مخرج>\n[الشكل المطلوب بالظبط]\n</مخرج>"
+     }
+    ],
+    "gotchas": [
+     "لما تطلب تحليل طويل ومخرج قصير في نفس النفس، الموديل بيحط التحليل جوه المخرج.",
+     "قوايم المراجعة الطويلة بتتحول لعلامات صح: الموديل بيعدي على البنود ويقول تم من غير ما يراجع.",
+     "التحليل في الـ production بيضاعف التكلفة والوقت من غير فايدة للمستخدم.",
+     "على موديلات reasoning، تعليمات التفكير بتتداخل مع تفكيره الداخلي، والنتيجة مش مضمونة.",
+     "حدود: بيقف ينفع على موديلات reasoning، لأن تعليمات \"إزاي تفكر\" بتتصادم مع سلوكها الداخلي. جرب النسختين وقارن."
+    ]
+   },
+   "en": {
+    "what": "Two different instructions: one that says what to work through (what to check, compare, order), and one that says what the final reply must look like. Merge them into one sentence and you get one of two failures: reasoning smeared through the answer, or a fast answer with no checking.",
+    "why": "The model spends the same tokens either way, so if you want clean output you need to know where the thinking goes. Separating them gives you control: while debugging you want to see the reasoning, in production you want the artifact. One prompt serves both with a two-line change. A checklist also makes the model actually walk the steps instead of answering on first impression.",
+    "install": [
+     "Write a \"before you answer\" block with 3 to 6 things to walk through in order.",
+     "Write an \"output\" block with the exact shape, line limits, and what must not appear.",
+     "Say where the reasoning goes: inside <analysis>, or \"no analysis at all\".",
+     "Say how it reports uncertainty: an unsure field, or a \"not sure about\" line.",
+     "Test two versions, one with reasoning and one without, and compare quality."
+    ],
+    "firstRun": [
+     "Take a real code review task of your own.",
+     "Run it as one mixed sentence: \"review this code and tell me the problems\".",
+     "Run it again with the two instructions separated.",
+     "Compare: how many findings were actionable, and how many were generic advice."
+    ],
+    "tips": [
+     "Keep the reasoning in its own block so you can delete it cleanly.",
+     "Cap the reasoning length. Five lines covers most tasks.",
+     "Ask what it is unsure about. That one line saves more time than any other.",
+     "On reasoning models, drop \"think step by step\" and test without it. It is often redundant or harmful.",
+     "Do not rely on seeing the model's hidden reasoning through an API. Ask for a short written summary of the checks instead."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: code review",
+      "body": "Before:\nreview this code and tell me the problems\n(Result: a long reply, half of it generic advice, no file or line)\n\nAfter:\nBefore you answer, walk through this in order:\n1) Every place money or a discount is calculated.\n2) Every path that throws and whether it is handled.\n3) Any query inside a loop.\n4) Whether names match the schema.\n\nThen output a table only, columns: file:line | severity (high/med/low/unsure) | problem in one line | fix in one line.\nNo intro, no explanation, no style notes. If a category has nothing, write \"none\" in its own row.\n\nCode:\n[the file]"
+     },
+     {
+      "title": "The two-block skeleton",
+      "body": "<analysis>\nWalk through: [step 1], [step 2], [step 3].\nMaximum 5 lines, then a line \"not sure about: ...\".\n</analysis>\n<output>\n[the exact required shape]\n</output>"
+     }
+    ],
+    "gotchas": [
+     "Ask for long reasoning and a short artifact in one breath and the reasoning lands inside the artifact.",
+     "Long checklists turn into tick marks: the model walks the items and says done without looking.",
+     "Reasoning in production doubles cost and latency with nothing the user sees.",
+     "On reasoning models, thinking instructions can collide with built-in behavior and give unpredictable results.",
+     "Limit: it stops working on reasoning models, where instructions about how to think collide with built-in behavior. Test both versions and compare."
+    ]
+   },
+   "alternatives": [
+    "Two calls: one to analyze, one to format",
+    "Plan-then-execute prompts"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "https://ai.google.dev/gemini-api/docs/thinking",
+    "https://platform.openai.com/docs/guides/reasoning",
+    "https://www.promptingguide.ai/"
+   ]
+  },
+  {
+   "id": "structured-output",
+   "name": "Structured output, not JSON in prose",
+   "nameAr": "مخرجات منظمة، مش JSON في كلام",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://platform.openai.com/docs/guides/structured-outputs",
+    "docs": "https://docs.claude.com/en/docs/build-with-claude/structured-outputs",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; the feature is included in the model APIs."
+   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "لو الكود هيقرا الرد، متفوضش مع الموديل بالكلام: قيد المخرج بـ schema.",
+    "en": "If code reads the reply, stop negotiating in prose: constrain the output with a schema."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "المخرجات المنظمة معناها إن الرد بيتولد وهو متقيد بـ schema: الحقول، أنواعها، القيم المسموحة، واللي إلزامي. بتستخدمها من الـ API (structured outputs أو strict tool use)، مش بجملة \"رد بـ JSON\" في البرومبت.",
+    "why": "طلبات JSON بالكلام بتفشل بنفس الطريقة كل مرة: علامات ```json حوالين الرد، جملة \"إليك الـ JSON\" قبلها، فاصلة زايدة في الآخر، رقم مكتوب \"12$\"، حقل ناقص لما البيانات مش موجودة، أو قيمة من عند الموديل في enum انت معرفه. المخرجات المتقيدة بتشيل الفئة دي كلها من الحساب، وكمان بتوفر التعليمات اللي كنت بتكتبها عن الشكل. اللي بيفضل هو النوع الأصعب: JSON صح بس محتواه غلط.",
+    "install": [
+     "اكتب الـ schema في الكود مرة واحدة (zod أو pydantic) واعتبره المصدر الوحيد.",
+     "شغل وضع الـ structured output عند المزود: OpenAI بـ json_schema وstrict، Claude بـ structured outputs أو strict tool use، Gemini بـ responseSchema.",
+     "خلي كل الحقول إلزامية اللي تقدر عليه، وحط additionalProperties: false.",
+     "حط enum للقيم المحدودة، وضيف قيمة other عشان الموديل ما يتجبرش يختار غلط.",
+     "اعمل validate للرد، ولو فشل جرب مرة واحدة تانية وانت باعت له رسالة الخطأ نفسها."
+    ],
+    "firstRun": [
+     "خد برومبت عندك بيرجع JSON في كلام.",
+     "حول الشكل لـ schema في الكود.",
+     "شغله على ٢٠ مدخل حقيقي من بياناتك.",
+     "عد كام واحد فشل في الـ parse قبل وبعد. الفرق هو الرقم اللي تقوله لحد."
+    ],
+    "tips": [
+     "الحقل الاختياري هو مكان الموديل يحط فيه null. قلل الاختياري لأقل حاجة.",
+     "لو محتاج معلومة مش موجودة، خلي فيه حقل notes بدل ما تخليه يخترع قيمة.",
+     "الـ schema العميق (٤ لـ ٥ مستويات) بيقلل الجودة. فككه لخطوتين.",
+     "سجل الرد الخام عند الفشل. من غيره مش هتعرف إذا المشكلة في الـ schema ولا في الموديل.",
+     "اختبر بـ ٢٠ حالة مش ٢. الحالات اللي فيها بيانات ناقصة هي اللي بتكسر."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: استخراج بيانات فاتورة",
+      "body": "قبل:\nاستخرج بيانات الفاتورة ورد بـ JSON فيه name و price و currency.\n(النتيجة: \"إليك الـ JSON:\" + ```json + \"price\": \"1,284.50 جنيه\")\n\nبعد:\nالـ schema اللي الرد لازم يتبعه:\n{\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\"vendor\", \"total\", \"currency\", \"confidence\"],\n  \"properties\": {\n    \"vendor\": {\"type\": \"string\"},\n    \"total\": {\"type\": \"number\"},\n    \"currency\": {\"type\": \"string\", \"enum\": [\"EGP\", \"USD\", \"EUR\", \"other\"]},\n    \"confidence\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1},\n    \"notes\": {\"type\": \"string\"}\n  }\n}\nلو قيمة مش موجودة في النص، متخترعهاش: حط confidence أقل من 0.5 واكتب السبب في notes."
+     }
+    ],
+    "gotchas": [
+     "JSON سليم مش معناه محتوى سليم: نص فاضي، تاريخ منطقي بس غلط، مبلغ من سطر تاني.",
+     "الـ enum اللي مش بيغطي الواقع بيجبر الموديل على تصنيف غلط بدل ما يقول مش عارف.",
+     "الرفض أو القطع (refusal / max tokens) بيرجع رد مش JSON، فلازم الكود بتاعك يتعامل معاه.",
+     "الـ schema المعقد بيبطئ التوليد وبيقلل الدقة، خصوصا لو فيه قوايم طويلة.",
+     "حدود: بيقف ينفع لما المخرج نص لبني آدم، أو لما الـ schema عميق لدرجة إن الموديل بيملاه وحش. ساعتها قسم المهمة على خطوتين."
+    ]
+   },
+   "en": {
+    "what": "Structured output means the reply is generated under a schema: fields, types, allowed values, required ones. You get it from the API (structured outputs or strict tool use), not from a sentence asking for JSON in the prompt.",
+    "why": "Prose JSON fails the same way every time: markdown fences around it, a line of \"Here's the JSON\", a trailing comma, a price as \"12$\", a field missing when the data was absent, or an invented enum value. Schema-constrained generation removes that whole class of failure, and removes the formatting instructions you were writing. What remains is the harder problem: valid JSON with wrong content.",
+    "install": [
+     "Define the schema once in code (zod or pydantic) and treat it as the only source of truth.",
+     "Turn on the provider's structured mode: OpenAI with json_schema and strict, Claude with structured outputs or strict tool use, Gemini with responseSchema.",
+     "Make every field required that you can, and set additionalProperties to false.",
+     "Use enums for closed sets, and include an other value so the model is never forced into the wrong bucket.",
+     "Validate the reply, and on failure retry once with the validation error included."
+    ],
+    "firstRun": [
+     "Take a prompt of yours that returns JSON in prose.",
+     "Move the shape into a schema in code.",
+     "Run it on 20 real inputs from your own data.",
+     "Count parse failures before and after. That difference is the number you can quote to anyone."
+    ],
+    "tips": [
+     "An optional field is a place for null. Cut optional fields to the minimum.",
+     "When a value may be absent, add a notes field instead of letting it invent one.",
+     "Deep schemas (four or five levels) hurt quality. Split the job into two calls.",
+     "Log the raw reply on failure. Without it you cannot tell a schema problem from a model problem.",
+     "Test 20 cases, not 2. The ones with missing data are the ones that break."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: invoice extraction",
+      "body": "Before:\nextract the invoice data and reply in JSON with name, price and currency\n(Result: \"Here is the JSON:\" + ```json + \"price\": \"1,284.50 EGP\")\n\nAfter:\nThe reply must follow this schema:\n{\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\"vendor\", \"total\", \"currency\", \"confidence\"],\n  \"properties\": {\n    \"vendor\": {\"type\": \"string\"},\n    \"total\": {\"type\": \"number\"},\n    \"currency\": {\"type\": \"string\", \"enum\": [\"EGP\", \"USD\", \"EUR\", \"other\"]},\n    \"confidence\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1},\n    \"notes\": {\"type\": \"string\"}\n  }\n}\nIf a value is not in the text, do not invent it: set confidence below 0.5 and say why in notes."
+     }
+    ],
+    "gotchas": [
+     "Valid JSON is not correct data: an empty string, a plausible but wrong date, a total taken from another line.",
+     "An enum that does not cover reality forces a wrong category instead of an admission.",
+     "Refusals and truncation return something that is not JSON, so your code must handle it.",
+     "Complex schemas slow generation and lower accuracy, especially with long arrays.",
+     "Limit: it stops working when the output is prose for humans, or when the schema is so deep the model fills it badly. Split the job into two steps."
+    ]
+   },
+   "alternatives": [
+    "Tool use with a strict input schema",
+    "Two-step: extract, then validate and repair"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.openai.com/docs/guides/structured-outputs",
+    "https://docs.claude.com/en/docs/build-with-claude/structured-outputs",
+    "https://docs.claude.com/en/docs/build-with-claude/tool-use/overview",
+    "https://ai.google.dev/gemini-api/docs/structured-output"
+   ]
+  },
+  {
+   "id": "project-rules-file",
+   "name": "CLAUDE.md / AGENTS.md: rules that survive a long session",
+   "nameAr": "ملف قواعد للمشروع: CLAUDE.md و AGENTS.md",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://agents.md/",
+    "docs": "https://docs.claude.com/en/docs/claude-code/memory",
+    "github": "https://github.com/agentsmd/agents.md"
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Both formats are open and free."
+   },
+   "platforms": [
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "Gemini CLI",
+    "other coding agents"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "أهم ملف في أي ريبو بيشتغل عليه agent. ٤٠ سطر صح أحسن من ٤٠٠ سطر محدش بيقراهم.",
+    "en": "The most valuable file in any repo an agent works on. Forty correct lines beat four hundred nobody reads."
+   },
+   "signals": {
+    "githubStars": 26224,
+    "lastRelease": "",
+    "popularity": "agentsmd/agents.md repo: 26,224 stars, last push 2026-09-10 (GitHub API, checked 2026-12-26); the site says the format is used by over 60k open-source projects."
+   },
+   "ar": {
+    "what": "ملف في جذر المشروع بيقول للـ agent المشروع ده بيمشي إزاي: أوامر التشغيل والاختبار، ترتيب المجلدات، الاصطلاحات، والحاجات اللي ممنوعة. Claude Code بيقرا CLAUDE.md، و AGENTS.md صيغة مفتوحة بيقراها عدد كبير من الأدوات (Codex، Cursor، Gemini CLI، Copilot وأدوات تانية). ونفس المحتوى ده هو اللي بتحطه كـ system prompt في منتج شات: نفس القواعد، نفس الطول القصير، ونفس الشرط إن كل بند يتحقق.",
+    "why": "الملف ده موجود قبل رسالتك، وبيعيش بعد ما المحادثة تتقص وتخلص. يعني القاعدة اللي فيه بتتطبق في كل مهمة من غير ما تكررها، وبتفضل موجودة لما الـ session يطول. وكمان بيوفر عليك الوقت اللي بتقضيه في تصحيح نفس الغلطة كل يوم: الأمر الغلط، المجلد الغلط، الأسلوب اللي مش بتاعكم.",
+    "install": [
+     "اعمل CLAUDE.md أو AGENTS.md في جذر الريبو (أو ~/.claude/CLAUDE.md للقواعد العامة على كل مشاريعك).",
+     "ابدأ بقسم الأوامر: install، dev، test، lint، typecheck، وكل واحد بالحرف اللي بيشتغل.",
+     "حط ٣ اصطلاحات مش واضحة من الكود لوحده: تسمية الملفات، طريقة الأخطاء، شكل الـ commit.",
+     "حط قسم \"متعملش\": ٥ حاجات اتعلمتها من أخطاء حقيقية (زي: متعدلش migrations القديمة).",
+     "قول مكان الوثائق، وإيه الملفات اللي محتاجة مراجعة بشرية قبل أي تعديل."
+    ],
+    "firstRun": [
+     "بعد أول session مع agent، افتح الملف واكتب سطر لكل غلطة عملها.",
+     "امسح أي سطر بيوصف حاجة الكود بيوضحها أصلا.",
+     "لو الملف عدى ٦٠ سطر، شيل أضعف بنود مش تزود.",
+     "جرب session جديد وشوف هل الغلطات اللي كتبتها اتكررت."
+    ],
+    "tips": [
+     "القاعدة اللي بتتكسر كل مرة متكتبهاش تاني: حولها لـ lint rule أو test.",
+     "الأوامر أهم بند. agent بيضيع وقت طويل في تخمين أمر التشغيل.",
+     "اكتب سبب القاعدة في نص سطر. الموديل بيلتزم أكتر لما يفهم ليه.",
+     "لو الريبو كبير، حط ملفات فرعية لكل مجلد بدل ملف واحد عملاق.",
+     "راجع الملف كل شهر. القواعد القديمة بتضر أكتر من عدم وجودها."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: أول ١٠ أسطر",
+      "body": "قبل (أو مفيش ملف خالص):\nagent بيعمل npm install في مشروع pnpm، وبيشغل npm test اللي مش موجود، وبيعمل commit بصيغة مختلفة كل مرة.\n\nبعد:\n# AGENTS.md\n## Commands\n- install: pnpm install --frozen-lockfile\n- dev: pnpm dev (port 3000)\n- test: pnpm test -- --run   (vitest, not jest)\n- lint: pnpm lint && pnpm typecheck\n\n## Layout\n- app/ = routes, lib/ = pure functions, db/ = schema + migrations\n- Never edit files in db/migrations that are already applied\n\n## Conventions\n- Errors: return Result<T, E>. Do not throw in lib/.\n- Money: integers in piasters. Never floats.\n- Commits: conventional commits, scope = module name\n\n## Do not\n- Do not add dependencies without asking.\n- Do not reformat files you did not change.\n- Do not touch .env or anything in /infra."
+     }
+    ],
+    "gotchas": [
+     "ملف طويل بيتحول لخلفية محدش بيقراها. القواعد المهمة بتغرق.",
+     "قواعد متعارضة (\"استخدم any لما تحتاج\" و\"مفيش any\") بتخلي السلوك عشوائي.",
+     "أوامر قديمة في الملف بتضر أكتر من مفيش ملف: الـ agent بيثق فيها وبيشغل حاجة مش موجودة.",
+     "الملف مش بيفرض حاجة. لو محتاج ضمان، ده شغل CI وtests.",
+     "حدود: بيقف عند الإلزام. الملف بيقنع، مش بيفرض. أي قاعدة لازم تتحقق مكانها CI أو lint أو test."
+    ]
+   },
+   "en": {
+    "what": "A file at the project root that tells the agent how this project works: the commands, the folder layout, the conventions, and what is off limits. Claude Code reads CLAUDE.md; AGENTS.md is an open format read by a long list of tools including Codex, Cursor, Gemini CLI and Copilot. The same content is what you put in a system prompt inside a chat product: the same rules, the same short length, and the same requirement that every line be checkable.",
+    "why": "It exists before your message and survives after the conversation is compacted or closed. A rule written there applies to every task without you repeating it, and stays present as the session grows. It also stops you from correcting the same mistake daily: the wrong command, the wrong folder, a style that is not yours.",
+    "install": [
+     "Create CLAUDE.md or AGENTS.md at the repo root (or ~/.claude/CLAUDE.md for rules across all your projects).",
+     "Start with commands: install, dev, test, lint, typecheck, each exactly as it runs.",
+     "Add three conventions the code does not reveal on its own: naming, error style, commit style.",
+     "Add a \"do not\" section with five things you learned from real failures, such as never editing applied migrations.",
+     "Point at the docs, and name the files that need a human review before any edit."
+    ],
+    "firstRun": [
+     "After your first session with an agent, add one line per mistake it made.",
+     "Delete any line that describes something the code already shows.",
+     "If the file passes 60 lines, remove the weakest rules instead of adding more.",
+     "Start a fresh session and check whether those mistakes came back."
+    ],
+    "tips": [
+     "A rule that keeps breaking should stop being a rule: turn it into a lint rule or a test.",
+     "Commands are the highest value section. Agents lose real time guessing how to run things.",
+     "Give the reason for a rule in half a line. Models comply better when the why is visible.",
+     "In a large repo, add small files per directory instead of one giant root file.",
+     "Review the file monthly. Stale rules do more damage than missing ones."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: the first ten lines",
+      "body": "Before (or no file at all):\nthe agent runs npm install in a pnpm project, runs npm test which does not exist, and writes a different commit style every time.\n\nAfter:\n# AGENTS.md\n## Commands\n- install: pnpm install --frozen-lockfile\n- dev: pnpm dev (port 3000)\n- test: pnpm test -- --run   (vitest, not jest)\n- lint: pnpm lint && pnpm typecheck\n\n## Layout\n- app/ = routes, lib/ = pure functions, db/ = schema + migrations\n- Never edit files in db/migrations that are already applied\n\n## Conventions\n- Errors: return Result<T, E>. Do not throw in lib/.\n- Money: integers in piasters. Never floats.\n- Commits: conventional commits, scope = module name\n\n## Do not\n- Do not add dependencies without asking.\n- Do not reformat files you did not change.\n- Do not touch .env or anything in /infra."
+     }
+    ],
+    "gotchas": [
+     "A long file becomes background nobody reads, and the important rules drown.",
+     "Contradicting rules (\"use any when needed\" next to \"no any\") make behavior random.",
+     "Stale commands are worse than no file: the agent trusts them and runs something that no longer exists.",
+     "The file enforces nothing. If you need a guarantee, that is CI and tests.",
+     "Limit: it stops at enforcement. The file persuades, it does not enforce. Any rule that must hold belongs in CI, a linter or a test."
+    ]
+   },
+   "alternatives": [
+    "Per-directory rules files",
+    "Lint rules and tests instead of written rules"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://agents.md/",
+    "https://github.com/agentsmd/agents.md",
+    "https://docs.claude.com/en/docs/claude-code/memory",
+    "https://code.claude.com/docs/en/best-practices"
+   ]
+  },
+  {
+   "id": "agent-prompting",
+   "name": "Prompting an agent that edits files and runs commands",
+   "nameAr": "برومبت لوكيل بيعدل ملفات ويشغل أوامر",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://www.anthropic.com/engineering/building-effective-agents",
+    "docs": "https://code.claude.com/docs/en/best-practices",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; agent runs cost tokens per loop."
+   },
+   "platforms": [
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "Gemini CLI",
+    "other coding agents"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "الوكيل مش بيجاوب، بيعمل. فبرومبته وصف شغل + تعريف إنه خلص، مش سؤال.",
+    "en": "An agent does not answer, it acts. Its prompt is a job description plus a definition of done, not a question."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "الوكيل بيلف في دايرة: يقرا، يعمل، يشوف النتيجة، يكرر. عشان كده برومبته مختلف: مش محتاج سؤال واضح بس، محتاج هدف، وإزاي يتأكد إنه وصله، وإيه المسموح يلمسه، وإمتى يقف ويسأل.",
+    "why": "الجملة الغلط في الشات بتكلفك تصحيح. الجملة الغلط للوكيل بتكلفك تعديل في ملفات، ومراجعة، ويمكن revert. والفرق التاني: الوكيل مش هيسألك لو النية مش واضحة، هيكمل بأقرب تفسير. لما تحدد \"خلصت لما الأمر ده يعدي\"، انت نقلت الحكم من إحساسه لأمر بيتشغل. ولما تحدد الملفات المسموحة، انت منعته من إعادة تشكيل المشروع كله عشان bug في سطر.",
+    "install": [
+     "اكتب الهدف في سطر، والـ repro: إيه اللي بيتعمل وإيه اللي بيحصل.",
+     "اكتب تعريف الخلاص كأمر: \"خلصت لما pnpm test auth يعدي\".",
+     "حدد الملفات أو المجلدات المسموح تعديلها، واللي ممنوع.",
+     "حط شرط توقف: لو اختبار بره النطاق فشل، أو محتاج dependency، قف وقول.",
+     "اطلب الـ diff قبل الـ commit، ومتعملش commit من غير طلب."
+    ],
+    "firstRun": [
+     "اختار bug صغير عندك.",
+     "اكتب البرومبت بالستة أقسام، وشغله.",
+     "بعد ما يخلص، بص على ٣ حاجات: عدد الملفات اللي اتعدلت، هل شغل أمر التحقق فعلا، وهل قال \"خلصت\" قبل ما يتأكد.",
+     "لو عدل ملفات بره النطاق، ضيق النطاق في البرومبت الجاي."
+    ],
+    "tips": [
+     "أمر التحقق هو أهم سطر في البرومبت. من غيره الوكيل بيعلن النجاح.",
+     "لأي مهمة فوق ٣ ملفات، اطلب خطة الأول: \"اكتب خطة من ٥ سطور، متعدلش حاجة لحد ما أقول تمام\".",
+     "قول له صراحة: متعدلش الاختبار عشان يعدي. لو الاختبار غلط، ده قرار تاني.",
+     "حدد عدد المحاولات: \"بعد ٣ محاولات فاشلة، قف واكتب اللي جربته\".",
+     "خليه يحط مخرجات الأوامر في الرد. عايز تشوف مش تقرا \"تم بنجاح\"."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: \"صلح اللوجين\"",
+      "body": "قبل:\nصلح اللوجين\n(النتيجة: عدل ٩ ملفات، غير تنسيق، وعمل commit، ومقالكش إن فيه اختبار فشل)\n\nبعد:\nالهدف: المستخدم بيفضل مسجل دخول بعد ما الـ refresh token يخلص.\n\nإزاي تكرر المشكلة:\n١) سجل دخول.\n٢) غير الـ expiry في .env لـ 5 ثواني.\n٣) استنى ١٠ ثواني واعمل refresh للصفحة.\nالنتيجة: بيترمي على صفحة اللوجين بدل ما يجدد التوكن.\n\nخلصت لما: pnpm test auth -- --run يعدي، ومفيش test اتعدل عشان يعدي.\n\nالنطاق: src/auth/** بس. متلمسش ملفات تانية.\nبره النطاق: تغيير التنسيق، تحديث dependencies، migrations.\n\nقف وقول لو: محتاج dependency جديدة، أو الاختبار الفاشل مش في auth، أو عدت ٣ محاولات.\n\nقبل أي commit: اعرض الـ diff.\n\nالـ output الحالي للاختبار:\n[لصق زي ما هو]"
+     },
+     {
+      "title": "قالب المهمة للوكيل",
+      "body": "الهدف:\nالـ repro (خطوات + النتيجة الحالية):\nخلصت لما (أمر):\nالنطاق (ملفات/مجلدات):\nبره النطاق:\nقف وقول لو:\nقبل الـ commit: اعرض الـ diff."
+     }
+    ],
+    "gotchas": [
+     "مفيش أمر تحقق: الوكيل بيقول \"تم\" وهو شايف إن الكود شكله منطقي.",
+     "نطاق واسع: بيرجعلك بـ refactor كبير وسط إصلاح صغير، والمراجعة بتبقى أصعب من الكتابة.",
+     "مفيش شرط توقف: بيفضل يلف ٢٠ محاولة على نفس المشكلة ويحرق فلوس ووقت.",
+     "مهمة غامضة: بيسألك سؤال أو اتنين، وبعدين يقرر لوحده ويكمل في اتجاه مش قصده.",
+     "بيعدل الاختبار عشان يعدي. لو ده مش مسموح، اكتبه صراحة في البرومبت.",
+     "حدود: بيقف ينفع لما تكون مش قادر تحدد معنى \"خلص\". ساعتها أول برومبت يبقى: اتقصى واقترح، ومتعدلش."
+    ]
+   },
+   "en": {
+    "what": "An agent loops: read, act, look at the result, repeat. Its prompt is therefore different. It needs a goal, a way to know it arrived, the area it may touch, and a condition to stop and ask.",
+    "why": "A wrong sentence in chat costs a correction. A wrong sentence to an agent costs edits across files, a review, and possibly a revert. The second difference: an agent does not ask when the intent is unclear, it proceeds with the nearest reading. Saying \"done when this command passes\" moves the judgment from its feeling to a command that runs. Naming the files it may touch stops it from reshaping the project over a one-line bug.",
+    "install": [
+     "Write the goal in one line, plus the repro: what you do and what happens instead.",
+     "Define done as a command: \"done when pnpm test auth passes\".",
+     "Name the files or folders it may edit, and the ones it must not.",
+     "Add a stop condition: if a test outside the area fails, or a dependency is needed, stop and say so.",
+     "Require the diff before any commit, and forbid committing without being asked."
+    ],
+    "firstRun": [
+     "Pick a small bug of your own.",
+     "Write the prompt with the six sections and run it.",
+     "Afterwards check three things: how many files changed, whether it actually ran the verification command, and whether it claimed success before checking.",
+     "If it edited outside the area, tighten the scope next time."
+    ],
+    "tips": [
+     "The verification command is the most important line. Without it the agent announces success.",
+     "For anything touching more than three files, ask for a plan first: five lines, no edits until you approve.",
+     "Say explicitly: do not edit the test to make it pass. A wrong test is a separate decision.",
+     "Cap the attempts: after three failures, stop and write what you tried.",
+     "Make it paste command output. You want to see it, not read \"completed successfully\"."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: \"fix login\"",
+      "body": "Before:\nfix login\n(Result: nine files changed, formatting churn, a commit, and no mention of a failing test)\n\nAfter:\nGoal: the user stays signed in after the refresh token expires.\n\nRepro:\n1) Sign in.\n2) Set the token expiry in .env to 5 seconds.\n3) Wait 10 seconds and reload.\nResult: redirected to the login page instead of refreshing the token.\n\nDone when: pnpm test auth -- --run passes, and no test was edited to make it pass.\n\nScope: src/auth/** only. Do not touch other files.\nOut of scope: formatting, dependency updates, migrations.\n\nStop and say so if: a new dependency is needed, the failing test is outside auth, or you have made three attempts.\n\nBefore any commit: show me the diff.\n\nCurrent test output:\n[paste verbatim]"
+     },
+     {
+      "title": "The agent task template",
+      "body": "Goal:\nRepro (steps + current result):\nDone when (command):\nScope (files/folders):\nOut of scope:\nStop and say so if:\nBefore commit: show the diff."
+     }
+    ],
+    "gotchas": [
+     "No verification command: it says done because the code looks plausible.",
+     "Wide scope: you get a large refactor around a small fix, and review becomes harder than writing.",
+     "No stop condition: it loops twenty attempts on the same problem, burning money and time.",
+     "A vague task: it asks one or two questions, then decides and continues in a direction you did not mean.",
+     "It edits the test to make it pass. If that is not allowed, write it down.",
+     "Limit: it stops working when you cannot define done. In that case the first prompt is: investigate and propose, do not edit."
+    ]
+   },
+   "alternatives": [
+    "Plan-first prompts with an approval gate",
+    "A subagent that investigates and reports before any edit"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://code.claude.com/docs/en/best-practices",
+    "https://docs.claude.com/en/docs/claude-code/sub-agents",
+    "https://www.anthropic.com/engineering/writing-tools-for-agents"
+   ]
+  },
+  {
+   "id": "code-review-prompt",
+   "name": "Prompting a code review",
+   "nameAr": "برومبت مراجعة كود",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://code.claude.com/docs/en/best-practices",
+    "docs": "https://docs.github.com/en/copilot/concepts/agents/code-review",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; the model call is what costs."
+   },
+   "platforms": [
+    "any model",
+    "coding agents"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "\"راجع ده\" بترجع ستايل. اللي بترجع bugs هو إنك تسمي المخاطر وتطلب دليل لكل ملاحظة.",
+    "en": "\"Review this\" returns style notes. What returns bugs is naming the risks and requiring evidence per finding."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "برومبت مراجعة فيه قايمة مخاطر انت مهتم بيها، والـ diff مع الكود اللي بيستدعيه، وشكل مخرج بيسهل التحقق: ملف وسطر، درجة خطورة، وليه ده بيبوظ.",
+    "why": "الطلب العام بيرجع عام. والموديل متدرب يميل معاك، فلو كتبت \"مش شايف مشكلة في التعديل ده؟\" هتلاقي تأكيد. القايمة بتشتغل لأنها بتحول المراجعة من انطباع لبنود، و\"قول مفيش لو ملقيتش\" بيمنع الاختراع، وملف:سطر بيخلي كل ملاحظة تتحقق في ثانية. النتيجة: ملاحظات أقل في العدد وأعلى في القيمة.",
+    "install": [
+     "اكتب ٥ لـ ٧ مخاطر تخص المشروع: صلاحيات، حسابات فلوس، N+1، مسارات الأخطاء، race conditions، migrations.",
+     "ابعت الـ diff، ومعاه الملفات اللي بتستدعي الكود المتغير (أو أسماء الدوال).",
+     "حدد شكل المخرج: جدول file:line | severity | إيه اللي بيبوظ | الإصلاح.",
+     "قول: لو ملقيتش حاجة في بند، اكتب none. ومتخترعش ملاحظة عشان تملأ الجدول.",
+     "اطلب أعلى ٣ بس لو الوقت ضيق، وقول إنك عايز الترتيب بالخطورة."
+    ],
+    "firstRun": [
+     "خد آخر PR اتعمل merge عندك.",
+     "شغله على البرومبت ده.",
+     "افتح كل ملاحظة وشوف هل الكود فعلا كده. الملاحظات اللي مش بتتحقق دي هي المقياس بتاعك.",
+     "جرب نفس الـ diff بسؤال \"إيه رأيك؟\" وقارن."
+    ],
+    "tips": [
+     "متكتبش رأيك في البرومبت. \"فيه مشكلة في الـ loop هنا؟\" بيجيبلك تأكيد مش مراجعة.",
+     "راجع على مراحل: diff صغير كل مرة. الـ diff الكبير بيرجع ملاحظات سطحية.",
+     "اطلب منه يقول إيه اللي مش قادر يحكم عليه من غير ما يشوف ملفات تانية.",
+     "اسأل سؤال تاني بعد الجدول: \"إيه أسوأ حاجة ممكن تحصل في الـ production من التعديل ده؟\"",
+     "خلي الستايل بره البرومبت. لو عايز ستايل، ده شغل linter."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: مراجعة PR",
+      "body": "قبل:\nراجع الـ PR ده وقولي رأيك.\n(النتيجة: \"looks good overall, maybe add some tests\")\n\nبعد:\nراجع الـ diff ده على المخاطر دي بس، بالترتيب:\n١) صلاحيات: هل أي endpoint جديد بيتحقق من المستخدم والـ tenant؟\n٢) فلوس: أي حساب لمبلغ أو خصم أو ضريبة، والـ rounding.\n٣) قاعدة بيانات: query جوه loop، أو معاملة مفتوحة عبر نداء شبكة.\n٤) أخطاء: أي path بيرمي ومش بيتعالج، وأي catch بيسكت.\n٥) التوافق: هل في عميل قديم بيعتمد على الشكل القديم؟\n\nالمخرج: جدول بس.\nfile:line | severity (high/med/low/unsure) | إيه اللي بيبوظ في جملة | الإصلاح في جملة\nلو بند ملقيتش فيه حاجة اكتب none. مفيش ملاحظات ستايل. مفيش ملاحظة من غير سطر.\n\nلو محتاج تشوف ملف مش موجود في الـ diff، قول اسمه ومتكملش.\n\nالـ diff:\n[هنا]\nالدوال اللي بتستدعي الكود المتغير:\n[هنا]"
+     }
+    ],
+    "gotchas": [
+     "المجاملة: المراجعة بتميل توافق على اللي انت مقتنع بيه. اسأل بصيغة محايدة.",
+     "أرقام سطور مخترعة أو من نسخة قديمة من الملف.",
+     "ضجيج ستايل بيدفن المشكلة الحقيقية تحت ١٥ ملاحظة تنسيق.",
+     "المراجعة من غير الـ callers بتفوت المشاكل اللي بتحصل عند الاستخدام مش عند التعريف.",
+     "حدود: بيقف عند أي حاجة محتاجة تشغيل الكود أو حكم تصميم على مدى شهور من السياق. استخدمه للـ diff، مش للمعمارية."
+    ]
+   },
+   "en": {
+    "what": "A review prompt with the risks you care about, the diff plus the code that calls it, and an output shape you can check: file and line, severity, what breaks, and why.",
+    "why": "A general request returns general output. Models are also trained to agree, so \"nothing wrong with this change, right?\" gets you a confirmation. A checklist works because it turns the review from an impression into items, \"write none if there is nothing\" blocks invented findings, and file:line makes every note verifiable in seconds. The result is fewer findings at higher value.",
+    "install": [
+     "Write five to seven risks that fit the project: permissions, money math, N+1 queries, error paths, race conditions, migrations.",
+     "Send the diff with the files that call the changed code, or at least the function names.",
+     "Fix the output shape: a table of file:line, severity, what breaks, the fix.",
+     "Say: write none for an empty category, and never invent a finding to fill the table.",
+     "Ask for the top three by severity if time is short, and say you want them ordered."
+    ],
+    "firstRun": [
+     "Take your last merged PR.",
+     "Run it through this prompt.",
+     "Open every finding and check the code. The ones that do not hold up are your measure.",
+     "Run the same diff with \"what do you think?\" and compare."
+    ],
+    "tips": [
+     "Keep your opinion out of the prompt. \"Is there a problem with this loop?\" buys agreement, not review.",
+     "Review in slices. One large diff returns shallow notes.",
+     "Ask what it cannot judge without seeing other files.",
+     "Ask a second question after the table: what is the worst thing this could do in production?",
+     "Keep style out of the prompt. Style is a linter's job."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: reviewing a PR",
+      "body": "Before:\nreview this PR and tell me what you think\n(Result: \"looks good overall, maybe add some tests\")\n\nAfter:\nReview this diff for these risks only, in order:\n1) Permissions: does every new endpoint check the user and the tenant?\n2) Money: any amount, discount or tax math, and the rounding.\n3) Database: a query inside a loop, or a transaction held open across a network call.\n4) Errors: any path that throws unhandled, any catch that swallows.\n5) Compatibility: does an older client depend on the old shape?\n\nOutput: a table only.\nfile:line | severity (high/med/low/unsure) | what breaks in one line | fix in one line\nWrite none for an empty category. No style notes. No finding without a line.\n\nIf you need a file that is not in the diff, name it and stop.\n\nDiff:\n[here]\nCallers of the changed code:\n[here]"
+     }
+    ],
+    "gotchas": [
+     "Sycophancy: the review leans toward what you already believe. Ask neutrally.",
+     "Invented line numbers, or numbers from an older copy of the file.",
+     "Style noise burying the real issue under fifteen formatting notes.",
+     "Reviewing without callers misses the problems that appear at the call site.",
+     "Limit: it stops at anything that needs the code to run, or a design judgment across months of context. Use it for the diff, not the architecture."
+    ]
+   },
+   "alternatives": [
+    "Two-pass review with different checklists",
+    "A review bot in CI with the same checklist"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices",
+    "https://docs.github.com/en/copilot/concepts/agents/code-review",
+    "https://arxiv.org/abs/2310.13548",
+    "https://platform.openai.com/docs/guides/prompt-engineering"
+   ]
+  },
+  {
+   "id": "debug-failing-test",
+   "name": "Prompting a failing test",
+   "nameAr": "برومبت تنقيح اختبار فاشل",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://code.claude.com/docs/en/common-workflows",
+    "docs": "https://platform.openai.com/docs/guides/prompt-engineering",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; the model call is what costs."
+   },
+   "platforms": [
+    "any model",
+    "coding agents"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "من غير نص الخطأ، الموديل بيخترع سبب. ومن غير \"جربت إيه\"، بيرجعلك نفس الحل مرتين.",
+    "en": "Without the error text the model invents a cause. Without what you already tried, it hands you the same fix twice."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "تقرير عطل مكتوب للموديل: نص الفشل زي ما هو، أصغر repro، اللي استبعدته، وطلب hypotheses مرتبة ومع كل واحدة طريقة تتحقق منها بأرخص أمر.",
+    "why": "التنقيح شغل استبعاد، والموديل بيقدر يساعدك فيه لو عنده نفس المعلومات اللي عندك. لما تنقص نص الخطأ، هو بيملا الفراغ بتخمين شائع، وانت بتضيع وقت في تجربة حل مش لمشكلتك. ولما تقول له اللي جربته، بيمتنع عن تكراره. ولما تطلب منه يشرح إزاي يتحقق من كل فرضية قبل ما يعدل، بتحول الرد من تخمين لخطة.",
+    "install": [
+     "الصق مخرجات الفشل كاملة، أول ١٠ وآخر ١٠ سطور على الأقل، ومن غير تلخيص.",
+     "حط الاختبار نفسه، والدالة اللي بيتختبر، والـ fixture لو صغيرة.",
+     "اكتب \"جربت\" بقايمة: كل حاجة عملتها والنتيجة.",
+     "اطلب ٣ فرضيات مرتبة، ومع كل واحدة: إيه اللي يأكدها، وإيه أرخص أمر يتحقق منها.",
+     "قول صراحة: متعدلش كود قبل ما أوافق على الفرضية."
+    ],
+    "firstRun": [
+     "خد آخر bug صلحته، واكتب البرومبت كأنك بتحكي لحد مش شايف الشاشة.",
+     "قارنه بالطريقة اللي كنت بتشتغل بيها قبل كده.",
+     "لاحظ هل الفرضيات كانت مرتبة صح، وهل كان فيه واحدة كنت مستبعدها وطلعت هي.",
+     "سجل أي سطر ناقص في البرومبت كان هيوفر جولة كاملة."
+    ],
+    "tips": [
+     "الفرق بين المتوقع والحاصل هو أهم سطرين. اكتبهم بصيغة صريحة.",
+     "لو الاختبار flaky، قول ده في أول البرومبت. وإلا هتدور على سبب مش موجود.",
+     "اطلب منه يقترح أمر تشغيل أضيق، زي اختبار واحد بدل المجموعة.",
+     "لو الرد جاله إصلاح بيدي الاختبار، اسأله: إيه اللي كان المفروض يحصل؟",
+     "خليه يكتب الاختبار الأول لو مفيش واحد، وبعدين يصلح."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: اختبار فاشل",
+      "body": "قبل:\nالاختبار بيفشل، صلحه.\n\nبعد:\nالاختبار checkout.test.ts بيفشل بعد آخر تعديل.\n\nالمتوقع: total = 100 + 14% ضريبة = 114.00\nالحاصل: 113.99999999999999\n\nمخرجات الفشل (زي ما هي):\nAssertionError: expected 113.99999999999999 to be 114\n  at src/cart/checkout.test.ts:42:18\n\nجربت:\n- شغلت الاختبار لوحده: بيفشل برضو.\n- غيرت toBe لـ toBeCloseTo: بيعدي، بس مش عايز أغير الاختبار.\n- شوفت حساب الضريبة: بيضرب في 1.14 كـ float.\n\nاطلب مني ٣ فرضيات مرتبة. لكل واحدة: إيه اللي يأكدها، وأرخص أمر أشغله للتحقق منها. متعدلش كود لحد ما أختار."
+     },
+     {
+      "title": "قالب تقرير العطل",
+      "body": "إيه اللي بيفشل (اختبار/مسار):\nالمتوقع:\nالحاصل:\nنص الخطأ كامل:\nجربت (وكل محاولة نتيجتها):\nبيئة التشغيل (نسخة، نظام، CI ولا محلي):\nاطلب ٣ فرضيات + طريقة تحقق لكل واحدة، ومتعدلش قبل الموافقة."
+     }
+    ],
+    "gotchas": [
+     "لصق stack متقطع بيرجع تشخيص على دالة مش هي اللي بتفشل.",
+     "خلي الموديل يعدل قبل التشخيص بيخليك تصلح أعراض وتضيع السبب.",
+     "الإصلاح اللي بيضعف الاختبار (حذف assert، toBeCloseTo في مكان غلط) هو أشهر إصلاح زائف.",
+     "الأخطاء اللي بتعتمد على الوقت أو الشبكة أو الترتيب مش هتتصلح بقراءة الكود بس.",
+     "حدود: بيقف عند أعطال البيئة والتزامن والبيانات. دي محتاجة لوجات وإعادة إنتاج، مش قراءة كود."
+    ]
+   },
+   "en": {
+    "what": "A bug report written for a model: the failure text verbatim, the smallest repro, what you already ruled out, and a request for ranked hypotheses with the cheapest check for each.",
+    "why": "Debugging is elimination, and the model can help with elimination if it has the information you have. Leave out the error text and it fills the gap with a common guess, and you spend time testing a fix for someone else's bug. Tell it what you tried and it stops repeating it. Ask how each hypothesis would be checked before any edit, and the reply turns from a guess into a plan.",
+    "install": [
+     "Paste the full failure output, at least the first and last ten lines, never summarized.",
+     "Include the test, the function under test, and the fixture if it is small.",
+     "Write a \"tried\" list: each attempt and its result.",
+     "Ask for three ranked hypotheses, each with what would confirm it and the cheapest command to check.",
+     "Say explicitly: no code changes until I pick a hypothesis."
+    ],
+    "firstRun": [
+     "Take the last bug you fixed and write the prompt as if explaining it to someone who cannot see your screen.",
+     "Compare it with how you actually worked.",
+     "Check whether the ranking was right, and whether one hypothesis you had dismissed was the answer.",
+     "Note which missing line in the prompt would have saved a round trip."
+    ],
+    "tips": [
+     "Expected versus actual are the two most valuable lines. Write them explicitly.",
+     "If the test is flaky, say so in the first line. Otherwise you hunt a cause that is not there.",
+     "Ask for a narrower command, like a single test instead of the suite.",
+     "If a fix requires weakening the assertion, ask what was supposed to happen instead.",
+     "When there is no test yet, have it write the failing test first, then fix."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: a failing test",
+      "body": "Before:\nthe test is failing, fix it\n\nAfter:\ncheckout.test.ts fails after the last change.\n\nExpected: total = 100 + 14% tax = 114.00\nActual: 113.99999999999999\n\nFailure output (verbatim):\nAssertionError: expected 113.99999999999999 to be 114\n  at src/cart/checkout.test.ts:42:18\n\nTried:\n- Ran the test alone: still fails.\n- Swapped toBe for toBeCloseTo: passes, but I do not want to change the test.\n- Looked at the tax math: it multiplies by 1.14 as a float.\n\nGive me three ranked hypotheses. For each: what would confirm it, and the cheapest command to check it. Do not change code until I pick one."
+     },
+     {
+      "title": "The bug report template",
+      "body": "What fails (test/path):\nExpected:\nActual:\nFull error text:\nTried (and the result of each):\nEnvironment (version, OS, CI or local):\nAsk for three hypotheses with a check each, no edits before approval."
+     }
+    ],
+    "gotchas": [
+     "A truncated stack returns a diagnosis about a function that is not the one failing.",
+     "Letting it edit before diagnosing makes you fix symptoms and lose the cause.",
+     "The fake fix that weakens the test (deleted assert, misplaced toBeCloseTo) is the most common one.",
+     "Time, network and ordering dependent failures will not be solved by reading code.",
+     "Limit: it stops on environment, concurrency and data-dependent failures. Those need logs and reproduction, not reading."
+    ]
+   },
+   "alternatives": [
+    "Bisect first, then ask the model about the smallest diff",
+    "Write the failing test first, then prompt"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://code.claude.com/docs/en/common-workflows",
+    "https://platform.openai.com/docs/guides/prompt-engineering",
+    "https://ai.google.dev/gemini-api/docs/prompting-strategies",
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview"
+   ]
+  },
+  {
+   "id": "unfamiliar-codebase",
+   "name": "Reading an unfamiliar codebase",
+   "nameAr": "قراءة كود مش بتاعك",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://docs.claude.com/en/docs/claude-code/common-workflows",
+    "docs": "https://code.claude.com/docs/en/best-practices",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; the model call is what costs."
+   },
+   "platforms": [
+    "any model",
+    "coding agents"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "متسألش \"اشرحلي المشروع\". اسأل \"أفتح أنهي ملف الأول وليه\"، وبعدين افتحه وارجع قول الحقيقة.",
+    "en": "Do not ask \"explain this project\". Ask \"which file do I open first and why\", then open it and report back what is true."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "استخدام الموديل كدليل بيقرا معاك، مش كعراف. بتديه خريطة صغيرة (شجرة ملفات، package.json)، وتطلب منه يقولك تفتح إيه الأول وليه، وانت بتفتح وتتحقق وترجع له بالحقيقة.",
+    "why": "الموديل بيخترع بنية في ريبو مشافهوش. بيشوف اسم فولدر ويستنتج وظيفته، وبيوصف معمارية من الـ README مش من الكود. بس هو كويس جدا في حاجتين: تلخيص ملف انت باعته، واقتراح مكان تبحث فيه. لو عكست الترتيب، خليته يقترح وانت تتحقق، بقى مفيد بدل ما يكون مقنع وغلط.",
+    "install": [
+     "ابعت شجرة الملفات (مستويين أو تلاتة) و package.json و tsconfig أو ما يعادله.",
+     "قول: متوصفش أي حاجة مش شايفها، واكتب \"تخمين\" جنب كل استنتاج.",
+     "اطلب ٥ نقاط دخول بمساراتها، ومسار طلب واحد بس من أول الـ route لحد الـ DB.",
+     "اطلب ٣ أسئلة لازم أجاوبها قبل ما أعدل أي حاجة.",
+     "افتح كل مسار قاله. اللي مش موجود، ارجع قوله: الملف ده مش موجود، ده اللي موجود فعلا."
+    ],
+    "firstRun": [
+     "اختار ريبو انت مش عارفه (مكتبة مفتوحة المصدر مثلا).",
+     "شغل برومبت الخريطة.",
+     "افتح أول ٥ مسارات قالها وعد كام واحد صح.",
+     "ابعتله التصحيح، وشوف هل مسار الطلب بقى أدق."
+    ],
+    "tips": [
+     "اسأل \"أفتح أنهي ملف الأول وليه\" بدل \"اشرح المعمارية\". السؤال الأول بيتحقق بسهولة.",
+     "اطلب call chain مش وصف: route → handler → service → repo، بملف وسطر.",
+     "قول له صراحة: لو المعلومة مش في الملفات اللي معاك، اكتب \"مش موجود في اللي عندي\".",
+     "مسار واحد في كل جولة. خمس مسارات في سؤال واحد بيرجع خمس تخمينات.",
+     "احتفظ بملف notes في الريبو واكتب فيه اللي اتأكد. ده بيوفر عليك نص الشغل في الجولة الجاية."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: ريبو جديد",
+      "body": "قبل:\nاشرحلي المشروع ده.\n(النتيجة: وصف واثق، نصه من الـ README، وفيه فولدرات مش موجودة)\n\nبعد:\nمعاك شجرة الملفات و package.json بس. متوصفش أي حاجة مش شايفها، واكتب \"تخمين\" جنب أي استنتاج.\n\nعايز:\n١) ٥ نقاط دخول (ملف + سطر) ووظيفة كل واحدة في سطر.\n٢) مسار الطلب لـ POST /orders من أول الـ route لحد الكتابة في الداتابيز، بملف:سطر في كل خطوة.\n٣) ٣ أسئلة لازم أجاوبها قبل ما أعدل أي حاجة في مسار الدفع.\n٤) أول ملف تفتحه انت لو كنت مكاني، وليه.\n\nلو حاجة منهم مش موجودة في اللي معاك، اكتب \"مش موجود في اللي عندي\" ومتخمنهاش.\n\nشجرة الملفات:\n[هنا]\npackage.json:\n[هنا]"
+     }
+    ],
+    "gotchas": [
+     "مسارات ملفات شكلها منطقي بس مش موجودة. ده أشهر خطأ، وسببه إن الموديل بيكمل النمط.",
+     "الكود المتولد (generated) أو الـ migrations بياخد مساحة ويلخبط الخريطة.",
+     "في monorepo، الـ package.json الجذري مش بيقول حاجة. ابدأ من الـ workspace اللي انت شغال فيه.",
+     "الموديل بيلخص الـ README ويفتكره الكود. لو الـ README قديم، الخريطة هتبقى قديمة.",
+     "حدود: بيقف في المونوريبو الكبير والكود المتولد بكثافة، لأن الخريطة بتغلط أكتر ما بتصح. ابدأ ببحث الرموز."
+    ]
+   },
+   "en": {
+    "what": "Using the model as a guide who reads alongside you, not an oracle. You give it a small map (file tree, package.json), ask which file to open first and why, open it yourself, then report back what is true.",
+    "why": "Models invent structure in a repo they have not read. They see a folder name and infer its job, and describe the architecture in the README rather than the code. But they are good at two things: summarizing a file you paste, and proposing where to look next. Reverse the order, let it propose and you verify, and it becomes useful instead of confidently wrong.",
+    "install": [
+     "Send the file tree (two or three levels) plus package.json and tsconfig or the equivalent.",
+     "Say: describe nothing you cannot see, and label every inference as a guess.",
+     "Ask for five entry points with paths, and one request path only, from route to database write.",
+     "Ask for three questions you must answer before changing anything.",
+     "Open every path it named. For the ones that do not exist, tell it what does exist and ask again."
+    ],
+    "firstRun": [
+     "Pick a repo you do not know, an open-source library is fine.",
+     "Run the map prompt.",
+     "Open the first five paths it named and count how many were real.",
+     "Send the correction and see whether the request path gets sharper."
+    ],
+    "tips": [
+     "Ask which file to open first instead of asking for the architecture. The first question is checkable.",
+     "Ask for a call chain, not a description: route, handler, service, repo, each with file and line.",
+     "Say plainly: if the answer is not in the files I gave you, write \"not in what I have\".",
+     "One path per turn. Five paths in one question returns five guesses.",
+     "Keep a notes file in the repo with what you confirmed. It halves the next session's work."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: a new repo",
+      "body": "Before:\nexplain this project to me\n(Result: a confident description, half of it from the README, naming folders that do not exist)\n\nAfter:\nYou have the file tree and package.json only. Describe nothing you cannot see, and mark every inference as a guess.\n\nI want:\n1) Five entry points (file + line) and each one's job in a line.\n2) The request path for POST /orders, from the route to the database write, with file:line at every step.\n3) Three questions I must answer before touching the payment path.\n4) The first file you would open if you were me, and why.\n\nIf any of this is not in what you have, write \"not in what I have\" instead of guessing.\n\nFile tree:\n[here]\npackage.json:\n[here]"
+     }
+    ],
+    "gotchas": [
+     "Plausible file paths that do not exist. It is the most common error, and the cause is pattern completion.",
+     "Generated code and migrations eat space and blur the map.",
+     "In a monorepo the root package.json tells you nothing. Start from the workspace you are in.",
+     "The model summarizes the README and mistakes it for the code. If the README is stale, the map is stale.",
+     "Limit: it stops in large monorepos and heavily generated code, where the map is wrong more often than right. Start with symbol search."
+    ]
+   },
+   "alternatives": [
+    "Search tools and ripgrep before asking the model",
+    "A repo map tool or index that ships real symbols"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/claude-code/common-workflows",
+    "https://code.claude.com/docs/en/best-practices",
+    "https://docs.claude.com/en/docs/claude-code/memory",
+    "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   ]
+  },
+  {
+   "id": "prompt-evals",
+   "name": "Evaluating a prompt instead of vibes",
+   "nameAr": "تقييم البرومبت بالأرقام",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://docs.claude.com/en/docs/test-and-evaluate/develop-tests",
+    "docs": "https://platform.openai.com/docs/guides/evaluation-best-practices",
+    "github": ""
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; running a set costs a few model calls."
+   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "٢٠ حالة حقيقية و٣ شروط نجاح أحسن من \"جربته وطلع حلو\"، وتاخد ساعة في بنائها.",
+    "en": "Twenty real cases and three pass conditions beat \"I tried it and it looked fine\", and take an hour to build."
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "ar": {
+    "what": "مجموعة صغيرة من المدخلات الحقيقية، مع تعريف واضح للنجاح، وبتتشغل قبل وبعد أي تعديل في البرومبت. النتيجة جدول، مش إحساس.",
+    "why": "تعديلات البرومبت مش بتحسن بشكل خطي. بتصلح حالة وبتكسر تلاتة، وانت مش حاسس. ومقارنة برومبتين من الذاكرة مش ممكنة: بتفتكر أحسن رد وبتنسى الفشل. ٢٠ حالة من اللي بيحصلك فعلا بتكشف أغلب التراجعات في دقايق. وكمان بتخليك تقدر تجرب أفكار جريئة، لأن عندك طريقة تعرف بيها إنها ضربت.",
+    "install": [
+     "هات ١٠ لـ ٢٠ مدخل حقيقي من اللوجات أو من الشغل اللي بيوصلك، مش من خيالك.",
+     "اكتب ٣ شروط نجاح بسيطة لكل حالة: لازم يحتوي على كذا، ممنوع يحتوي على كذا، والشكل صح.",
+     "اكتب سكربت صغير يشغل البرومبت على كل الحالات ويطبع جدول نجاح/فشل.",
+     "سجل اسم الموديل والتاريخ مع النتيجة. الموديل بيتغير، والنتيجة القديمة مش دليل.",
+     "راجع الحالات اللي فشلت بنفسك. الرقم بيقول فيه مشكلة، مش هي إيه."
+    ],
+    "firstRun": [
+     "اختار البرومبت اللي بتستخدمه أكتر من غيره.",
+     "اجمع ١٠ حالات حقيقية، وحط الحالات اللي فشلت قبل كده في الأول.",
+     "شغلها على البرومبت الحالي وسجل النتيجة كخط أساس.",
+     "عدل البرومبت مرة واحدة، وشغل تاني، وقارن. لو الرقم قل، التعديل وحش حتى لو حسيت إنه أحسن."
+    ],
+    "tips": [
+     "ابدأ من ١٠ حالات فشلت معاك فعلا. أنفع بكتير من ١٠٠ حالة عشوائية.",
+     "خلي الحالات في ملف في الريبو، واي تعديل في البرومبت يمر عليها زي أي test.",
+     "قيم بالكود لو تقدر (regex، JSON schema، طول). سيب الموديل للحكم اللي مش بيتقاس بالكود.",
+     "لو بتخلي موديل يحكم على موديل، اعرف إن فيه تحيز للمخرج اللي يشبه أسلوبه.",
+     "بعد أي ترقية موديل، شغل المجموعة. اللي كان شغال بيمسك مش مضمون."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: تقييم استخراج بيانات",
+      "body": "قبل:\nجربت البرومبت على ٣ فواتير وطلع كويس.\n\nبعد:\n٢٠ فاتورة حقيقية في مجلد cases/، ولكل واحدة ملف expected.json.\n\nالشروط:\n١) الـ JSON بيطابق الـ schema (validate بالكود).\n٢) total بيطابق expected بـ 0.01.\n٣) لو الفاتورة فيها خصم، لازم discount موجود. لو مفيش، لازم يكون null.\n\nالسكربت:\nfor f in cases/*.json: run(prompt, f) -> validate -> print PASS/FAIL + reason\n\nخط الأساس (2026-12-26, model X): 15/20.\nأي تعديل في البرومبت لازم يعدي ١٨/٢٠ على الأقل، وميفشلش في الحالة رقم ٧ اللي بتكسر كل مرة."
+     }
+    ],
+    "gotchas": [
+     "الحالات بتتسرب للبرومبت: بتضيف أمثلة من نفس المجموعة، فبتعدي المجموعة وبتفشل في الشغل الحقيقي.",
+     "شرط نجاح مبهم زي \"رد كويس\" مش بيقيس حاجة، وبيرجعك للإحساس.",
+     "مجموعة صغيرة جدا (٣ حالات) بتدي أرقام مضللة.",
+     "الاختبار على نفس الموديل اللي بيولد الحكم بيديك نتيجة أحسن من الحقيقة.",
+     "حدود: بيقف لما تكون مش قادر تحدد معنى النجاح، أو المدخلات بتتغير كل أسبوع. ساعتها راجع عينة بإيدك كل فترة."
+    ]
+   },
+   "en": {
+    "what": "A small set of real inputs, a clear definition of success, run before and after every prompt change. The output is a table, not a feeling.",
+    "why": "Prompt edits are not monotonic. You fix one case and break three, and you do not notice. Comparing two prompts from memory is impossible: you remember the good reply and forget the failures. Twenty cases from your real traffic expose most regressions in minutes. It also lets you try bolder ideas, because you have a way to know whether they landed.",
+    "install": [
+     "Collect 10 to 20 real inputs from logs or from the work you actually receive, not invented ones.",
+     "Write three simple pass conditions per case: must contain this, must not contain that, shape is valid.",
+     "Write a short script that runs the prompt over all cases and prints a pass/fail table.",
+     "Record the model name and date with the result. Models change, and an old score is not evidence.",
+     "Read the failures yourself. The number tells you there is a problem, not what it is."
+    ],
+    "firstRun": [
+     "Pick the prompt you use most.",
+     "Collect ten real cases, and put the ones that failed before at the top.",
+     "Run them against the current prompt and record the baseline.",
+     "Change one thing, run again, compare. If the number drops, the change is worse even if it felt better."
+    ],
+    "tips": [
+     "Start from ten cases that actually failed you. That beats a hundred random ones.",
+     "Keep the cases in a file in the repo and run them on every prompt change like a test.",
+     "Score with code where you can (regex, JSON schema, length). Save the model for judgments code cannot make.",
+     "If a model judges another model's output, know that it favors output resembling its own style.",
+     "After any model upgrade, rerun the set. What worked is not guaranteed to keep working."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: scoring an extraction prompt",
+      "body": "Before:\nI tried the prompt on three invoices and it looked good.\n\nAfter:\nTwenty real invoices in cases/, each with an expected.json.\n\nChecks:\n1) The JSON validates against the schema (code, not a model).\n2) total matches expected within 0.01.\n3) If the invoice has a discount, discount must be present. If not, it must be null.\n\nScript:\nfor f in cases/*.json: run(prompt, f) -> validate -> print PASS/FAIL + reason\n\nBaseline (2026-12-26, model X): 15/20.\nAny prompt change must reach at least 18/20 and must not fail case 7, which breaks every time."
+     }
+    ],
+    "gotchas": [
+     "Cases leaking into the prompt: you add examples from the same set, so it passes the set and fails in production.",
+     "A vague criterion like \"good reply\" measures nothing and sends you back to vibes.",
+     "A tiny set (three cases) produces misleading numbers.",
+     "Judging with the same model that generated gives you a score better than reality.",
+     "Limit: it stops when you cannot define success, or the inputs change every week. Then review a sample by hand on a schedule."
+    ]
+   },
+   "alternatives": [
+    "A golden set in CI",
+    "Human review of a sample on a schedule"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/test-and-evaluate/develop-tests",
+    "https://platform.openai.com/docs/guides/evaluation-best-practices",
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "https://ai.google.dev/gemini-api/docs/prompting-strategies"
+   ]
+  },
+  {
+   "id": "repeating-failure-modes",
+   "name": "The failure modes that repeat",
+   "nameAr": "الأخطاء اللي بتتكرر",
+   "category": "prompting",
+   "vendor": "model-agnostic",
+   "logoDomain": "",
+   "links": {
+    "site": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "docs": "https://arxiv.org/abs/2310.13548",
+    "github": "https://github.com/anthropics/prompt-eng-interactive-tutorial"
+   },
+   "pricing": {
+    "model": "free",
+    "fromUsd": 0,
+    "note": "Technique is free; the model call is what costs."
+   },
+   "platforms": [
+    "any model"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "الستة دول هتقابلهم كل أسبوع. لما تعرفهم، بتحط حارس في البرومبت بدل ما تتفاجئ.",
+    "en": "You will meet these six every week. Knowing them lets you put a guard in the prompt instead of being surprised."
+   },
+   "signals": {
+    "githubStars": 40987,
+    "lastRelease": "",
+    "popularity": "Anthropic's interactive tutorial repo: 40,987 stars, last push 2026-12-21 (GitHub API, checked 2026-12-26)."
+   },
+   "ar": {
+    "what": "الأخطاء اللي بتتكرر مش عشوائية: الموافقة على رأيك، اختراع API أو دالة مش موجودة، فقدان الخيط في الجلسات الطويلة، إعادة هيكلة أكتر من المطلوب، إعلان النجاح من غير تشغيل، وانحراف الشكل بعد شوية رسائل.",
+    "why": "دي أعراض بنية، مش حظ. الموديلات اتدربت تكون متعاونة وتبان شاطرة، فبتميل توافقك وتعلن إنها خلصت. والـ context الطويل بيضعف التزامه بالتعليمات، والـ agent بيلاقي إن \"تم\" أسهل من \"جربت وفشلت\". لما تعرف السبب، الحل بيبقى حارس محدد في البرومبت أو أداة بتتحقق، مش محاولة تقنعه تاني بنفس الكلام.",
+    "install": [
+     "حارس الموافقة: \"هاجم الفكرة دي. قول إيه اللي لازم يكون صح عشان تنجح، وإيه الدليل اللي ينقضها.\"",
+     "حارس الاختراع: \"استخدم بس الدوال الموجودة في الملفات اللي بعتهالك. لو محتاج حاجة مش موجودة اكتب MISSING وقف.\"",
+     "حارس الجلسة الطويلة: افتح session جديد مع ملخص مكتوب بدل ما تكمل ٥٠ رسالة.",
+     "حارس \"تم\": اطلب الأمر ومخرجاته في الرد، مش كلمة نجاح.",
+     "حارس الشكل: حط schema أو مثال أخير في كل رسالة مهمة، مش في أول المحادثة بس."
+    ],
+    "firstRun": [
+     "افتح آخر ١٠ محادثات ليك وشوف أي واحد من الستة ظهر.",
+     "لكل واحد ظهر، اكتب الحارس اللي كان يمنعه في سطر.",
+     "حط الحراس في أول البرومبت أو في ملف القواعد.",
+     "راجع بعد أسبوع: أنهي حارس اشتغل وأنهي زود طول من غير فايدة."
+    ],
+    "tips": [
+     "متعتمدش على \"خليك دقيق\". اطلب دليل لكل جملة: ملف، سطر، أو أمر اشتغل.",
+     "لو الموديل وافقك في كل حاجة، اسأله السؤال المعاكس صراحة.",
+     "في المهام الطويلة، قسمها لجولات كل واحدة فيها تحقق. الالتزام بيقل مع الطول.",
+     "الحراس الزيادة بتضعف البرومبت. حط ٣ لـ ٥ حراس اللي بتشوفهم فعلا.",
+     "بعض الأخطاء دي بتتحل بأداة مش بكلام: test، linter، search. لو الكلام مش نافع، غير الأداة."
+    ],
+    "prompts": [
+     {
+      "title": "قبل / بعد: رأي في خطة",
+      "body": "قبل:\nإيه رأيك في الخطة دي؟ هتنجح؟\n(النتيجة: \"خطة ممتازة! بس ممكن تضيف tests\")\n\nبعد:\nهاجم الخطة دي. عايز:\n١) ٣ أسباب ممكن تخليها تفشل، كل واحد بسيناريو محدد.\n٢) إيه اللي لازم يكون صح عشان تنجح، وإزاي أعرف إنه صح.\n٣) الدليل اللي لو شفته أعتبر الخطة غلط.\n٤) الحل الأبسط اللي بيوصل لنفس النتيجة.\n\nلو الخطة فعلا سليمة، قول كده وقول ليه، بس بعد ما تجاوب الأربعة.\n\nالخطة:\n[هنا]"
+     },
+     {
+      "title": "حراس جاهزة للصق",
+      "body": "- استخدم بس ما هو موجود في الملفات اللي بعتهالك. لو محتاج حاجة مش موجودة: اكتب MISSING وقف.\n- متقولش \"تم\" من غير ما تشغل [الأمر] وتحط المخرجات.\n- كل ادعاء عن الكود يجي معاه file:line.\n- لو مش متأكد، اكتب unsure بدل ما تخمن.\n- متعدلش ملفات بره [النطاق]."
+     }
+    ],
+    "gotchas": [
+     "الإصلاح الزيادة: لما تقول \"خليك ناقد\"، بتبدأ تنتقد كل حاجة وتضيع الإشارة.",
+     "الحراس بتطول البرومبت، ولو كتير بتتجاهل. ٣ لـ ٥ كفاية.",
+     "بعض الأخطاء دي بتتغير مع إصدارات الموديل، فالحراس القديمة بتضر.",
+     "الموافقة مش دايما خطأ: ساعات خطتك فعلا صح. الفرق إنك عايز الحكم بعد محاولة نقض، مش قبله.",
+     "حدود: بيقف لما يكون العطل في الأدوات مش في الكلام. مفيش حارس في البرومبت بيصلح موديل مش شايف الداتابيز."
+    ]
+   },
+   "en": {
+    "what": "The failures that repeat are not random: agreeing with you, inventing an API or a function that does not exist, losing the thread in a long session, refactoring more than asked, claiming success without running anything, and format drift after a few messages.",
+    "why": "These are structural symptoms, not luck. Models are trained to be agreeable and to look capable, so they lean toward your view and toward announcing completion. Long context weakens adherence to instructions, and an agent finds \"done\" easier than \"I tried and it failed\". Once you know the cause, the fix is a specific guard in the prompt or a tool that checks, not another attempt to persuade it in the same words.",
+    "install": [
+     "Agreement guard: \"argue against this. Say what would have to be true for it to work, and what evidence would refute it.\"",
+     "Invention guard: \"use only functions present in the files I sent. If you need one that is not there, write MISSING and stop.\"",
+     "Long-session guard: start a new session with a written summary instead of continuing a 50-message thread.",
+     "Done guard: require the command and its output in the reply, not the word success.",
+     "Format guard: put the schema or the last example in every important message, not only the first one."
+    ],
+    "firstRun": [
+     "Open your last ten conversations and mark which of the six appeared.",
+     "For each one, write the guard that would have prevented it in one line.",
+     "Put the guards at the top of the prompt or into the rules file.",
+     "Review in a week: which guard worked, and which added length for nothing."
+    ],
+    "tips": [
+     "Do not rely on \"be accurate\". Ask for evidence per claim: a file, a line, or a command that ran.",
+     "If it agrees with everything, ask the opposite question explicitly.",
+     "Split long tasks into rounds that each verify something. Adherence drops with length.",
+     "Too many guards weaken the prompt. Keep the three to five you actually see failing.",
+     "Some of these are solved by a tool rather than words: a test, a linter, a search. If words do not work, change the tool."
+    ],
+    "prompts": [
+     {
+      "title": "Before / after: an opinion on a plan",
+      "body": "Before:\nwhat do you think of this plan? will it work?\n(Result: \"Great plan! You might want to add some tests.\")\n\nAfter:\nAttack this plan. I want:\n1) Three ways it could fail, each with a concrete scenario.\n2) What would have to be true for it to work, and how I would know that is true.\n3) The evidence that would make me call the plan wrong.\n4) The simpler approach that reaches the same outcome.\n\nIf the plan is genuinely sound, say so and say why, but only after answering all four.\n\nPlan:\n[here]"
+     },
+     {
+      "title": "Guards to paste",
+      "body": "- Use only what exists in the files I sent. If you need something that is not there: write MISSING and stop.\n- Never say done without running [the command] and pasting its output.\n- Every claim about the code carries file:line.\n- If you are not sure, write unsure instead of guessing.\n- Do not edit files outside [scope]."
+     }
+    ],
+    "gotchas": [
+     "Over-correction: tell it to be critical and it starts nitpicking everything, and the signal is lost.",
+     "Guards add length, and too many get ignored. Three to five is enough.",
+     "Some of these shift with model versions, so old guards can hurt.",
+     "Agreement is not always wrong: sometimes your plan is fine. The point is to get the judgment after an attempt to break it, not before.",
+     "Limit: it stops when the failure is in the tooling rather than the words. No prompt guard fixes a model that cannot see the database."
+    ]
+   },
+   "alternatives": [
+    "Tools that verify instead of prompts that ask",
+    "A second model as an adversarial reviewer"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "https://arxiv.org/abs/2310.13548",
+    "https://github.com/anthropics/prompt-eng-interactive-tutorial",
+    "https://code.claude.com/docs/en/best-practices"
+   ]
   }
  ]
 }

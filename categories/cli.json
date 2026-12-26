@@ -7,93 +7,130 @@
    "nameAr": "كلود كود",
    "category": "cli",
    "vendor": "Anthropic",
-   "logoDomain": "anthropic.com",
+   "logoDomain": "claude.com",
    "links": {
-    "site": "https://claude.com/claude-code",
-    "docs": "https://docs.claude.com/en/docs/claude-code",
-    "github": ""
+    "site": "https://claude.com/product/claude-code",
+    "docs": "https://docs.claude.com/en/docs/claude-code/overview",
+    "github": "https://github.com/anthropics/claude-code"
    },
    "pricing": {
     "model": "paid",
     "fromUsd": 20,
-    "note": "داخل مع Claude Pro وMax، أو بالـ API."
+    "note": "Pro: $20/mo monthly or $17/mo billed annually ($200 up front), and Claude Code is included. Max $100/mo, Ultra $200/mo for more usage. The free Claude.ai plan does not include Claude Code. Limits run on a 5-hour window plus a weekly cap shared with claude.ai chat; Console/API billing also works."
    },
    "platforms": [
     "mac",
     "windows",
-    "linux"
+    "linux",
+    "web",
+    "ios",
+    "android"
    ],
    "ar": {
-    "what": "إيجنت بيفهم الريبو كله من التيرمنال: بيقرا الملفات، بيعدل، بيشغل التستات، وبيعمل commits.",
-    "why": "أقوى حاجة في الشغل اليومي على كود موجود بالفعل، مش على مشروع جديد.",
+    "what": "Claude Code هو الـ agent بتاع Anthropic اللي بيشتغل في الـ terminal: يقرا الريبو، يعدل ملفات، يشغل أوامر، ويعمل commit. نفس المحرك موجود كمان في VS Code وJetBrains وفي الـ desktop وفي المتصفح والموبايل.",
+    "why": "أعمق harness في السوق: CLAUDE.md + skills + hooks + subagents، وكل حاجة بتشتغل في CI بأمر واحد. لو شغلك refactors كبيرة وsessions طويلة، الفرق بيبان هنا أكتر من أي أداة تانية.",
     "install": [
-     "npm install -g @anthropic-ai/claude-code",
-     "سجل دخول بأمر claude واختار الحساب"
+     "curl -fsSL https://claude.ai/install.sh | bash",
+     "brew install --cask claude-code",
+     "winget install Anthropic.ClaudeCode",
+     "npm install -g @anthropic-ai/claude-code@latest"
     ],
     "firstRun": [
-     "افتح التيرمنال في فولدر المشروع",
-     "اكتب claude",
-     "اطلب منه يشرح بنية المشروع قبل أي تعديل"
+     "cd المشروع بتاعك",
+     "claude",
+     "سجل دخول من المتصفح أول مرة",
+     "اسأله: what does this project do?",
+     "Shift+Tab بيغير permission mode",
+     "اكتب CLAUDE.md فيه قواعد الشغل والـ commands"
     ],
     "tips": [
-     "خليه يقرا CLAUDE.md فيه أوامر المشروع وقواعده",
-     "اشتغل بجلسة واحدة لكل مهمة، مش جلسة طويلة لكل حاجة"
+     "شغله في pipes: git diff main --name-only | claude -p \"review these changed files for security issues\"",
+     "hook بعد كل تعديل يشغل formatter أو lint لوحده، مش هتنسى تاني",
+     "/loop يعيد نفس الـ prompt كل فترة، مفيد وأنت مستني deploy",
+     "claude --teleport ينقلك session بدأتها من الويب للـ terminal"
     ],
     "prompts": [
      {
-      "title": "فهم قبل التعديل",
-      "body": "اقرا المشروع ده وقولي بنيته إيه، وبعدين اقترح تعديل واحد بس مع سبب."
+      "title": "يفهم الريبو الأول",
+      "body": "Explain this repository's architecture, the main entry points, and how I run the tests."
      },
      {
-      "title": "تست قبل التسليم",
-      "body": "شغل التستات، ولو فيه فشل صلحه، وبعدين قولي إيه اللي اتغير وليه."
+      "title": "شغل كامل مع إصلاح",
+      "body": "Write tests for the auth module, run them, and fix any failures you find."
+     },
+     {
+      "title": "مراجعة قبل الـ commit",
+      "body": "Review my uncommitted changes for security issues and list the findings by severity."
      }
     ],
     "gotchas": [
-     "بيستهلك توكنز بسرعة لو سيبتو يقرا ملفات كبيرة كل مرة"
+     "الخطة المجانية في Claude.ai مش فيها Claude Code خالص، لازم Pro أو أعلى.",
+     "الـ 5 ساعات + الأسبوعي مشتركين مع الشات، فلو بتبحث كتير في claude.ai الاستهلاك بيخلص أسرع.",
+     "على Windows لو مش عندك Git for Windows بيستخدم PowerShell كـ shell، وساعتها بعض الأوامر بتختلف.",
+     "التثبيت الـ native بيعمل update لوحده، لكن brew و winget لأ، لازم تعمل upgrade بنفسك."
     ]
    },
    "en": {
-    "what": "A terminal agent that reads the whole repo: files, edits, test runs, commits.",
-    "why": "The strongest tool for working on an existing codebase, not a greenfield one.",
+    "what": "Anthropic's terminal agent: it reads your repo, edits files, runs commands and commits. The same engine also runs in VS Code, JetBrains, the desktop app, the browser and mobile.",
+    "why": "The deepest harness here: CLAUDE.md, skills, hooks and subagents, and it scripts cleanly into CI with one flag. If your work is big refactors and long sessions, the difference shows up most in this one.",
     "install": [
-     "npm install -g @anthropic-ai/claude-code",
-     "Run claude and sign in"
+     "curl -fsSL https://claude.ai/install.sh | bash",
+     "brew install --cask claude-code",
+     "winget install Anthropic.ClaudeCode",
+     "npm install -g @anthropic-ai/claude-code@latest"
     ],
     "firstRun": [
-     "Open a terminal in the project folder",
-     "Run claude",
-     "Ask it to explain the repo before changing anything"
+     "cd your-project",
+     "claude",
+     "sign in through the browser on first use",
+     "ask: what does this project do?",
+     "Shift+Tab switches the permission mode",
+     "add a CLAUDE.md with your rules and commands"
     ],
     "tips": [
-     "Keep a CLAUDE.md with the project's commands and rules",
-     "One session per task, not one endless session"
+     "Use it in a pipe: git diff main --name-only | claude -p \"review these changed files for security issues\"",
+     "A hook that runs your formatter after every edit means you stop forgetting to format",
+     "/loop repeats a prompt on an interval, handy while you wait on a deploy",
+     "claude --teleport pulls a session you started on the web into your terminal"
     ],
     "prompts": [
      {
-      "title": "Understand first",
-      "body": "Read this repo, describe its structure, then propose one change with a reason."
+      "title": "Map the repo first",
+      "body": "Explain this repository's architecture, the main entry points, and how I run the tests."
      },
      {
-      "title": "Test before handoff",
-      "body": "Run the tests, fix failures, then tell me what changed and why."
+      "title": "Full task with fixes",
+      "body": "Write tests for the auth module, run them, and fix any failures you find."
+     },
+     {
+      "title": "Review before commit",
+      "body": "Review my uncommitted changes for security issues and list the findings by severity."
      }
     ],
     "gotchas": [
-     "Burns tokens fast if you let it read large files repeatedly"
+     "The free Claude.ai plan has no Claude Code at all; you need Pro or above.",
+     "The 5-hour window and weekly cap are shared with chat, so heavy claude.ai use eats your coding budget.",
+     "On native Windows without Git for Windows it falls back to PowerShell as its shell, and some commands behave differently.",
+     "Native installs auto-update, Homebrew and WinGet installs do not, so upgrade them yourself."
     ]
    },
    "alternatives": [
-    "codex-cli"
+    "codex-cli",
+    "antigravity-cli",
+    "grok-build"
    ],
    "verifiedAt": "2026-12-26",
    "sources": [
-    "https://docs.claude.com/en/docs/claude-code"
+    "https://claude.com/product/claude-code",
+    "https://docs.claude.com/en/docs/claude-code/overview",
+    "https://claude.com/pricing",
+    "https://code.claude.com/docs/en/quickstart",
+    "https://github.com/anthropics/claude-code"
    ],
    "depth": "full",
    "verdict": {
-    "ar": "للمطور اللي شغال على ريبو موجود وعايز إيجنت يقرا ويعدل ويشغل التستات. مش أول اختيار لو لسه بتتعلم الأساسيات.",
-    "en": "For a developer on an existing repo who wants an agent that reads, edits and runs tests. Not the first pick while you are still learning the basics."
+    "ar": "",
+    "en": ""
    },
    "signals": {
     "githubStars": 0,
@@ -104,19 +141,290 @@
   {
    "id": "codex-cli",
    "name": "Codex CLI",
-   "nameAr": "كودكس CLI",
+   "nameAr": "كوديكس CLI",
    "category": "cli",
    "vendor": "OpenAI",
    "logoDomain": "openai.com",
    "links": {
-    "site": "https://openai.com/codex",
-    "docs": "https://developers.openai.com/codex/cli",
+    "site": "https://chatgpt.com/codex",
+    "docs": "https://developers.openai.com/codex/cli/",
     "github": "https://github.com/openai/codex"
    },
    "pricing": {
+    "model": "paid",
+    "fromUsd": 20,
+    "note": "Sign-in needs ChatGPT Plus ($20/mo), Pro (from $100/mo), Business, Edu or Enterprise; Plus runs on a 5-hour window, Pro has no 5-hour limit. Free ChatGPT only gives limited Codex on desktop, not the CLI. An OpenAI API key also works but drops the cloud features."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "Codex CLI هو agent من OpenAI شغال محليا، مفتوح المصدر بـ Apache-2.0. بيقرا الملفات ويعدل ويشغل أدواتك، وفيه codex exec للـ scripts و/review للمراجعة قبل الـ commit.",
+    "why": "أوضح موديل صلاحيات وساندبوكس في المجموعة، وcodex exec بيخليه أسهل واحد تدخله في CI. لو عندك ChatGPT Plus أصلا، ده أرخص طريق لـ agent قوي.",
+    "install": [
+     "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+     "npm install -g @openai/codex",
+     "brew install --cask codex",
+     "Windows: irm https://chatgpt.com/codex/install.ps1 | iex"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "codex",
+     "اختار Sign in with ChatGPT",
+     "/init يعمل AGENTS.md",
+     "/permissions تحدد الساندبوكس والملفات المسموح تعديلها",
+     "/review يراجع تغييراتك قبل ما تعمل commit"
+    ],
+    "tips": [
+     "codex exec \"...\" للـ CI والـ cron، بيرجع نتيجة ويقفل",
+     "codex resume يرجعك لشات قديم في نفس الريبو",
+     "codex --search يشغل بحث ويب في الـ run لما المهمة محتاجة حاجة حديثة",
+     "codex --image screenshot.png ينفع جدا في bugs الواجهة اللي محتاجة صورة"
+    ],
+    "prompts": [
+     {
+      "title": "مهمة صغيرة بفرق واضح",
+      "body": "Add rate limiting to the public API endpoints and show me the diff before applying."
+     },
+     {
+      "title": "مراجعة تغييرات",
+      "body": "Review the last commit for security issues and prioritized bugs."
+     },
+     {
+      "title": "فهم سريع للكود",
+      "body": "Explain how authentication works in this repository and where I would add a new provider."
+     }
+    ],
+    "gotchas": [
+     "الخطة المجانية بتدي Codex على الـ desktop بس وبحدود، فالـ CLI عمليا بيبدأ من Plus بـ 20 دولار.",
+     "Plus فيها نافذة 5 ساعات مشتركة بين CLI والويب والـ desktop.",
+     "لو دخلت بـ API key بتفقد الـ cloud features وممكن تدفع per token أكتر من الاشتراك.",
+     "الـ npm package محتاج Node حديث، وعلى Windows الأسهل هو الـ installer مش الـ npm."
+    ]
+   },
+   "en": {
+    "what": "OpenAI's local agent, open source under Apache-2.0. It reads files, edits them and runs your installed tools, with codex exec for scripts and /review for a pre-commit pass.",
+    "why": "The clearest permissions and sandbox model of the group, and codex exec makes it the easiest one to drop into CI. If you already pay for ChatGPT Plus, it is the cheapest route to a strong agent.",
+    "install": [
+     "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+     "npm install -g @openai/codex",
+     "brew install --cask codex",
+     "Windows: irm https://chatgpt.com/codex/install.ps1 | iex"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "codex",
+     "choose Sign in with ChatGPT",
+     "/init writes an AGENTS.md",
+     "/permissions sets the sandbox and writable roots",
+     "/review checks your changes before you commit"
+    ],
+    "tips": [
+     "codex exec \"...\" for CI and cron jobs; it returns a result and exits",
+     "codex resume reopens an older chat in the same repo",
+     "codex --search turns on live web search for runs that need current docs",
+     "codex --image screenshot.png is the fast path for UI bugs"
+    ],
+    "prompts": [
+     {
+      "title": "Small scoped change",
+      "body": "Add rate limiting to the public API endpoints and show me the diff before applying."
+     },
+     {
+      "title": "Review a commit",
+      "body": "Review the last commit for security issues and prioritized bugs."
+     },
+     {
+      "title": "Read the codebase",
+      "body": "Explain how authentication works in this repository and where I would add a new provider."
+     }
+    ],
+    "gotchas": [
+     "The free ChatGPT plan only gives limited Codex on desktop, so the CLI effectively starts at Plus, $20.",
+     "Plus runs on a 5-hour window shared across CLI, web and desktop.",
+     "An API key drops the cloud features and can cost more per token than the subscription.",
+     "The npm package needs a recent Node; on Windows the installer is the safer route than npm."
+    ]
+   },
+   "alternatives": [
+    "claude-code",
+    "antigravity-cli",
+    "github-copilot-cli"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://chatgpt.com/codex",
+    "https://developers.openai.com/codex/cli/",
+    "https://openai.com/chatgpt/pricing/",
+    "https://github.com/openai/codex"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "antigravity-cli",
+   "name": "Antigravity CLI",
+   "nameAr": "أنتيجرافيتي CLI",
+   "category": "cli",
+   "vendor": "Google",
+   "logoDomain": "antigravity.google",
+   "links": {
+    "site": "https://antigravity.google/product/antigravity-cli/",
+    "docs": "https://antigravity.google/docs/getting-started.md",
+    "github": "https://github.com/google-antigravity/antigravity-cli"
+   },
+   "pricing": {
     "model": "freemium",
-    "fromUsd": 0,
-    "note": "مجاني كأداة مفتوحة المصدر، الاستخدام على حساب ChatGPT أو API."
+    "fromUsd": 19.99,
+    "note": "Free: $0 with a baseline agent quota that refreshes weekly, on Gemini Helium and Hydrogen only. Google AI Pro $19.99/mo raises the quota (refreshes every 5 hours) and adds Gemini Neon and Carbon plus Claude models; Ultra from $99.99/mo. Gemini Team seats start at $20/seat/mo billed annually ($25 monthly)."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web",
+    "ios",
+    "android"
+   ],
+   "ar": {
+    "what": "Antigravity CLI (الأمر agy) هو وش Google الـ terminalي لنفس agents بتاعة Antigravity. بيشتغل على حساب Google شخصي من غير API key، وفيه subagents وbrowser use وplan mode.",
+    "why": "ده اللي أخد مكان الـ free tier القديم بتاع Gemini CLI في يونيو 2026. لو عايز agent ببلاش على موديلات Gemini من غير ما تفتح كارت، ابدأ من هنا.",
+    "install": [
+     "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+     "Windows PowerShell: irm https://antigravity.google/cli/install.ps1 | iex",
+     "الـ binary بيتحط في ~/.local/bin/agy",
+     "agy --version للتأكد"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "agy",
+     "اختار theme وrendering mode",
+     "وافق على workspace trust",
+     "اكتب أول task",
+     "Shift+Tab يغير بين auto وplan وdefault وaccept-edits"
+    ],
+    "tips": [
+     "/grill-me بيخلي الـ agent يسألك سؤال سؤال قبل ما يبدأ، فبيوفر عليك شغل غلط",
+     "agy usage من غير ما تفتح TUI يقولك فاضل كام من الكوتة",
+     "--sandbox يشغل الأوامر في OS sandbox، مهم لو الريبو مش بتاعك",
+     "Ctrl+R يفتح review للـ artifacts والplans قبل ما تقبل"
+    ],
+    "prompts": [
+     {
+      "title": "خطة قبل التنفيذ",
+      "body": "Plan a migration from Express to Fastify for this repo, list the risky files, and wait for my approval before editing."
+     },
+     {
+      "title": "تستات وإصلاح",
+      "body": "Add tests for the auth handlers, run the suite, and fix what breaks."
+     },
+     {
+      "title": "فهم الموديل",
+      "body": "Explain the data model in this project and list the files most likely to break if I change the schema."
+     }
+    ],
+    "gotchas": [
+     "الخطة المجانية على Helium وHydrogen بس، بكوتة أسبوعية، وGoogle مش ناشرة عدد requests يومي.",
+     "لو كنت بتستخدم Gemini CLI عشان الـ 1000 request في اليوم، الـ tier ده اتنقل هنا في 18 يونيو 2026.",
+     "الـ CLI مقفول المصدر، مش open source زي Gemini CLI.",
+     "لو بتدخل بحساب Google Workspace لازم الـ admin يكون مفعل الـ Antigravity، والحساب الشخصي أسهل في البداية."
+    ]
+   },
+   "en": {
+    "what": "Antigravity CLI (the agy command) is Google's terminal surface for the same Antigravity agents. It runs on a personal Google account with no API key and ships subagents, browser use and plan mode.",
+    "why": "This is where Gemini CLI's old free tier went in June 2026. If you want a free agent on Gemini models without a card, start here.",
+    "install": [
+     "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+     "Windows PowerShell: irm https://antigravity.google/cli/install.ps1 | iex",
+     "the binary lands in ~/.local/bin/agy",
+     "agy --version to check"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "agy",
+     "pick a theme and a rendering mode",
+     "accept the workspace trust prompt",
+     "type your first task",
+     "Shift+Tab cycles auto, plan, default and accept-edits"
+    ],
+    "tips": [
+     "/grill-me makes the agent interview you one question at a time before it starts, which saves rework",
+     "agy usage reports your remaining quota from the shell without opening the TUI",
+     "--sandbox runs commands inside an OS sandbox, worth it on repos you do not own",
+     "Ctrl+R opens artifact review so you approve plans and diffs, not just code"
+    ],
+    "prompts": [
+     {
+      "title": "Plan before edits",
+      "body": "Plan a migration from Express to Fastify for this repo, list the risky files, and wait for my approval before editing."
+     },
+     {
+      "title": "Tests and fixes",
+      "body": "Add tests for the auth handlers, run the suite, and fix what breaks."
+     },
+     {
+      "title": "Understand the model",
+      "body": "Explain the data model in this project and list the files most likely to break if I change the schema."
+     }
+    ],
+    "gotchas": [
+     "The free plan is Helium and Hydrogen only, on a weekly quota, and Google publishes no daily request count.",
+     "If you were on Gemini CLI for the 1,000 requests a day, that tier moved here on June 18, 2026.",
+     "The CLI is closed source, unlike Gemini CLI.",
+     "A Google Workspace account only works if your admin enables Antigravity; a personal account is the simpler start."
+    ]
+   },
+   "alternatives": [
+    "claude-code",
+    "codex-cli",
+    "qwen-code"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://antigravity.google/pricing/",
+    "https://antigravity.google/docs/getting-started.md",
+    "https://antigravity.google/docs/cli/reference/",
+    "https://github.com/google-gemini/gemini-cli",
+    "https://ide.tools/terminal-coding-agents/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "github-copilot-cli",
+   "name": "GitHub Copilot CLI",
+   "nameAr": "GitHub Copilot CLI",
+   "category": "cli",
+   "vendor": "GitHub",
+   "logoDomain": "github.com",
+   "links": {
+    "site": "https://github.com/features/copilot/plans",
+    "docs": "https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 10,
+    "note": "Free plan includes the CLI with limited chat and agent usage. Pro $10/mo comes with $15 of monthly AI credits, Pro+ $39/mo with $70, Max $100/mo with $200. Credits are usage-based at $0.01 each, so agent runs draw the pool down by token cost."
    },
    "platforms": [
     "mac",
@@ -124,71 +432,1447 @@
     "linux"
    ],
    "ar": {
-    "what": "إيجنت تيرمنال مفتوح المصدر من OpenAI، بيشتغل على الكود وبيشغل الأوامر جوه sandbox.",
-    "why": "بديل مباشر لكلود كود، ومفتوح المصدر فتقدر تشوف هو بيعمل إيه بالظبط.",
+    "what": "Copilot CLI هو الأمر copilot: agent في الـ terminal بثلاث modes (ask وplan وautopilot)، وشغال مع GitHub نفسه: PRs، issues، Actions، وحتى يعمل PR بدالك.",
+    "why": "أرخص اشتراك حقيقي في القايمة (10 دولار) وبياخد نفس رصيد الـ credits بتاع الشات والـ code review. لو شغلك كله على GitHub، ده أنسب واحد.",
     "install": [
-     "npm install -g @openai/codex",
-     "سجل دخول بحساب ChatGPT أو حط API key"
+     "npm install -g @github/copilot",
+     "brew install --cask copilot-cli",
+     "winget install GitHub.Copilot",
+     "curl -fsSL https://gh.io/copilot-install | bash"
     ],
     "firstRun": [
-     "cd للمشروع",
-     "اكتب codex",
-     "اطلب منه مهمة صغيرة الأول"
+     "cd الريبو",
+     "copilot",
+     "وافق على trusted directory",
+     "اسأله: List my open PRs",
+     "Shift+Tab يلف بين ask وplan وautopilot",
+     "-p للـ one-shot من غير TUI"
     ],
     "tips": [
-     "استخدم وضع القراءة بس لما تفحص مشروع مش بتاعك"
+     "في الـ scripts استخدم --allow-tool='shell(git log)' بدل --allow-all-tools، بتديه صلاحية ضيقة بس",
+     "/sandbox enable يقفل الـ filesystem والنت على الـ session",
+     "copilot --cloud يشغل الـ session في sandbox على GitHub وتقدر تتابعها من الموبايل",
+     "/context يقولك الـ tokens رايحة فين قبل ما تقرب من الحد"
     ],
     "prompts": [
      {
-      "title": "مهمة صغيرة",
-      "body": "ضيف تست للدالة دي، وشغله، وقولي النتيجة."
+      "title": "شغل على GitHub",
+      "body": "List my open PRs, summarise what each one is waiting on, and flag the ones with failing checks."
+     },
+     {
+      "title": "إصلاح + PR",
+      "body": "Fix the failing test in src/api, run the suite, and open a pull request with a clear description."
+     },
+     {
+      "title": "مراجعة PR",
+      "body": "Review PR #482 for serious errors and tell me what I should block the merge on."
      }
     ],
     "gotchas": [
-     "لازم تراجع الأوامر اللي بيقترحها قبل ما توافق عليها"
+     "الحساب بالـ credits (1 credit = 0.01 دولار)، فالـ agent mode بيستهلك أسرع بكتير من الاشتراكات الثابتة.",
+     "لو الأورجانيزيشن بتاعتك قافلة Copilot CLI في الـ policy، الأمر مش هيشتغل خالص.",
+     "محتاج macOS 14+ أو Node 22+، وعلى Windows لازم PowerShell.",
+     "--allow-all-tools بيدي الـ agent نفس صلاحياتك على الجهاز، استخدمه بس في sandbox."
     ]
    },
    "en": {
-    "what": "OpenAI's open-source terminal agent that edits code and runs commands in a sandbox.",
-    "why": "A direct alternative to Claude Code, and open source so you can read exactly what it does.",
+    "what": "The copilot command is a terminal agent with three modes (ask, plan, autopilot) wired into GitHub itself: PRs, issues, Actions, and it can open a pull request for you.",
+    "why": "The cheapest real subscription in this list at $10, and it draws on the same credit pool as chat and code review. If your work lives on GitHub, it is the natural fit.",
     "install": [
-     "npm install -g @openai/codex",
-     "Sign in with ChatGPT or set an API key"
+     "npm install -g @github/copilot",
+     "brew install --cask copilot-cli",
+     "winget install GitHub.Copilot",
+     "curl -fsSL https://gh.io/copilot-install | bash"
     ],
     "firstRun": [
-     "cd into the project",
-     "Run codex",
-     "Start with a small task"
+     "cd your-repo",
+     "copilot",
+     "confirm the trusted directory",
+     "ask: List my open PRs",
+     "Shift+Tab cycles ask, plan and autopilot",
+     "-p for a one-shot without the TUI"
     ],
     "tips": [
-     "Use read-only mode when exploring a repo that is not yours"
+     "In scripts prefer --allow-tool='shell(git log)' over --allow-all-tools so it gets a narrow grant",
+     "/sandbox enable restricts the session's filesystem and network",
+     "copilot --cloud runs the session in a GitHub-hosted sandbox you can steer from your phone",
+     "/context shows where your tokens go before you hit the limit"
     ],
     "prompts": [
      {
-      "title": "Small task",
-      "body": "Add a test for this function, run it, and report the result."
+      "title": "Work the GitHub queue",
+      "body": "List my open PRs, summarise what each one is waiting on, and flag the ones with failing checks."
+     },
+     {
+      "title": "Fix and open a PR",
+      "body": "Fix the failing test in src/api, run the suite, and open a pull request with a clear description."
+     },
+     {
+      "title": "Review a PR",
+      "body": "Review PR #482 for serious errors and tell me what I should block the merge on."
      }
     ],
     "gotchas": [
-     "Review proposed commands before approving them"
+     "Billing is usage-based credits at $0.01 each, so agent mode burns faster than flat-rate subscriptions.",
+     "If your org or enterprise disables Copilot CLI in policy, the command will not work at all.",
+     "Needs macOS 14+ or Node 22+, and PowerShell on Windows.",
+     "--allow-all-tools gives the agent your own access to the machine; only use it inside a sandbox."
     ]
    },
    "alternatives": [
-    "claude-code"
+    "codex-cli",
+    "claude-code",
+    "opencode"
    ],
    "verifiedAt": "2026-12-26",
    "sources": [
-    "https://github.com/openai/codex"
+    "https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli",
+    "https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli",
+    "https://github.com/features/copilot/plans"
    ],
    "depth": "full",
    "verdict": {
-    "ar": "للي عايز إيجنت تيرمنال مفتوح المصدر يقدر يقرا كوده. مناسب للفرق اللي بتراجع كل أمر قبل تنفيذه.",
-    "en": "For anyone who wants an open-source terminal agent they can read. Fits teams that review every command before it runs."
+    "ar": "",
+    "en": ""
    },
    "signals": {
     "githubStars": 0,
     "lastRelease": "",
-    "popularity": "أداة OpenAI الرسمية للتيرمنال"
+    "popularity": ""
+   }
+  },
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "nameAr": "أوبن كود",
+   "category": "cli",
+   "vendor": "Anomaly",
+   "logoDomain": "opencode.ai",
+   "links": {
+    "site": "https://opencode.ai",
+    "docs": "https://opencode.ai/docs/",
+    "github": "https://github.com/anomalyco/opencode"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "The CLI is free and MIT-licensed; you pay whichever provider you connect. OpenCode Go is an optional $10/mo plan with curated open-weight models (Go Plus $40/mo for higher limits), and it also works inside Claude Code, Codex and Pi."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "OpenCode هو أكتر agent مفتوح المصدر بنجوم على GitHub (حوالي 232 ألف). TUI + desktop + web، وأكتر من 75 provider، وبيعرف يستخدم الـ LSP فبيشوف الأخطاء زي الـ editor.",
+    "why": "حرية الموديل الحقيقية: تحطه على موديل open-weight رخيص أو على local model وتقفل التكلفة. نفس إحساس Claude Code من غير ما تتحبس مع vendor واحد.",
+    "install": [
+     "curl -fsSL https://opencode.ai/v2/install | bash",
+     "npm install -g @opencode/cli",
+     "brew install anomalyco/tap/opencode-v2",
+     "أو نزل binary لو Windows"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "opencode",
+     "/connect تختار الـ provider وتحط الـ key",
+     "@filename تربط ملف بالـ prompt",
+     "/models أو Ctrl+X بعدها M تغير الموديل",
+     "/undo يرجع آخر خطوة"
+    ],
+    "tips": [
+     "opencode pair بيديك لينك تفتح بيه الـ session من المتصفح، اللينك بيستخدم مرة وبينتهي في 5 دقايق",
+     "/btw سؤال جانبي من غير ما يلوث الـ context",
+     "F2 بيلف بين الموديلات اللي استخدمتها قريب",
+     "شغل Go بـ 10 دولار لو مش عايز تدير API keys بنفسك"
+    ],
+    "prompts": [
+     {
+      "title": "ريفاكتور مع تستات",
+      "body": "Refactor src/auth to async/await and keep the existing tests green."
+     },
+     {
+      "title": "فهم التخزين",
+      "body": "Explain how sessions are stored in this repo and what happens when two agents write at once."
+     },
+     {
+      "title": "بج بتست",
+      "body": "Find the bug in the checkout flow and write a failing test that proves it before you fix it."
+     }
+    ],
+    "gotchas": [
+     "Anthropic بتمنع استخدام اشتراك Claude Pro/Max في أدوات تالتة زي OpenCode، لازم API key.",
+     "Windows package managers مش مدعومة، نزل الـ binary.",
+     "على معالجات x64 قديمة محتاج SSE4.2 وPOPCNT، وعلى Intel Mac كمان AVX، وإلا الـ installer بيقف.",
+     "الـ Go plan بيدي موديلات open-weight، فلو محتاج Opus أو Fable هتفضل جايب API key بنفسك."
+    ]
+   },
+   "en": {
+    "what": "OpenCode is the most-starred open-source agent on GitHub (~232k). TUI, desktop and web, 75+ providers, and it reads your LSP so it sees the same diagnostics your editor does.",
+    "why": "Genuine model freedom: point it at a cheap open-weight model or a local one and cap your cost. Claude Code's feel without the vendor lock-in.",
+    "install": [
+     "curl -fsSL https://opencode.ai/v2/install | bash",
+     "npm install -g @opencode/cli",
+     "brew install anomalyco/tap/opencode-v2",
+     "or download a standalone binary on Windows"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "opencode",
+     "/connect to add a provider and key",
+     "@filename to attach a file",
+     "/models or Ctrl+X then M to switch model",
+     "/undo to revert the last turn"
+    ],
+    "tips": [
+     "opencode pair gives you a browser link to the session; it works once and expires in 5 minutes",
+     "/btw asks a side question without polluting the context",
+     "F2 cycles your recently used models",
+     "The $10 Go plan means you skip managing API keys yourself"
+    ],
+    "prompts": [
+     {
+      "title": "Refactor with tests",
+      "body": "Refactor src/auth to async/await and keep the existing tests green."
+     },
+     {
+      "title": "Understand storage",
+      "body": "Explain how sessions are stored in this repo and what happens when two agents write at once."
+     },
+     {
+      "title": "Bug first, then fix",
+      "body": "Find the bug in the checkout flow and write a failing test that proves it before you fix it."
+     }
+    ],
+    "gotchas": [
+     "Anthropic prohibits using Claude Pro/Max subscriptions in third-party tools like OpenCode; use an API key.",
+     "Windows package managers are not supported; download the binary.",
+     "On older x64 CPUs it needs SSE4.2 and POPCNT, and Intel Macs also need AVX, or the installer stops.",
+     "The Go plan covers open-weight models, so if you need Opus or Fable you still bring your own API key."
+    ]
+   },
+   "alternatives": [
+    "crush",
+    "pi",
+    "claude-code"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://opencode.ai/docs/",
+    "https://opencode.ai/docs/tui/",
+    "https://opencode.ai/go",
+    "https://github.com/anomalyco/opencode"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "crush",
+   "name": "Crush",
+   "nameAr": "كراش",
+   "category": "cli",
+   "vendor": "Charm",
+   "logoDomain": "charm.land",
+   "links": {
+    "site": "https://crush.charm.land/",
+    "docs": "https://crush.charm.land/",
+    "github": "https://github.com/charmbracelet/crush"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "The client is free under FSL-1.1-MIT; you pay for inference. Charm's own provider Hyper starts at $10/mo (Shred Diet, 180 Hypercredits a week, 1 credit = 5 cents) up to $200/mo, plus pay-as-you-go. Any Anthropic, OpenAI, Gemini, Bedrock, OpenRouter or local endpoint also works."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "Crush هي أداة Charm المكتوبة بـ Go: binary واحد، TUI سريع وشكله حلو، بيستخدم الـ LSP عشان يفهم الكود، وبيتكلم MCP. تقدر تغير الموديل في نص الشغل من غير ما تخسر الـ context.",
+    "why": "أخف واحد في القايمة وأحسنهم في SSH وموبايل terminal. لو بتشتغل على سيرفر أو معاك جهاز ضعيف، ده أنسب اختيار، وسعره صفر لو عندك key.",
+    "install": [
+     "brew install charmbracelet/tap/crush",
+     "npm install -g @charmland/crush",
+     "winget install charmbracelet.crush",
+     "go install github.com/charmbracelet/crush@latest"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "crush",
+     "Ctrl+L يفتح model picker",
+     "الصق الـ API key أو اختار Hyper",
+     "اكتب الـ task",
+     "crush run \"...\" للأمر الواحد"
+    ],
+    "tips": [
+     "Ctrl+L بيغير الموديل في نص الـ session وبيحافظ على الـ context",
+     "MCP server يقدر يبعت events جوه الـ session (CI failures، webhooks) فالـ agent يتصرف من غير ما تكتب حاجة",
+     "الـ LSP integration بيخلي الأخطاء تظهر للـ agent زي ما بتظهرلك",
+     "crush session وcrush stats للمراجعة والـ tokens"
+    ],
+    "prompts": [
+     {
+      "title": "API + تستات",
+      "body": "Add pagination to the users list endpoint and update the tests and the OpenAPI spec."
+     },
+     {
+      "title": "تست flaky",
+      "body": "This Go test fails about one run in five. Find the race and fix it, then run it 20 times."
+     },
+     {
+      "title": "شرح package",
+      "body": "Explain this package's public API and which callers would break if I changed it."
+     }
+    ],
+    "gotchas": [
+     "الترخيص FSL-1.1-MIT، يعني source-available مش open source بالمعنى التقليدي (بيتحول MIT بعد فترة).",
+     "مفيش اشتراك شامل: لازم key أو Hyper، والتكلفة بتتحسب على الاستهلاك.",
+     "قايمة الموديلات جاية من Catwalk المجتمعي، فالموديلات الجديدة بتتأخر شوية عن المنافسين.",
+     "client/server mode بيغير سلوك أوامر زي crush run وcrush session، فلو شغال بالوضع ده اقرا الـ commands page الأول."
+    ]
+   },
+   "en": {
+    "what": "Charm's Go agent: one binary, a fast and genuinely good-looking TUI, LSP context so it sees your diagnostics, and MCP support. You can switch models mid-session without losing context.",
+    "why": "The lightest thing here and the best over SSH or a phone terminal. If you work on a server or a weak laptop, this is the one, and it costs nothing with your own key.",
+    "install": [
+     "brew install charmbracelet/tap/crush",
+     "npm install -g @charmland/crush",
+     "winget install charmbracelet.crush",
+     "go install github.com/charmbracelet/crush@latest"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "crush",
+     "Ctrl+L opens the model picker",
+     "paste an API key or pick Hyper",
+     "describe the task",
+     "crush run \"...\" for a one-shot"
+    ],
+    "tips": [
+     "Ctrl+L switches model mid-session and keeps the context",
+     "An MCP server can push events into the session (CI failures, webhooks) so the agent reacts without you typing",
+     "LSP integration surfaces the same errors to the agent that you see",
+     "crush session and crush stats are there when you need to audit tokens"
+    ],
+    "prompts": [
+     {
+      "title": "API plus tests",
+      "body": "Add pagination to the users list endpoint and update the tests and the OpenAPI spec."
+     },
+     {
+      "title": "Flaky test",
+      "body": "This Go test fails about one run in five. Find the race and fix it, then run it 20 times."
+     },
+     {
+      "title": "Explain a package",
+      "body": "Explain this package's public API and which callers would break if I changed it."
+     }
+    ],
+    "gotchas": [
+     "The license is FSL-1.1-MIT, which is source-available rather than classic open source (it converts to MIT later).",
+     "There is no all-in subscription: bring a key or Hyper, and you pay per use.",
+     "The model list comes from the community Catwalk repo, so brand-new models lag a little.",
+     "Client/server mode changes how crush run and crush session behave, so read the commands page before turning it on."
+    ]
+   },
+   "alternatives": [
+    "opencode",
+    "goose",
+    "pi"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/charmbracelet/crush",
+    "https://crush.charm.land/",
+    "https://crush.charm.land/reference/cli",
+    "https://hyper.charm.land/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "aider",
+   "name": "Aider",
+   "nameAr": "أيدر",
+   "category": "cli",
+   "vendor": "Aider AI",
+   "logoDomain": "aider.chat",
+   "links": {
+    "site": "https://aider.chat/",
+    "docs": "https://aider.chat/docs/usage.html",
+    "github": "https://github.com/Aider-AI/aider"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache-2.0 and free; you pay the model provider per token. Any OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter or Ollama endpoint works, so a local model makes it genuinely free."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "Aider هو أول agent terminal حقيقي، ولسه الأشهر في شغل الـ git: كل تعديل بيتعمل له commit برسالة واضحة، و/undo بيرجعك. بيعمل map للريبو كله فبيعرف يجيب context من ملفات مش مضافة.",
+    "why": "أرخص طريقة تستخدم موديل قوي على مهمة صغيرة، وكل خطوة عندك في git log تقدر تراجعها أو ترجعها. كمان شغال تمام مع local models.",
+    "install": [
+     "python -m pip install aider-install && aider-install",
+     "curl -LsSf https://aider.chat/install.sh | sh",
+     "uv tool install --force --python python3.12 --with pip aider-chat@latest"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "aider --model sonnet --api-key anthropic=<key>",
+     "أضف الملفات: aider src/app.py",
+     "اطلب التعديل",
+     "/undo لو مش عاجبك",
+     "/help <question> للأسئلة"
+    ],
+    "tips": [
+     "ضيف الملفات اللي هتتعدل بس، Aider بيجيب الباقي من الـ repo map، وده بيوفر tokens",
+     "aider --model deepseek للشغل الرخيص، و/model تغير في نص الـ session",
+     "الصق صورة أو لينك صفحة في الشات وهو يستخدمها كـ context",
+     "voice-to-code شغال، تقدر تتكلم وهو يكتب"
+    ],
+    "prompts": [
+     {
+      "title": "سكريبت صغير",
+      "body": "Make a CLI that asks for a number and prints its factorial, with input validation."
+     },
+     {
+      "title": "ريفاكتور محافظ",
+      "body": "Refactor utils.py to remove the global state but keep every public function behaving the same."
+     },
+     {
+      "title": "type hints",
+      "body": "Add type hints to every function in this file and fix the type errors you introduce."
+     }
+    ],
+    "gotchas": [
+     "إيقاع التطوير بطأ: آخر push في الريبو كان مايو 2026، والتوثيق لسه بينصح بموديلات 2025.",
+     "محتاج موديل قوي في التعديل، الموديلات الضعيفة بترجع كود مش edit format وAider بيفشل يطبقه.",
+     "الـ auto-commit مريح بس معناه لازم تراجع git log، مش تعتمد إن الشغل نظيف.",
+     "الصفحة الرئيسية لسه بتقول Claude 3.7 Sonnet وGPT-4o، فمتاخدش منها أسماء الموديلات الحالية."
+    ]
+   },
+   "en": {
+    "what": "Aider was the first real terminal agent and it is still the git-native one: every edit is committed with a sensible message and /undo takes it back. It maps the whole repo so it can pull context from files you never added.",
+    "why": "The cheapest way to use a strong model on a small task, and every step is a commit you can diff or revert. It also plays well with local models.",
+    "install": [
+     "python -m pip install aider-install && aider-install",
+     "curl -LsSf https://aider.chat/install.sh | sh",
+     "uv tool install --force --python python3.12 --with pip aider-chat@latest"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "aider --model sonnet --api-key anthropic=<key>",
+     "add files: aider src/app.py",
+     "ask for the change",
+     "/undo if you do not like it",
+     "/help <question> for questions"
+    ],
+    "tips": [
+     "Add only the files that need editing; the repo map supplies the rest and saves tokens",
+     "aider --model deepseek for cheap runs, /model to switch mid-session",
+     "Paste an image or a page URL into the chat and it uses it as context",
+     "Voice-to-code works: talk through the change and it writes it"
+    ],
+    "prompts": [
+     {
+      "title": "Small script",
+      "body": "Make a CLI that asks for a number and prints its factorial, with input validation."
+     },
+     {
+      "title": "Careful refactor",
+      "body": "Refactor utils.py to remove the global state but keep every public function behaving the same."
+     },
+     {
+      "title": "Type hints",
+      "body": "Add type hints to every function in this file and fix the type errors you introduce."
+     }
+    ],
+    "gotchas": [
+     "Development has slowed: the last repo push was May 2026 and the docs still recommend 2025-era models.",
+     "It needs a model that can produce valid edits; weaker models return prose and Aider cannot apply it.",
+     "Auto-commit is convenient but it means you review the git log, not just the working tree.",
+     "The homepage still advertises Claude 3.7 Sonnet and GPT-4o, so do not take current model names from it."
+    ]
+   },
+   "alternatives": [
+    "opencode",
+    "crush",
+    "goose"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://aider.chat/",
+    "https://aider.chat/docs/usage.html",
+    "https://aider.chat/docs/llms.html",
+    "https://github.com/Aider-AI/aider",
+    "https://www.morphllm.com/best-ai-cli-tools-2026"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "goose",
+   "name": "goose",
+   "nameAr": "جوز",
+   "category": "cli",
+   "vendor": "Agentic AI Foundation (Linux Foundation)",
+   "logoDomain": "goose-docs.ai",
+   "links": {
+    "site": "https://goose-docs.ai/",
+    "docs": "https://goose-docs.ai/docs/quickstart/",
+    "github": "https://github.com/aaif-goose/goose"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache-2.0 and free, with a desktop app and a CLI. You bring a provider key or run a local model in-process; 85+ providers are supported. No first-party subscription exists."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "goose أداة عامة مش للكود بس: بحث، كتابة، automation، وتحليل داتا، كل ده من نفس الـ agent. Desktop app + CLI، MCP جوهرها (70+ extension)، وrecipes كـ YAML تشغلها في CI.",
+    "why": "أقوى واحد في الشغل اللي بيلمس infra: databases، tickets، cloud APIs، من خلال MCP. وبيشتغل كـ ACP server فتقدر توصله من Zed أو JetBrains أو VS Code.",
+    "install": [
+     "curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash",
+     "أو نزل goose Desktop من goose-docs.ai",
+     "goose --version للتأكد"
+    ],
+    "firstRun": [
+     "goose configure",
+     "اختار Configure Providers وحط الـ key أو local model",
+     "goose session",
+     "أضف extension من نفس الـ menu",
+     "اسأله أول task"
+    ],
+    "tips": [
+     "اعمل recipe YAML لأي workflow بتكرره، وشغله من CI أو من التيم",
+     "subagents بيشغلوا مراجعة أو بحث بالتوازي من غير ما يزحمك في الشات",
+     "فيه prompt injection detection وadversary reviewer بيراقب الأوامر الخطرة",
+     "استخدمه كـ ACP server: goose acp ووصله من الـ editor"
+    ],
+    "prompts": [
+     {
+      "title": "تقرير تشغيلي",
+      "body": "Summarise yesterday's failing CI runs and open issues in this repo, then propose the three fixes worth doing first."
+     },
+     {
+      "title": "خطة migration",
+      "body": "Write a migration plan for upgrading this service to Postgres 18 and list the queries most likely to break."
+     },
+     {
+      "title": "مراجعة أمنية",
+      "body": "Review this pull request for security problems and rank them by exploitability."
+     }
+    ],
+    "gotchas": [
+     "الريبو والتوثيق اتنقلوا: block.github.io/goose بيعمل redirect، والريبو بقى aaif-goose/goose، فاللينكات القديمة بتكسر.",
+     "أداة عامة، فمش متظبطة على conventions الريبو زي Claude Code أو Codex، محتاج تكتبلها instructions.",
+     "من غير key أو local model مش هتشتغل خالص، مفيش tier مجاني من الشركة.",
+     "على Windows فيه مشاكل PATH وkeyring، والتوثيق بينصح بعدم تخزين الـ key في keyring."
+    ]
+   },
+   "en": {
+    "what": "goose is a general agent, not only for code: research, writing, automation and data work from the same tool. Desktop app plus CLI, MCP at its core (70+ extensions), and recipes as YAML you can run in CI.",
+    "why": "The strongest option for work that touches infrastructure: databases, tickets and cloud APIs through MCP. It also runs as an ACP server, so Zed, JetBrains and VS Code can drive it.",
+    "install": [
+     "curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash",
+     "or download goose Desktop from goose-docs.ai",
+     "goose --version to check"
+    ],
+    "firstRun": [
+     "goose configure",
+     "choose Configure Providers and add a key or a local model",
+     "goose session",
+     "add an extension from the same menu",
+     "give it a first task"
+    ],
+    "tips": [
+     "Write a recipe YAML for any workflow you repeat and run it from CI or share it with the team",
+     "Subagents run review or research in parallel without cluttering the main thread",
+     "It ships prompt-injection detection and an adversary reviewer watching for unsafe actions",
+     "Use it as an ACP server: goose acp, then connect from your editor"
+    ],
+    "prompts": [
+     {
+      "title": "Ops report",
+      "body": "Summarise yesterday's failing CI runs and open issues in this repo, then propose the three fixes worth doing first."
+     },
+     {
+      "title": "Migration plan",
+      "body": "Write a migration plan for upgrading this service to Postgres 18 and list the queries most likely to break."
+     },
+     {
+      "title": "Security review",
+      "body": "Review this pull request for security problems and rank them by exploitability."
+     }
+    ],
+    "gotchas": [
+     "The repo and docs moved: block.github.io/goose redirects, the repo is now aaif-goose/goose, and old links break.",
+     "It is general-purpose, so it does not know your repo conventions the way Claude Code or Codex do; write it instructions.",
+     "Without a key or a local model it does nothing; there is no first-party free tier.",
+     "On Windows PATH and keyring cause trouble, and the docs suggest not storing the key in the keyring."
+    ]
+   },
+   "alternatives": [
+    "crush",
+    "opencode",
+    "aider"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://goose-docs.ai/",
+    "https://goose-docs.ai/docs/quickstart/",
+    "https://github.com/block/goose"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "qwen-code",
+   "name": "Qwen Code",
+   "nameAr": "كوين كود",
+   "category": "cli",
+   "vendor": "Alibaba (Qwen)",
+   "logoDomain": "qwen.ai",
+   "links": {
+    "site": "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
+    "docs": "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
+    "github": "https://github.com/QwenLM/qwen-code"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 6,
+    "note": "Apache-2.0 client, free to install. Access needs a paid Qwen subscription or an API plan: Alibaba Cloud Token Plan Personal Lite is $6/mo (limited-time $3, 20,000 credits), Essential $10, Standard $18, Pro $43. A Qwen Chat Plus or Pro subscription also unlocks it."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "Qwen Code هو agent من فريق Qwen مفتوح المصدر: terminal وdesktop وweb وIDE plugins، وكمان Telegram وWeChat كـ channels. بيتكلم OpenAI وAnthropic وGemini وQwen APIs، فتقدر تحط فيه أي key.",
+    "why": "أرخص طريق لموديل frontier حقيقي: Token Plan بـ 6 دولار في الشهر بيديك Qwen4-Max وDeepSeek من نفس الحساب، والأداة نفسها ببلاش.",
+    "install": [
+     "curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh | bash",
+     "npm install -g @qwen-code/qwen-code@latest",
+     "brew install qwen-code",
+     "Windows: irm https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1 | iex"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "qwen",
+     "/auth واختار Qwen Account with Subscription أو provider key",
+     "اكتب أول task",
+     "QWEN.md أو AGENTS.md للتعليمات الثابتة",
+     "/resume يرجعك لـ session قديمة"
+    ],
+    "tips": [
+     "/goal بيخلي الـ session تكمل لحد ما verifier مستقل يقبل النتيجة، في حدود token budget",
+     "Agent Arena بيشغل نفس المهمة على أكتر من موديل في worktrees منفصلة وتختار الأحسن",
+     "qwen serve --open بيفتح Web UI محلي وdaemon للـ SDK والـ automation",
+     "qwen -p للـ CI زي أي unix tool"
+    ],
+    "prompts": [
+     {
+      "title": "فهم الريبو",
+      "body": "Explain this repository and show me where to start if I want to add a new endpoint."
+     },
+     {
+      "title": "نقل تستات",
+      "body": "Port the unittest suite to pytest, keep the coverage the same, and show me what you skipped."
+     },
+     {
+      "title": "مقارنة حلين",
+      "body": "Try two different refactors of the parser in separate worktrees and tell me which one is faster and why."
+     }
+    ],
+    "gotchas": [
+     "الحساب المجاني في Qwen Chat مش بيفتح Qwen Code، لازم Plus أو Pro أو Token Plan/API key.",
+     "Token Plan Personal متاح في Singapore region بس دلوقتي.",
+     "الـ daemon بيسمع على loopback من غير auth افتراضيا، فأي process محلي يقدر يستخدمه، فلازم تفعل QWEN_SERVER_TOKEN.",
+     "نسخة 1.0 Preview منفصلة عن الـ main، فالتوثيق والأوامر ممكن تختلف."
+    ]
+   },
+   "en": {
+    "what": "Qwen Code is an open-source agent from the Qwen team: terminal, desktop, web, IDE plugins, even Telegram and WeChat as channels. It speaks OpenAI, Anthropic, Gemini and Qwen APIs, so you can point it at any key.",
+    "why": "The cheapest route to a real frontier model: a $6 Token Plan gives you Qwen4-Max, DeepSeek and Kimi from one account, and the client itself is free.",
+    "install": [
+     "curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh | bash",
+     "npm install -g @qwen-code/qwen-code@latest",
+     "brew install qwen-code",
+     "Windows: irm https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1 | iex"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "qwen",
+     "/auth and pick Qwen Account with Subscription or a provider key",
+     "give it a first task",
+     "add QWEN.md or AGENTS.md for standing instructions",
+     "/resume to reopen an old session"
+    ],
+    "tips": [
+     "/goal keeps the session working until an independent verifier accepts the result, inside a token budget",
+     "Agent Arena runs the same task on several models in separate worktrees so you pick the winner",
+     "qwen serve --open gives you a local web UI and a daemon for SDKs and automation",
+     "qwen -p makes it a normal unix tool in CI"
+    ],
+    "prompts": [
+     {
+      "title": "Read the repo",
+      "body": "Explain this repository and show me where to start if I want to add a new endpoint."
+     },
+     {
+      "title": "Port the tests",
+      "body": "Port the unittest suite to pytest, keep the coverage the same, and show me what you skipped."
+     },
+     {
+      "title": "Compare two attempts",
+      "body": "Try two different refactors of the parser in separate worktrees and tell me which one is faster and why."
+     }
+    ],
+    "gotchas": [
+     "A free Qwen Chat account does not unlock Qwen Code; you need Plus/Pro or a Token Plan or API key.",
+     "Token Plan Personal is currently Singapore region only.",
+     "The daemon listens on loopback with no auth by default, so any local process can drive it; set QWEN_SERVER_TOKEN.",
+     "Qwen Code 1.0 Preview is separate from main, so docs and commands differ between them."
+    ]
+   },
+   "alternatives": [
+    "opencode",
+    "antigravity-cli",
+    "mistral-vibe"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/QwenLM/qwen-code",
+    "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
+    "https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "amp",
+   "name": "Amp",
+   "nameAr": "أمب",
+   "category": "cli",
+   "vendor": "Amp (Sourcegraph)",
+   "logoDomain": "ampcode.com",
+   "links": {
+    "site": "https://ampcode.com/",
+    "docs": "https://ampcode.com/docs/cli",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 20,
+    "note": "Hobby is free and needs your own tokens (your ChatGPT or Claude subscription, your own provider keys, or Amp credits). Individual is $20/mo and includes $20 of Amp credits plus 45,000 orb minutes a month; Teams adds no seat fee, Enterprise is custom."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web",
+    "ios",
+    "android"
+   ],
+   "ar": {
+    "what": "Amp (زمان Sourcegraph Amp) بقى agent + بيئة شغل: CLI، apps على كل حاجة، وorbs يعني machines سحابية بتشتغل على الـ thread وتكمل بعد ما تقفل اللابتوب.",
+    "why": "لو شغلك فيه مهام طويلة عايز تسيبها ماشية، الـ orbs بتخليك تسيبها وتتابع من الموبايل. وبياخد tokens من اشتراك ChatGPT أو Claude اللي عندك أصلا.",
+    "install": [
+     "curl -fsSL https://ampcode.com/install.sh | bash",
+     "Windows: شغل الـ CLI من جوه WSL، مفيش build native",
+     "amp version للتأكد إن التثبيت تمام"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "amp",
+     "amp login",
+     "اكتب المهمة",
+     "amp --executor orb لو عايزها في السحابة",
+     "Ctrl+V للصق صورة"
+    ],
+    "tips": [
+     "amp --executor orb يشغل الـ thread على machine سحابية وبياخد لينك تعرض بيه الشغل",
+     "Ctrl+V بيلصق الصور (مش Cmd+V حتى على macOS)",
+     "amp account switch لو عندك حساب شخصي وشغل",
+     "echo \"commit all my changes\" | amp للـ one-shot من غير TUI"
+    ],
+    "prompts": [
+     {
+      "title": "تست flaky",
+      "body": "Fix the flaky upload test, explain the retry race you found, and show me the diff."
+     },
+     {
+      "title": "نقل تصميم",
+      "body": "Port the settings page to the new design tokens and list every file you touched."
+     },
+     {
+      "title": "مراجعة diff",
+      "body": "Review this diff and list what could break in production, ordered by risk."
+     }
+    ],
+    "gotchas": [
+     "Amp بتشيل features بسرعة وبلا backward compatibility، فالمقالات القديمة مضللة.",
+     "على Windows بيشتغل من خلال WSL بس، وبيتوثق بـ WezTerm أو Alacritty.",
+     "الـ Hobby tier مش بيديك tokens، لازم اشتراك ChatGPT/Claude أو keys أو credits.",
+     "الـ $20 بيجي معاها $20 credits و45 ألف دقيقة orb، فلو شغلك كله سحابي الاستهلاك بيخلص بسرعة."
+    ]
+   },
+   "en": {
+    "what": "Amp (formerly Sourcegraph Amp) is now an agent plus an environment: a CLI, apps on every platform, and orbs, cloud machines that run a thread and keep going after you close the laptop.",
+    "why": "When your tasks are long and you want to walk away, orbs let you hand off and follow from your phone. It can also spend tokens from the ChatGPT or Claude subscription you already have.",
+    "install": [
+     "curl -fsSL https://ampcode.com/install.sh | bash",
+     "Windows: run the CLI inside WSL; there is no native build",
+     "amp version to confirm the install"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "amp",
+     "amp login",
+     "describe the task",
+     "amp --executor orb to run it in the cloud",
+     "Ctrl+V to paste an image"
+    ],
+    "tips": [
+     "amp --executor orb runs the thread on a cloud machine and gives you a live URL",
+     "Ctrl+V pastes images, not Cmd+V, even on macOS",
+     "amp account switch when you have personal and work accounts",
+     "echo \"commit all my changes\" | amp for a piped one-shot"
+    ],
+    "prompts": [
+     {
+      "title": "Flaky test",
+      "body": "Fix the flaky upload test, explain the retry race you found, and show me the diff."
+     },
+     {
+      "title": "Port a design",
+      "body": "Port the settings page to the new design tokens and list every file you touched."
+     },
+     {
+      "title": "Review a diff",
+      "body": "Review this diff and list what could break in production, ordered by risk."
+     }
+    ],
+    "gotchas": [
+     "Amp kills features fast with no backward compatibility, so older blog posts mislead.",
+     "On Windows it only runs through WSL, and it recommends WezTerm or Alacritty for clipboard support.",
+     "Hobby does not include tokens: bring a ChatGPT/Claude subscription, your own keys, or credits.",
+     "The $20 plan includes $20 of credits and 45,000 orb minutes, which a cloud-heavy workflow burns quickly."
+    ]
+   },
+   "alternatives": [
+    "claude-code",
+    "factory-droid",
+    "grok-build"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ampcode.com/",
+    "https://ampcode.com/pricing",
+    "https://ampcode.com/docs/cli",
+    "https://ampcode.com/manual"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "factory-droid",
+   "name": "Factory Droid",
+   "nameAr": "فاكتوري درويد",
+   "category": "cli",
+   "vendor": "Factory",
+   "logoDomain": "factory.ai",
+   "links": {
+    "site": "https://factory.ai/pricing",
+    "docs": "https://docs.factory.com/droid-cli/quickstart",
+    "github": "https://github.com/Factory-AI/factory"
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 20,
+    "note": "Free is $0 with bring-your-own inference (sign in with ChatGPT, GitHub Copilot, OpenRouter or Vercel AI Gateway, or your own keys). Pro is $20/mo per individual with full model availability; Plus $100/mo (~5x usage), Max $200/mo (~10x). Teams is $60/mo per team plus $40/mo per individual, up to 10 seats."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "Droid هو agent من Factory بيشتغل في CLI وفي desktop app وفي السحابة، بنفس الـ agent. فيه Spec Mode بيكتب خطة قبل أي تعديل، وMissions لمشاريع multi-step، وdroid exec للـ CI.",
+    "why": "أحسن واحد في الشغل اللي بيتسلم على مراحل: تخطط، توافق، وبعدين ينفذ. والـ free tier بيخليك تجربه بموديل انت بتدفع ثمنه أصلا.",
+    "install": [
+     "curl -fsSL https://app.factory.ai/cli | sh",
+     "brew install --cask droid",
+     "npm install -g droid",
+     "Windows: irm https://app.factory.ai/cli/windows | iex"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "droid",
+     "سجل دخول من المتصفح",
+     "اسأله يشرح الـ architecture والـ entry points",
+     "Shift+Tab يوديك Spec Mode",
+     "/review للمراجعة"
+    ],
+    "tips": [
+     "Spec Mode قبل أي تغيير في أكتر من ملف، بتوافق على الخطة الأول",
+     "droid exec للـ CI والـ scheduled jobs من غير TUI",
+     "/fork بياخد نسخة من الـ session وبيطلعلك أمر droid --resume",
+     "! في أول السطر يشغل shell عادي من غير تفسير الـ AI"
+    ],
+    "prompts": [
+     {
+      "title": "خريطة الريبو",
+      "body": "Analyse this codebase and explain the architecture, the main entry points, the test commands and the code conventions."
+     },
+     {
+      "title": "تغيير محدد",
+      "body": "Add structured logging to the app entry point and replace the existing console calls."
+     },
+     {
+      "title": "قبل الـ commit",
+      "body": "Review my uncommitted changes for security issues and suggest improvements before I commit."
+     }
+    ],
+    "gotchas": [
+     "الـ Free tier مفيش فيه inference، لازم ChatGPT/Copilot/OpenRouter أو keys بتاعتك.",
+     "على Linux لازم xdg-utils وإلا الـ CLI بيعمل مشاكل.",
+     "الـ npm package مش open source (UNLICENSED)، الأداة نفسها مقفولة.",
+     "Teams مش رخيص: 60 دولار للتيم + 40 لكل فرد في الشهر."
+    ]
+   },
+   "en": {
+    "what": "Droid is Factory's agent, the same one across the CLI, the desktop app and cloud sessions. It has Spec Mode that writes a plan before any edit, Missions for multi-step projects, and droid exec for CI.",
+    "why": "The best of the group at staged delivery: plan, approve, then execute. The free tier lets you try it on a model you already pay for.",
+    "install": [
+     "curl -fsSL https://app.factory.ai/cli | sh",
+     "brew install --cask droid",
+     "npm install -g droid",
+     "Windows: irm https://app.factory.ai/cli/windows | iex"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "droid",
+     "sign in through the browser",
+     "ask it to map the architecture and entry points",
+     "Shift+Tab switches to Spec Mode",
+     "/review for a review pass"
+    ],
+    "tips": [
+     "Use Spec Mode before any change that spans more than one file, so you approve the plan first",
+     "droid exec for CI and scheduled jobs without the TUI",
+     "/fork copies the session and prints a droid --resume command",
+     "A leading ! runs raw shell without AI interpretation"
+    ],
+    "prompts": [
+     {
+      "title": "Map the repo",
+      "body": "Analyse this codebase and explain the architecture, the main entry points, the test commands and the code conventions."
+     },
+     {
+      "title": "Scoped change",
+      "body": "Add structured logging to the app entry point and replace the existing console calls."
+     },
+     {
+      "title": "Before commit",
+      "body": "Review my uncommitted changes for security issues and suggest improvements before I commit."
+     }
+    ],
+    "gotchas": [
+     "The free tier has no inference of its own; you need ChatGPT, Copilot, OpenRouter or your own keys.",
+     "On Linux it needs xdg-utils or the CLI misbehaves.",
+     "The npm package is UNLICENSED and the tool is proprietary.",
+     "Teams is not cheap: $60/mo per team plus $40/mo per individual."
+    ]
+   },
+   "alternatives": [
+    "amp",
+    "claude-code",
+    "grok-build"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://factory.ai/pricing",
+    "https://docs.factory.com/droid-cli/quickstart",
+    "https://docs.factory.com/droid-cli/cli-reference",
+    "https://github.com/Factory-AI/factory"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "grok-build",
+   "name": "Grok Build (Cursor CLI)",
+   "nameAr": "جروك بيلد (كان Cursor CLI)",
+   "category": "cli",
+   "vendor": "SpaceXAI (formerly Anysphere / Cursor)",
+   "logoDomain": "x.ai",
+   "links": {
+    "site": "https://x.ai/cli",
+    "docs": "https://docs.grok.com/build/overview",
+    "github": "https://github.com/xai-org/grok-build"
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 8,
+    "note": "Free is $0 with limited AI usage. Plus $8/mo, Premium $30/mo (adds cloud agents, code review and automations), Super $100/mo (15x Plus usage), Ultra $200/mo (50x). Third-party models inside Grok Build are billed separately from the plan."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "ده Cursor بعد ما SpaceX اشترته وأعادت تسميته Grok Build. الأمر بقى grok: TUI، Agents Window (desktop)، وcloud agents. بيشتغل على Grok 4.7 وموديلات تانية من OpenAI وAnthropic وGoogle وopen-weight.",
+    "why": "لو كنت متعود على agent بتاع Cursor، ده نفس الـ harness في الـ terminal. وبياخد flags بتاعة Claude Code كـ aliases، وبيستورد sessions منه.",
+    "install": [
+     "curl -fsSL https://x.ai/cli/unified/install.sh | bash",
+     "Windows PowerShell: irm https://x.ai/cli/unified/install.ps1 | iex",
+     "أو binary من GitHub releases",
+     "grok --version للتأكد"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "grok",
+     "سجل دخول من المتصفح (أو grok login --device-auth على SSH)",
+     "اسأله: Explain this repo.",
+     "@src/main.rs تسأله عن ملف معين",
+     "/usage يقولك استهلكت كام"
+    ],
+    "tips": [
+     "grok import بيستورد sessions من Claude Code، فمش هتبدأ من الصفر",
+     "-w يبدأ الـ session في worktree جديد، مثالي لما تجرب حلين",
+     "grok inspect --json يقولك ايه rules وskills وMCP اللي شايفها في المجلد",
+     "--sandbox مع --allow/--deny تحدد بالظبط الـ agent يقدر يعمل ايه"
+    ],
+    "prompts": [
+     {
+      "title": "شرح الريبو",
+      "body": "Explain this repo and walk me through the entry point."
+     },
+     {
+      "title": "rate limiting",
+      "body": "Add rate limits to the API with a 429 and Retry-After header, then show me the diff."
+     },
+     {
+      "title": "مراجعة قبل الدمج",
+      "body": "Review the diff against main and list the risky changes, ordered by blast radius."
+     }
+    ],
+    "gotchas": [
+     "مش شغال على Alpine أو أي musl distro، وعلى Windows لازم PowerShell أو WSL.",
+     "الموديلات التالتة بتتحسب لوحدها فوق الاشتراك.",
+     "الـ rebrand كسر اللينكات: cursor.com/pricing بقى بيودي لخطط Grok، وأسعار Cursor القديمة مابقيتش موجودة.",
+     "Grok Plus بـ 8 دولار ده tier شات، والـ cloud agents بتحتاج Premium بـ 30."
+    ]
+   },
+   "en": {
+    "what": "This is Cursor after SpaceX bought Anysphere and renamed it Grok Build. The command is grok: a TUI, an Agents Window desktop app, and cloud agents, running Grok 4.7 plus models from OpenAI, Anthropic, Google and open-weight labs.",
+    "why": "If you liked Cursor's agent, this is the same harness in a terminal. It accepts Claude Code's flags as aliases and imports your Claude Code sessions.",
+    "install": [
+     "curl -fsSL https://x.ai/cli/unified/install.sh | bash",
+     "Windows PowerShell: irm https://x.ai/cli/unified/install.ps1 | iex",
+     "or a binary from the GitHub releases",
+     "grok --version to check"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "grok",
+     "sign in through the browser (or grok login --device-auth over SSH)",
+     "ask: Explain this repo.",
+     "@src/main.rs to ask about one file",
+     "/usage to see credits spent"
+    ],
+    "tips": [
+     "grok import pulls your Claude Code sessions in, so you do not start over",
+     "-w starts the session in a new git worktree, which is how you try two solutions side by side",
+     "grok inspect --json shows which rules, skills and MCP servers it found for this directory",
+     "--sandbox with --allow and --deny gives you exact control over what it can touch"
+    ],
+    "prompts": [
+     {
+      "title": "Explain the repo",
+      "body": "Explain this repo and walk me through the entry point."
+     },
+     {
+      "title": "Rate limits",
+      "body": "Add rate limits to the API with a 429 and Retry-After header, then show me the diff."
+     },
+     {
+      "title": "Pre-merge review",
+      "body": "Review the diff against main and list the risky changes, ordered by blast radius."
+     }
+    ],
+    "gotchas": [
+     "It does not run on Alpine or any musl distro, and Windows needs PowerShell or WSL.",
+     "Third-party models are billed on top of the plan.",
+     "The rebrand broke links: cursor.com/pricing now lands on Grok's plans and Cursor's old pricing is gone.",
+     "Grok Plus at $8 is the chat tier; cloud agents and code review need Premium at $30."
+    ]
+   },
+   "alternatives": [
+    "claude-code",
+    "factory-droid",
+    "codex-cli"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://x.ai/cli",
+    "https://docs.grok.com/build/overview",
+    "https://docs.grok.com/build/cli/reference",
+    "https://cursor.com/cli",
+    "https://cursor.com/pricing",
+    "https://github.com/xai-org/grok-build"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   },
+   "aliases": [
+    "Cursor",
+    "cursor.com",
+    "Cursor CLI"
+   ]
+  },
+  {
+   "id": "pi",
+   "name": "Pi",
+   "nameAr": "باي",
+   "category": "cli",
+   "vendor": "Earendil Works",
+   "logoDomain": "pi.dev",
+   "links": {
+    "site": "https://pi.dev/cli",
+    "docs": "https://docs.earendil.com/pi/latest/quickstart",
+    "github": "https://github.com/earendil-works/pi"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT-licensed and free; you pay your provider. Any of 40+ providers works, including subscriptions, API keys, local models and custom endpoints, so the cost is whatever your model costs per token."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "Pi هو agent صغير جدا من Earendil: أربع أدوات بس، وsystem prompt مع تعريفات الأدوات حوالي 1000 token. الباقي بتضيفه انت بـ extensions مكتوبة TypeScript، وskills، وsession tree تقدر تعمل منه fork.",
+    "why": "أقل overhead في السوق، يعني نفس المهمة بأقل tokens وبتكلفة أقل. ولو عايز تفهم الـ harness أو تعدله، ده أنضف كود تبدأ منه.",
+    "install": [
+     "curl -fsSL https://pi.dev/install.sh | sh",
+     "npm install -g --ignore-scripts @earendil-works/pi-coding-agent",
+     "Windows PowerShell: irm https://pi.dev/install.ps1 | iex",
+     "nix profile add github:earendil-works/pi/stable"
+    ],
+    "firstRun": [
+     "cd المجلد",
+     "pi",
+     "/login وتختار provider",
+     "/model لو عايز موديل تاني",
+     "اكتب المهمة واستخدم @filename للملفات",
+     "pi update للترقية"
+    ],
+    "tips": [
+     "الـ installer بيثبت dependencies مثبتة، فـ pi update كفاية للترقية",
+     "session tree بيخليك تعمل fork لأي نقطة وتجرب مسارين",
+     "اكتب extension في TypeScript بدل ما تعمل fork للريبو",
+     "@ بيدور على الملفات بالاسم بدل ما تكتب المسار كله"
+    ],
+    "prompts": [
+     {
+      "title": "من ملف لملف",
+      "body": "Summarize @meeting-notes.md and save the action items to action-items.md."
+     },
+     {
+      "title": "فهم الريبو",
+      "body": "Explain how this repository is structured and how to run its checks."
+     },
+     {
+      "title": "مقارنة داتا",
+      "body": "Compare @previous.csv with @current.csv and summarise the changes that matter."
+     }
+    ],
+    "gotchas": [
+     "مش بيسأل قبل كل tool call، فلو هتسيبه شغال لوحده حطه في container أو sandbox.",
+     "مفيش فيه tier أو اشتراك: من غير provider أو local model مش هيعمل حاجة.",
+     "الـ npm install محتاج --ignore-scripts، وNode 22.19 أو أحدث.",
+     "بيبدأ بأربع أدوات بس، فالمهام الكبيرة محتاجة extensions أو skills تضيفها بنفسك."
+    ]
+   },
+   "en": {
+    "what": "Pi is a deliberately small agent from Earendil: four tools, and a system prompt plus tool definitions around a thousand tokens. Everything else you add yourself through TypeScript extensions, skills and a session tree you can fork.",
+    "why": "The lowest prompt overhead here, so the same task costs fewer tokens. If you want to read or reshape the harness, this is the cleanest code to start from.",
+    "install": [
+     "curl -fsSL https://pi.dev/install.sh | sh",
+     "npm install -g --ignore-scripts @earendil-works/pi-coding-agent",
+     "Windows PowerShell: irm https://pi.dev/install.ps1 | iex",
+     "nix profile add github:earendil-works/pi/stable"
+    ],
+    "firstRun": [
+     "cd your-folder",
+     "pi",
+     "/login and pick a provider",
+     "/model to choose another model",
+     "type the task and use @filename for files",
+     "pi update to upgrade"
+    ],
+    "tips": [
+     "The installer pins dependencies, so pi update is all the upkeep you need",
+     "The session tree lets you fork any point and try two paths",
+     "Write a TypeScript extension instead of forking the repo",
+     "@ searches files by name so you stop typing full paths"
+    ],
+    "prompts": [
+     {
+      "title": "File to file",
+      "body": "Summarize @meeting-notes.md and save the action items to action-items.md."
+     },
+     {
+      "title": "Read the repo",
+      "body": "Explain how this repository is structured and how to run its checks."
+     },
+     {
+      "title": "Compare data",
+      "body": "Compare @previous.csv with @current.csv and summarise the changes that matter."
+     }
+    ],
+    "gotchas": [
+     "It does not ask before every tool call, so run it in a container for unattended work.",
+     "There is no plan or subscription: without a provider or a local model it does nothing.",
+     "The npm install needs --ignore-scripts and Node 22.19 or newer.",
+     "It starts with four tools only, so bigger jobs need extensions or skills you add yourself."
+    ]
+   },
+   "alternatives": [
+    "opencode",
+    "crush",
+    "qwen-code"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://pi.dev/cli",
+    "https://pi.dev/download",
+    "https://docs.earendil.com/pi/latest/quickstart",
+    "https://github.com/earendil-works/pi"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mistral-vibe",
+   "name": "Mistral Vibe",
+   "nameAr": "ميسترال فايب",
+   "category": "cli",
+   "vendor": "Mistral AI",
+   "logoDomain": "mistral.ai",
+   "links": {
+    "site": "https://mistral.ai/pricing/",
+    "docs": "https://docs.mistral.ai/vibe/code/cli",
+    "github": "https://github.com/mistralai/mistral-vibe"
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 14.99,
+    "note": "Free is $0 with limited coding sessions. Pro is $14.99/mo for all-day coding in the CLI, IDE or web, Max $74.99/mo for 5x Pro usage, Team $24.99/user/mo. A Mistral account is optional: local models and any OpenAI-compatible key work too."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "Vibe هو الـ CLI بتاع Mistral، مكتوب Python، صغير وواضح. بيشتغل على موديلات Mistral 5، وكمان offline على local model أو أي provider متوافق مع OpenAI.",
+    "why": "أرخص اشتراك من مختبر frontier فيه agent بتاعه: 15 دولار وبتشتغل بيه اليوم كله. ولو مش عايز تدفع خالص، شغله على local model.",
+    "install": [
+     "curl -LsSf https://mistral.ai/vibe/install.sh | bash",
+     "uv tool install --python 3.14 mistral-vibe",
+     "Windows: ثبت uv الأول بعدين uv tool install --python 3.14 mistral-vibe",
+     "vibe --version للتأكد"
+    ],
+    "firstRun": [
+     "cd المشروع",
+     "vibe",
+     "الـ wizard يسألك تسجل دخول أو تحط API key",
+     "جرب: Find TODO comments in this project.",
+     "/config لأي إعداد",
+     "vibe --setup يعيد الـ wizard"
+    ],
+    "tips": [
+     "~/.vibe/config.toml هو كل الإعدادات، لو خربت غير اسمه وارجع للـ defaults",
+     "vibe update أو --check-upgrade بيجيبوا آخر نسخة",
+     "على SSH بيستخدم device code لوحده لو مش قادر يفتح المتصفح",
+     "شغال offline تماما مع local models، مفيد لو النت وحش"
+    ],
+    "prompts": [
+     {
+      "title": "تنظيف صغير",
+      "body": "Find TODO comments in this project and group them by file and risk."
+     },
+     {
+      "title": "validation + تست",
+      "body": "Add input validation to the signup handler and write tests for the edge cases."
+     },
+     {
+      "title": "شرح موديول",
+      "body": "Explain this module and list any dead code you can safely remove."
+     }
+    ],
+    "gotchas": [
+     "Windows دعم تاني: لازم uv وPython 3.14، والأساسي macOS وLinux.",
+     "الخطة المجانية فيها coding sessions محدودة، فالتجربة الحقيقية بتبدأ من Pro.",
+     "كل plan ليه rate limits حسب الاستهلاك، مش استخدام غير محدود.",
+     "لو الـ PATH مش مظبوط بعد التثبيت لازم تضيف المجلد بنفسك وتفتح terminal جديد."
+    ]
+   },
+   "en": {
+    "what": "Vibe is Mistral's CLI, written in Python and small enough to read. It runs Mistral 5 models, and also works offline on a local model or any OpenAI-compatible provider.",
+    "why": "The cheapest subscription that comes with a frontier lab's own agent: $14.99 for all-day coding. And if you do not want to pay at all, run it on a local model.",
+    "install": [
+     "curl -LsSf https://mistral.ai/vibe/install.sh | bash",
+     "uv tool install --python 3.14 mistral-vibe",
+     "Windows: install uv first, then uv tool install --python 3.14 mistral-vibe",
+     "vibe --version to check"
+    ],
+    "firstRun": [
+     "cd your-project",
+     "vibe",
+     "the wizard asks you to sign in or paste an API key",
+     "try: Find TODO comments in this project.",
+     "/config for settings",
+     "vibe --setup re-runs the wizard"
+    ],
+    "tips": [
+     "~/.vibe/config.toml holds all your settings; rename it to fall back to defaults",
+     "vibe update or --check-upgrade pulls the latest release",
+     "Over SSH it falls back to device-code sign-in on its own",
+     "It runs fully offline with local models, which matters on a bad connection"
+    ],
+    "prompts": [
+     {
+      "title": "Small cleanup",
+      "body": "Find TODO comments in this project and group them by file and risk."
+     },
+     {
+      "title": "Validation plus tests",
+      "body": "Add input validation to the signup handler and write tests for the edge cases."
+     },
+     {
+      "title": "Explain a module",
+      "body": "Explain this module and list any dead code you can safely remove."
+     }
+    ],
+    "gotchas": [
+     "Windows is secondary: it needs uv and Python 3.14, with macOS and Linux as the primary platforms.",
+     "The free plan has limited coding sessions, so real use starts at Pro.",
+     "Every plan has usage-based rate limits; none of them are unlimited.",
+     "If vibe is not on your PATH after install you add the directory yourself and open a new terminal."
+    ]
+   },
+   "alternatives": [
+    "qwen-code",
+    "opencode",
+    "aider"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.mistral.ai/vibe/code/cli",
+    "https://mistral.ai/pricing/",
+    "https://github.com/mistralai/mistral-vibe"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
    }
   }
  ]
