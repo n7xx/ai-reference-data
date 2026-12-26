@@ -1,0 +1,217 @@
+{
+ "35": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Components and Props</span> and <span class=\"ltr\" dir=\"ltr\">React · Thinking in React</span> (read 26 December 2026) · the render counts from a local run in Chrome 159, 26 December 2026."
+ },
+ "36": {
+  "text": "9.2 The props: data goes down, and events go up"
+ },
+ "37": {
+  "html": "The component takes data from above, and sends events upward. Those two directions are what prevents chaos: the component below does not edit anyone's data above it, it says “this happened” and the one above decides."
+ },
+ "39": {
+  "html": "In these two lines: tasks went down from Home to TaskList, and onToggle went down with it. The component below calls the function, and that function edits the state in the one above. No component writes directly into another component's data."
+ },
+ "40": {
+  "head": [
+   "The thing",
+   "Where it goes",
+   "Who owns it"
+  ],
+  "rows": [
+   [
+    "the task list",
+    "down as a prop",
+    "the top component"
+   ],
+   [
+    "the toggle function",
+    "down as a prop",
+    "the top component"
+   ],
+   [
+    "the field's text",
+    "state inside the component",
+    "the component holding the form"
+   ],
+   [
+    "the current page",
+    "in the page's address",
+    "the browser"
+   ]
+  ]
+ },
+ "41": {
+  "text": "A prop or a state?"
+ },
+ "42": {
+  "html": "The question that settles 80% of splitting decisions: who changes this data? If the component itself, it is state inside it. If another component, it is a prop. And if more than one component needs it, it goes up to the nearest component that holds them together."
+ },
+ "43": {
+  "html": "<b>The sign you did the opposite</b> when you find a component making a copy of a prop in its state, and then trying to keep them in sync. That copy differs from the original after the first edit, and the application shows something stale. The rule: a prop is displayed as it is, with no copy."
+ },
+ "44": {
+  "title": "Passing props through layers",
+  "html": "If a prop goes down five layers to arrive, that is not a fault in the framework, it is a sign that a component in the middle has no purpose, or that the state is in the wrong place. The answer is not a state library, the answer is the tree's arrangement."
+ },
+ "45": {
+  "items": [
+   "Draw the component tree on paper, and write beside each component the data it takes and the data it owns.",
+   "Any data passing through more than two layers: see whether it can go up to a higher place and come down once.",
+   "Any component making a copy of a prop: remove the copy."
+  ]
+ },
+ "46": {
+  "text": "9.2.5 Eight mistakes in the first week"
+ },
+ "47": {
+  "html": "These mistakes are not language mistakes, they are decisions about place. Each has a clear sign on the screen or in the tree:"
+ },
+ "48": {
+  "head": [
+   "The mistake",
+   "The sign",
+   "The fix"
+  ],
+  "rows": [
+   [
+    "a copy of a prop in state",
+    "stale data after the parent is edited",
+    "display the prop as it is"
+   ],
+   [
+    "editing the state directly",
+    "a screen that does not update",
+    "return a new copy"
+   ],
+   [
+    "key={i}",
+    "items rebuilt when adding",
+    "a key from id"
+   ],
+   [
+    "passing setState to the child",
+    "the child knows the parent's state shape",
+    "pass a function with a clear meaning"
+   ],
+   [
+    "state in a component that gets removed",
+    "the work is lost on navigation",
+    "raise it up or into the address"
+   ],
+   [
+    "routing with state",
+    "a link that does not work",
+    "a path in the address"
+   ],
+   [
+    "wrapper components",
+    "props passing 4 layers",
+    "remove the component or raise the state"
+   ],
+   [
+    "a key of Math.random()",
+    "lost focus in the form",
+    "a stable key"
+   ]
+  ]
+ },
+ "49": {
+  "html": "<b>One rule that gathers them</b> the data has only one place it is written in. If you find the same thing being written in two places, you are facing one of the eight."
+ },
+ "50": {
+  "text": "9.2.6 The event: a function or a value"
+ },
+ "51": {
+  "html": "When a child component does something, there are two ways: pass it a ready function, or pass it a value and let it act. The difference shows a week later when you need to add a condition."
+ },
+ "53": {
+  "head": [
+   "The shape",
+   "Who owns the decision",
+   "When it gets tiring"
+  ],
+  "rows": [
+   [
+    "a value",
+    "the child",
+    "when the decision changes, you edit the child"
+   ],
+   [
+    "a function",
+    "the parent",
+    "when the children multiply, the function repeats"
+   ],
+   [
+    "a function with a clear meaning (onToggle)",
+    "the parent",
+    "rarely"
+   ],
+   [
+    "passing setState itself",
+    "the child knows the state's shape",
+    "the moment the state's shape changes"
+   ]
+  ]
+ },
+ "54": {
+  "html": "<b>The name makes the difference</b> <code>onToggle</code> or <code>onAdd</code> says the event that happened. <code>setTasks</code> says an internal detail about the parent, and the child does not need to know it. The right name lets the state change without editing the children."
+ },
+ "55": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Passing Props to a Component</span> and <span class=\"ltr\" dir=\"ltr\">React · Sharing State Between Components</span> (read 26 December 2026) · the behaviour from a local run in Chrome 159, 26 December 2026."
+ },
+ "56": {
+  "text": "9.3 The state: the data that changes"
+ },
+ "57": {
+  "html": "State is the data that changes while you work. In our application there are two states: the task list, and the field's text. The difference between them is that the first is read in two places, and the second in one. And that is what decides where each one lives."
+ },
+ "59": {
+  "html": "Note { ...t, done: !t.done }: not t.done = !t.done. The reason is not a matter of writing style: the framework compares the old reference with the new one to know what changed. If you edit the element itself, the reference did not change, and the framework will not notice, and the screen will not update. This mistake is called “editing the state directly”, and it is the mistake that wastes the most time in the first week with any framework."
+ },
+ "60": {
+  "text": "The measurement: one press, how many changes on screen"
+ },
+ "61": {
+  "html": "The difference between “rendering a component” and “changing the screen” is not theoretical, it gets measured. I added a new task at the top of the list, and watched every change in the tree with a MutationObserver. I ran this scenario three times: once with a key from the data, once with a key from the order, and once with the ordinary version:"
+ },
+ "62": {
+  "head": [
+   "The version",
+   "Elements added",
+   "Elements removed",
+   "What happened on screen"
+  ],
+  "rows": [
+   [
+    "React with the key t.id",
+    "1",
+    "0",
+    "one new element, and the rest as it was"
+   ],
+   [
+    "React with the order key i",
+    "2",
+    "1",
+    "a new element, and one rebuilt"
+   ],
+   [
+    "ordinary JavaScript",
+    "3",
+    "3",
+    "the whole list rebuilt"
+   ]
+  ]
+ },
+ "63": {
+  "html": "A real output from a local run in Chrome 159, 26 December 2026. The count after adding is 4 elements in all three."
+ },
+ "64": {
+  "html": "These numbers explain two things. The first is that the framework does save work: one element changed instead of three. The second is that the wrong key cancels part of the benefit: with the order key, the framework considers the element in the first place to be the same one that was there, so it gives it new data and rebuilds the one after it. The result is 3 changes instead of 1."
+ },
+ "65": {
+  "html": "<b>The right key</b> the key must be stable and identify the element, not its place. <code>t.id</code> is right, <code>i</code> is wrong, and <code>Math.random()</code> is the worst: it makes every element new on every render, so the screen flickers and the form loses focus."
+ },
+ "66": {
+  "text": "The state that gets updated wrong"
+ }
+}
