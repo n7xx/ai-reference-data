@@ -1,0 +1,93 @@
+{
+ "80": {
+  "html": "The last line on Karim's page is the most important line in this subject: «the response came back from the server, not from the interface». If the check were in the interface only (a hidden button, or a page that does not show), Karim could open the same address from the address bar and see everything. The check in the interface is an experience improvement, not protection."
+ },
+ "81": {
+  "text": "Step 8 · Signing out: how the session dies (4 minutes)"
+ },
+ "82": {
+  "html": "Signing out is not “deleting the cookie from the browser” only. If that is what you did, the cookie may have been copied before and still work at someone else. The right sign-out does two things: deletes the session from the server, and asks the browser to delete the cookie."
+ },
+ "83": {
+  "text": "$ curl -sk -b \"sid=$SID\" -D - -o /dev/null -X POST https://localhost:3443/logout\nHTTP/1.1 302 Found\nSet-Cookie: sid=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0\nLocation: /login\n\n# and after signing out, the same old cookie on the protected page:\n$ curl -sk -b \"sid=$SID\" -D - -o /dev/null https://localhost:3443/account\nHTTP/1.1 302 Found"
+ },
+ "84": {
+  "html": "A real output · 26 December 2026 · <code>Max-Age=0</code> means “delete it right away”. And the request after it with the old cookie was refused, because the session itself was removed from the server's memory."
+ },
+ "85": {
+  "text": "Step 9 · Proving the session is on the server, not in the cookie (5 minutes)"
+ },
+ "86": {
+  "html": "This is the most important test in the chapter, and most people say this sentence without trying it. Run the same program twice on different ports, and sign in on the first, and take the cookie, and then use the same cookie on the second."
+ },
+ "87": {
+  "text": "$ PORT=3443 node server.js &     # the first server\n$ SID=$(curl -sk -D - -o /dev/null -X POST -d 'email=mona@shop.test&password=Shop%232026' \\\n        https://localhost:3443/login | grep -i set-cookie | sed -E 's/.*sid=([^;]+);.*/\\1/')\n$ curl -sk -b \"sid=$SID\" -o /dev/null -w \"first server: HTTP %{http_code}\\n\" https://localhost:3443/account\nfirst server: HTTP 200\n\n$ PORT=3444 node server.js &     # the same file, a second copy\n$ curl -sk -b \"sid=$SID\" -o /dev/null -w \"second server: HTTP %{http_code}\\n\" https://localhost:3444/account\nsecond server: HTTP 302"
+ },
+ "88": {
+  "html": "A real output · 26 December 2026 · the same cookie word for word: the server that made it said 200, and the second said 302. That means the cookie is just a number, and the real session is in the server's memory."
+ },
+ "89": {
+  "title": "A practical result from this test",
+  "html": "If your server closes and opens a lot (a free server that sleeps, or a new deploy every so often), and you have put the sessions in memory, every user gets thrown out every time. The answer: storing the sessions in a database or a shared cache, and that is the subject of 15.7.10 in the third layer."
+ },
+ "90": {
+  "text": "15.3.1 The complete code, with no magic"
+ },
+ "91": {
+  "html": "What you saw in the nine steps all happens in one file. The lines below are what did everything you saw, with no library. Read them once quickly, and then we will stop on every part alone."
+ },
+ "92": {
+  "text": "function scrypt(pw, salt) {\n  return crypto.scryptSync(pw, salt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');\n}\n\n// 1 · the check\nconst user = USERS.find(x => x.id === email);\nconst ok = user && crypto.timingSafeEqual(\n  Buffer.from(scrypt(pw, user.salt), 'hex'),\n  Buffer.from(user.hash, 'hex')\n);\nif (!ok) return send(res, 401, loginPage('الإيميل أو كلمة السر غلط.', email));\n\n// 2 · the session\nconst sid = crypto.randomBytes(32).toString('base64url');\nSESSIONS.set(sid, { userId: user.id, at: Date.now() });\n\n// 3 · the cookie and the redirect\nres.writeHead(302, {\n  'Set-Cookie': `sid=${sid}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800`,\n  'Location': '/account'\n});\n\n// 4 · the guard on every protected page\nconst s = SESSIONS.get(parseCookies(req).sid);\nif (!s) { res.writeHead(302, { Location: '/login' }); return res.end(); }\nif (p === '/admin' && user.role !== 'admin') return send(res, 403, deniedPage());"
+ },
+ "93": {
+  "html": "The actual code that ran the example · 26 December 2026 · about 24 lines doing everything you saw."
+ },
+ "94": {
+  "text": "Part 1 · The check: two things get compared"
+ },
+ "95": {
+  "html": "The first line looks for the user by the email. The second line computes the fingerprint of the password that came in the request, with the same salt stored with the user, and compares it with the stored fingerprint. Note that the password itself is nowhere in the comparison: what gets compared is two fingerprints."
+ },
+ "96": {
+  "html": "And a small detail that gets forgotten: the comparison is with timingSafeEqual not with ===. The ordinary comparison stops at the first different character, so the response time differs by a small amount depending on how many characters are right. This small time is enough for an attacker to learn the fingerprint character by character if they have millions of attempts. The safe comparison takes the same time whatever the result."
+ },
+ "97": {
+  "text": "Part 2 · The session: a random number tied to a user"
+ },
+ "98": {
+  "html": "Two lines: one generates 32 random bytes, and the other ties the number to the user in a place on the server. Done. There is no encryption of the number nor anything, and it does not need it: the number itself has no meaning, and its whole value is that it is hard to guess and that it is tied to a user in the server's memory."
+ },
+ "99": {
+  "html": "And this tying is what separates a session id from a random number. If someone guessed a number that is not there, SESSIONS.get returns undefined, and the guard refuses. That is why the session id must be generated from a real random generator (crypto), not from Math.random(), which is predictable and not safe."
+ },
+ "100": {
+  "text": "Part 3 · The cookie: one header carrying the whole policy"
+ },
+ "101": {
+  "html": "The server does nothing but write a line in the response. After that the browser is the one that keeps and sends, with no code from you. And every property in this line is a security decision, and we explained it in 15.7.1."
+ },
+ "102": {
+  "html": "The sign-in path from the first click to the last page, with the numbers that showed up in the experiment."
+ },
+ "103": {
+  "html": "<b>1</b>the user types the email and the password"
+ },
+ "104": {
+  "html": "←"
+ },
+ "105": {
+  "html": "<b>2</b>the server computes the fingerprint and compares (32 milliseconds)"
+ },
+ "106": {
+  "html": "←"
+ },
+ "107": {
+  "html": "<b>3</b>it generates a session id and stores it"
+ },
+ "108": {
+  "html": "←"
+ },
+ "109": {
+  "html": "<b>4</b>302 + an HttpOnly cookie"
+ }
+}
