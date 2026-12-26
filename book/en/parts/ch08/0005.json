@@ -1,0 +1,252 @@
+{
+ "147": {
+  "html": "The resulting file from <code>tsc --outDir out</code>, 26 December 2026. The types disappeared, and the check you wrote stayed."
+ },
+ "148": {
+  "html": "Compare the lines: type Line is gone, and : number is gone, and percent? became percent. But if (percent === undefined) stayed as it is, because it is not a type, it is logic. The result: the protection that actually runs is the one you wrote as a condition, not the one you wrote as a type."
+ },
+ "149": {
+  "head": [
+   "The step",
+   "The errors",
+   "What changed",
+   "What improved"
+  ],
+  "rows": [
+   [
+    "zero: JS",
+    "1 (TS7006)",
+    "nothing",
+    "no protection"
+   ],
+   [
+    "one: a type for the parameter",
+    "1 (TS2322)",
+    "Line was declared",
+    "the error moved to where the data is"
+   ],
+   [
+    "two: fix + discount",
+    "0",
+    "discount was added",
+    "the code passes, and the behaviour is covered"
+   ],
+   [
+    "three: the resulting file",
+    "0",
+    "the types disappeared",
+    "confirmation there is no runtime cost"
+   ]
+  ]
+ },
+ "150": {
+  "items": [
+   "Take one function, and put a type on the parameter only. Run the compiler, and see where the error is.",
+   "Fix the data where it is, not with a conversion in the middle of the function.",
+   "Run the file, and compare the result with what it was before the types. It must be the same value.",
+   "Open the resulting file, and confirm the types disappeared and the checks stayed."
+  ]
+ },
+ "151": {
+  "text": "8.6.5 The conversion table: JavaScript coming into TypeScript"
+ },
+ "152": {
+  "html": "Most of the code you will convert is written in the same shape six times. This table says each shape, how it is written with types, and what you gain:"
+ },
+ "153": {
+  "head": [
+   "The shape in JS",
+   "The conversion",
+   "What you gain"
+  ],
+  "rows": [
+   [
+    "function f(a, b)",
+    "function f(a: number, b: string): boolean",
+    "the argument count and their types, and the return value"
+   ],
+   [
+    "const x = {}",
+    "const x: Product = {...}",
+    "missing and extra fields"
+   ],
+   [
+    "let items = []",
+    "let items: Line[] = []",
+    "preventing mixed types in the array"
+   ],
+   [
+    "function cb(e)",
+    "(e: MouseEvent) =&gt; void",
+    "the events and the properties available"
+   ],
+   [
+    "JSON.parse(s)",
+    "unknown + a check function",
+    "preventing a crash on different data"
+   ],
+   [
+    "if (x) use(x)",
+    "the same code, and the compiler narrows",
+    "preventing use before the check"
+   ]
+  ]
+ },
+ "154": {
+  "html": "<b>The order that works</b> start with the inputs, then the outputs, then the internal variables. The inputs are what catch the mistake coming from outside, and the outputs are the contract the team relies on. The internal variables come last, when the compiler asks for them."
+ },
+ "155": {
+  "text": "8.6.6 A quick test: does this type actually catch anything?"
+ },
+ "156": {
+  "html": "Types are no substitute for testing, and testing is no substitute for types. The reason is that each catches something different: the type catches the shape, and the test catches the behaviour. I wrote three small checks on the same function:"
+ },
+ "159": {
+  "html": "A real output from <code>node</code> 22.24, 26 December 2026. And running through <code>node --test</code> gives <code># fail 0</code> and <code># duration_ms 36.3</code>."
+ },
+ "160": {
+  "html": "The second check (an empty basket) is the one types will not catch: the function takes Line[], and the empty array is a sound Line[]. What catches that the result is zero is the test. And the first check is what catches a change in behaviour after a conversion: if someone changes the equation, the type stays sound, the number changes, and the check falls over."
+ },
+ "161": {
+  "head": [
+   "The thing",
+   "Does the type catch it?",
+   "Does the test catch it?"
+  ],
+  "rows": [
+   [
+    "text price where a number goes",
+    "yes",
+    "yes, if the check compares the number"
+   ],
+   [
+    "a missing field in the object",
+    "yes",
+    "yes"
+   ],
+   [
+    "a wrong equation",
+    "no",
+    "yes"
+   ],
+   [
+    "an empty basket",
+    "no",
+    "yes"
+   ],
+   [
+    "a different server response",
+    "no",
+    "yes, if the check covers the case"
+   ]
+  ]
+ },
+ "162": {
+  "html": "<b>The practical conclusion</b> the type tells you the shape is right, and the test tells you the result is right. Both are cheap compared with the mistake that reaches the customer, and neither replaces the other."
+ },
+ "163": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Optional parameters</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · Compiler options: outDir</span> (read 26 December 2026) · all the outputs from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026."
+ },
+ "164": {
+  "html": "Second layer · at work"
+ },
+ "165": {
+  "text": "The spine: five subjects in three rows"
+ },
+ "166": {
+  "html": "That table is the whole chapter compressed. Each subject, how it is done by hand, how it is done with an agent in 2026, the mistake it makes, and the check that catches it."
+ },
+ "167": {
+  "head": [
+   "The subject",
+   "By hand",
+   "With an agent",
+   "The agent's mistake",
+   "The check"
+  ],
+  "rows": [
+   [
+    "declaring types",
+    "one shape in one place, and a union for limited values",
+    "it writes a type for everything, and repeats it",
+    "two declarations of the same shape conflict after an edit",
+    "the number of declarations for the same shape, and where they are"
+   ],
+   [
+    "strictness",
+    "strict from the first file",
+    "it turns it on over the whole project in one day",
+    "hundreds of errors, and the developer switches it off again",
+    "the number of strict files, and the remaining error count"
+   ],
+   [
+    "narrowing",
+    "unknown + a check",
+    "it writes any to finish quickly",
+    "zero errors, and a crash at runtime",
+    "count any, and try entering a wrong value"
+   ],
+   [
+    "the boundaries",
+    "a check at the first entry point",
+    "it writes as Product on the server's response",
+    "a promise to the compiler, not a check",
+    "look for as after JSON.parse"
+   ],
+   [
+    "migration",
+    "file by file, with every touch",
+    "it converts the whole project at once",
+    "an impossible review, and a full rollback",
+    "the number of files converted in the week"
+   ]
+  ]
+ },
+ "168": {
+  "text": "The first subject: declaring types"
+ },
+ "169": {
+  "html": "By hand: the shape once in a shared file, and the other files import it. If the thing has limited values (a status, a type, a size), a union, not string."
+ },
+ "170": {
+  "html": "With an agent: if you say “add types”, it writes a declaration in every file, and uses string for every field. The work passes the compiler, and there end up two declarations of the same product, one of them an old version."
+ },
+ "171": {
+  "html": "<b>The agent's mistake</b> two conflicting declarations: one in <code>types.ts</code> and one in the file next to it. When you add a field, you add it in one, and the other stays missing, and the compiler gives you an error in a place you did not expect."
+ },
+ "172": {
+  "items": [
+   "Count the declarations: grep -c \"type Product\" -r .. If it is more than one, there is a problem.",
+   "Look at the limited fields: every status: string should be a union.",
+   "Ask the agent: where is the file with the shared declarations? If it has no answer, there is none."
+  ]
+ },
+ "173": {
+  "text": "The second subject: strictness"
+ },
+ "174": {
+  "html": "By hand: strict in tsconfig from day one, and the old files added one by one. The goal is not zero errors today, the goal is a number going down."
+ },
+ "175": {
+  "html": "With an agent: you put strict on an old project, hundreds of errors appear, and it suggests switching it off. If you agree, you have lost the whole check for the sake of a number in a settings file."
+ },
+ "176": {
+  "html": "<b>The agent's mistake</b> <code>\"strict\": false</code> with a comment “temporarily”. The measurement: the same file gives 2 errors with <code>--strict true</code> and 0 with <code>--strict false</code>. The zero here is not success, it is the check switched off."
+ },
+ "177": {
+  "items": [
+   "Open tsconfig.json and look at strict. If it is false, ask when it will be converted.",
+   "Run tsc --noEmit with the same settings, and look at the real error count.",
+   "Try --strict true on one file only, and compare."
+  ]
+ },
+ "178": {
+  "text": "The third subject: narrowing"
+ },
+ "179": {
+  "html": "By hand: the functions' inputs are unknown, and the check written once in a function with a clear name. any is not banned entirely, but banned without a written reason."
+ },
+ "180": {
+  "html": "With an agent: any everywhere saves it time. The work passes, and the crash comes at runtime."
+ }
+}
