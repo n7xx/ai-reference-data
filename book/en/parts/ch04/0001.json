@@ -1,0 +1,300 @@
+{
+ "__opener__": {
+  "kicker": "Requests · the words between the machine and the server",
+  "title": "HTTP: Request and Response in Detail",
+  "lead": "Everything you do on the web, from the first page you open to the last button you press, turns in the end into two sentences: one asking, one answering. Both have been written the same way since 1991, and they still work that way today. This chapter takes the two sentences apart word by word, and shows you how to read the response and see whose fault it is before you ask anyone."
+ },
+ "0": {
+  "text": "What this chapter covers, and what will take your time"
+ },
+ "1": {
+  "html": "The journey from a link to a page was walked step by step in an earlier chapter. This chapter stops at the step after security: once the connection is open, what exactly does the machine say to the server? And what does the server answer with? The request and the response are the only things you see in logs, and the things you are judged on when a page fails. If you cannot read the response, you will keep asking “is the site down?” while holding a far more precise answer in your hand."
+ },
+ "2": {
+  "html": "Here you will find: the whole shape of the conversation, the methods you ask with, the three digits you are answered with, the headers said before the body, a worked example from start to finish on a link that returns an error, the caching and cookies that make responses differ, the difference between HTTP/1.1 and HTTP/2 on the wire, compression, and a checklist before you hand over any work."
+ },
+ "3": {
+  "html": "The build is like the rest of the book: three layers. The first layer from zero, holding the worked example with a command, an output and a real number with the day it was measured written beside it. The second layer at work: you work on real responses, and see what a smart agent does on this path and where it goes wrong. The third layer under the hood: protocol versions, compression, and the things you do not see in the browser."
+ },
+ "4": {
+  "title": "The request",
+  "html": "One line holding the method, the path and the version, then headers, then a blank line, then a body if there is something to send."
+ },
+ "5": {
+  "title": "The response",
+  "html": "A line holding the version, the status code and a short phrase, then headers, then the body. The number is what says what happened."
+ },
+ "6": {
+  "title": "The headers",
+  "html": "The things said before the body: who is asking, what they are asking for, in what form, what the response carries, and whether it gets stored."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "Open a terminal and run every command yourself. Your numbers will differ from the ones here, and that is natural and intended: each number here has the day and the machine it was measured on written beside it. What will not change is the shape: the same lines, the same order, the same meaning."
+ },
+ "8": {
+  "text": "The chapter map"
+ },
+ "9": {
+  "html": "Each section answers one question, and the question is what decides the layer."
+ },
+ "10": {
+  "head": [
+   "Section",
+   "Answers the question",
+   "Layer"
+  ],
+  "rows": [
+   [
+    "1.1",
+    "the whole shape of the conversation: what is sent and what comes back?",
+    "from zero"
+   ],
+   [
+    "1.2",
+    "what the methods do, and what is the difference between GET and POST?",
+    "from zero"
+   ],
+   [
+    "1.3",
+    "what the three digits mean, and who is responsible for each?",
+    "from zero"
+   ],
+   [
+    "1.4",
+    "what the headers you see every day actually say?",
+    "from zero"
+   ],
+   [
+    "1.5",
+    "a link returning an error: how do you diagnose it from start to finish?",
+    "from zero"
+   ],
+   [
+    "2.1",
+    "who stores the response, and when is it used again?",
+    "at work"
+   ],
+   [
+    "2.2",
+    "how cookies travel, and what leaks from them?",
+    "at work"
+   ],
+   [
+    "2.3",
+    "exercises on real responses, with complete answers",
+    "at work"
+   ],
+   [
+    "3.1",
+    "HTTP/1.1 and HTTP/2: what changed on the wire?",
+    "under the hood"
+   ],
+   [
+    "3.2",
+    "compression: how the same page arrives smaller?",
+    "under the hood"
+   ],
+   [
+    "3.3",
+    "a checklist before you hand over any work involving responses",
+    "under the hood"
+   ]
+  ]
+ },
+ "11": {
+  "title": "A note before you start",
+  "html": "Every number and output in this chapter is from a Linux machine, with curl 7.81.0, on 26 December 2026 between 03:00 and 03:02 Cairo time. The machine leaves to the internet from one address, and the sites asked are real, working sites. If you run the same command today, the numbers that change are the times and the cache numbers, and what does not change is the shape and the meaning."
+ },
+ "12": {
+  "html": "First layer · from zero"
+ },
+ "13": {
+  "text": "The command that shows you the conversation"
+ },
+ "14": {
+  "html": "This command requests a page, ignores the response body, and prints the conversation to the screen. The letter -s silences the progress bar, -v prints the detail, and -o /dev/null throws the body somewhere we do not need it so the screen stays readable."
+ },
+ "16": {
+  "html": "The lines starting with an asterisk * are the tool's own words, not the server's: a connection, a certificate, and a version choice. The lines starting with &gt; are what your machine sent. The lines starting with &lt; are what came back from the server. Any other line is the response body, and it is not here because we threw it away."
+ },
+ "17": {
+  "text": "The request: three things in one line"
+ },
+ "18": {
+  "html": "The first line of the request is GET / HTTP/2, and it holds three things in order: the method, the path, and the protocol version. The method here is GET and it means “I want this thing”. The path / means “the home page”, and the site name is not written in it because the site name lives in the header after it. And the version HTTP/2 is the conversation language the two agreed on at the start of the connection."
+ },
+ "19": {
+  "html": "After the request line come the headers, each one a line with a name, then a colon, then the value. The three most important in any request:"
+ },
+ "20": {
+  "head": [
+   "The header",
+   "What is in the output",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "Host",
+    "example.com",
+    "the site being asked for. One server serves many sites, and this header is what separates them"
+   ],
+   [
+    "user-agent",
+    "curl/7.81.0",
+    "who is asking. A browser, a tool, or a bot. The server changes its answer according to this value"
+   ],
+   [
+    "accept",
+    "*/*",
+    "the types the asker accepts. */* means “accept anything”"
+   ]
+  ]
+ },
+ "21": {
+  "html": "And after the last header comes a blank line. That blank line is not extra formatting, it is a marker: “that is it, the headers are done, what follows is the body”. If the request has a body, as happens with POST, the body starts exactly after that blank line."
+ },
+ "22": {
+  "text": "The response: one line that says everything"
+ },
+ "23": {
+  "html": "The first line of the response is HTTP/2 200. The version first, then the status code, then usually a short phrase. The number 200 means “fine, the thing exists and is on its way”. That number is the most important thing in the whole response, more important than anything in the body, because the body can be a beautifully shaped error page and you would not notice."
+ },
+ "24": {
+  "html": "And after the status line come the response headers. In the output above there are eight, and each says something different from the others: content-type says the body's type, server says which server answered, age says how many seconds this response sat in a cache, and allow says which methods are permitted on this path. These lines are what you read when someone tells you “the page is not working”."
+ },
+ "25": {
+  "label": "Diagram · the shape of the conversation: who says what, and in what order",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Your machine</b>the request line: method, path and version, then headers, then a blank line"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · The server</b>reads the path and the headers, and decides: does it exist? am I allowed? does it need a sign-in?"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · The response</b>the status line, then headers, then a blank line, then the body"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 · The response body</b>the page, the image, or the <span class=\"ltr\" dir=\"ltr\">JSON</span>. It is not required to be there"
+   }
+  ]
+ },
+ "26": {
+  "text": "The spine · reading an HTTP conversation"
+ },
+ "27": {
+  "items": [
+   {
+    "id": "r34",
+    "html": "<b>1 · By hand</b>Run <code>curl -sv</code> against the address, and read the three parts: the tool's words (<code>*</code>), the request (<code>&gt;</code>), and the response (<code>&lt;</code>). Do not read the body before the status line."
+   },
+   {
+    "id": "r35",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run <code>curl -sI</code> on this address, and tell me the status line, the headers that answer, and which server it is.” The agent is good at this because it reads real output, provided it passes the output along as it is rather than summarising it from memory."
+   },
+   {
+    "id": "r36",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent takes any response holding words as proof the page works, and tells you “the page exists” while it is looking at a <code>404</code> in the first line. Another mistake: it takes <code>200</code> to mean the content is right, when <span class=\"ltr\" dir=\"ltr\">200</span> means the request was carried out, not that the content is what you wanted. <b>Check:</b> open the response itself, read the first line before anything else, and compare what is in the body with what you expected."
+   }
+  ]
+ },
+ "28": {
+  "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the definition of request, response and fields · RFC 9112 “HTTP/1.1” (June 2022) for the message format and the blank line · the complete output from a Linux machine on 26 December 2026, 03:01 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>."
+ },
+ "29": {
+  "text": "The six you meet"
+ },
+ "30": {
+  "head": [
+   "The method",
+   "What it does",
+   "Safe?",
+   "Safely repeatable?"
+  ],
+  "rows": [
+   [
+    "GET",
+    "fetches something. No change on the server",
+    "yes",
+    "yes"
+   ],
+   [
+    "HEAD",
+    "exactly like GET, but with no body. It brings the headers only",
+    "yes",
+    "yes"
+   ],
+   [
+    "POST",
+    "sends new data, and does something",
+    "no",
+    "no"
+   ],
+   [
+    "PUT",
+    "replaces the whole thing with what you sent",
+    "no",
+    "yes"
+   ],
+   [
+    "PATCH",
+    "changes part of it only",
+    "no",
+    "no"
+   ],
+   [
+    "DELETE",
+    "removes it",
+    "no",
+    "yes"
+   ]
+  ]
+ },
+ "31": {
+  "html": "Two columns in that table hurt people at work for real. “Safe” means the method does not change anything on the server, and that is what lets browsers, search engines and caches use it without asking you. “Safely repeatable” means that if you send the same request twice by mistake, the result is the same as sending it once. POST is not safely repeatable, which is why the browser asks you “resend?” when you go back to an old page."
+ },
+ "32": {
+  "text": "How to see the method for yourself"
+ },
+ "33": {
+  "html": "This command sends data as JSON, and the server returns the request as it arrived, which is the easiest way to confirm that what you sent is what landed:"
+ },
+ "35": {
+  "html": "Look at three things in the response: Content-Length: 24 is the body length in bytes, Content-Type: application/json is what you told the server, and json at the end means the server understood the body as JSON and managed to parse it. Had the Content-Type been wrong, the server would have received the same bytes and not understood them."
+ },
+ "36": {
+  "html": "And the same idea with the other methods, the difference being the number that comes back:"
+ },
+ "38": {
+  "html": "And OPTIONS returns the list of methods permitted on the path, which helps when you are calling an API and do not know what you are allowed to do:"
+ },
+ "40": {
+  "text": "When the method is not allowed"
+ },
+ "41": {
+  "html": "A static site accepts GET and HEAD only. Send it a POST and the response is 405, with an allow header telling you the permitted methods. Here is a real example from the same day:"
+ },
+ "43": {
+  "html": "The number 405 means “this method is not allowed on this path”, and that differs from 404, which means “the path itself does not exist”. The difference matters in diagnosis: 405 tells you that you are at the right door and knocking the wrong way, and 404 tells you the address itself is wrong."
+ },
+ "44": {
+  "text": "A small thing that confuses people: HEAD and GET"
+ }
+}

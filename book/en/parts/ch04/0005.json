@@ -1,0 +1,166 @@
+{
+ "189": {
+  "html": "The reason: the line holds three things: the number, the evidence beside it (the allow header), and who is needed. And that is the difference between “the form does not work” and “this path does not accept POST”. And notice 405 is not 404: the path exists, and the method is what is not permitted, which points the diagnosis somewhere completely different."
+ },
+ "190": {
+  "html": "<b>Sources for this section:</b> all outputs are real, from a Linux machine on 26 December 2026, 03:01–03:02 Cairo time · RFC 9110 (June 2022) for the meaning of the numbers · RFC 9111 (June 2022) for the caching rules."
+ },
+ "191": {
+  "html": "Third layer · under the hood"
+ },
+ "192": {
+  "text": "Who chooses the version"
+ },
+ "193": {
+  "html": "There is no such thing as “the site supports HTTP/2” in the simple sense. What happens is that your machine tells the server during the encrypted connection: “I can speak h2, and I can speak http/1.1”. The server picks one and tells it which. That conversation is called ALPN, and it happens inside the encrypted connection before any HTTP request."
+ },
+ "195": {
+  "html": "The tool offered two choices, and the server picked h2. From that moment, every request on this connection speaks h2, even if the response headers look exactly as before."
+ },
+ "196": {
+  "text": "The request line changes"
+ },
+ "197": {
+  "html": "In HTTP/1.1, the request line holds the whole path, and the site sits in a separate Host header. In HTTP/2, the path is split into fields, and the site becomes a field called :authority. The result on screen:"
+ },
+ "199": {
+  "html": "The shapes look alike because the tool displays it in a simplified form. The real difference is that in h2 the fields are compressed, and repeated fields like Host and user-agent are not sent in full on every request, and that is called HPACK. The result is that the request is smaller on the wire, and that matters on sites making hundreds of requests."
+ },
+ "200": {
+  "text": "The difference you see in speed"
+ },
+ "201": {
+  "html": "In HTTP/1.1, one connection serves one request at a time, and the browser opens six connections per site to parallelise. In HTTP/2, one connection serves many requests at once, which is called multiplexing, and the ceiling is announced by the server:"
+ },
+ "203": {
+  "html": "This server allows 256 streams open on the same connection. That does not mean you will use them all, it means the limit is not the problem. And that is what removes the need for the old HTTP/1.1 tricks like merging files into one big file, and small images into one image."
+ },
+ "204": {
+  "text": "Something that stays in 1.1 only"
+ },
+ "205": {
+  "html": "In HTTP/1.1, when a response has no known length up front, the server sends it in pieces, each piece preceded by its length. That is called chunked, and it shows in the transfer-encoding: chunked header. In HTTP/2 that thing does not exist at all, because splitting is part of the protocol's own design:"
+ },
+ "207": {
+  "html": "The same path, the same server, and two different results. If you read logs or write a tool, that is an important difference: you look for transfer-encoding in h1.1, and you will not find it in h2, and that does not mean the response is incomplete."
+ },
+ "208": {
+  "text": "The same connection gets reused"
+ },
+ "209": {
+  "html": "In both versions, the connection is not closed after every request. The tool reuses the same connection for the same site, and that saves the connection and security time:"
+ },
+ "211": {
+  "html": "And in the response in section 1.1 there was the header alt-svc: h3=\":443\"; ma=86400. That is an announcement from the server: “I also speak HTTP/3 on the same port, for 24 hours”. HTTP/3 runs on QUIC instead of TCP, and not every tool supports it yet, but the announcement itself shows up in ordinary responses without you noticing."
+ },
+ "212": {
+  "text": "The spine · versions"
+ },
+ "213": {
+  "items": [
+   {
+    "id": "r237",
+    "html": "<b>1 · By hand</b>Run the same command twice, once with <code>--http1.1</code> and once with <code>--http2</code>, and compare the request line and the time. Then look for <code>transfer-encoding</code> in both results."
+   },
+   {
+    "id": "r238",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me which version this site answers with, how you know, and whether there is an <code>alt-svc</code> announcing h3.” That is a question answered from the output, and the agent does it well."
+   },
+   {
+    "id": "r239",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “h2 is faster, always”, when speed is counted per case: a small site with one file gains little. And a more dangerous mistake: it reads the absence of <code>transfer-encoding</code> as an incomplete response or as the server not sending in pieces, when the reason is that h2 does not use that header at all. <b>Check:</b> look at the response version in the first line before interpreting any missing header."
+   }
+  ]
+ },
+ "214": {
+  "html": "<b>Sources for this section:</b> RFC 9112 “HTTP/1.1” (June 2022) · RFC 9113 “HTTP/2” (June 2022) for compression and multiplexing · RFC 9114 “HTTP/3” (June 2022) for <span class=\"ltr\" dir=\"ltr\">QUIC</span> · all outputs from a Linux machine on 26 December 2026, 03:01 Cairo time."
+ },
+ "215": {
+  "text": "The agreement happens in two headers"
+ },
+ "216": {
+  "html": "The request tells the server what you can unpack, and the response says what it compressed with:"
+ },
+ "218": {
+  "html": "The same file, the same link, and two different sizes. The difference is that the first request said “I unpack gzip”, and the second said nothing. And the server answered the first with content-encoding: gzip and a length of 30336 bytes, and the second with an ordinary body and a length of 87533 bytes. The saving in this case is 65% of the size."
+ },
+ "219": {
+  "text": "Why vary matters here"
+ },
+ "220": {
+  "html": "The two versions differ for the same link. If a cache along the way stored only one version, it could send it to someone who cannot unpack, and the result is an unreadable page. The vary: Accept-Encoding header tells the cache: “this response changes according to this header, so mind that”. Without that header, the cache treats the two versions as one, and that is the root of well-known problems on sites that compress."
+ },
+ "221": {
+  "text": "How to measure the size properly"
+ },
+ "222": {
+  "html": "The size that reaches you on the wire is not the size the file occupies. This command measures both:"
+ },
+ "224": {
+  "html": "--compressed tells the tool to announce that it unpacks, and it really unpacks before handing you the body. But the number in size_download is what came down the wire, meaning the compressed size. And Accept-Encoding: identity means “do not send compressed”, and then the number is the original size. The difference between the two numbers is the real saving, not an estimate."
+ },
+ "225": {
+  "text": "The methods available, and who uses them"
+ },
+ "226": {
+  "head": [
+   "The method",
+   "The name in the header",
+   "A note"
+  ],
+  "rows": [
+   [
+    "gzip",
+    "gzip",
+    "the oldest and most widespread, and it works everywhere"
+   ],
+   [
+    "Brotli",
+    "br",
+    "compresses text better than gzip most of the time, and is not supported in old clients"
+   ],
+   [
+    "zstd",
+    "zstd",
+    "newer, fast to unpack, and its support is not everywhere yet"
+   ],
+   [
+    "none",
+    "identity",
+    "the body as it is. This is the default when there is no header"
+   ]
+  ]
+ },
+ "227": {
+  "html": "In the measurement here, curl --compressed on the same file returned 30336 bytes, exactly the gzip size. The reason is that the tool announces what it knows, and the server picked the first from its own list. And when we sent Accept-Encoding: gzip alone, the response came with content-encoding: gzip at the same size. So this file is served compressed the same way in both cases."
+ },
+ "228": {
+  "text": "Things that do not need compressing"
+ },
+ "229": {
+  "html": "Images of type JPEG and PNG are compressed already, and so are compressed files like zip and mp4. Compressing them again wastes processor time and saves very little, and in some cases can increase the size. The practical rule: compress text, HTML, CSS, JS, JSON and SVG. Leave images, video and compressed files as they are."
+ },
+ "230": {
+  "title": "Something that breaks",
+  "html": "If you compress a response sent in pieces, or a response whose length is unknown, the order has to be right: compression happens on the body, and splitting happens after it. Get the two in the wrong order and the client receives bytes it cannot read, and the symptoms show as an empty page or broken text."
+ },
+ "231": {
+  "text": "The spine · compression"
+ },
+ "232": {
+  "items": [
+   {
+    "id": "r258",
+    "html": "<b>1 · By hand</b>Request the same file twice: once with <code>--compressed</code> and once with <code>Accept-Encoding: identity</code>, and compare <code>size_download</code>. And look at <code>content-encoding</code> and <code>vary</code> in the response."
+   },
+   {
+    "id": "r259",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Measure the response size compressed and uncompressed, tell me the saving as a percentage, and whether <code>vary</code> is there.” That is a measurement made with two commands, and the agent does it well."
+   },
+   {
+    "id": "r260",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent measures with <code>curl -sI</code>, takes <code>content-length</code> and says “that is the page size”, when that number belongs to the version the server decided to send, not the version you saw. Another mistake: it says “compressing images improves speed”, when images that are already compressed gain nothing. <b>Check:</b> compare two numbers from the same file in two states, and state the difference as a percentage."
+   }
+  ]
+ }
+}

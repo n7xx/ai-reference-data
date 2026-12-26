@@ -1,0 +1,500 @@
+{
+ "233": {
+  "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for <code>content-encoding</code>, <code>accept-encoding</code> and <code>vary</code> · RFC 7932 “Brotli” (July 2016) · all numbers from a Linux machine on 26 December 2026, 03:01 Cairo time."
+ },
+ "234": {
+  "text": "The eight, and what each one closes"
+ },
+ "235": {
+  "head": [
+   "#",
+   "The check",
+   "The command",
+   "What it closes"
+  ],
+  "rows": [
+   [
+    "1",
+    "the number, size and type for every important link",
+    "curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\\n' URL",
+    "“does the link work?”"
+   ],
+   [
+    "2",
+    "redirects and the final address",
+    "curl -sL -o /dev/null -w '%{http_code} %{num_redirects} %{url_effective}\\n' URL",
+    "“where does it arrive?”"
+   ],
+   [
+    "3",
+    "the headers that govern caching",
+    "curl -sI URL",
+    "“when will the change show?”"
+   ],
+   [
+    "4",
+    "compression",
+    "curl -s -o /dev/null -w '%{size_download}\\n' --compressed URL",
+    "“is the page heavy?”"
+   ],
+   [
+    "5",
+    "the cookies and their flags",
+    "curl -s -D - -o /dev/null URL",
+    "“is the session safe?”"
+   ],
+   [
+    "6",
+    "the old copy from cache",
+    "curl -sI -H 'Cache-Control: no-cache' URL",
+    "“why am I seeing an old copy?”"
+   ],
+   [
+    "7",
+    "a method that is not allowed",
+    "curl -s -o /dev/null -w '%{http_code}\\n' -X POST URL",
+    "“is the form being sent?”"
+   ],
+   [
+    "8",
+    "a path that does not exist",
+    "curl -s -o /dev/null -w '%{http_code}\\n' URL/does-not-exist",
+    "“what does the error page look like?”"
+   ]
+  ]
+ },
+ "236": {
+  "text": "The sixth check: the one people forget"
+ },
+ "237": {
+  "html": "If you find a strange response while you are certain the server holds the right version, the sixth check settles it. The cache-control: no-cache header in the request means “do not send me a stored copy, ask the server”, and it is different from the same name in the response:"
+ },
+ "239": {
+  "html": "On this file the two numbers are the same, because the file is fixed and my cache is not changing anything. But on your site, the difference between the two numbers is what tells you: is your cache serving an old copy, or is the server itself still serving the old one. Without that check you are guessing, and wasting your time clearing your own machine's cache instead of fixing the cause."
+ },
+ "240": {
+  "text": "Things forgotten on every handoff"
+ },
+ "241": {
+  "head": [
+   "The thing",
+   "What happens if it is forgotten"
+  ],
+  "rows": [
+   [
+    "the error page itself",
+    "the user sees the server's default page, and it makes the site look neglected"
+   ],
+   [
+    "the file name with its fingerprint",
+    "the change does not arrive, and people keep seeing the old copy"
+   ],
+   [
+    "the right number for the wrong path",
+    "a “not found” page returns 200, and search engines index it"
+   ],
+   [
+    "the cookie flags",
+    "the session can be read from JavaScript or travel over http"
+   ],
+   [
+    "compression on text",
+    "a page twice the size, and a longer load on weak networks"
+   ],
+   [
+    "the numbers in the ticket",
+    "“the site is not working” instead of “a 503 response at 03:01”"
+   ]
+  ]
+ },
+ "242": {
+  "title": "The check forgotten more than any other",
+  "html": "If the site returns an error page, make sure the error page itself returns the right number. A “not found” page that returns 200 is not an error page, it is an ordinary page saying the wrong thing, and search engines index it as content."
+ },
+ "243": {
+  "html": "And in the end, the check is not about finding a problem, it is about being able to get the same result again. If someone else runs the same eight against the same links, they should arrive at the same numbers, or at different numbers because of caching, and be able to explain the difference. What does not repeat is not evidence, it is a coincidence met once."
+ },
+ "244": {
+  "text": "The correction: wrong conclusions that repeat"
+ },
+ "245": {
+  "head": [
+   "The conclusion",
+   "The right one"
+  ],
+  "rows": [
+   [
+    "“200 means the content is right”",
+    "200 means the request was carried out, and the content is judged on its own"
+   ],
+   [
+    "“server: cloudflare means the site is hosted there”",
+    "it means the response passed through their network, and the site could be anywhere"
+   ],
+   [
+    "“no-cache means no cache”",
+    "it means store and ask every time. What means no cache is no-store"
+   ],
+   [
+    "“content-length is the page size”",
+    "it is the transferred body size, and with compression it is smaller than the real one"
+   ],
+   [
+    "“302 is success”",
+    "it is “go somewhere else”. The result is known from the response after it"
+   ],
+   [
+    "“405 is like 404”",
+    "405 means the path exists and the method is not allowed, and 404 means the path itself does not exist"
+   ],
+   [
+    "“age is a random number”",
+    "the number of seconds the response sat in a cache. Above zero means it is not from the origin server"
+   ]
+  ]
+ },
+ "246": {
+  "text": "The spine · the handoff"
+ },
+ "247": {
+  "items": [
+   {
+    "id": "r275",
+    "html": "<b>1 · By hand</b>Run the eight on every important link, and save the output to a file with the date. What is not saved is forgotten, and what is forgotten repeats."
+   },
+   {
+    "id": "r276",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this list against these links, and print me a table with the number, size, type and redirect count for each, and add no conclusions.” The agent builds the table well, and the conclusion is yours."
+   },
+   {
+    "id": "r277",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent writes “all checks passed” when it ran four of the eight, or runs the links you typed and forgets the ones in the list. <b>Check:</b> ask for the table with its row count, compare it with the number of links, and see whether the sixth check is there."
+   }
+  ]
+ },
+ "248": {
+  "html": "<b>Sources for this section:</b> RFC 9110 (June 2022) · RFC 9111 (June 2022) for <code>no-cache</code> in the request and the response · all commands and outputs from a Linux machine on 26 December 2026, 03:01 Cairo time."
+ },
+ "250": {
+  "text": "The three most important ideas"
+ },
+ "251": {
+  "items": [
+   "Everything on the web is a request and a response: a request line, headers, a blank line, and a body. The shape is the same whatever the site.",
+   "The status code is what says who is responsible: 4 the request has a problem, 5 the server failed. The rest is detail that narrows the search.",
+   "The response is not always from the server. A cache can answer in its place, and the difference between one response and another is known from age and the caching headers."
+  ]
+ },
+ "252": {
+  "text": "The chapter's terms"
+ },
+ "253": {
+  "html": "request · response · method · status · header · body · Host · Content-Type · ETag · 304 · cache · Age · Vary · cookie · SameSite · ALPN · chunked · gzip"
+ },
+ "254": {
+  "text": "Test yourself"
+ },
+ "255": {
+  "items": [
+   "What is the difference between 401 and 403? The first is “I do not know who you are”, and the second is “I know who you are and you are not allowed”. The first is solved with a sign-in, and the second with permissions.",
+   "What stops a cache from mixing a compressed copy and an ordinary one? The vary: Accept-Encoding header. Without it the cache treats them as one copy.",
+   "Why does curl not follow redirects on its own? Because a redirect is a decision, and the decision is taken with an explicit -L, so you do not end up seeing content you did not expect without noticing.",
+   "When is content-length misleading? When the response is compressed: the number is the body size on the wire, not the original content size."
+  ]
+ },
+ "256": {
+  "text": "Ten rules that came out of the chapter"
+ },
+ "257": {
+  "head": [
+   "#",
+   "The rule",
+   "The reason"
+  ],
+  "rows": [
+   [
+    "1",
+    "read the status line before anything",
+    "it is the ruling, and the rest is detail"
+   ],
+   [
+    "2",
+    "print the number, the size and the type together",
+    "the number alone does not say whether there is a body"
+   ],
+   [
+    "3",
+    "run redirects with an explicit flag",
+    "the number you see may not belong to the link you typed"
+   ],
+   [
+    "4",
+    "4xx is the request's problem, 5xx the server's",
+    "it separates fixing something from opening a ticket"
+   ],
+   [
+    "5",
+    "no-cache is not no-store",
+    "confusing them keeps the change from arriving, or stores sensitive data"
+   ],
+   [
+    "6",
+    "change the file name instead of blocking the cache",
+    "you keep the speed and the change arrives"
+   ],
+   [
+    "7",
+    "read vary before judging a cache",
+    "two versions for the same link are not one version"
+   ],
+   [
+    "8",
+    "a cookie is an address, not data",
+    "anything in a cookie can be changed by the user"
+   ],
+   [
+    "9",
+    "compress text only",
+    "compressed images gain nothing, and waste time"
+   ],
+   [
+    "10",
+    "the command's output in the ticket, not the sentence “done”",
+    "evidence gets read a week later, and the sentence gets forgotten"
+   ]
+  ]
+ },
+ "258": {
+  "text": "The terms"
+ },
+ "259": {
+  "head": [
+   "The term",
+   "In English",
+   "What it means in one line"
+  ],
+  "rows": [
+   [
+    "Hypertext Transfer Protocol",
+    "HTTP",
+    "the language of request and response that the whole web speaks"
+   ],
+   [
+    "Method",
+    "Method",
+    "the verb in the first line of the request: fetch, send, change, or remove"
+   ],
+   [
+    "Status code",
+    "Status code",
+    "three digits saying the result of the request and who is responsible"
+   ],
+   [
+    "Header",
+    "Header",
+    "a line holding a name and a value, said before the body"
+   ],
+   [
+    "Body",
+    "Body",
+    "the content itself: a page, an image, or data"
+   ],
+   [
+    "Host",
+    "Host",
+    "the site being asked for, and one server serves many sites through it"
+   ],
+   [
+    "Entity tag",
+    "ETag",
+    "an identifier for the copy, compared so the response can be 304"
+   ],
+   [
+    "Cache",
+    "Cache",
+    "a stored copy of the response used instead of asking the server"
+   ],
+   [
+    "Age",
+    "Age",
+    "how many seconds the response sat in a cache before reaching you"
+   ],
+   [
+    "Vary",
+    "Vary",
+    "the response changes according to a certain header, so the cache must distinguish"
+   ],
+   [
+    "Cookie",
+    "Cookie",
+    "a small thing the server sets on you and your machine sends back"
+   ],
+   [
+    "ALPN",
+    "ALPN",
+    "an agreement inside the encrypted connection on the HTTP version"
+   ],
+   [
+    "Chunked transfer",
+    "chunked",
+    "sending a response of unknown length in pieces, in HTTP/1.1 only"
+   ],
+   [
+    "Compression",
+    "gzip / br",
+    "shrinking the body before transfer, and unpacking it at the client"
+   ]
+  ]
+ },
+ "260": {
+  "text": "Interview questions, and what makes an answer stand out"
+ },
+ "261": {
+  "head": [
+   "The question",
+   "The ordinary answer",
+   "What makes the difference"
+  ],
+  "rows": [
+   [
+    "What is the difference between GET and POST?",
+    "“GET fetches and POST sends”",
+    "GET is safe and safely repeatable, and gets stored in caches and history. POST is not, and if you send it twice it may run twice"
+   ],
+   [
+    "What is the difference between 401 and 403?",
+    "“both are refusals”",
+    "the first does not know your identity, and the second knows it and refused you. And that changes the whole fix"
+   ],
+   [
+    "How do you stop the browser storing a response?",
+    "“no-cache”",
+    "no-store, and the difference is that the first allows storing with a re-ask"
+   ],
+   [
+    "How do you make a change arrive immediately?",
+    "“clear the cache”",
+    "the file name changes with every version, and the long cache keeps working"
+   ],
+   [
+    "What is HTTP/2 for?",
+    "“it is faster”",
+    "field compression, and many requests on one connection, which reduces request congestion rather than server time"
+   ],
+   [
+    "How do you know a response came from a cache?",
+    "“if it is fast”",
+    "age above zero, and sometimes a header from the intermediary network saying HIT"
+   ]
+  ]
+ },
+ "262": {
+  "text": "Chapter sources"
+ },
+ "263": {
+  "head": [
+   "The source",
+   "Date",
+   "What it covers in the chapter"
+  ],
+  "rows": [
+   [
+    "RFC 9110",
+    "June 2022",
+    "the request, the response, the methods, the fields and the code families"
+   ],
+   [
+    "RFC 9111",
+    "June 2022",
+    "caching, age, vary, and stale-while-revalidate"
+   ],
+   [
+    "RFC 9112",
+    "June 2022",
+    "the HTTP/1.1 message format, the blank line, and chunked transfer"
+   ],
+   [
+    "RFC 9113",
+    "June 2022",
+    "HTTP/2: field compression and multiplexing"
+   ],
+   [
+    "RFC 9114",
+    "June 2022",
+    "HTTP/3 over QUIC, and the alt-svc announcement"
+   ],
+   [
+    "RFC 5789",
+    "March 2010",
+    "the PATCH method and partial changes"
+   ],
+   [
+    "RFC 6265",
+    "April 2011",
+    "cookies and their flags"
+   ],
+   [
+    "RFC 6585",
+    "April 2012",
+    "additional status codes such as 429 and 431"
+   ],
+   [
+    "RFC 2324",
+    "1 April 1998",
+    "the origin of the number 418"
+   ],
+   [
+    "RFC 7932",
+    "July 2016",
+    "Brotli compression and its header name br"
+   ],
+   [
+    "the chapter's measurements",
+    "26 December 2026",
+    "every number in the chapter was measured at 03:00–03:04 Cairo time, with curl 7.81.0 · openssl 3.0.2 · Chrome 159"
+   ]
+  ]
+ },
+ "264": {
+  "text": "One sheet to take with you"
+ },
+ "265": {
+  "html": "Seven commands, each answering one question. Memorise this table and you can diagnose most request and response problems without opening any panel."
+ },
+ "266": {
+  "head": [
+   "The command",
+   "What it answers"
+  ],
+  "rows": [
+   [
+    "curl -sI URL",
+    "the headers only: the status, the type, the caching, and who answered"
+   ],
+   [
+    "curl -sL -o /dev/null -w '%{http_code} %{num_redirects} %{url_effective}\\n' URL",
+    "the final number, the redirect count, and the address you arrived at"
+   ],
+   [
+    "curl -sv URL -o /dev/null",
+    "the whole conversation: the request, the response, and the tool's words"
+   ],
+   [
+    "curl -s -o /dev/null -w '%{size_download}\\n' --compressed URL",
+    "the size that came down the wire after compression"
+   ],
+   [
+    "curl -s -o /dev/null -D - -H 'If-None-Match: \"...\"' URL",
+    "whether the copy you hold is still valid: 304 or not"
+   ],
+   [
+    "curl -s -c /tmp/ck.txt -D - URL",
+    "the cookies the server sets, and their flags"
+   ],
+   [
+    "curl -s --http1.1 -D - -o /dev/null URL",
+    "the response in 1.1, so you can compare and see transfer-encoding"
+   ]
+  ]
+ }
+}

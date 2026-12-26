@@ -1,0 +1,208 @@
+{
+ "141": {
+  "html": "And the wrong fix people reach for: put no-cache on everything. The result is that every visit makes a trip to the server for every file, the site gets slower, and the problem is still there if an intermediary cache does not respect the header."
+ },
+ "142": {
+  "html": "And the right fix: the file name changes with every version. Instead of app.js it becomes app.3f2a1b.js, and the old file stays on the server with the same long header. The browser sees a new name, so it fetches it once and keeps it for a year. The change arrives immediately because the name changed, and caching still works because the old names have no reason to change. That is the pattern most large sites run on."
+ },
+ "143": {
+  "text": "The spine · caching"
+ },
+ "144": {
+  "items": [
+   {
+    "id": "r164",
+    "html": "<b>1 · By hand</b>Print the headers with <code>curl -sI</code>, and look at <code>age</code>, <code>cache-control</code> and <code>etag</code>. If <code>age</code> is above zero, the response is not from the origin server. Then request the same thing with <code>if-none-match</code> and look for <code>304</code>."
+   },
+   {
+    "id": "r165",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me how long this file is stored for, whether the server is asked about it every time, and what happens if I change its content without changing its name.” The agent reads headers well, and it is the interpretation you need to check."
+   },
+   {
+    "id": "r166",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent takes <code>no-cache</code> to mean “no cache”, and concludes the change will arrive immediately, which is not right. Another mistake: it says “clear your cache” as the fix, when clearing fixes one machine while the other users still hold the old copy. <b>Check:</b> ask: does the file name carry a fingerprint? And if not, the fix is in the name, not in clearing."
+   }
+  ]
+ },
+ "145": {
+  "html": "And there is a simple check that tells you whether caching works, without opening any tool: request the same file twice in a row, and compare age the second time. If the number went up by the time that passed between the two requests, what is answering you is a stored copy. And if it came back zero, every request goes to the server, and the headers above are not being applied the way you think."
+ },
+ "146": {
+  "html": "<b>Sources for this section:</b> RFC 9111 “HTTP Caching” (June 2022) for the caching rules, <code>age</code> and <code>stale-while-revalidate</code> · RFC 9110 (June 2022) for <code>etag</code> and <code>if-none-match</code> · all headers from a Linux machine on 26 December 2026, 03:01 Cairo time."
+ },
+ "147": {
+  "text": "The server sets, the machine sends back"
+ },
+ "148": {
+  "html": "This command requests a path that sets cookies, saves them to a file, and prints the headers. Then it uses the same file in a second request, and the server says what it sees:"
+ },
+ "150": {
+  "html": "The first request returned 302, with two set-cookie lines. Notice they are two lines rather than one: each cookie on its own, and they cannot be merged with a comma. The file the cookies were saved in holds tab-separated lines, with the columns in order: the domain, a flag for the domain, the path, a flag for security, the expiry time, the name, and the value."
+ },
+ "151": {
+  "text": "The flags beside the cookie"
+ },
+ "152": {
+  "head": [
+   "The flag",
+   "What it means, and what happens without it"
+  ],
+  "rows": [
+   [
+    "Secure",
+    "the cookie is sent over HTTPS only. Without it, any http request sends it in the open"
+   ],
+   [
+    "HttpOnly",
+    "JavaScript in the page cannot read the cookie. Without it, any XSS vulnerability takes the whole session"
+   ],
+   [
+    "SameSite",
+    "the cookie is sent with requests from the same site only, or with requests from other sites too. This is what reduces cross-site attacks"
+   ],
+   [
+    "Path",
+    "the cookie is sent on these paths only. / means the whole site"
+   ],
+   [
+    "Domain",
+    "the domains the cookie is sent to. Without it, only the domain that set it"
+   ],
+   [
+    "Max-Age",
+    "the validity period in seconds. Without it, the cookie dies when you close the browser"
+   ]
+  ]
+ },
+ "153": {
+  "html": "In the measurement above, the cookie came with Secure and Path=/, and without HttpOnly and without SameSite. That is not a verdict on the site, it is a description of the response that reached me at that moment. And notice the fourth column in the file holds TRUE, which corresponds to Secure."
+ },
+ "154": {
+  "text": "A cookie is not data, a cookie is an address"
+ },
+ "155": {
+  "html": "The mistake that repeats in small projects: someone puts the username and their permissions in the cookie itself, and reads them on the server without asking the database. The problem is that a cookie is a thing on the user's machine, and the user can change it. Any data in a cookie must be treated as coming from an untrusted source, even when the cookie was made by your own site."
+ },
+ "156": {
+  "html": "The right way: the cookie holds a long random number only, and the server has a table linking that number to the session: who owns it, when it started, and when it ends. That number means nothing on its own, and if someone changes it, the server will not find it in the table and will refuse it."
+ },
+ "157": {
+  "html": "And at work there is a simple test that exposes this kind in a minute: open the cookie and look at its length. A cookie holding data grows as the data grows, and a cookie holding a session number usually stays the same length however big the site gets. Length is not final proof, but it is a quick signal that makes you ask the right question."
+ },
+ "158": {
+  "title": "A sign of a problem",
+  "html": "If you find a cookie whose value is readable text like user=ahmed&amp;role=admin, or base64 text that decodes to readable words, that is a sign the data itself is in the cookie. And that opens the door to editing from the user's side, and needs review."
+ },
+ "159": {
+  "text": "What leaks, and how"
+ },
+ "160": {
+  "html": "A cookie leaks three ways, and each has a flag that closes it:"
+ },
+ "161": {
+  "head": [
+   "The leak",
+   "How it happens",
+   "What closes it"
+  ],
+  "rows": [
+   [
+    "an unsecured network",
+    "an ordinary http request, and the cookie travels in the open",
+    "Secure, and HTTPS across the whole site"
+   ],
+   [
+    "code in the page",
+    "a vulnerability that lets foreign JavaScript run in your page and read the cookie",
+    "HttpOnly"
+   ],
+   [
+    "another site asking on your behalf",
+    "a page on another site makes a request to your site, and the browser sends the cookie with it",
+    "SameSite, plus extra checking on requests that change something"
+   ]
+  ]
+ },
+ "162": {
+  "html": "And there is a fourth thing that is not a leak in the literal sense but still hurts: a cookie that stays valid for a whole year. If the machine is stolen or the cookie copied, that copy is valid for a year. Which is why sensitive sessions are short, renewed, and have a sign-out that kills the number on the server rather than only in the browser."
+ },
+ "163": {
+  "text": "The spine · cookies"
+ },
+ "164": {
+  "items": [
+   {
+    "id": "r186",
+    "html": "<b>1 · By hand</b>Request the path with <code>curl -D -</code> and read the <code>set-cookie</code> lines: how many cookies, and which flags they carry. Then send them with <code>-b</code> and see what the server sees."
+   },
+   {
+    "id": "r187",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look at this response and tell me: do the cookies carry <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>? And what is missing?” That is a question answered from the headers, and the agent does it well."
+   },
+   {
+    "id": "r188",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the cookie is safe because the site is <span class=\"ltr\" dir=\"ltr\">HTTPS</span>”, and the two are not the same thing: <span class=\"ltr\" dir=\"ltr\">HTTPS</span> protects the road, and the cookie can still be read by JavaScript in the page. Another mistake: it says “<code>SameSite=Lax</code> prevents all attacks”, when it reduces them and does not prevent them. <b>Check:</b> stand on the three flags one by one, and say what each closes."
+   }
+  ]
+ },
+ "165": {
+  "html": "<b>Sources for this section:</b> RFC 6265 “HTTP State Management Mechanism” (April 2011) for the definition of cookies and their flags · RFC 9110 (June 2022) for the <code>cookie</code> header · all outputs from a Linux machine on 26 December 2026, 03:01 Cairo time."
+ },
+ "166": {
+  "text": "Exercise 1 · read the whole response"
+ },
+ "167": {
+  "html": "The task: from this response, extract the status, the content type, which server answered, and whether the response came from a cache."
+ },
+ "169": {
+  "html": "The answer: the status is 200, the type is text/html; charset=utf-8, the server is cloudflare, and the response came from a cache."
+ },
+ "170": {
+  "html": "The reason: the number 200 in the first line means “done”. And the response came from a cache for two reasons together: age: 2581 is above zero, and cf-cache-status: HIT says plainly that the request was given a stored answer. Had the response come from the origin server, age would have been zero or absent, and the status would have been MISS."
+ },
+ "171": {
+  "text": "Exercise 2 · how many redirects, and where does it end"
+ },
+ "172": {
+  "html": "The task: this link opens for the user and arrives at an error page. Work out: how many redirects? what is the final number? and what is the final address?"
+ },
+ "174": {
+  "html": "The answer: one redirect, the final number is 404, and the final address is https://httpbin.org/status/404."
+ },
+ "175": {
+  "html": "The reason: redirects=1 says one redirect was followed. And url_effective says the address the final response came from, and it differs from the one we typed. And the number 404 is what the user saw. So the problem is not in the link in the message, it is in the redirect target."
+ },
+ "176": {
+  "text": "Exercise 3 · whose fault is it"
+ },
+ "177": {
+  "html": "The task: sort these numbers: 200, 301, 401, 403, 404, 405, 500, 503. Which are the asker's mistake, which are the server's, and which are nobody's?"
+ },
+ "178": {
+  "html": "The answer: 200 done. 301 is not a mistake, it is a permanent move and you are supposed to follow it. 401, 403, 404 and 405 are a mistake in the request or in the permissions, meaning the side doing the asking. 500 and 503 are the server's mistake."
+ },
+ "179": {
+  "html": "The reason: the first digit is what decides responsibility: 2 done, 3 go somewhere else, 4 the request has a problem, 5 the server failed. And telling 401 from 403 matters at work: 401 means “I do not know who you are”, and 403 means “I know who you are and you are not allowed”. The first is solved with a sign-in, and the second with permissions."
+ },
+ "180": {
+  "text": "Exercise 4 · cache or not"
+ },
+ "181": {
+  "html": "The task: from these headers, say: is this file stored? For how long? And if you change its content, will you see the change immediately?"
+ },
+ "183": {
+  "html": "The answer: it is stored for a whole year, any cache along the way is allowed to keep it, and the copy that reached me is eight and a half days old. And if you change the content without changing the name, the change will not reach users who hold a valid copy."
+ },
+ "184": {
+  "html": "The reason: max-age=31536000 is a year in seconds, and public means intermediary caches too. And age of 730457 seconds is 8.4 days, meaning this copy was made earlier and nobody went to the server on this request. And the fix is not clearing caches, the fix is the file name changing with every version, as in section 2.1."
+ },
+ "185": {
+  "text": "Exercise 5 · write the ticket line"
+ },
+ "186": {
+  "html": "The task: a client says “the site does not accept the form”. You ran a command and got this response. Write one line for the ticket, holding the evidence and the responsibility."
+ },
+ "188": {
+  "html": "The answer: “The main path returns 405 with allow: GET, HEAD, meaning POST is not permitted on this path. Measured on 26 December 2026, 03:01 Cairo time. Needed: the right path for sending the form, or enabling POST on it.”"
+ }
+}

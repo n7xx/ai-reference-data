@@ -1,0 +1,275 @@
+{
+ "45": {
+  "html": "HEAD is supposed to return exactly the same headers as GET, with no body. In reality some servers return different numbers, and that is not a protocol error, it is the difference between something counted before it is generated and something counted after. In this measurement, the same path returned two different numbers for the body length:"
+ },
+ "47": {
+  "html": "A one-byte difference, and the reason is that the server counts the length against the complete response, and the response itself changes as it is written. The lesson is not the number, it is that HEAD is a good indicator and not final proof, and if the number matters you must confirm with GET."
+ },
+ "48": {
+  "text": "The spine · choosing the method"
+ },
+ "49": {
+  "items": [
+   {
+    "id": "r58",
+    "html": "<b>1 · By hand</b>Ask yourself one question before choosing: “if this ran twice by mistake, what happens?” If the answer is “no difference”, the method can be <code>PUT</code> or <code>DELETE</code>. If the answer is “it happens twice”, it is <code>POST</code>, and you must protect yourself."
+   },
+   {
+    "id": "r59",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Write me a <code>curl</code> command that sends <span class=\"ltr\" dir=\"ltr\">JSON</span> to this path, and tell me which headers have to be there.” The agent writes the command right most of the time, but you must ask it about the number that came back, not only the command."
+   },
+   {
+    "id": "r60",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent uses <code>GET</code> for anything, even when the request makes a change, and puts the data in the link. That creates a link that does something when anyone opens it, and it gets stored in caches and in browser history. Another mistake: it tells you “<code>POST</code> is safe because it is on <span class=\"ltr\" dir=\"ltr\">HTTPS</span>”, and the two are unrelated. <b>Check:</b> ask: what is the method? and is the data in the link or in the body? If the method is <code>GET</code> and something changes, that is a defect that must be fixed."
+   }
+  ]
+ },
+ "50": {
+  "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the definition of methods and the safe and repeatable properties · RFC 5789 “PATCH Method for HTTP” (March 2010) for <code>PATCH</code> · all commands and outputs from a Linux machine on 26 December 2026, 03:01 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>."
+ },
+ "51": {
+  "text": "The five families"
+ },
+ "52": {
+  "head": [
+   "The range",
+   "What it means",
+   "Who is responsible"
+  ],
+  "rows": [
+   [
+    "1xx",
+    "information, still in progress",
+    "nobody, the response is not finished"
+   ],
+   [
+    "2xx",
+    "done",
+    "no problem"
+   ],
+   [
+    "3xx",
+    "the thing is somewhere else",
+    "you, if you follow the redirect"
+   ],
+   [
+    "4xx",
+    "the request itself has a problem",
+    "whoever is asking, or permissions"
+   ],
+   [
+    "5xx",
+    "the server failed",
+    "the server, not you"
+   ]
+  ]
+ },
+ "53": {
+  "html": "The rule that brings relief: 4xx means “the request is wrong”, and 5xx means “the server is wrong”. That is not an academic detail, it is the difference between fixing something on your side and opening a ticket with the host."
+ },
+ "54": {
+  "text": "Real numbers from the same day"
+ },
+ "55": {
+  "html": "This command asks seven addresses, and prints the number, the body size and the redirect count for each. No redirect was followed here because there is no -L:"
+ },
+ "57": {
+  "html": "Notice two things. The first: 404, 500 and 503 came back with zero bytes. That is not a measurement error, it means the response had no body at all, and the status alone is the message. And the second: 302 came back with a 215-byte body, because a redirect usually comes with a small page saying “moved”. And the number telling you where to go is the location header."
+ },
+ "58": {
+  "text": "One 404, two different shapes"
+ },
+ "59": {
+  "html": "The same number can come with two completely different bodies, and the difference between them shows you who you are talking to. The first from an ordinary site, the second from an API:"
+ },
+ "61": {
+  "html": "The first returns 9 bytes of plain text, and the second returns 132 bytes of JSON holding a message and an explanation. Both are 404, and both are right. The ordinary site is talking to a human, and the API is talking to a program. And that is what makes content-type matter exactly as much as the number."
+ },
+ "62": {
+  "alt": "A 404 response from an API in the browser",
+  "caption": "Screenshot · the same 404 response from api.github.com opened in a browser, dated 26 December 2026. The number is in the response, and the body states the reason: Not Found, with a link to the documentation."
+ },
+ "63": {
+  "text": "418: a number kept alive out of a joke"
+ },
+ "64": {
+  "html": "There is a number in the fourth family that is not from the official standard, it is 418 and it means “I am a teapot”. It comes from RFC 2324, a document published on 1 April 1998 as a joke about a protocol for controlling a teapot. The number got built into many servers, became part of reality, and people use it in tests to confirm that a path returns exactly the number they want."
+ },
+ "66": {
+  "alt": "The 418 page in the browser",
+  "caption": "Screenshot · the 418 response itself shown in the browser, dated 26 December 2026. The body is 135 bytes, and it holds the teapot drawn in text."
+ },
+ "67": {
+  "html": "The practical benefit of that example is not the number, it is that content-length here is 135 bytes while the body is right in front of you. That confirms the number is measured in bytes rather than characters, and that a body can be anything, even a drawing."
+ },
+ "68": {
+  "text": "Redirects: 3xx, and why curl does not follow them"
+ },
+ "69": {
+  "html": "In the measurement above, redirects=0 even though the number is 302. The reason is that curl does not follow redirects on its own, and that is deliberate behaviour: you decide. If you want it to follow, add -L, and then you see the whole chain:"
+ },
+ "71": {
+  "html": "Three redirects, then 200. And if you want the count in one line:"
+ },
+ "73": {
+  "html": "Redirects are a dangerous loop in diagnosis: you are looking at the link you typed, and the final response comes from a completely different link. And if the redirects are many or circular, the server returns 310 or blocks them, and the browser tells you “too many redirects”."
+ },
+ "74": {
+  "text": "The spine · reading a status code"
+ },
+ "75": {
+  "items": [
+   {
+    "id": "r86",
+    "html": "<b>1 · By hand</b>Look at the first digit only: 2 done, 3 go somewhere else, 4 your request has a problem, 5 the server failed. Then read the whole number, then the headers, then the body."
+   },
+   {
+    "id": "r87",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run this command and print me the status line, the body size and its type, and tell me where the problem is: with me or with the server.” That question is answered from the output, not from guessing."
+   },
+   {
+    "id": "r88",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent sees a nicely shaped error page and says “the page works, there is just a message”. The number is what rules, and the page's appearance is not evidence. Another mistake: it takes <code>302</code> as success, and it is not success, it is “go somewhere else”, and if you follow it you may arrive at something completely different. <b>Check:</b> print the number without following redirects, then print the chain with <code>-L</code>, and compare the link you typed with the final one."
+   }
+  ]
+ },
+ "76": {
+  "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the definition of the code families · RFC 6585 “Additional HTTP Status Codes” (April 2012) · RFC 2324 “HTCPCP/1.0” (1 April 1998) for the origin of <code>418</code> · all outputs from a Linux machine on 26 December 2026, 03:01 Cairo time."
+ },
+ "77": {
+  "text": "Shape rules before meaning"
+ },
+ "78": {
+  "html": "Four rules that settle most of the confusion you meet while reading headers:"
+ },
+ "79": {
+  "head": [
+   "The rule",
+   "What it means at work"
+  ],
+  "rows": [
+   [
+    "the name is case-insensitive",
+    "Content-Type and content-type are the same thing. Tools print them in different shapes, and that is not a difference"
+   ],
+   [
+    "order does not matter",
+    "there is no “first header” and “last header”. The name is what matters"
+   ],
+   [
+    "a name can repeat",
+    "like set-cookie: each cookie on its own line, and they cannot be merged"
+   ],
+   [
+    "the name and value are separated by a colon and a space",
+    "the space after the colon is not part of the value, and some tools print it while others do not"
+   ]
+  ]
+ },
+ "80": {
+  "text": "Request headers: the ones you write"
+ },
+ "81": {
+  "head": [
+   "The header",
+   "What it says"
+  ],
+  "rows": [
+   [
+    "Host",
+    "the site being asked for. One server serves many sites, and this header is what separates them"
+   ],
+   [
+    "User-Agent",
+    "who is asking: a browser, a tool, or a bot. Some sites refuse certain values"
+   ],
+   [
+    "Accept",
+    "the types you accept. application/json means “send me data, not a page”"
+   ],
+   [
+    "Accept-Encoding",
+    "the compression you can unpack: gzip, br, or none"
+   ],
+   [
+    "Content-Type",
+    "the type of the body you are sending. It matters in POST and PUT"
+   ],
+   [
+    "Content-Length",
+    "the body length in bytes"
+   ],
+   [
+    "Cookie",
+    "the cookies the server set on you earlier"
+   ],
+   [
+    "If-None-Match",
+    "“if the copy you have is this one, do not send the body”"
+   ],
+   [
+    "Range",
+    "“I want this part of the file only”"
+   ]
+  ]
+ },
+ "82": {
+  "text": "Response headers: the ones the server writes"
+ },
+ "83": {
+  "html": "The response we got in section 1.1 is enough to read six headers from, and each says something different from the others:"
+ },
+ "85": {
+  "head": [
+   "The header",
+   "What it says in this example"
+  ],
+  "rows": [
+   [
+    "date",
+    "the time of the response in Greenwich time. Always GMT, not your local time"
+   ],
+   [
+    "content-type",
+    "an HTML page in utf-8 encoding"
+   ],
+   [
+    "server",
+    "the server that answered: cloudflare. So the response came from an intermediary network, not the site's own server"
+   ],
+   [
+    "last-modified",
+    "the last change to the content. Useful for caching and for knowing the page is old"
+   ],
+   [
+    "allow",
+    "the methods permitted on this path: GET and HEAD only"
+   ],
+   [
+    "age",
+    "this response sat 2581 seconds in a cache, about 43 minutes. A number above zero means a cache"
+   ]
+  ]
+ },
+ "86": {
+  "html": "Custom headers like cf-ray and cf-cache-status are not from the standard, and are written for technical support. That value in particular is what you will be asked for when you contact support: it ties your complaint to the exact request that happened on their side. If you see unfamiliar headers in a response, look the name up in the site's documentation, not the standard."
+ },
+ "87": {
+  "text": "Four headers that solve real problems"
+ },
+ "88": {
+  "html": "The first: content-type. Without it, the browser guesses the file's type from its content, and that guessing is the root of many vulnerabilities. A site that serves a file as text/html when it is not a page lets the browser execute it. Which is why in the responses above you find the header x-content-type-options: nosniff: it means “do not guess, take the type I wrote”."
+ },
+ "89": {
+  "html": "The second: content-length. Without it, the response stays open and the asker waits until the connection closes. And that is the difference between a page that appears and a connection that hangs. And with large files, the length is what lets the browser tell you “12% downloaded”."
+ },
+ "90": {
+  "html": "The third: vary. It tells the cache: “this response changes according to this header”. The most common value is Accept-Encoding, because the compressed response and the ordinary one are two different versions of the same link. If the cache does not respect that difference, it may send a compressed copy to a client that cannot unpack it."
+ },
+ "91": {
+  "html": "The fourth: location. It comes with redirects only, and holds the address you are supposed to go to. It may be a relative path like /status/404 or a full address. If a redirect comes back without location, the redirect cannot work."
+ },
+ "92": {
+  "text": "The spine · reading headers"
+ }
+}

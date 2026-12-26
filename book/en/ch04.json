@@ -1,0 +1,2589 @@
+{
+ "number": 4,
+ "slug": "4",
+ "title_ar": "HTTP: الطلـــب والـــرد بالتفصيـــل",
+ "title_en": "HTTP: Request and Response in Detail",
+ "running_head": "Chapter 4 · HTTP: Request and Response in Detail",
+ "opener": {
+  "kicker": "Requests · the words between the machine and the server",
+  "title": "HTTP: Request and Response in Detail",
+  "lead": "Everything you do on the web, from the first page you open to the last button you press, turns in the end into two sentences: one asking, one answering. Both have been written the same way since 1991, and they still work that way today. This chapter takes the two sentences apart word by word, and shows you how to read the response and see whose fault it is before you ask anyone."
+ },
+ "words": 7272,
+ "minutes": 38,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and what will take your time",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "The journey from a link to a page was walked step by step in an earlier chapter. This chapter stops at the step after security: once the connection is open, what exactly does the machine say to the server? And what does the server answer with? The request and the response are the only things you see in logs, and the things you are judged on when a page fails. If you cannot read the response, you will keep asking “is the site down?” while holding a far more precise answer in your hand.",
+   "text": "The journey from a link to a page was walked step by step in an earlier chapter. This chapter stops at the step after security: once the connection is open, what exactly does the machine say to the server? And what does the server answer with? The request and the response are the only things you see in logs, and the things you are judged on when a page fails. If you cannot read the response, you will keep asking “is the site down?” while holding a far more precise answer in your hand.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "Here you will find: the whole shape of the conversation, the methods you ask with, the three digits you are answered with, the headers said before the body, a worked example from start to finish on a link that returns an error, the caching and cookies that make responses differ, the difference between HTTP/1.1 and HTTP/2 on the wire, compression, and a checklist before you hand over any work.",
+   "text": "Here you will find: the whole shape of the conversation, the methods you ask with, the three digits you are answered with, the headers said before the body, a worked example from start to finish on a link that returns an error, the caching and cookies that make responses differ, the difference between HTTP/1.1 and HTTP/2 on the wire, compression, and a checklist before you hand over any work.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "The build is like the rest of the book: three layers. The first layer from zero, holding the worked example with a command, an output and a real number with the day it was measured written beside it. The second layer at work: you work on real responses, and see what a smart agent does on this path and where it goes wrong. The third layer under the hood: protocol versions, compression, and the things you do not see in the browser.",
+   "text": "The build is like the rest of the book: three layers. The first layer from zero, holding the worked example with a command, an output and a real number with the day it was measured written beside it. The second layer at work: you work on real responses, and see what a smart agent does on this path and where it goes wrong. The third layer under the hood: protocol versions, compression, and the things you do not see in the browser.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The request",
+   "html": "One line holding the method, the path and the version, then headers, then a blank line, then a body if there is something to send.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The response",
+   "html": "A line holding the version, the status code and a short phrase, then headers, then the body. The number is what says what happened.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The headers",
+   "html": "The things said before the body: who is asking, what they are asking for, in what form, what the response carries, and whether it gets stored.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "Open a terminal and run every command yourself. Your numbers will differ from the ones here, and that is natural and intended: each number here has the day and the machine it was measured on written beside it. What will not change is the shape: the same lines, the same order, the same meaning.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "p",
+   "html": "Each section answers one question, and the question is what decides the layer.",
+   "text": "Each section answers one question, and the question is what decides the layer.",
+   "i": 9
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Section",
+    "Answers the question",
+    "Layer"
+   ],
+   "rows": [
+    [
+     "1.1",
+     "the whole shape of the conversation: what is sent and what comes back?",
+     "from zero"
+    ],
+    [
+     "1.2",
+     "what the methods do, and what is the difference between GET and POST?",
+     "from zero"
+    ],
+    [
+     "1.3",
+     "what the three digits mean, and who is responsible for each?",
+     "from zero"
+    ],
+    [
+     "1.4",
+     "what the headers you see every day actually say?",
+     "from zero"
+    ],
+    [
+     "1.5",
+     "a link returning an error: how do you diagnose it from start to finish?",
+     "from zero"
+    ],
+    [
+     "2.1",
+     "who stores the response, and when is it used again?",
+     "at work"
+    ],
+    [
+     "2.2",
+     "how cookies travel, and what leaks from them?",
+     "at work"
+    ],
+    [
+     "2.3",
+     "exercises on real responses, with complete answers",
+     "at work"
+    ],
+    [
+     "3.1",
+     "HTTP/1.1 and HTTP/2: what changed on the wire?",
+     "under the hood"
+    ],
+    [
+     "3.2",
+     "compression: how the same page arrives smaller?",
+     "under the hood"
+    ],
+    [
+     "3.3",
+     "a checklist before you hand over any work involving responses",
+     "under the hood"
+    ]
+   ],
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note before you start",
+   "html": "Every number and output in this chapter is from a Linux machine, with curl 7.81.0, on 26 December 2026 between 03:00 and 03:02 Cairo time. The machine leaves to the internet from one address, and the sites asked are real, working sites. If you run the same command today, the numbers that change are the times and the cache numbers, and what does not change is the shape and the meaning.",
+   "i": 11
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 12
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The command that shows you the conversation",
+   "id": "h13",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "This command requests a page, ignores the response body, and prints the conversation to the screen. The letter -s silences the progress bar, -v prints the detail, and -o /dev/null throws the body somewhere we do not need it so the screen stays readable.",
+   "text": "This command requests a page, ignores the response body, and prints the conversation to the screen. The letter -s silences the progress bar, -v prints the detail, and -o /dev/null throws the body somewhere we do not need it so the screen stays readable.",
+   "i": 14
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv https://example.com -o /dev/null\n* Connected to example.com (104.20.23.154) port 443 (#0)\n* ALPN, server accepted to use h2\n* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384\n* Using HTTP2, server supports multiplexing\n> GET / HTTP/2\n> Host: example.com\n> user-agent: curl/7.81.0\n> accept: */*\n>\n< HTTP/2 200\n< date: Sat, 26 Dec 2026 01:01:05 GMT\n< content-type: text/html; charset=utf-8\n< server: cloudflare\n< last-modified: Wed, 23 Dec 2026 16:49:07 GMT\n< allow: GET, HEAD\n< accept-ranges: bytes\n< age: 2581\n< cf-cache-status: HIT\n< cf-ray: a6fc26fd09acefde-PDX\n< alt-svc: h3=\":443\"; ma=86400\n<\n* Connection #0 to host example.com left intact",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "The lines starting with an asterisk * are the tool's own words, not the server's: a connection, a certificate, and a version choice. The lines starting with &gt; are what your machine sent. The lines starting with &lt; are what came back from the server. Any other line is the response body, and it is not here because we threw it away.",
+   "text": "The lines starting with an asterisk * are the tool's own words, not the server's: a connection, a certificate, and a version choice. The lines starting with &gt; are what your machine sent. The lines starting with &lt; are what came back from the server. Any other line is the response body, and it is not here because we threw it away.",
+   "i": 16
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The request: three things in one line",
+   "id": "h17",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "The first line of the request is GET / HTTP/2, and it holds three things in order: the method, the path, and the protocol version. The method here is GET and it means “I want this thing”. The path / means “the home page”, and the site name is not written in it because the site name lives in the header after it. And the version HTTP/2 is the conversation language the two agreed on at the start of the connection.",
+   "text": "The first line of the request is GET / HTTP/2, and it holds three things in order: the method, the path, and the protocol version. The method here is GET and it means “I want this thing”. The path / means “the home page”, and the site name is not written in it because the site name lives in the header after it. And the version HTTP/2 is the conversation language the two agreed on at the start of the connection.",
+   "i": 18
+  },
+  {
+   "kind": "p",
+   "html": "After the request line come the headers, each one a line with a name, then a colon, then the value. The three most important in any request:",
+   "text": "After the request line come the headers, each one a line with a name, then a colon, then the value. The three most important in any request:",
+   "i": 19
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header",
+    "What is in the output",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "Host",
+     "example.com",
+     "the site being asked for. One server serves many sites, and this header is what separates them"
+    ],
+    [
+     "user-agent",
+     "curl/7.81.0",
+     "who is asking. A browser, a tool, or a bot. The server changes its answer according to this value"
+    ],
+    [
+     "accept",
+     "*/*",
+     "the types the asker accepts. */* means “accept anything”"
+    ]
+   ],
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "And after the last header comes a blank line. That blank line is not extra formatting, it is a marker: “that is it, the headers are done, what follows is the body”. If the request has a body, as happens with POST, the body starts exactly after that blank line.",
+   "text": "And after the last header comes a blank line. That blank line is not extra formatting, it is a marker: “that is it, the headers are done, what follows is the body”. If the request has a body, as happens with POST, the body starts exactly after that blank line.",
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The response: one line that says everything",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "The first line of the response is HTTP/2 200. The version first, then the status code, then usually a short phrase. The number 200 means “fine, the thing exists and is on its way”. That number is the most important thing in the whole response, more important than anything in the body, because the body can be a beautifully shaped error page and you would not notice.",
+   "text": "The first line of the response is HTTP/2 200. The version first, then the status code, then usually a short phrase. The number 200 means “fine, the thing exists and is on its way”. That number is the most important thing in the whole response, more important than anything in the body, because the body can be a beautifully shaped error page and you would not notice.",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "And after the status line come the response headers. In the output above there are eight, and each says something different from the others: content-type says the body's type, server says which server answered, age says how many seconds this response sat in a cache, and allow says which methods are permitted on this path. These lines are what you read when someone tells you “the page is not working”.",
+   "text": "And after the status line come the response headers. In the output above there are eight, and each says something different from the others: content-type says the body's type, server says which server answered, age says how many seconds this response sat in a cache, and allow says which methods are permitted on this path. These lines are what you read when someone tells you “the page is not working”.",
+   "i": 24
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · the shape of the conversation: who says what, and in what order",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Your machine</b>the request line: method, path and version, then headers, then a blank line"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The server</b>reads the path and the headers, and decides: does it exist? am I allowed? does it need a sign-in?"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The response</b>the status line, then headers, then a blank line, then the body"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · The response body</b>the page, the image, or the <span class=\"ltr\" dir=\"ltr\">JSON</span>. It is not required to be there"
+    }
+   ],
+   "i": 25
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · reading an HTTP conversation",
+   "i": 26
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r34",
+     "html": "<b>1 · By hand</b>Run <code>curl -sv</code> against the address, and read the three parts: the tool's words (<code>*</code>), the request (<code>&gt;</code>), and the response (<code>&lt;</code>). Do not read the body before the status line."
+    },
+    {
+     "id": "r35",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run <code>curl -sI</code> on this address, and tell me the status line, the headers that answer, and which server it is.” The agent is good at this because it reads real output, provided it passes the output along as it is rather than summarising it from memory."
+    },
+    {
+     "id": "r36",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent takes any response holding words as proof the page works, and tells you “the page exists” while it is looking at a <code>404</code> in the first line. Another mistake: it takes <code>200</code> to mean the content is right, when <span class=\"ltr\" dir=\"ltr\">200</span> means the request was carried out, not that the content is what you wanted. <b>Check:</b> open the response itself, read the first line before anything else, and compare what is in the body with what you expected."
+    }
+   ],
+   "i": 27
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the definition of request, response and fields · RFC 9112 “HTTP/1.1” (June 2022) for the message format and the blank line · the complete output from a Linux machine on 26 December 2026, 03:01 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>.",
+   "i": 28
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The six you meet",
+   "id": "h29",
+   "i": 29
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "What it does",
+    "Safe?",
+    "Safely repeatable?"
+   ],
+   "rows": [
+    [
+     "GET",
+     "fetches something. No change on the server",
+     "yes",
+     "yes"
+    ],
+    [
+     "HEAD",
+     "exactly like GET, but with no body. It brings the headers only",
+     "yes",
+     "yes"
+    ],
+    [
+     "POST",
+     "sends new data, and does something",
+     "no",
+     "no"
+    ],
+    [
+     "PUT",
+     "replaces the whole thing with what you sent",
+     "no",
+     "yes"
+    ],
+    [
+     "PATCH",
+     "changes part of it only",
+     "no",
+     "no"
+    ],
+    [
+     "DELETE",
+     "removes it",
+     "no",
+     "yes"
+    ]
+   ],
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "Two columns in that table hurt people at work for real. “Safe” means the method does not change anything on the server, and that is what lets browsers, search engines and caches use it without asking you. “Safely repeatable” means that if you send the same request twice by mistake, the result is the same as sending it once. POST is not safely repeatable, which is why the browser asks you “resend?” when you go back to an old page.",
+   "text": "Two columns in that table hurt people at work for real. “Safe” means the method does not change anything on the server, and that is what lets browsers, search engines and caches use it without asking you. “Safely repeatable” means that if you send the same request twice by mistake, the result is the same as sending it once. POST is not safely repeatable, which is why the browser asks you “resend?” when you go back to an old page.",
+   "i": 31
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to see the method for yourself",
+   "id": "h32",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "This command sends data as JSON, and the server returns the request as it arrived, which is the easiest way to confirm that what you sent is what landed:",
+   "text": "This command sends data as JSON, and the server returns the request as it arrived, which is the easiest way to confirm that what you sent is what landed:",
+   "i": 33
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X POST https://httpbin.org/post \\\n    -H 'Content-Type: application/json' -d '{\"name\":\"nashaat\",\"n\":1}'\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"*/*\",\n    \"Content-Length\": \"24\",\n    \"Content-Type\": \"application/json\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"curl/7.81.0\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"16.146.6.167\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"{\\\"name\\\":\\\"nashaat\\\",\\\"n\\\":1}\",\n  \"json\": { \"n\": 1, \"name\": \"nashaat\" }\n}",
+   "i": 34
+  },
+  {
+   "kind": "p",
+   "html": "Look at three things in the response: Content-Length: 24 is the body length in bytes, Content-Type: application/json is what you told the server, and json at the end means the server understood the body as JSON and managed to parse it. Had the Content-Type been wrong, the server would have received the same bytes and not understood them.",
+   "text": "Look at three things in the response: Content-Length: 24 is the body length in bytes, Content-Type: application/json is what you told the server, and json at the end means the server understood the body as JSON and managed to parse it. Had the Content-Type been wrong, the server would have received the same bytes and not understood them.",
+   "i": 35
+  },
+  {
+   "kind": "p",
+   "html": "And the same idea with the other methods, the difference being the number that comes back:",
+   "text": "And the same idea with the other methods, the difference being the number that comes back:",
+   "i": 36
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w '%{http_code}\\n' -X PUT https://httpbin.org/put -d 'x=1'\n200\n$ curl -s -o /dev/null -w '%{http_code}\\n' -X DELETE https://httpbin.org/delete\n200",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "And OPTIONS returns the list of methods permitted on the path, which helps when you are calling an API and do not know what you are allowed to do:",
+   "text": "And OPTIONS returns the list of methods permitted on the path, which helps when you are calling an API and do not know what you are allowed to do:",
+   "i": 38
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -i -X OPTIONS https://httpbin.org/anything | head -7\nHTTP/2 200\naccess-control-allow-methods: GET, POST, HEAD, PUT, DELETE, PATCH, QUERY, OPTIONS\naccess-control-allow-origin: *\naccess-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate\naccess-control-max-age: 3600\ncontent-type: text/html; charset=utf-8",
+   "i": 39
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When the method is not allowed",
+   "id": "h40",
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "A static site accepts GET and HEAD only. Send it a POST and the response is 405, with an allow header telling you the permitted methods. Here is a real example from the same day:",
+   "text": "A static site accepts GET and HEAD only. Send it a POST and the response is 405, with an allow header telling you the permitted methods. Here is a real example from the same day:",
+   "i": 41
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w '%{http_code}\\n' -X POST https://example.com\n405\n$ curl -s -D - -o /dev/null -X POST https://example.com | head -6\nHTTP/2 405\ndate: Sat, 26 Dec 2026 01:01:18 GMT\ncontent-type: text/html\ncache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0\nexpires: Thu, 01 Jan 1970 00:00:01 GMT\nreferrer-policy: same-origin",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "The number 405 means “this method is not allowed on this path”, and that differs from 404, which means “the path itself does not exist”. The difference matters in diagnosis: 405 tells you that you are at the right door and knocking the wrong way, and 404 tells you the address itself is wrong.",
+   "text": "The number 405 means “this method is not allowed on this path”, and that differs from 404, which means “the path itself does not exist”. The difference matters in diagnosis: 405 tells you that you are at the right door and knocking the wrong way, and 404 tells you the address itself is wrong.",
+   "i": 43
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A small thing that confuses people: HEAD and GET",
+   "id": "h44",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "HEAD is supposed to return exactly the same headers as GET, with no body. In reality some servers return different numbers, and that is not a protocol error, it is the difference between something counted before it is generated and something counted after. In this measurement, the same path returned two different numbers for the body length:",
+   "text": "HEAD is supposed to return exactly the same headers as GET, with no body. In reality some servers return different numbers, and that is not a protocol error, it is the difference between something counted before it is generated and something counted after. In this measurement, the same path returned two different numbers for the body length:",
+   "i": 45
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://httpbin.org/get | grep -i content-length\ncontent-length: 201\n$ curl -s -D - -o /dev/null https://httpbin.org/get | grep -i content-length\ncontent-length: 200",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "A one-byte difference, and the reason is that the server counts the length against the complete response, and the response itself changes as it is written. The lesson is not the number, it is that HEAD is a good indicator and not final proof, and if the number matters you must confirm with GET.",
+   "text": "A one-byte difference, and the reason is that the server counts the length against the complete response, and the response itself changes as it is written. The lesson is not the number, it is that HEAD is a good indicator and not final proof, and if the number matters you must confirm with GET.",
+   "i": 47
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · choosing the method",
+   "i": 48
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r58",
+     "html": "<b>1 · By hand</b>Ask yourself one question before choosing: “if this ran twice by mistake, what happens?” If the answer is “no difference”, the method can be <code>PUT</code> or <code>DELETE</code>. If the answer is “it happens twice”, it is <code>POST</code>, and you must protect yourself."
+    },
+    {
+     "id": "r59",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Write me a <code>curl</code> command that sends <span class=\"ltr\" dir=\"ltr\">JSON</span> to this path, and tell me which headers have to be there.” The agent writes the command right most of the time, but you must ask it about the number that came back, not only the command."
+    },
+    {
+     "id": "r60",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent uses <code>GET</code> for anything, even when the request makes a change, and puts the data in the link. That creates a link that does something when anyone opens it, and it gets stored in caches and in browser history. Another mistake: it tells you “<code>POST</code> is safe because it is on <span class=\"ltr\" dir=\"ltr\">HTTPS</span>”, and the two are unrelated. <b>Check:</b> ask: what is the method? and is the data in the link or in the body? If the method is <code>GET</code> and something changes, that is a defect that must be fixed."
+    }
+   ],
+   "i": 49
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the definition of methods and the safe and repeatable properties · RFC 5789 “PATCH Method for HTTP” (March 2010) for <code>PATCH</code> · all commands and outputs from a Linux machine on 26 December 2026, 03:01 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The five families",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The range",
+    "What it means",
+    "Who is responsible"
+   ],
+   "rows": [
+    [
+     "1xx",
+     "information, still in progress",
+     "nobody, the response is not finished"
+    ],
+    [
+     "2xx",
+     "done",
+     "no problem"
+    ],
+    [
+     "3xx",
+     "the thing is somewhere else",
+     "you, if you follow the redirect"
+    ],
+    [
+     "4xx",
+     "the request itself has a problem",
+     "whoever is asking, or permissions"
+    ],
+    [
+     "5xx",
+     "the server failed",
+     "the server, not you"
+    ]
+   ],
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "The rule that brings relief: 4xx means “the request is wrong”, and 5xx means “the server is wrong”. That is not an academic detail, it is the difference between fixing something on your side and opening a ticket with the host.",
+   "text": "The rule that brings relief: 4xx means “the request is wrong”, and 5xx means “the server is wrong”. That is not an academic detail, it is the difference between fixing something on your side and opening a ticket with the host.",
+   "i": 53
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Real numbers from the same day",
+   "id": "h54",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "This command asks seven addresses, and prints the number, the body size and the redirect count for each. No redirect was followed here because there is no -L:",
+   "text": "This command asks seven addresses, and prints the number, the body size and the redirect count for each. No redirect was followed here because there is no -L:",
+   "i": 55
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for u in https://example.com https://httpbin.org/status/404 \\\n    https://httpbin.org/status/418 https://httpbin.org/status/500 \\\n    https://httpbin.org/status/503 https://httpbin.org/redirect/1 \\\n    https://httpbin.org/redirect/3; do\n    printf '%-42s ' \"$u\"\n    curl -s -o /dev/null -w '%{http_code} redirects=%{num_redirects} bytes=%{size_download}\\n' \"$u\"\n  done\nhttps://example.com                  200 redirects=0 bytes=577\nhttps://httpbin.org/status/404       404 redirects=0 bytes=0\nhttps://httpbin.org/status/418       418 redirects=0 bytes=135\nhttps://httpbin.org/status/500       500 redirects=0 bytes=0\nhttps://httpbin.org/status/503       503 redirects=0 bytes=0\nhttps://httpbin.org/redirect/1       302 redirects=0 bytes=215\nhttps://httpbin.org/redirect/3       302 redirects=0 bytes=247",
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "Notice two things. The first: 404, 500 and 503 came back with zero bytes. That is not a measurement error, it means the response had no body at all, and the status alone is the message. And the second: 302 came back with a 215-byte body, because a redirect usually comes with a small page saying “moved”. And the number telling you where to go is the location header.",
+   "text": "Notice two things. The first: 404, 500 and 503 came back with zero bytes. That is not a measurement error, it means the response had no body at all, and the status alone is the message. And the second: 302 came back with a 215-byte body, because a redirect usually comes with a small page saying “moved”. And the number telling you where to go is the location header.",
+   "i": 57
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "One 404, two different shapes",
+   "id": "h58",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "The same number can come with two completely different bodies, and the difference between them shows you who you are talking to. The first from an ordinary site, the second from an API:",
+   "text": "The same number can come with two completely different bodies, and the difference between them shows you who you are talking to. The first from an ordinary site, the second from an API:",
+   "i": 59
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w 'code=%{http_code} type=%{content_type} bytes=%{size_download}\\n' \\\n    https://github.com/this-page-does-not-exist-4c-2026\ncode=404 type=text/plain; charset=utf-8 bytes=9\n$ curl -s -o /dev/null -w 'code=%{http_code} type=%{content_type} bytes=%{size_download}\\n' \\\n    https://api.github.com/repos/this-does-not-exist-4c-2026/nope\ncode=404 type=application/json; charset=utf-8 bytes=132",
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "The first returns 9 bytes of plain text, and the second returns 132 bytes of JSON holding a message and an explanation. Both are 404, and both are right. The ordinary site is talking to a human, and the API is talking to a program. And that is what makes content-type matter exactly as much as the number.",
+   "text": "The first returns 9 bytes of plain text, and the second returns 132 bytes of JSON holding a message and an explanation. Both are 404, and both are right. The ordinary site is talking to a human, and the API is talking to a program. And that is what makes content-type matter exactly as much as the number.",
+   "i": 61
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch04/json404.png",
+   "alt": "A 404 response from an API in the browser",
+   "caption": "Screenshot · the same 404 response from api.github.com opened in a browser, dated 26 December 2026. The number is in the response, and the body states the reason: Not Found, with a link to the documentation.",
+   "i": 62
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "418: a number kept alive out of a joke",
+   "id": "h63",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "There is a number in the fourth family that is not from the official standard, it is 418 and it means “I am a teapot”. It comes from RFC 2324, a document published on 1 April 1998 as a joke about a protocol for controlling a teapot. The number got built into many servers, became part of reality, and people use it in tests to confirm that a path returns exactly the number they want.",
+   "text": "There is a number in the fourth family that is not from the official standard, it is 418 and it means “I am a teapot”. It comes from RFC 2324, a document published on 1 April 1998 as a joke about a protocol for controlling a teapot. The number got built into many servers, became part of reality, and people use it in tests to confirm that a path returns exactly the number they want.",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D - https://httpbin.org/status/418 | head -12\nHTTP/2 418\naccess-control-allow-credentials: true\naccess-control-allow-origin: *\ncontent-length: 135\nx-more-info: http://tools.ietf.org/html/rfc2324\ndate: Sat, 26 Dec 2026 01:01:17 GMT\n\n    -=[ teapot ]=-\n\n       _...._\n     .'  _ _ `.",
+   "i": 65
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch04/teapot.png",
+   "alt": "The 418 page in the browser",
+   "caption": "Screenshot · the 418 response itself shown in the browser, dated 26 December 2026. The body is 135 bytes, and it holds the teapot drawn in text.",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "The practical benefit of that example is not the number, it is that content-length here is 135 bytes while the body is right in front of you. That confirms the number is measured in bytes rather than characters, and that a body can be anything, even a drawing.",
+   "text": "The practical benefit of that example is not the number, it is that content-length here is 135 bytes while the body is right in front of you. That confirms the number is measured in bytes rather than characters, and that a body can be anything, even a drawing.",
+   "i": 67
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Redirects: 3xx, and why curl does not follow them",
+   "id": "h68",
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "In the measurement above, redirects=0 even though the number is 302. The reason is that curl does not follow redirects on its own, and that is deliberate behaviour: you decide. If you want it to follow, add -L, and then you see the whole chain:",
+   "text": "In the measurement above, redirects=0 even though the number is 302. The reason is that curl does not follow redirects on its own, and that is deliberate behaviour: you decide. If you want it to follow, add -L, and then you see the whole chain:",
+   "i": 69
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -D - -o /dev/null https://httpbin.org/redirect/3 | grep -iE 'HTTP/|location'\nHTTP/2 302\nlocation: /relative-redirect/2\nHTTP/2 302\nlocation: /relative-redirect/1\nHTTP/2 302\nlocation: /get\nHTTP/2 200",
+   "i": 70
+  },
+  {
+   "kind": "p",
+   "html": "Three redirects, then 200. And if you want the count in one line:",
+   "text": "Three redirects, then 200. And if you want the count in one line:",
+   "i": 71
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -o /dev/null -w 'code=%{http_code} redirects=%{num_redirects} final=%{url_effective}\\n' \\\n    https://httpbin.org/redirect/3\ncode=200 redirects=3 final=https://httpbin.org/get",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "Redirects are a dangerous loop in diagnosis: you are looking at the link you typed, and the final response comes from a completely different link. And if the redirects are many or circular, the server returns 310 or blocks them, and the browser tells you “too many redirects”.",
+   "text": "Redirects are a dangerous loop in diagnosis: you are looking at the link you typed, and the final response comes from a completely different link. And if the redirects are many or circular, the server returns 310 or blocks them, and the browser tells you “too many redirects”.",
+   "i": 73
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · reading a status code",
+   "i": 74
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r86",
+     "html": "<b>1 · By hand</b>Look at the first digit only: 2 done, 3 go somewhere else, 4 your request has a problem, 5 the server failed. Then read the whole number, then the headers, then the body."
+    },
+    {
+     "id": "r87",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run this command and print me the status line, the body size and its type, and tell me where the problem is: with me or with the server.” That question is answered from the output, not from guessing."
+    },
+    {
+     "id": "r88",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent sees a nicely shaped error page and says “the page works, there is just a message”. The number is what rules, and the page's appearance is not evidence. Another mistake: it takes <code>302</code> as success, and it is not success, it is “go somewhere else”, and if you follow it you may arrive at something completely different. <b>Check:</b> print the number without following redirects, then print the chain with <code>-L</code>, and compare the link you typed with the final one."
+    }
+   ],
+   "i": 75
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the definition of the code families · RFC 6585 “Additional HTTP Status Codes” (April 2012) · RFC 2324 “HTCPCP/1.0” (1 April 1998) for the origin of <code>418</code> · all outputs from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 76
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Shape rules before meaning",
+   "id": "h77",
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "Four rules that settle most of the confusion you meet while reading headers:",
+   "text": "Four rules that settle most of the confusion you meet while reading headers:",
+   "i": 78
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The rule",
+    "What it means at work"
+   ],
+   "rows": [
+    [
+     "the name is case-insensitive",
+     "Content-Type and content-type are the same thing. Tools print them in different shapes, and that is not a difference"
+    ],
+    [
+     "order does not matter",
+     "there is no “first header” and “last header”. The name is what matters"
+    ],
+    [
+     "a name can repeat",
+     "like set-cookie: each cookie on its own line, and they cannot be merged"
+    ],
+    [
+     "the name and value are separated by a colon and a space",
+     "the space after the colon is not part of the value, and some tools print it while others do not"
+    ]
+   ],
+   "i": 79
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Request headers: the ones you write",
+   "id": "h80",
+   "i": 80
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "Host",
+     "the site being asked for. One server serves many sites, and this header is what separates them"
+    ],
+    [
+     "User-Agent",
+     "who is asking: a browser, a tool, or a bot. Some sites refuse certain values"
+    ],
+    [
+     "Accept",
+     "the types you accept. application/json means “send me data, not a page”"
+    ],
+    [
+     "Accept-Encoding",
+     "the compression you can unpack: gzip, br, or none"
+    ],
+    [
+     "Content-Type",
+     "the type of the body you are sending. It matters in POST and PUT"
+    ],
+    [
+     "Content-Length",
+     "the body length in bytes"
+    ],
+    [
+     "Cookie",
+     "the cookies the server set on you earlier"
+    ],
+    [
+     "If-None-Match",
+     "“if the copy you have is this one, do not send the body”"
+    ],
+    [
+     "Range",
+     "“I want this part of the file only”"
+    ]
+   ],
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Response headers: the ones the server writes",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "The response we got in section 1.1 is enough to read six headers from, and each says something different from the others:",
+   "text": "The response we got in section 1.1 is enough to read six headers from, and each says something different from the others:",
+   "i": 83
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://example.com\nHTTP/2 200\ndate: Sat, 26 Dec 2026 01:01:05 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare\nlast-modified: Wed, 23 Dec 2026 16:49:07 GMT\nallow: GET, HEAD\naccept-ranges: bytes\nage: 2581\ncf-cache-status: HIT\ncf-ray: a6fc26fd6c4dda91-PDX\nalt-svc: h3=\":443\"; ma=86400",
+   "i": 84
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header",
+    "What it says in this example"
+   ],
+   "rows": [
+    [
+     "date",
+     "the time of the response in Greenwich time. Always GMT, not your local time"
+    ],
+    [
+     "content-type",
+     "an HTML page in utf-8 encoding"
+    ],
+    [
+     "server",
+     "the server that answered: cloudflare. So the response came from an intermediary network, not the site's own server"
+    ],
+    [
+     "last-modified",
+     "the last change to the content. Useful for caching and for knowing the page is old"
+    ],
+    [
+     "allow",
+     "the methods permitted on this path: GET and HEAD only"
+    ],
+    [
+     "age",
+     "this response sat 2581 seconds in a cache, about 43 minutes. A number above zero means a cache"
+    ]
+   ],
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "Custom headers like cf-ray and cf-cache-status are not from the standard, and are written for technical support. That value in particular is what you will be asked for when you contact support: it ties your complaint to the exact request that happened on their side. If you see unfamiliar headers in a response, look the name up in the site's documentation, not the standard.",
+   "text": "Custom headers like cf-ray and cf-cache-status are not from the standard, and are written for technical support. That value in particular is what you will be asked for when you contact support: it ties your complaint to the exact request that happened on their side. If you see unfamiliar headers in a response, look the name up in the site's documentation, not the standard.",
+   "i": 86
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Four headers that solve real problems",
+   "id": "h87",
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "The first: content-type. Without it, the browser guesses the file's type from its content, and that guessing is the root of many vulnerabilities. A site that serves a file as text/html when it is not a page lets the browser execute it. Which is why in the responses above you find the header x-content-type-options: nosniff: it means “do not guess, take the type I wrote”.",
+   "text": "The first: content-type. Without it, the browser guesses the file's type from its content, and that guessing is the root of many vulnerabilities. A site that serves a file as text/html when it is not a page lets the browser execute it. Which is why in the responses above you find the header x-content-type-options: nosniff: it means “do not guess, take the type I wrote”.",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "The second: content-length. Without it, the response stays open and the asker waits until the connection closes. And that is the difference between a page that appears and a connection that hangs. And with large files, the length is what lets the browser tell you “12% downloaded”.",
+   "text": "The second: content-length. Without it, the response stays open and the asker waits until the connection closes. And that is the difference between a page that appears and a connection that hangs. And with large files, the length is what lets the browser tell you “12% downloaded”.",
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "The third: vary. It tells the cache: “this response changes according to this header”. The most common value is Accept-Encoding, because the compressed response and the ordinary one are two different versions of the same link. If the cache does not respect that difference, it may send a compressed copy to a client that cannot unpack it.",
+   "text": "The third: vary. It tells the cache: “this response changes according to this header”. The most common value is Accept-Encoding, because the compressed response and the ordinary one are two different versions of the same link. If the cache does not respect that difference, it may send a compressed copy to a client that cannot unpack it.",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "The fourth: location. It comes with redirects only, and holds the address you are supposed to go to. It may be a relative path like /status/404 or a full address. If a redirect comes back without location, the redirect cannot work.",
+   "text": "The fourth: location. It comes with redirects only, and holds the address you are supposed to go to. It may be a relative path like /status/404 or a full address. If a redirect comes back without location, the redirect cannot work.",
+   "i": 91
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · reading headers",
+   "i": 92
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r106",
+     "html": "<b>1 · By hand</b>Print the headers only with <code>curl -sI</code>, and read the three that rule: <code>content-type</code>, <code>content-length</code> and <code>cache-control</code>. Then see who answered from <code>server</code>."
+    },
+    {
+     "id": "r107",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Print me all the headers, and tell me whether the response came from a cache, which server it is, and what the content type is.” The agent extracts this well if it works on real output."
+    },
+    {
+     "id": "r108",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent reads <code>server: cloudflare</code> as “the site is hosted on Cloudflare”, which is not necessarily right: it means the response passed through their network, and the site could be anywhere. Another mistake: it tells you <code>content-length</code> is the size of the page you saw, when it is the size of the transferred body, and if the response is compressed that number is smaller than the real size. <b>Check:</b> compare <code>content-length</code> with the size after unpacking, and see whether <code>content-encoding</code> is there."
+    }
+   ],
+   "i": 93
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for the general fields · RFC 9111 “HTTP Caching” (June 2022) for <code>age</code> and <code>vary</code> · RFC 6265 (April 2011) for <code>cookie</code> · the complete output from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 94
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step zero: what exactly do you want",
+   "id": "h95",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "Before any command, name the question. The question here is not “does the site work?” because that is a big question with no single answer. The question is: “this link, when I request it, what does it return?”. A specific question, with one answer, and one command that answers it.",
+   "text": "Before any command, name the question. The question here is not “does the site work?” because that is a big question with no single answer. The question is: “this link, when I request it, what does it return?”. A specific question, with one answer, and one command that answers it.",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "The link in the message passes through a redirect before it arrives. That redirect is what creates the confusion, because there are two numbers in the story: the redirect's number, and the one after it. The first command requests the link without following the redirect, and that is what shows you the first truth:",
+   "text": "The link in the message passes through a redirect before it arrives. That redirect is what creates the confusion, because there are two numbers in the story: the redirect's number, and the one after it. The first command requests the link without following the redirect, and that is what shows you the first truth:",
+   "i": 97
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w 'code=%{http_code} redirects=%{num_redirects} bytes=%{size_download}\\n' \\\n    'https://httpbin.org/redirect-to?url=/status/404&status_code=302'\ncode=302 redirects=0 bytes=0",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "Time: 0.06 seconds. Reading: the link itself works, and the server answered 302, meaning “the thing is not here, go to what is in location”. And there is no body at all, because a redirect does not need a body.",
+   "text": "Time: 0.06 seconds. Reading: the link itself works, and the server answered 302, meaning “the thing is not here, go to what is in location”. And there is no body at all, because a redirect does not need a body.",
+   "i": 99
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step one: follow the redirect",
+   "id": "h100",
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "Now the same command with -L added, so it follows the redirect and prints the whole chain. The difference in the result is the crux:",
+   "text": "Now the same command with -L added, so it follows the redirect and prints the whole chain. The difference in the result is the crux:",
+   "i": 101
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -D - -o /dev/null \\\n    'https://httpbin.org/redirect-to?url=/status/404&status_code=302' | grep -iE 'HTTP/|location|content-length'\nHTTP/2 302\ncontent-length: 0\nlocation: /status/404\nHTTP/2 404\ncontent-length: 0",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "Time: 0.09 seconds, two requests rather than one. Reading: the first response is 302 with location: /status/404. The second response is 404 with no body. So the link in the message is not wrong, it takes you to something that does not exist.",
+   "text": "Time: 0.09 seconds, two requests rather than one. Reading: the first response is 302 with location: /status/404. The second response is 404 with no body. So the link in the message is not wrong, it takes you to something that does not exist.",
+   "i": 103
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step two: the final number in one line",
+   "id": "h104",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "If you want the final number only, without reading a whole chain:",
+   "text": "If you want the final number only, without reading a whole chain:",
+   "i": 105
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -o /dev/null -w 'code=%{http_code} redirects=%{num_redirects} final=%{url_effective} bytes=%{size_download}\\n' \\\n    'https://httpbin.org/redirect-to?url=/status/404&status_code=302'\ncode=404 redirects=1 final=https://httpbin.org/status/404 bytes=0",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "Reading: the final number is 404, one redirect, and the final address is /status/404. Those three numbers together tell the whole story: the original link works, it redirects, and the place it redirects to does not exist. There is no need to ask anyone, or open a ticket.",
+   "text": "Reading: the final number is 404, one redirect, and the final address is /status/404. Those three numbers together tell the whole story: the original link works, it redirects, and the place it redirects to does not exist. There is no need to ask anyone, or open a ticket.",
+   "i": 107
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "302",
+     "l": "the first number: the link works"
+    },
+    {
+     "v": "1",
+     "l": "the number of redirects sent"
+    },
+    {
+     "v": "404",
+     "l": "the final number: the target does not exist"
+    },
+    {
+     "v": "0 B",
+     "l": "the body size in both cases"
+    }
+   ],
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step three: why the body is zero bytes",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "This is the question that stops people. A zero body means the response held no error page, not even a line of text. And that happens in two cases: either the server states the number and nothing else, which is common in APIs and in paths generated by tools, or the response was generated by an intermediary layer rather than the application itself. The difference matters:",
+   "text": "This is the question that stops people. A zero body means the response held no error page, not even a line of text. And that happens in two cases: either the server states the number and nothing else, which is common in APIs and in paths generated by tools, or the response was generated by an intermediary layer rather than the application itself. The difference matters:",
+   "i": 110
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "If the body holds a page",
+    "If the body is zero bytes"
+   ],
+   "rows": [
+    [
+     "the application answered, and it has a design for the error",
+     "no application answered, or the application answered with the number only"
+    ],
+    [
+     "the number may be right or wrong, and the content is the evidence",
+     "the number is the only evidence, and there is nothing else to read"
+    ]
+   ],
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "And that is why the first thing you do when you see a strange number is print the size and the type with it. The command below prints the four in one line, and it is what everything above was built on:",
+   "text": "And that is why the first thing you do when you see a strange number is print the size and the type with it. The command below prints the four in one line, and it is what everything above was built on:",
+   "i": 112
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -o /dev/null -w 'code=%{http_code} type=%{content_type} bytes=%{size_download} time=%{time_total}\\n' \\\n    'https://httpbin.org/redirect-to?url=/status/404&status_code=302'\ncode=404 type=text/html; charset=utf-8 bytes=0 time=0.090",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "A note: the type text/html is there even though the body is zero. That means the server is saying “if there had been a body, it would have been a page”, and it does not mean there is a page. The type describes the intention, and the size describes reality.",
+   "text": "A note: the type text/html is there even though the body is zero. That means the server is saying “if there had been a body, it would have been a page”, and it does not mean there is a page. The type describes the intention, and the size describes reality.",
+   "i": 114
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step four: write down what you found",
+   "id": "h115",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "The thing that separates someone good from someone wasting time is the line they write when they are done. That line is not “the link is broken”, it is the description anyone could repeat:",
+   "text": "The thing that separates someone good from someone wasting time is the line they write when they are done. That line is not “the link is broken”, it is the description anyone could repeat:",
+   "i": 116
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The line to write in the ticket",
+   "html": "The link /redirect-to?url=/status/404 returns 302 with location: /status/404, and the target returns 404 with a zero-byte body. Measured on 26 December 2026, 03:02 Cairo time, with curl 7.81.0 from a Linux machine. Needed: correct the redirect target.",
+   "i": 117
+  },
+  {
+   "kind": "p",
+   "html": "Notice that line does not say “the site is down” or “the server has a problem”. It says what happened exactly, and who is supposed to act. And that is the difference between a ticket closed in half an hour and one that goes round for a week.",
+   "text": "Notice that line does not say “the site is down” or “the server has a problem”. It says what happened exactly, and who is supposed to act. And that is the difference between a ticket closed in half an hour and one that goes round for a week.",
+   "i": 118
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · diagnosing a link that returns an error",
+   "i": 119
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r138",
+     "html": "<b>1 · By hand</b>Request the link without <code>-L</code> first: if it returns <code>3xx</code>, the problem is in the target, not the link. Then request it with <code>-L</code> and print the final number, the final address and the size."
+    },
+    {
+     "id": "r139",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run this command on the link, and tell me: how many redirects, what the final number is, what the final address is, and whether the body holds anything or is zero.” The agent does this fast, but mind that it must pass the output along as it is."
+    },
+    {
+     "id": "r140",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent takes the redirect as an error and says “the link is broken”, when the redirect is sound and deliberate. And a more dangerous mistake: it prints “the page returned 404” without saying that was after a redirect, so you think the link you typed is wrong, you change it, and the problem is somewhere else. <b>Check:</b> ask for <code>redirects</code> and <code>url_effective</code> with the number, and the three together are the evidence."
+    }
+   ],
+   "i": 120
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for redirects and the meaning of <code>location</code> · all commands, numbers and times from a Linux machine on 26 December 2026, between 03:01 and 03:02 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>.",
+   "i": 121
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 122
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The response says it was stored",
+   "id": "h123",
+   "i": 123
+  },
+  {
+   "kind": "p",
+   "html": "The first sign you see is age. That number means how many seconds this response sat in a cache before reaching you. In the example we fetched, the number was 2581 seconds, about 43 minutes, and the response came from Cloudflare rather than the site's own server. And another thing confirms it: cf-cache-status: HIT, and that word means the request was given a ready answer, and nobody went to the origin server.",
+   "text": "The first sign you see is age. That number means how many seconds this response sat in a cache before reaching you. In the example we fetched, the number was 2581 seconds, about 43 minutes, and the response came from Cloudflare rather than the site's own server. And another thing confirms it: cf-cache-status: HIT, and that word means the request was given a ready answer, and nobody went to the origin server.",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "And in this measurement there was age: 730457 on a JavaScript file from a delivery network, which is eight and a half days. The file itself is small, but that number says something important: the copy that reached me is not from the server today, it is a copy stored a week ago.",
+   "text": "And in this measurement there was age: 730457 on a JavaScript file from a delivery network, which is eight and a half days. The file itself is small, but that number says something important: the copy that reached me is not from the server today, it is a copy stored a week ago.",
+   "i": 125
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A real file, real headers",
+   "id": "h126",
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "This command requests a copy of a well-known library, and prints the headers that govern caching:",
+   "text": "This command requests a copy of a well-known library, and prints the headers that govern caching:",
+   "i": 127
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://code.jquery.com/jquery-3.7.1.min.js | grep -iE 'cache-control|etag|age|vary|content-length|last-modified'\nlast-modified: Fri, 18 Oct 1991 12:00:00 GMT\netag: \"28feccc0-155ed\"\ncache-control: public, max-age=31536000, stale-while-revalidate=604800\nage: 730457\nvary: Accept-Encoding\ncontent-length: 87533",
+   "i": 128
+  },
+  {
+   "kind": "p",
+   "html": "The cache-control header is the ruler. The value in it is read as consecutive instructions, and each instruction has its own meaning:",
+   "text": "The cache-control header is the ruler. The value in it is read as consecutive instructions, and each instruction has its own meaning:",
+   "i": 129
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The instruction",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "public",
+     "any cache along the way is allowed to keep the copy, not just your browser"
+    ],
+    [
+     "private",
+     "the browser's cache only. This copy is not shared with anyone else"
+    ],
+    [
+     "max-age=31536000",
+     "the copy is valid for a whole year from when it was stored"
+    ],
+    [
+     "stale-while-revalidate=604800",
+     "after the year ends, it may answer with the old copy for a week while fetching the new one in the background"
+    ],
+    [
+     "no-store",
+     "store nothing at all, neither on disk nor in memory"
+    ],
+    [
+     "no-cache",
+     "store it, but ask the server before every use. The name is misleading: it does not mean “do not store”"
+    ]
+   ],
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "no-cache is the most misunderstood instruction at work. People read it as “do not store”, when the truth is “store it and ask every time”. The instruction that means “do not store” is no-store, and the difference between them is a security difference: the first allows sensitive data to be stored on disk, and the second does not.",
+   "text": "no-cache is the most misunderstood instruction at work. People read it as “do not store”, when the truth is “store it and ask every time”. The instruction that means “do not store” is no-store, and the difference between them is a security difference: the first allows sensitive data to be stored on disk, and the second does not.",
+   "i": 131
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The cheap question: 304",
+   "id": "h132",
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "There is another way besides max-age, which is for the cache to ask the server: “is the copy I have still right?”. If the server says yes, it answers 304 with no body, and the cache uses its own copy. The benefit is that you save the whole body, and the cost is that you made a trip to the server.",
+   "text": "There is another way besides max-age, which is for the cache to ask the server: “is the copy I have still right?”. If the server says yes, it answers 304 with no body, and the cache uses its own copy. The benefit is that you save the whole body, and the cost is that you made a trip to the server.",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "That question is built on etag. The etag is a fingerprint of the copy, and the server returns it with the response. Next time, the cache sends it in if-none-match, and the server compares:",
+   "text": "That question is built on etag. The etag is a fingerprint of the copy, and the server returns it with the response. Next time, the cache sends it in if-none-match, and the server compares:",
+   "i": 134
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://httpbin.org/etag/abc123 | grep -iE 'HTTP/|etag'\nHTTP/2 200\netag: abc123\n$ curl -s -o /dev/null -D - -H 'If-None-Match: \"abc123\"' https://httpbin.org/etag/abc123 | grep -iE 'HTTP/|etag|content-length'\nHTTP/2 304\netag: abc123",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "And the same story on the real file, with the real fingerprint that came back from the server:",
+   "text": "And the same story on the real file, with the real fingerprint that came back from the server:",
+   "i": 136
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ ET=$(curl -sI https://code.jquery.com/jquery-3.7.1.min.js | tr -d '\\r' | awk -F': ' 'tolower($1)==\"etag\"{print $2}')\n$ echo \"etag=$ET\"\netag=\"28feccc0-155ed\"\n$ curl -s -o /dev/null -D - -H \"If-None-Match: $ET\" https://code.jquery.com/jquery-3.7.1.min.js | head -1\nHTTP/2 304",
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "The cost difference is clear: 87533 bytes in the ordinary case, and zero bytes in the 304 case. On one file the difference is not large, and on a site with 40 files it becomes megabytes on every visit.",
+   "text": "The cost difference is clear: 87533 bytes in the ordinary case, and zero bytes in the 304 case. On one file the difference is not large, and on a site with 40 files it becomes megabytes on every visit.",
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The real problem: the change does not show",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "If a file carries max-age of a year and the browser stored it, then you changed the file on the server, the browser will not ask. It holds a copy valid for a year, and it will keep using it. That is not a browser defect, it is what you asked it to do.",
+   "text": "If a file carries max-age of a year and the browser stored it, then you changed the file on the server, the browser will not ask. It holds a copy valid for a year, and it will keep using it. That is not a browser defect, it is what you asked it to do.",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "And the wrong fix people reach for: put no-cache on everything. The result is that every visit makes a trip to the server for every file, the site gets slower, and the problem is still there if an intermediary cache does not respect the header.",
+   "text": "And the wrong fix people reach for: put no-cache on everything. The result is that every visit makes a trip to the server for every file, the site gets slower, and the problem is still there if an intermediary cache does not respect the header.",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "And the right fix: the file name changes with every version. Instead of app.js it becomes app.3f2a1b.js, and the old file stays on the server with the same long header. The browser sees a new name, so it fetches it once and keeps it for a year. The change arrives immediately because the name changed, and caching still works because the old names have no reason to change. That is the pattern most large sites run on.",
+   "text": "And the right fix: the file name changes with every version. Instead of app.js it becomes app.3f2a1b.js, and the old file stays on the server with the same long header. The browser sees a new name, so it fetches it once and keeps it for a year. The change arrives immediately because the name changed, and caching still works because the old names have no reason to change. That is the pattern most large sites run on.",
+   "i": 142
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · caching",
+   "i": 143
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r164",
+     "html": "<b>1 · By hand</b>Print the headers with <code>curl -sI</code>, and look at <code>age</code>, <code>cache-control</code> and <code>etag</code>. If <code>age</code> is above zero, the response is not from the origin server. Then request the same thing with <code>if-none-match</code> and look for <code>304</code>."
+    },
+    {
+     "id": "r165",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me how long this file is stored for, whether the server is asked about it every time, and what happens if I change its content without changing its name.” The agent reads headers well, and it is the interpretation you need to check."
+    },
+    {
+     "id": "r166",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent takes <code>no-cache</code> to mean “no cache”, and concludes the change will arrive immediately, which is not right. Another mistake: it says “clear your cache” as the fix, when clearing fixes one machine while the other users still hold the old copy. <b>Check:</b> ask: does the file name carry a fingerprint? And if not, the fix is in the name, not in clearing."
+    }
+   ],
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "And there is a simple check that tells you whether caching works, without opening any tool: request the same file twice in a row, and compare age the second time. If the number went up by the time that passed between the two requests, what is answering you is a stored copy. And if it came back zero, every request goes to the server, and the headers above are not being applied the way you think.",
+   "text": "And there is a simple check that tells you whether caching works, without opening any tool: request the same file twice in a row, and compare age the second time. If the number went up by the time that passed between the two requests, what is answering you is a stored copy. And if it came back zero, every request goes to the server, and the headers above are not being applied the way you think.",
+   "i": 145
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9111 “HTTP Caching” (June 2022) for the caching rules, <code>age</code> and <code>stale-while-revalidate</code> · RFC 9110 (June 2022) for <code>etag</code> and <code>if-none-match</code> · all headers from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The server sets, the machine sends back",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "This command requests a path that sets cookies, saves them to a file, and prints the headers. Then it uses the same file in a second request, and the server says what it sees:",
+   "text": "This command requests a path that sets cookies, saves them to a file, and prints the headers. Then it uses the same file in a second request, and the server says what it sees:",
+   "i": 148
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -c /tmp/ck.txt -D - -o /dev/null 'https://httpbin.org/cookies/set?session=abc123&theme=dark' | grep -iE 'HTTP/|set-cookie'\nHTTP/2 302\nset-cookie: session=abc123; Secure; Path=/\nset-cookie: theme=dark; Secure; Path=/\n$ grep -v '^#' /tmp/ck.txt\nhttpbin.org\tFALSE\t/\tTRUE\t0\ttheme\tdark\nhttpbin.org\tFALSE\t/\tTRUE\t0\tsession\tabc123\n$ curl -s -b /tmp/ck.txt https://httpbin.org/cookies\n{\n  \"cookies\": {\n    \"session\": \"abc123\",\n    \"theme\": \"dark\"\n  }\n}",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "The first request returned 302, with two set-cookie lines. Notice they are two lines rather than one: each cookie on its own, and they cannot be merged with a comma. The file the cookies were saved in holds tab-separated lines, with the columns in order: the domain, a flag for the domain, the path, a flag for security, the expiry time, the name, and the value.",
+   "text": "The first request returned 302, with two set-cookie lines. Notice they are two lines rather than one: each cookie on its own, and they cannot be merged with a comma. The file the cookies were saved in holds tab-separated lines, with the columns in order: the domain, a flag for the domain, the path, a flag for security, the expiry time, the name, and the value.",
+   "i": 150
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The flags beside the cookie",
+   "id": "h151",
+   "i": 151
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The flag",
+    "What it means, and what happens without it"
+   ],
+   "rows": [
+    [
+     "Secure",
+     "the cookie is sent over HTTPS only. Without it, any http request sends it in the open"
+    ],
+    [
+     "HttpOnly",
+     "JavaScript in the page cannot read the cookie. Without it, any XSS vulnerability takes the whole session"
+    ],
+    [
+     "SameSite",
+     "the cookie is sent with requests from the same site only, or with requests from other sites too. This is what reduces cross-site attacks"
+    ],
+    [
+     "Path",
+     "the cookie is sent on these paths only. / means the whole site"
+    ],
+    [
+     "Domain",
+     "the domains the cookie is sent to. Without it, only the domain that set it"
+    ],
+    [
+     "Max-Age",
+     "the validity period in seconds. Without it, the cookie dies when you close the browser"
+    ]
+   ],
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "In the measurement above, the cookie came with Secure and Path=/, and without HttpOnly and without SameSite. That is not a verdict on the site, it is a description of the response that reached me at that moment. And notice the fourth column in the file holds TRUE, which corresponds to Secure.",
+   "text": "In the measurement above, the cookie came with Secure and Path=/, and without HttpOnly and without SameSite. That is not a verdict on the site, it is a description of the response that reached me at that moment. And notice the fourth column in the file holds TRUE, which corresponds to Secure.",
+   "i": 153
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A cookie is not data, a cookie is an address",
+   "id": "h154",
+   "i": 154
+  },
+  {
+   "kind": "p",
+   "html": "The mistake that repeats in small projects: someone puts the username and their permissions in the cookie itself, and reads them on the server without asking the database. The problem is that a cookie is a thing on the user's machine, and the user can change it. Any data in a cookie must be treated as coming from an untrusted source, even when the cookie was made by your own site.",
+   "text": "The mistake that repeats in small projects: someone puts the username and their permissions in the cookie itself, and reads them on the server without asking the database. The problem is that a cookie is a thing on the user's machine, and the user can change it. Any data in a cookie must be treated as coming from an untrusted source, even when the cookie was made by your own site.",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "The right way: the cookie holds a long random number only, and the server has a table linking that number to the session: who owns it, when it started, and when it ends. That number means nothing on its own, and if someone changes it, the server will not find it in the table and will refuse it.",
+   "text": "The right way: the cookie holds a long random number only, and the server has a table linking that number to the session: who owns it, when it started, and when it ends. That number means nothing on its own, and if someone changes it, the server will not find it in the table and will refuse it.",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "And at work there is a simple test that exposes this kind in a minute: open the cookie and look at its length. A cookie holding data grows as the data grows, and a cookie holding a session number usually stays the same length however big the site gets. Length is not final proof, but it is a quick signal that makes you ask the right question.",
+   "text": "And at work there is a simple test that exposes this kind in a minute: open the cookie and look at its length. A cookie holding data grows as the data grows, and a cookie holding a session number usually stays the same length however big the site gets. Length is not final proof, but it is a quick signal that makes you ask the right question.",
+   "i": 157
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A sign of a problem",
+   "html": "If you find a cookie whose value is readable text like user=ahmed&amp;role=admin, or base64 text that decodes to readable words, that is a sign the data itself is in the cookie. And that opens the door to editing from the user's side, and needs review.",
+   "i": 158
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What leaks, and how",
+   "id": "h159",
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "A cookie leaks three ways, and each has a flag that closes it:",
+   "text": "A cookie leaks three ways, and each has a flag that closes it:",
+   "i": 160
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The leak",
+    "How it happens",
+    "What closes it"
+   ],
+   "rows": [
+    [
+     "an unsecured network",
+     "an ordinary http request, and the cookie travels in the open",
+     "Secure, and HTTPS across the whole site"
+    ],
+    [
+     "code in the page",
+     "a vulnerability that lets foreign JavaScript run in your page and read the cookie",
+     "HttpOnly"
+    ],
+    [
+     "another site asking on your behalf",
+     "a page on another site makes a request to your site, and the browser sends the cookie with it",
+     "SameSite, plus extra checking on requests that change something"
+    ]
+   ],
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "And there is a fourth thing that is not a leak in the literal sense but still hurts: a cookie that stays valid for a whole year. If the machine is stolen or the cookie copied, that copy is valid for a year. Which is why sensitive sessions are short, renewed, and have a sign-out that kills the number on the server rather than only in the browser.",
+   "text": "And there is a fourth thing that is not a leak in the literal sense but still hurts: a cookie that stays valid for a whole year. If the machine is stolen or the cookie copied, that copy is valid for a year. Which is why sensitive sessions are short, renewed, and have a sign-out that kills the number on the server rather than only in the browser.",
+   "i": 162
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · cookies",
+   "i": 163
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r186",
+     "html": "<b>1 · By hand</b>Request the path with <code>curl -D -</code> and read the <code>set-cookie</code> lines: how many cookies, and which flags they carry. Then send them with <code>-b</code> and see what the server sees."
+    },
+    {
+     "id": "r187",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look at this response and tell me: do the cookies carry <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>? And what is missing?” That is a question answered from the headers, and the agent does it well."
+    },
+    {
+     "id": "r188",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the cookie is safe because the site is <span class=\"ltr\" dir=\"ltr\">HTTPS</span>”, and the two are not the same thing: <span class=\"ltr\" dir=\"ltr\">HTTPS</span> protects the road, and the cookie can still be read by JavaScript in the page. Another mistake: it says “<code>SameSite=Lax</code> prevents all attacks”, when it reduces them and does not prevent them. <b>Check:</b> stand on the three flags one by one, and say what each closes."
+    }
+   ],
+   "i": 164
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 6265 “HTTP State Management Mechanism” (April 2011) for the definition of cookies and their flags · RFC 9110 (June 2022) for the <code>cookie</code> header · all outputs from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1 · read the whole response",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "The task: from this response, extract the status, the content type, which server answered, and whether the response came from a cache.",
+   "text": "The task: from this response, extract the status, the content type, which server answered, and whether the response came from a cache.",
+   "i": 167
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://example.com\nHTTP/2 200\ndate: Sat, 26 Dec 2026 01:01:05 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare\nlast-modified: Wed, 23 Dec 2026 16:49:07 GMT\nallow: GET, HEAD\naccept-ranges: bytes\nage: 2581\ncf-cache-status: HIT\nalt-svc: h3=\":443\"; ma=86400",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the status is 200, the type is text/html; charset=utf-8, the server is cloudflare, and the response came from a cache.",
+   "text": "The answer: the status is 200, the type is text/html; charset=utf-8, the server is cloudflare, and the response came from a cache.",
+   "i": 169
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the number 200 in the first line means “done”. And the response came from a cache for two reasons together: age: 2581 is above zero, and cf-cache-status: HIT says plainly that the request was given a stored answer. Had the response come from the origin server, age would have been zero or absent, and the status would have been MISS.",
+   "text": "The reason: the number 200 in the first line means “done”. And the response came from a cache for two reasons together: age: 2581 is above zero, and cf-cache-status: HIT says plainly that the request was given a stored answer. Had the response come from the origin server, age would have been zero or absent, and the status would have been MISS.",
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2 · how many redirects, and where does it end",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "p",
+   "html": "The task: this link opens for the user and arrives at an error page. Work out: how many redirects? what is the final number? and what is the final address?",
+   "text": "The task: this link opens for the user and arrives at an error page. Work out: how many redirects? what is the final number? and what is the final address?",
+   "i": 172
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -o /dev/null -w 'code=%{http_code} redirects=%{num_redirects} final=%{url_effective}\\n' \\\n    'https://httpbin.org/redirect-to?url=/status/404&status_code=302'\ncode=404 redirects=1 final=https://httpbin.org/status/404",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "The answer: one redirect, the final number is 404, and the final address is https://httpbin.org/status/404.",
+   "text": "The answer: one redirect, the final number is 404, and the final address is https://httpbin.org/status/404.",
+   "i": 174
+  },
+  {
+   "kind": "p",
+   "html": "The reason: redirects=1 says one redirect was followed. And url_effective says the address the final response came from, and it differs from the one we typed. And the number 404 is what the user saw. So the problem is not in the link in the message, it is in the redirect target.",
+   "text": "The reason: redirects=1 says one redirect was followed. And url_effective says the address the final response came from, and it differs from the one we typed. And the number 404 is what the user saw. So the problem is not in the link in the message, it is in the redirect target.",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3 · whose fault is it",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "The task: sort these numbers: 200, 301, 401, 403, 404, 405, 500, 503. Which are the asker's mistake, which are the server's, and which are nobody's?",
+   "text": "The task: sort these numbers: 200, 301, 401, 403, 404, 405, 500, 503. Which are the asker's mistake, which are the server's, and which are nobody's?",
+   "i": 177
+  },
+  {
+   "kind": "p",
+   "html": "The answer: 200 done. 301 is not a mistake, it is a permanent move and you are supposed to follow it. 401, 403, 404 and 405 are a mistake in the request or in the permissions, meaning the side doing the asking. 500 and 503 are the server's mistake.",
+   "text": "The answer: 200 done. 301 is not a mistake, it is a permanent move and you are supposed to follow it. 401, 403, 404 and 405 are a mistake in the request or in the permissions, meaning the side doing the asking. 500 and 503 are the server's mistake.",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the first digit is what decides responsibility: 2 done, 3 go somewhere else, 4 the request has a problem, 5 the server failed. And telling 401 from 403 matters at work: 401 means “I do not know who you are”, and 403 means “I know who you are and you are not allowed”. The first is solved with a sign-in, and the second with permissions.",
+   "text": "The reason: the first digit is what decides responsibility: 2 done, 3 go somewhere else, 4 the request has a problem, 5 the server failed. And telling 401 from 403 matters at work: 401 means “I do not know who you are”, and 403 means “I know who you are and you are not allowed”. The first is solved with a sign-in, and the second with permissions.",
+   "i": 179
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 4 · cache or not",
+   "id": "h180",
+   "i": 180
+  },
+  {
+   "kind": "p",
+   "html": "The task: from these headers, say: is this file stored? For how long? And if you change its content, will you see the change immediately?",
+   "text": "The task: from these headers, say: is this file stored? For how long? And if you change its content, will you see the change immediately?",
+   "i": 181
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://code.jquery.com/jquery-3.7.1.min.js | grep -iE 'cache-control|etag|age|content-length'\netag: \"28feccc0-155ed\"\ncache-control: public, max-age=31536000, stale-while-revalidate=604800\nage: 730457\ncontent-length: 87533",
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "The answer: it is stored for a whole year, any cache along the way is allowed to keep it, and the copy that reached me is eight and a half days old. And if you change the content without changing the name, the change will not reach users who hold a valid copy.",
+   "text": "The answer: it is stored for a whole year, any cache along the way is allowed to keep it, and the copy that reached me is eight and a half days old. And if you change the content without changing the name, the change will not reach users who hold a valid copy.",
+   "i": 183
+  },
+  {
+   "kind": "p",
+   "html": "The reason: max-age=31536000 is a year in seconds, and public means intermediary caches too. And age of 730457 seconds is 8.4 days, meaning this copy was made earlier and nobody went to the server on this request. And the fix is not clearing caches, the fix is the file name changing with every version, as in section 2.1.",
+   "text": "The reason: max-age=31536000 is a year in seconds, and public means intermediary caches too. And age of 730457 seconds is 8.4 days, meaning this copy was made earlier and nobody went to the server on this request. And the fix is not clearing caches, the fix is the file name changing with every version, as in section 2.1.",
+   "i": 184
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 5 · write the ticket line",
+   "id": "h185",
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "The task: a client says “the site does not accept the form”. You ran a command and got this response. Write one line for the ticket, holding the evidence and the responsibility.",
+   "text": "The task: a client says “the site does not accept the form”. You ran a command and got this response. Write one line for the ticket, holding the evidence and the responsibility.",
+   "i": 186
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w '%{http_code}\\n' -X POST https://example.com\n405\n$ curl -s -D - -o /dev/null -X POST https://example.com | grep -iE 'allow|content-type'\ncontent-type: text/html\nallow: GET, HEAD",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "The answer: “The main path returns 405 with allow: GET, HEAD, meaning POST is not permitted on this path. Measured on 26 December 2026, 03:01 Cairo time. Needed: the right path for sending the form, or enabling POST on it.”",
+   "text": "The answer: “The main path returns 405 with allow: GET, HEAD, meaning POST is not permitted on this path. Measured on 26 December 2026, 03:01 Cairo time. Needed: the right path for sending the form, or enabling POST on it.”",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the line holds three things: the number, the evidence beside it (the allow header), and who is needed. And that is the difference between “the form does not work” and “this path does not accept POST”. And notice 405 is not 404: the path exists, and the method is what is not permitted, which points the diagnosis somewhere completely different.",
+   "text": "The reason: the line holds three things: the number, the evidence beside it (the allow header), and who is needed. And that is the difference between “the form does not work” and “this path does not accept POST”. And notice 405 is not 404: the path exists, and the method is what is not permitted, which points the diagnosis somewhere completely different.",
+   "i": 189
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> all outputs are real, from a Linux machine on 26 December 2026, 03:01–03:02 Cairo time · RFC 9110 (June 2022) for the meaning of the numbers · RFC 9111 (June 2022) for the caching rules.",
+   "i": 190
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Who chooses the version",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "There is no such thing as “the site supports HTTP/2” in the simple sense. What happens is that your machine tells the server during the encrypted connection: “I can speak h2, and I can speak http/1.1”. The server picks one and tells it which. That conversation is called ALPN, and it happens inside the encrypted connection before any HTTP request.",
+   "text": "There is no such thing as “the site supports HTTP/2” in the simple sense. What happens is that your machine tells the server during the encrypted connection: “I can speak h2, and I can speak http/1.1”. The server picks one and tells it which. That conversation is called ALPN, and it happens inside the encrypted connection before any HTTP request.",
+   "i": 193
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv https://example.com -o /dev/null 2>&1 | grep -iE 'ALPN|Using HTTP|multiplexing'\n* ALPN, offering h2\n* ALPN, offering http/1.1\n* ALPN, server accepted to use h2\n* Using HTTP2, server supports multiplexing",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "The tool offered two choices, and the server picked h2. From that moment, every request on this connection speaks h2, even if the response headers look exactly as before.",
+   "text": "The tool offered two choices, and the server picked h2. From that moment, every request on this connection speaks h2, even if the response headers look exactly as before.",
+   "i": 195
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The request line changes",
+   "id": "h196",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "In HTTP/1.1, the request line holds the whole path, and the site sits in a separate Host header. In HTTP/2, the path is split into fields, and the site becomes a field called :authority. The result on screen:",
+   "text": "In HTTP/1.1, the request line holds the whole path, and the site sits in a separate Host header. In HTTP/2, the path is split into fields, and the site becomes a field called :authority. The result on screen:",
+   "i": 197
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv --http1.1 https://httpbin.org/get -o /dev/null 2>&1 | grep '^>'\n> GET /get HTTP/1.1\n> Host: httpbin.org\n> User-Agent: curl/7.81.0\n> Accept: */*\n>\n$ curl -sv https://example.com -o /dev/null 2>&1 | grep '^>'\n> GET / HTTP/2\n> Host: example.com\n> user-agent: curl/7.81.0\n> accept: */*",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "The shapes look alike because the tool displays it in a simplified form. The real difference is that in h2 the fields are compressed, and repeated fields like Host and user-agent are not sent in full on every request, and that is called HPACK. The result is that the request is smaller on the wire, and that matters on sites making hundreds of requests.",
+   "text": "The shapes look alike because the tool displays it in a simplified form. The real difference is that in h2 the fields are compressed, and repeated fields like Host and user-agent are not sent in full on every request, and that is called HPACK. The result is that the request is smaller on the wire, and that matters on sites making hundreds of requests.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The difference you see in speed",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "In HTTP/1.1, one connection serves one request at a time, and the browser opens six connections per site to parallelise. In HTTP/2, one connection serves many requests at once, which is called multiplexing, and the ceiling is announced by the server:",
+   "text": "In HTTP/1.1, one connection serves one request at a time, and the browser opens six connections per site to parallelise. In HTTP/2, one connection serves many requests at once, which is called multiplexing, and the ceiling is announced by the server:",
+   "i": 201
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv https://example.com -o /dev/null 2>&1 | grep -i MAX_CONCURRENT\n* Connection state changed (MAX_CONCURRENT_STREAMS == 256)!",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "This server allows 256 streams open on the same connection. That does not mean you will use them all, it means the limit is not the problem. And that is what removes the need for the old HTTP/1.1 tricks like merging files into one big file, and small images into one image.",
+   "text": "This server allows 256 streams open on the same connection. That does not mean you will use them all, it means the limit is not the problem. And that is what removes the need for the old HTTP/1.1 tricks like merging files into one big file, and small images into one image.",
+   "i": 203
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Something that stays in 1.1 only",
+   "id": "h204",
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "In HTTP/1.1, when a response has no known length up front, the server sends it in pieces, each piece preceded by its length. That is called chunked, and it shows in the transfer-encoding: chunked header. In HTTP/2 that thing does not exist at all, because splitting is part of the protocol's own design:",
+   "text": "In HTTP/1.1, when a response has no known length up front, the server sends it in pieces, each piece preceded by its length. That is called chunked, and it shows in the transfer-encoding: chunked header. In HTTP/2 that thing does not exist at all, because splitting is part of the protocol's own design:",
+   "i": 205
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s --http1.1 -D - -o /dev/null https://httpbin.org/stream/2 | grep -iE 'HTTP/|transfer-encoding'\nHTTP/1.1 200 OK\ntransfer-encoding: chunked\n$ curl -s -D - -o /dev/null https://httpbin.org/stream/2 | grep -iE 'HTTP/|transfer-encoding'\nHTTP/2 200",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "The same path, the same server, and two different results. If you read logs or write a tool, that is an important difference: you look for transfer-encoding in h1.1, and you will not find it in h2, and that does not mean the response is incomplete.",
+   "text": "The same path, the same server, and two different results. If you read logs or write a tool, that is an important difference: you look for transfer-encoding in h1.1, and you will not find it in h2, and that does not mean the response is incomplete.",
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The same connection gets reused",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "In both versions, the connection is not closed after every request. The tool reuses the same connection for the same site, and that saves the connection and security time:",
+   "text": "In both versions, the connection is not closed after every request. The tool reuses the same connection for the same site, and that saves the connection and security time:",
+   "i": 209
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv https://example.com https://example.com -o /dev/null -o /dev/null 2>&1 | grep -iE 'Re-using|Connected to'\n* Connected to example.com (104.20.23.154) port 443 (#0)\n* Re-using existing connection! (#0) with host example.com",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "And in the response in section 1.1 there was the header alt-svc: h3=\":443\"; ma=86400. That is an announcement from the server: “I also speak HTTP/3 on the same port, for 24 hours”. HTTP/3 runs on QUIC instead of TCP, and not every tool supports it yet, but the announcement itself shows up in ordinary responses without you noticing.",
+   "text": "And in the response in section 1.1 there was the header alt-svc: h3=\":443\"; ma=86400. That is an announcement from the server: “I also speak HTTP/3 on the same port, for 24 hours”. HTTP/3 runs on QUIC instead of TCP, and not every tool supports it yet, but the announcement itself shows up in ordinary responses without you noticing.",
+   "i": 211
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · versions",
+   "i": 212
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r237",
+     "html": "<b>1 · By hand</b>Run the same command twice, once with <code>--http1.1</code> and once with <code>--http2</code>, and compare the request line and the time. Then look for <code>transfer-encoding</code> in both results."
+    },
+    {
+     "id": "r238",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me which version this site answers with, how you know, and whether there is an <code>alt-svc</code> announcing h3.” That is a question answered from the output, and the agent does it well."
+    },
+    {
+     "id": "r239",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “h2 is faster, always”, when speed is counted per case: a small site with one file gains little. And a more dangerous mistake: it reads the absence of <code>transfer-encoding</code> as an incomplete response or as the server not sending in pieces, when the reason is that h2 does not use that header at all. <b>Check:</b> look at the response version in the first line before interpreting any missing header."
+    }
+   ],
+   "i": 213
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9112 “HTTP/1.1” (June 2022) · RFC 9113 “HTTP/2” (June 2022) for compression and multiplexing · RFC 9114 “HTTP/3” (June 2022) for <span class=\"ltr\" dir=\"ltr\">QUIC</span> · all outputs from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The agreement happens in two headers",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The request tells the server what you can unpack, and the response says what it compressed with:",
+   "text": "The request tells the server what you can unpack, and the response says what it compressed with:",
+   "i": 216
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' https://code.jquery.com/jquery-3.7.1.min.js | grep -iE 'HTTP/|content-encoding|vary|content-length'\nHTTP/2 200\ncontent-encoding: gzip\nvary: Accept-Encoding\ncontent-length: 30336\n$ curl -s -D - -o /dev/null https://code.jquery.com/jquery-3.7.1.min.js | grep -iE 'HTTP/|content-encoding|vary|content-length'\nHTTP/2 200\nvary: Accept-Encoding\ncontent-length: 87533",
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "The same file, the same link, and two different sizes. The difference is that the first request said “I unpack gzip”, and the second said nothing. And the server answered the first with content-encoding: gzip and a length of 30336 bytes, and the second with an ordinary body and a length of 87533 bytes. The saving in this case is 65% of the size.",
+   "text": "The same file, the same link, and two different sizes. The difference is that the first request said “I unpack gzip”, and the second said nothing. And the server answered the first with content-encoding: gzip and a length of 30336 bytes, and the second with an ordinary body and a length of 87533 bytes. The saving in this case is 65% of the size.",
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why vary matters here",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "p",
+   "html": "The two versions differ for the same link. If a cache along the way stored only one version, it could send it to someone who cannot unpack, and the result is an unreadable page. The vary: Accept-Encoding header tells the cache: “this response changes according to this header, so mind that”. Without that header, the cache treats the two versions as one, and that is the root of well-known problems on sites that compress.",
+   "text": "The two versions differ for the same link. If a cache along the way stored only one version, it could send it to someone who cannot unpack, and the result is an unreadable page. The vary: Accept-Encoding header tells the cache: “this response changes according to this header, so mind that”. Without that header, the cache treats the two versions as one, and that is the root of well-known problems on sites that compress.",
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to measure the size properly",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "The size that reaches you on the wire is not the size the file occupies. This command measures both:",
+   "text": "The size that reaches you on the wire is not the size the file occupies. This command measures both:",
+   "i": 222
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w 'br=%{size_download}\\n' --compressed https://code.jquery.com/jquery-3.7.1.min.js\nbr=30336\n$ curl -s -o /dev/null -w 'plain=%{size_download}\\n' -H 'Accept-Encoding: identity' https://code.jquery.com/jquery-3.7.1.min.js\nplain=87533",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "--compressed tells the tool to announce that it unpacks, and it really unpacks before handing you the body. But the number in size_download is what came down the wire, meaning the compressed size. And Accept-Encoding: identity means “do not send compressed”, and then the number is the original size. The difference between the two numbers is the real saving, not an estimate.",
+   "text": "--compressed tells the tool to announce that it unpacks, and it really unpacks before handing you the body. But the number in size_download is what came down the wire, meaning the compressed size. And Accept-Encoding: identity means “do not send compressed”, and then the number is the original size. The difference between the two numbers is the real saving, not an estimate.",
+   "i": 224
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The methods available, and who uses them",
+   "id": "h225",
+   "i": 225
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "The name in the header",
+    "A note"
+   ],
+   "rows": [
+    [
+     "gzip",
+     "gzip",
+     "the oldest and most widespread, and it works everywhere"
+    ],
+    [
+     "Brotli",
+     "br",
+     "compresses text better than gzip most of the time, and is not supported in old clients"
+    ],
+    [
+     "zstd",
+     "zstd",
+     "newer, fast to unpack, and its support is not everywhere yet"
+    ],
+    [
+     "none",
+     "identity",
+     "the body as it is. This is the default when there is no header"
+    ]
+   ],
+   "i": 226
+  },
+  {
+   "kind": "p",
+   "html": "In the measurement here, curl --compressed on the same file returned 30336 bytes, exactly the gzip size. The reason is that the tool announces what it knows, and the server picked the first from its own list. And when we sent Accept-Encoding: gzip alone, the response came with content-encoding: gzip at the same size. So this file is served compressed the same way in both cases.",
+   "text": "In the measurement here, curl --compressed on the same file returned 30336 bytes, exactly the gzip size. The reason is that the tool announces what it knows, and the server picked the first from its own list. And when we sent Accept-Encoding: gzip alone, the response came with content-encoding: gzip at the same size. So this file is served compressed the same way in both cases.",
+   "i": 227
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things that do not need compressing",
+   "id": "h228",
+   "i": 228
+  },
+  {
+   "kind": "p",
+   "html": "Images of type JPEG and PNG are compressed already, and so are compressed files like zip and mp4. Compressing them again wastes processor time and saves very little, and in some cases can increase the size. The practical rule: compress text, HTML, CSS, JS, JSON and SVG. Leave images, video and compressed files as they are.",
+   "text": "Images of type JPEG and PNG are compressed already, and so are compressed files like zip and mp4. Compressing them again wastes processor time and saves very little, and in some cases can increase the size. The practical rule: compress text, HTML, CSS, JS, JSON and SVG. Leave images, video and compressed files as they are.",
+   "i": 229
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something that breaks",
+   "html": "If you compress a response sent in pieces, or a response whose length is unknown, the order has to be right: compression happens on the body, and splitting happens after it. Get the two in the wrong order and the client receives bytes it cannot read, and the symptoms show as an empty page or broken text.",
+   "i": 230
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · compression",
+   "i": 231
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r258",
+     "html": "<b>1 · By hand</b>Request the same file twice: once with <code>--compressed</code> and once with <code>Accept-Encoding: identity</code>, and compare <code>size_download</code>. And look at <code>content-encoding</code> and <code>vary</code> in the response."
+    },
+    {
+     "id": "r259",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Measure the response size compressed and uncompressed, tell me the saving as a percentage, and whether <code>vary</code> is there.” That is a measurement made with two commands, and the agent does it well."
+    },
+    {
+     "id": "r260",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent measures with <code>curl -sI</code>, takes <code>content-length</code> and says “that is the page size”, when that number belongs to the version the server decided to send, not the version you saw. Another mistake: it says “compressing images improves speed”, when images that are already compressed gain nothing. <b>Check:</b> compare two numbers from the same file in two states, and state the difference as a percentage."
+    }
+   ],
+   "i": 232
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 “HTTP Semantics” (June 2022) for <code>content-encoding</code>, <code>accept-encoding</code> and <code>vary</code> · RFC 7932 “Brotli” (July 2016) · all numbers from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 233
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The eight, and what each one closes",
+   "id": "h234",
+   "i": 234
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "The command",
+    "What it closes"
+   ],
+   "rows": [
+    [
+     "1",
+     "the number, size and type for every important link",
+     "curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\\n' URL",
+     "“does the link work?”"
+    ],
+    [
+     "2",
+     "redirects and the final address",
+     "curl -sL -o /dev/null -w '%{http_code} %{num_redirects} %{url_effective}\\n' URL",
+     "“where does it arrive?”"
+    ],
+    [
+     "3",
+     "the headers that govern caching",
+     "curl -sI URL",
+     "“when will the change show?”"
+    ],
+    [
+     "4",
+     "compression",
+     "curl -s -o /dev/null -w '%{size_download}\\n' --compressed URL",
+     "“is the page heavy?”"
+    ],
+    [
+     "5",
+     "the cookies and their flags",
+     "curl -s -D - -o /dev/null URL",
+     "“is the session safe?”"
+    ],
+    [
+     "6",
+     "the old copy from cache",
+     "curl -sI -H 'Cache-Control: no-cache' URL",
+     "“why am I seeing an old copy?”"
+    ],
+    [
+     "7",
+     "a method that is not allowed",
+     "curl -s -o /dev/null -w '%{http_code}\\n' -X POST URL",
+     "“is the form being sent?”"
+    ],
+    [
+     "8",
+     "a path that does not exist",
+     "curl -s -o /dev/null -w '%{http_code}\\n' URL/does-not-exist",
+     "“what does the error page look like?”"
+    ]
+   ],
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The sixth check: the one people forget",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "If you find a strange response while you are certain the server holds the right version, the sixth check settles it. The cache-control: no-cache header in the request means “do not send me a stored copy, ask the server”, and it is different from the same name in the response:",
+   "text": "If you find a strange response while you are certain the server holds the right version, the sixth check settles it. The cache-control: no-cache header in the request means “do not send me a stored copy, ask the server”, and it is different from the same name in the response:",
+   "i": 237
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w 'normal=%{http_code} bytes=%{size_download}\\n' https://code.jquery.com/jquery-3.7.1.min.js\nnormal=200 bytes=87533\n$ curl -s -o /dev/null -w 'no-cache=%{http_code} bytes=%{size_download}\\n' -H 'Cache-Control: no-cache' https://code.jquery.com/jquery-3.7.1.min.js\nno-cache=200 bytes=87533",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "On this file the two numbers are the same, because the file is fixed and my cache is not changing anything. But on your site, the difference between the two numbers is what tells you: is your cache serving an old copy, or is the server itself still serving the old one. Without that check you are guessing, and wasting your time clearing your own machine's cache instead of fixing the cause.",
+   "text": "On this file the two numbers are the same, because the file is fixed and my cache is not changing anything. But on your site, the difference between the two numbers is what tells you: is your cache serving an old copy, or is the server itself still serving the old one. Without that check you are guessing, and wasting your time clearing your own machine's cache instead of fixing the cause.",
+   "i": 239
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things forgotten on every handoff",
+   "id": "h240",
+   "i": 240
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What happens if it is forgotten"
+   ],
+   "rows": [
+    [
+     "the error page itself",
+     "the user sees the server's default page, and it makes the site look neglected"
+    ],
+    [
+     "the file name with its fingerprint",
+     "the change does not arrive, and people keep seeing the old copy"
+    ],
+    [
+     "the right number for the wrong path",
+     "a “not found” page returns 200, and search engines index it"
+    ],
+    [
+     "the cookie flags",
+     "the session can be read from JavaScript or travel over http"
+    ],
+    [
+     "compression on text",
+     "a page twice the size, and a longer load on weak networks"
+    ],
+    [
+     "the numbers in the ticket",
+     "“the site is not working” instead of “a 503 response at 03:01”"
+    ]
+   ],
+   "i": 241
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The check forgotten more than any other",
+   "html": "If the site returns an error page, make sure the error page itself returns the right number. A “not found” page that returns 200 is not an error page, it is an ordinary page saying the wrong thing, and search engines index it as content.",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "And in the end, the check is not about finding a problem, it is about being able to get the same result again. If someone else runs the same eight against the same links, they should arrive at the same numbers, or at different numbers because of caching, and be able to explain the difference. What does not repeat is not evidence, it is a coincidence met once.",
+   "text": "And in the end, the check is not about finding a problem, it is about being able to get the same result again. If someone else runs the same eight against the same links, they should arrive at the same numbers, or at different numbers because of caching, and be able to explain the difference. What does not repeat is not evidence, it is a coincidence met once.",
+   "i": 243
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The correction: wrong conclusions that repeat",
+   "id": "h244",
+   "i": 244
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The conclusion",
+    "The right one"
+   ],
+   "rows": [
+    [
+     "“200 means the content is right”",
+     "200 means the request was carried out, and the content is judged on its own"
+    ],
+    [
+     "“server: cloudflare means the site is hosted there”",
+     "it means the response passed through their network, and the site could be anywhere"
+    ],
+    [
+     "“no-cache means no cache”",
+     "it means store and ask every time. What means no cache is no-store"
+    ],
+    [
+     "“content-length is the page size”",
+     "it is the transferred body size, and with compression it is smaller than the real one"
+    ],
+    [
+     "“302 is success”",
+     "it is “go somewhere else”. The result is known from the response after it"
+    ],
+    [
+     "“405 is like 404”",
+     "405 means the path exists and the method is not allowed, and 404 means the path itself does not exist"
+    ],
+    [
+     "“age is a random number”",
+     "the number of seconds the response sat in a cache. Above zero means it is not from the origin server"
+    ]
+   ],
+   "i": 245
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · the handoff",
+   "i": 246
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r275",
+     "html": "<b>1 · By hand</b>Run the eight on every important link, and save the output to a file with the date. What is not saved is forgotten, and what is forgotten repeats."
+    },
+    {
+     "id": "r276",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this list against these links, and print me a table with the number, size, type and redirect count for each, and add no conclusions.” The agent builds the table well, and the conclusion is yours."
+    },
+    {
+     "id": "r277",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent writes “all checks passed” when it ran four of the eight, or runs the links you typed and forgets the ones in the list. <b>Check:</b> ask for the table with its row count, compare it with the number of links, and see whether the sixth check is there."
+    }
+   ],
+   "i": 247
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 (June 2022) · RFC 9111 (June 2022) for <code>no-cache</code> in the request and the response · all commands and outputs from a Linux machine on 26 December 2026, 03:01 Cairo time.",
+   "i": 248
+  },
+  {
+   "kind": "summary",
+   "num": "04",
+   "items": [],
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Everything on the web is a request and a response: a request line, headers, a blank line, and a body. The shape is the same whatever the site.",
+    "The status code is what says who is responsible: 4 the request has a problem, 5 the server failed. The rest is detail that narrows the search.",
+    "The response is not always from the server. A cache can answer in its place, and the difference between one response and another is known from age and the caching headers."
+   ],
+   "i": 251
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h252",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "request · response · method · status · header · body · Host · Content-Type · ETag · 304 · cache · Age · Vary · cookie · SameSite · ALPN · chunked · gzip",
+   "text": "request · response · method · status · header · body · Host · Content-Type · ETag · 304 · cache · Age · Vary · cookie · SameSite · ALPN · chunked · gzip",
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between 401 and 403? The first is “I do not know who you are”, and the second is “I know who you are and you are not allowed”. The first is solved with a sign-in, and the second with permissions.",
+    "What stops a cache from mixing a compressed copy and an ordinary one? The vary: Accept-Encoding header. Without it the cache treats them as one copy.",
+    "Why does curl not follow redirects on its own? Because a redirect is a decision, and the decision is taken with an explicit -L, so you do not end up seeing content you did not expect without noticing.",
+    "When is content-length misleading? When the response is compressed: the number is the body size on the wire, not the original content size."
+   ],
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten rules that came out of the chapter",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The rule",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "1",
+     "read the status line before anything",
+     "it is the ruling, and the rest is detail"
+    ],
+    [
+     "2",
+     "print the number, the size and the type together",
+     "the number alone does not say whether there is a body"
+    ],
+    [
+     "3",
+     "run redirects with an explicit flag",
+     "the number you see may not belong to the link you typed"
+    ],
+    [
+     "4",
+     "4xx is the request's problem, 5xx the server's",
+     "it separates fixing something from opening a ticket"
+    ],
+    [
+     "5",
+     "no-cache is not no-store",
+     "confusing them keeps the change from arriving, or stores sensitive data"
+    ],
+    [
+     "6",
+     "change the file name instead of blocking the cache",
+     "you keep the speed and the change arrives"
+    ],
+    [
+     "7",
+     "read vary before judging a cache",
+     "two versions for the same link are not one version"
+    ],
+    [
+     "8",
+     "a cookie is an address, not data",
+     "anything in a cookie can be changed by the user"
+    ],
+    [
+     "9",
+     "compress text only",
+     "compressed images gain nothing, and waste time"
+    ],
+    [
+     "10",
+     "the command's output in the ticket, not the sentence “done”",
+     "evidence gets read a week later, and the sentence gets forgotten"
+    ]
+   ],
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The term",
+    "In English",
+    "What it means in one line"
+   ],
+   "rows": [
+    [
+     "Hypertext Transfer Protocol",
+     "HTTP",
+     "the language of request and response that the whole web speaks"
+    ],
+    [
+     "Method",
+     "Method",
+     "the verb in the first line of the request: fetch, send, change, or remove"
+    ],
+    [
+     "Status code",
+     "Status code",
+     "three digits saying the result of the request and who is responsible"
+    ],
+    [
+     "Header",
+     "Header",
+     "a line holding a name and a value, said before the body"
+    ],
+    [
+     "Body",
+     "Body",
+     "the content itself: a page, an image, or data"
+    ],
+    [
+     "Host",
+     "Host",
+     "the site being asked for, and one server serves many sites through it"
+    ],
+    [
+     "Entity tag",
+     "ETag",
+     "an identifier for the copy, compared so the response can be 304"
+    ],
+    [
+     "Cache",
+     "Cache",
+     "a stored copy of the response used instead of asking the server"
+    ],
+    [
+     "Age",
+     "Age",
+     "how many seconds the response sat in a cache before reaching you"
+    ],
+    [
+     "Vary",
+     "Vary",
+     "the response changes according to a certain header, so the cache must distinguish"
+    ],
+    [
+     "Cookie",
+     "Cookie",
+     "a small thing the server sets on you and your machine sends back"
+    ],
+    [
+     "ALPN",
+     "ALPN",
+     "an agreement inside the encrypted connection on the HTTP version"
+    ],
+    [
+     "Chunked transfer",
+     "chunked",
+     "sending a response of unknown length in pieces, in HTTP/1.1 only"
+    ],
+    [
+     "Compression",
+     "gzip / br",
+     "shrinking the body before transfer, and unpacking it at the client"
+    ]
+   ],
+   "i": 259
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions, and what makes an answer stand out",
+   "id": "h260",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The ordinary answer",
+    "What makes the difference"
+   ],
+   "rows": [
+    [
+     "What is the difference between GET and POST?",
+     "“GET fetches and POST sends”",
+     "GET is safe and safely repeatable, and gets stored in caches and history. POST is not, and if you send it twice it may run twice"
+    ],
+    [
+     "What is the difference between 401 and 403?",
+     "“both are refusals”",
+     "the first does not know your identity, and the second knows it and refused you. And that changes the whole fix"
+    ],
+    [
+     "How do you stop the browser storing a response?",
+     "“no-cache”",
+     "no-store, and the difference is that the first allows storing with a re-ask"
+    ],
+    [
+     "How do you make a change arrive immediately?",
+     "“clear the cache”",
+     "the file name changes with every version, and the long cache keeps working"
+    ],
+    [
+     "What is HTTP/2 for?",
+     "“it is faster”",
+     "field compression, and many requests on one connection, which reduces request congestion rather than server time"
+    ],
+    [
+     "How do you know a response came from a cache?",
+     "“if it is fast”",
+     "age above zero, and sometimes a header from the intermediary network saying HIT"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Chapter sources",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The source",
+    "Date",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "RFC 9110",
+     "June 2022",
+     "the request, the response, the methods, the fields and the code families"
+    ],
+    [
+     "RFC 9111",
+     "June 2022",
+     "caching, age, vary, and stale-while-revalidate"
+    ],
+    [
+     "RFC 9112",
+     "June 2022",
+     "the HTTP/1.1 message format, the blank line, and chunked transfer"
+    ],
+    [
+     "RFC 9113",
+     "June 2022",
+     "HTTP/2: field compression and multiplexing"
+    ],
+    [
+     "RFC 9114",
+     "June 2022",
+     "HTTP/3 over QUIC, and the alt-svc announcement"
+    ],
+    [
+     "RFC 5789",
+     "March 2010",
+     "the PATCH method and partial changes"
+    ],
+    [
+     "RFC 6265",
+     "April 2011",
+     "cookies and their flags"
+    ],
+    [
+     "RFC 6585",
+     "April 2012",
+     "additional status codes such as 429 and 431"
+    ],
+    [
+     "RFC 2324",
+     "1 April 1998",
+     "the origin of the number 418"
+    ],
+    [
+     "RFC 7932",
+     "July 2016",
+     "Brotli compression and its header name br"
+    ],
+    [
+     "the chapter's measurements",
+     "26 December 2026",
+     "every number in the chapter was measured at 03:00–03:04 Cairo time, with curl 7.81.0 · openssl 3.0.2 · Chrome 159"
+    ]
+   ],
+   "i": 263
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "One sheet to take with you",
+   "id": "h264",
+   "i": 264
+  },
+  {
+   "kind": "p",
+   "html": "Seven commands, each answering one question. Memorise this table and you can diagnose most request and response problems without opening any panel.",
+   "text": "Seven commands, each answering one question. Memorise this table and you can diagnose most request and response problems without opening any panel.",
+   "i": 265
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it answers"
+   ],
+   "rows": [
+    [
+     "curl -sI URL",
+     "the headers only: the status, the type, the caching, and who answered"
+    ],
+    [
+     "curl -sL -o /dev/null -w '%{http_code} %{num_redirects} %{url_effective}\\n' URL",
+     "the final number, the redirect count, and the address you arrived at"
+    ],
+    [
+     "curl -sv URL -o /dev/null",
+     "the whole conversation: the request, the response, and the tool's words"
+    ],
+    [
+     "curl -s -o /dev/null -w '%{size_download}\\n' --compressed URL",
+     "the size that came down the wire after compression"
+    ],
+    [
+     "curl -s -o /dev/null -D - -H 'If-None-Match: \"...\"' URL",
+     "whether the copy you hold is still valid: 304 or not"
+    ],
+    [
+     "curl -s -c /tmp/ck.txt -D - URL",
+     "the cookies the server sets, and their flags"
+    ],
+    [
+     "curl -s --http1.1 -D - -o /dev/null URL",
+     "the response in 1.1, so you can compare and see transfer-encoding"
+    ]
+   ],
+   "i": 266
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
