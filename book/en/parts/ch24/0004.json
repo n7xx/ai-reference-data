@@ -1,0 +1,129 @@
+{
+ "25": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "heavy.html",
+   "fast.html"
+  ],
+  "rows": [
+   [
+    "the images",
+    "3 PNG images totalling 1,744,966 bytes",
+    "3 WebP images totalling 125,318 bytes"
+   ],
+   [
+    "the stylesheet",
+    "heavy.css at 525,564 bytes, of which 6,000 rules are unused",
+    "critical styles written inside the page, 290 bytes"
+   ],
+   [
+    "the JavaScript",
+    "heavy.js in the head with no deferral",
+    "small.js with defer"
+   ],
+   [
+    "compression",
+    "none",
+    "gzip on the text"
+   ],
+   [
+    "the cache",
+    "no cache header",
+    "images for a whole year, and the page for 5 minutes"
+   ],
+   [
+    "image dimensions",
+    "no width and no height",
+    "the dimensions are written"
+   ]
+  ]
+ },
+ "28": {
+  "kind": "code",
+  "lang": null,
+  "text": "# measure.js — the settings that make the difference\nawait cdp.send('Network.emulateNetworkConditions', {\n  offline: false, latency: 150,\n  downloadThroughput: (1.6 * 1024 * 1024) / 8,\n  uploadThroughput: (750 * 1024) / 8,\n});\nawait cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });\nawait cdp.send('Network.setCacheDisabled', { cacheDisabled: true });\nawait cdp.send('Emulation.setDeviceMetricsOverride',\n  { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });"
+ },
+ "33": {
+  "kind": "table",
+  "head": [
+   "The number",
+   "heavy",
+   "fast",
+   "What caused the difference"
+  ],
+  "rows": [
+   [
+    "TTFB",
+    "155 ms",
+    "155 ms",
+    "the same server: this number will not improve with images, it needs a faster server"
+   ],
+   [
+    "FCP",
+    "8,100 ms",
+    "268 ms",
+    "the second page does not wait for a half-megabyte stylesheet"
+   ],
+   [
+    "LCP",
+    "10,796 ms",
+    "944 ms",
+    "the images: 1.7 megabytes against 125 kilobytes"
+   ],
+   [
+    "TBT",
+    "58 ms",
+    "0",
+    "a script in the head running before the paint"
+   ],
+   [
+    "the bytes",
+    "2,273,551",
+    "127,687",
+    "images, compression and cache"
+   ],
+   [
+    "the requests",
+    "6",
+    "5",
+    "the separate stylesheet file is gone"
+   ]
+  ]
+ },
+ "37": {
+  "kind": "table",
+  "head": [
+   "The fix",
+   "Before",
+   "After",
+   "The command"
+  ],
+  "rows": [
+   [
+    "the images",
+    "1,744,966 bytes PNG",
+    "125,318 bytes WebP",
+    "Pillow: resize + WebP at quality 78"
+   ],
+   [
+    "text compression",
+    "525,564 bytes CSS",
+    "54,864 bytes with gzip",
+    "the Content-Encoding: gzip header"
+   ],
+   [
+    "the cache",
+    "no header",
+    "max-age=31536000, immutable",
+    "the Cache-Control header"
+   ],
+   [
+    "the JavaScript",
+    "a script in the head",
+    "defer",
+    "deferring execution until the page is parsed"
+   ]
+  ]
+ }
+}

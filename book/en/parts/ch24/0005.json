@@ -1,0 +1,187 @@
+{
+ "50": {
+  "kind": "codecap",
+  "html": "Exactly the same file, 54,864 bytes instead of 525,564. Compression does not remove the rules, it just sends the same text in a shorter form. What changes: the server has to send <code>Content-Encoding: gzip</code>, and the browser unpacks it by itself."
+ },
+ "51": {
+  "kind": "h",
+  "level": 3,
+  "text": "2. The cache: the header that prevents the second download",
+  "id": "h51"
+ },
+ "52": {
+  "kind": "code",
+  "lang": null,
+  "text": "# with no cache\nHTTP/1.0 200 OK\nContent-type: text/css\nContent-Length: 525564\nLast-Modified: Sat, 26 Dec 2026 01:00:25 GMT\n# with a cache on the images\nHTTP/1.0 200 OK\nContent-Type: image/webp\nCache-Control: public, max-age=31536000, immutable"
+ },
+ "53": {
+  "kind": "codecap",
+  "html": "With no <code>Cache-Control</code>, the browser goes back and asks the server every time. And with <code>max-age=31536000</code> the image is stored for a year, and the second visit does not download it again. Something important: the cache helps the second visit, not the first, so do not expect a difference from it on the first load."
+ },
+ "54": {
+  "kind": "h",
+  "level": 3,
+  "text": "3. The images: the full table",
+  "id": "h54"
+ },
+ "55": {
+  "kind": "table",
+  "head": [
+   "The image",
+   "The original PNG",
+   "Resized JPEG",
+   "WebP"
+  ],
+  "rows": [
+   [
+    "photo1 (2400×1600)",
+    "828,588",
+    "100,836 (1,200 wide)",
+    "58,346"
+   ],
+   [
+    "photo2 (1800×1200)",
+    "481,533",
+    "58,202 (900 wide)",
+    "35,026"
+   ],
+   [
+    "photo3 (1600×1200)",
+    "434,845",
+    "53,487 (800 wide)",
+    "31,946"
+   ],
+   [
+    "the total",
+    "1,744,966",
+    "212,525",
+    "125,318"
+   ]
+  ]
+ },
+ "56": {
+  "kind": "codecap",
+  "html": "The step that made the biggest difference is not changing the format: it is <b>resizing</b>. The image was 2,400 pixels and what gets displayed is 390. Resizing it to half the real width alone brought the size down to about 12%, and then WebP took the rest."
+ },
+ "57": {
+  "kind": "h",
+  "level": 3,
+  "text": "4. The JavaScript: the difference between the head and defer",
+  "id": "h57"
+ },
+ "58": {
+  "kind": "p",
+  "html": "A script in the head with no defer stops the page being built until it is downloaded and run. On the heavy page that showed up in TBT: 58 milliseconds on average, and zero on the second page. The number is not big here because the script is small, but the principle is what matters: any script in the head delays the paint."
+ },
+ "59": {
+  "kind": "code",
+  "lang": null,
+  "text": "<!-- before -->\n<script src=\"heavy.js\"></script>\n<!-- after -->\n<script defer src=\"small.js\"></script>"
+ },
+ "60": {
+  "kind": "codecap",
+  "html": "<code>defer</code> means: download the file in the background, and run it after the page is parsed. The page appears before the script, and the script catches up."
+ },
+ "61": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this tool measures and what it does not",
+  "id": "h61"
+ },
+ "63": {
+  "kind": "h",
+  "level": 2,
+  "text": "First-layer terms",
+  "id": "h63"
+ },
+ "65": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The first layer in short",
+  "html": "Performance is five numbers, and every number has a different fix. Images do not fix TTFB, the cache does not improve the first visit, and compression does nothing for images. What makes the difference at work is measuring the five, fixing the biggest of them, and measuring again."
+ },
+ "66": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the headers and sizes from the two local servers on 26 December 2026 · the metric limits from web.dev (LCP, INP, CLS, TTFB, Web Vitals) on the same date · image handling with Pillow at the actual display dimensions."
+ },
+ "67": {
+  "kind": "h",
+  "level": 2,
+  "text": "The images: from 1.7 megabytes to 125 kilobytes, step by step",
+  "id": "h67"
+ },
+ "68": {
+  "kind": "p",
+  "html": "Images are the thing that eats the most time on most pages, and the thing most often said to be \"improved\" with no number. These steps work on any set of images, and the numbers next to them are from the same images as in the experiment."
+ },
+ "69": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · Find the real width",
+  "id": "h69"
+ },
+ "70": {
+  "kind": "p",
+  "html": "Before any resizing, find out how many pixels wide the image is displayed at on the screens that matter to you. In the experiment, the phone screen is 390 pixels, and the image was 2,400. Meaning the browser downloads six times the size it displays. That number alone is the biggest gain in the chapter."
+ },
+ "71": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · Resize, and then change the format",
+  "id": "h71"
+ },
+ "72": {
+  "kind": "code",
+  "lang": null,
+  "text": "# image handling with Pillow\nfrom PIL import Image\nim = Image.open('img/photo1.png')          # 2400×1600, 828,588 bytes\nr = 1200 / im.width\nim2 = im.resize((1200, int(im.height * r)), Image.LANCZOS)\nim2.save('img/photo1-1200.jpg', 'JPEG', quality=78, optimize=True, progressive=True)\nim2.save('img/photo1-1200.webp', 'WEBP', quality=78, method=6)"
+ },
+ "73": {
+  "kind": "codecap",
+  "html": "The order matters: resize first, and then change the format. If you change the format before resizing, you end up with a file bigger than it needs to be, because you are compressing dimensions that will never be displayed."
+ },
+ "74": {
+  "kind": "table",
+  "head": [
+   "The image",
+   "The original PNG / JPEG 78 / WebP 78"
+  ],
+  "rows": [
+   [
+    "photo1",
+    "828,588 bytes ← 100,836 bytes ← 58,346 bytes"
+   ],
+   [
+    "photo2",
+    "481,533 bytes ← 58,202 bytes ← 35,026 bytes"
+   ],
+   [
+    "photo3",
+    "434,845 bytes ← 53,487 bytes ← 31,946 bytes"
+   ],
+   [
+    "the total",
+    "1,744,966 bytes ← 212,525 bytes ← 125,318 bytes"
+   ]
+  ]
+ },
+ "75": {
+  "kind": "codecap",
+  "html": "The saving: WebP removed 93% of the original size. Not because WebP is magic, but because the original was six times bigger than the display."
+ },
+ "76": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · Write the dimensions into the tag",
+  "id": "h76"
+ },
+ "78": {
+  "kind": "codecap",
+  "html": "The dimensions prevent the shift (CLS), <code>picture</code> gives the browser a lighter format, <code>fetchpriority=\"high\"</code> tells the browser this is the most important image, and <code>loading=\"lazy\"</code> is for the images below the screen."
+ },
+ "79": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · Measure the effect of the images alone",
+  "id": "h79"
+ }
+}
