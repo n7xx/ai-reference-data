@@ -1,0 +1,243 @@
+{
+ "205": {
+  "html": "And the fix is not that you prevent the cache, the fix is that you enter the thing that makes the difference into the key, and tell the middlebox this response is for one person:"
+ },
+ "206": {
+  "text": "$ curl -s -D- -H 'X-User: karim@shop.test' http://localhost:3555/cart-fixed\n{\"owner\":\"karim@shop.test\",\"items\":[\"a wireless charger\"],\"total\":749}\nCache-Control: private, max-age=60\nVary: X-User"
+ },
+ "207": {
+  "title": "The second kind of the same fault: cache poisoning",
+  "html": "In the leak, the attacker takes someone else's copy. In the poisoning, they plant their own copy in the cache so it shows to everyone. The way: if the application reads a header that is not present in the cache key (like X-Forwarded-Host or a parameter in the link) and returns it inside the response, then one request poisons the copy that will be delivered to all the visitors after it. The rule: everything affecting the response, either goes in the key, or goes in Vary, or this route is forbidden from caching."
+ },
+ "208": {
+  "head": [
+   "The thing in the response",
+   "Must it be in the key",
+   "The safe alternative"
+  ],
+  "rows": [
+   [
+    "the user's name or number",
+    "yes, in the key or Vary",
+    "private + a short cache"
+   ],
+   [
+    "the language or the country",
+    "yes",
+    "Vary: Accept-Language"
+   ],
+   [
+    "the client's device (mobile/desktop)",
+    "yes",
+    "Vary: User-Agent"
+   ],
+   [
+    "the user's permission (admin/ordinary)",
+    "yes, and this is the most dangerous one",
+    "private or no cache at all"
+   ],
+   [
+    "the request's own time",
+    "no",
+    "do not put it in the response in the first place"
+   ]
+  ]
+ },
+ "209": {
+  "html": "<b>Sources for this section:</b> RFC 9111 §4 (constructing responses from caches) and §4.1 (calculating cache keys) · MDN Cache-Control · MDN Vary · MDN ETag · PortSwigger Research · Practical Web Cache Poisoning · and the local server's outputs on 26 December 2026."
+ },
+ "210": {
+  "text": "16.6.3 Retrying: the calculation that prevents two disasters"
+ },
+ "211": {
+  "html": "Retrying looks like the easiest thing in the chapter: it failed, try again. And it is the thing that most turns into a disaster, for one reason: the attempt itself puts load on the service that is already down. If every client retries every second, the fallen service receives the same request count every second, and it will never come up."
+ },
+ "212": {
+  "html": "The answer is called exponential backoff: the interval between attempts doubles. And the first question before the calculation: what deserves a second attempt?"
+ },
+ "213": {
+  "head": [
+   "The response or the state",
+   "Does it retry?",
+   "The reason"
+  ],
+  "rows": [
+   [
+    "500 · 502 · 503 · 504",
+    "yes",
+    "a problem at the other side, and it may solve itself"
+   ],
+   [
+    "a connection cut or a timeout",
+    "yes",
+    "it does not know whether the work happened or not, and that is exactly the reason for an operation key"
+   ],
+   [
+    "429",
+    "yes, after the Retry-After",
+    "the service is telling you how long to wait, listen to it"
+   ],
+   [
+    "400 · 422",
+    "no",
+    "the request itself is wrong, and the retry will be wrong the same way"
+   ],
+   [
+    "401 · 403",
+    "no",
+    "a permissions problem, and the retry will not fix it"
+   ],
+   [
+    "404",
+    "no",
+    "the thing is not there, and the retry will not create it"
+   ]
+  ]
+ },
+ "214": {
+  "html": "And after you know what retries, you compute the interval. The interval starts from a base value, doubles with every attempt, and stops at a maximum. And this table shows you the calculation if the base interval is 200 milliseconds and the maximum 30 seconds:"
+ },
+ "215": {
+  "head": [
+   "The attempt",
+   "The interval",
+   "The cumulative time",
+   "A note"
+  ],
+  "rows": [
+   [
+    "1",
+    "200 milliseconds",
+    "0.2 seconds",
+    "a fast failure, likely a passing problem"
+   ],
+   [
+    "2",
+    "400 milliseconds",
+    "0.6 seconds",
+    ""
+   ],
+   [
+    "3",
+    "800 milliseconds",
+    "1.4 seconds",
+    ""
+   ],
+   [
+    "4",
+    "1.6 seconds",
+    "3 seconds",
+    ""
+   ],
+   [
+    "5",
+    "3.2 seconds",
+    "6.2 seconds",
+    ""
+   ],
+   [
+    "6",
+    "6.4 seconds",
+    "12.6 seconds",
+    "about a quarter of a minute over 10 attempts"
+   ],
+   [
+    "7",
+    "12.8 seconds",
+    "25.4 seconds",
+    ""
+   ],
+   [
+    "8",
+    "30 seconds (the limit)",
+    "55.4 seconds",
+    "from here the interval is fixed"
+   ]
+  ]
+ },
+ "216": {
+  "html": "And the measurement in the example matches this calculation to the millisecond: it failed twice, and the interval was 200 milliseconds after the first and 400 after the second, and it succeeded on the third. And when the failure continued, it stopped at three attempts and turned the work to a dead state:"
+ },
+ "217": {
+  "text": "$ curl -s http://localhost:3555/job/$JOB3\n{\"state\":\"dead\",\"attempts\":3,\"lastError\":\"ETIMEDOUT: the email provider did not answer in 340 milliseconds\"}"
+ },
+ "218": {
+  "title": "The part that gets forgotten: the randomness",
+  "html": "If all your workers retry at the same moment, the growing interval makes no difference: all of them will hit the fallen service at the same moment, and after it all of them will hit again at the same moment. The answer is that you add a small random number to every interval, so the attempts spread out. The famous method makes the interval a random number between zero and the computed limit, and the result is that a hundred clients competing reduce the request count to less than half, and finish faster than without randomness. The source is at the end of the section."
+ },
+ "219": {
+  "html": "And the last thing in the calculation: the ceiling. There must be a maximum time for the whole work, and after it a final state and someone to act. Work that keeps retrying forever is not work trying, it is work buried in the queue consuming workers forever, and no one knows about it."
+ },
+ "220": {
+  "text": "16.6.4 The operation key: how you prevent executing twice"
+ },
+ "221": {
+  "html": "Every retry holds a chance that the operation actually happened and the response is what got lost. If this operation charges money or sends an email, this chance means a client got charged twice, or a client received two emails, or stock got reduced twice. The answer is not that you cancel the retry, the answer is that you make the second execution have no effect."
+ },
+ "222": {
+  "html": "The way: the client generates a unique number per operation (not per attempt), and the server records it with the operation's result. Any new request with the same number returns the recorded result, without executing. These numbers are in a table, and get cleaned after a reasonable period:"
+ },
+ "223": {
+  "head": [
+   "The field",
+   "An example",
+   "Why it is there"
+  ],
+  "rows": [
+   [
+    "key",
+    "order-7f3a9c21",
+    "the number the client generated for the operation"
+   ],
+   [
+    "state",
+    "running / done",
+    "so the second request arriving midway does not execute again"
+   ],
+   [
+    "result",
+    "the invoice's number",
+    "the response returned to the repeated request"
+   ],
+   [
+    "created_at",
+    "the first request's time",
+    "the base of the cleaning after 24 hours for example"
+   ]
+  ]
+ },
+ "224": {
+  "title": "Honesty before sweetness",
+  "html": "The example in this chapter does not protect from repetition, deliberately. If you sent the same request twice, it gets done twice, and you will see two invoices. This is not an oversight in the example, it is the limit we stopped at so the chapter stays honest: the example shows you the queue and the retry, and the operation key is a second step above them. If you will move the example to a real project holding money, this step is not optional, and it is the first thing put before anything that charges."
+ },
+ "225": {
+  "html": "And in the code, the whole idea becomes two lines at the start of the worker: if the key is there and its state is done, return the recorded result and stop. And if it is there and its state is running, refuse the second request instead of executing. These two cases are what prevent the repeated charge, and not the check in the interface preventing the button from being pressed twice, because the button does not control the network."
+ },
+ "226": {
+  "text": "// inside the worker, before any work\nconst seen = store.get(job.key);\nif (seen && seen.state === 'done') return seen.result;\nif (seen && seen.state === 'running') throw new Error('already_running');\nstore.set(job.key, { state: 'running', startedAt: Date.now() });\n// ... the actual work, and after it finishes:\nstore.set(job.key, { state: 'done', result, finishedAt: Date.now() });"
+ },
+ "227": {
+  "html": "This code is not complete: it lacks the writing to the store being in the same transaction as the execution, or at least their order being right. If you executed and then wrote, and the lock happened midway, the next request would find the state “not there” and execute again. The right order: record “started” before the execution, and record “finished” after it."
+ },
+ "228": {
+  "html": "<b>Sources for this section:</b> RFC 9110 §9.2.2 (idempotent methods) · AWS Architecture Blog · Exponential Backoff and Jitter · RFC 9110 §15.5.29 (Retry-After) · and the local server's outputs on 26 December 2026."
+ },
+ "229": {
+  "text": "16.6.5 The files under the hood: the first eight bytes"
+ },
+ "230": {
+  "html": "Every real file type starts with a fixed fingerprint. A PNG image starts with 89 50 4E 47, and a JPEG with FF D8 FF, and a PDF with 25 50 44 46 (which is the text %PDF), and a compressed ZIP file with 50 4B 03 04. These things cannot be changed by the client, because they are part of the file's own format. That is why the right check reads the first bytes and decides, not asks the client “what is the file's type?”."
+ },
+ "231": {
+  "html": "In the example, the checking function is 8 lines only, and reads what it needs:"
+ },
+ "232": {
+  "text": "function sniff(b){\n  if(b.length>8 && b[0]===0x89 && b[1]===0x50 && b[2]===0x4e && b[3]===0x47) return 'image/png';\n  if(b.length>3 && b[0]===0xff && b[1]===0xd8) return 'image/jpeg';\n  if(b.slice(0,4).toString()==='%PDF') return 'application/pdf';\n  const head=b.slice(0,300).toString('utf8').toLowerCase();\n  if(head.includes('<svg')) return 'svg';\n  if(head.includes('<html')||head.includes('<!doctype')||head.includes('<script')) return 'html';\n  return 'unknown';\n}"
+ },
+ "233": {
+  "html": "And note that html and svg and unknown all get refused with 415, because these three are what the server cannot guarantee will not run as code if they were displayed. And the file named x.png whose content is HTML, the check returns html and the response says the type it detected, not a general message:"
+ },
+ "234": {
+  "text": "$ curl -s -X PUT --data-binary @x.png http://localhost:3555/upload/x.png\n{\"error\":\"bad_type\",\"sniffed\":\"html\"}"
+ }
+}
