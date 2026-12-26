@@ -1,0 +1,3989 @@
+{
+ "number": 6,
+ "slug": "6",
+ "title_ar": "المتصفــح بيرســم الصفحــة إزاي",
+ "title_en": "How the Browser Draws the Page",
+ "running_head": "Chapter 6 · How the Browser Draws the Page",
+ "opener": {
+  "kicker": "Browser basics",
+  "title": "How the Browser Draws the Page",
+  "lead": "You write text, and the browser shows you a page. Between the two there are exactly five steps: a tree, rules, size calculation, pixel painting, and a second hidden tree for blind readers. This chapter walks the five steps one by one on a real page, shows you where to open and what to see at each step, and teaches you to recognise when an agent writes code that works in appearance and fails in the part nobody sees."
+ },
+ "words": 10697,
+ "minutes": 56,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "Most people learning web development go this way: write HTML, write CSS, see the page looking good, and call it done. Then two things happen: the page breaks on mobile, or someone asks “what is this a screen reader reads?” and there is no answer. The reason is that they learned the appearance, and never saw what sits under it.",
+   "text": "Most people learning web development go this way: write HTML, write CSS, see the page looking good, and call it done. Then two things happen: the page breaks on mobile, or someone asks “what is this a screen reader reads?” and there is no answer. The reason is that they learned the appearance, and never saw what sits under it.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "Under the appearance there are five things, each with a name, a shape and a place you can look at it. The first is that the browser turns HTML text into a tree called the DOM. The second is that it turns CSS into ordered rules called the CSSOM. The third is that it calculates where each box sits and how wide it is, which is called layout. The fourth is that it turns those boxes into coloured pixels, which is called paint. The fifth is that it builds a parallel tree speaking the screen reader's language, which is the accessibility tree.",
+   "text": "Under the appearance there are five things, each with a name, a shape and a place you can look at it. The first is that the browser turns HTML text into a tree called the DOM. The second is that it turns CSS into ordered rules called the CSSOM. The third is that it calculates where each box sits and how wide it is, which is called layout. The fourth is that it turns those boxes into coloured pixels, which is called paint. The fifth is that it builds a parallel tree speaking the screen reader's language, which is the accessibility tree.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The page is not an image",
+   "html": "The page is a tree of boxes, each with a parent, children and measurements. Once you understand the tree, faults that take hours get solved in minutes.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Everything has an order",
+   "html": "CSS is not “the last line wins”. There is an order calculated with numbers. That order is what makes something show wrong while you are certain you wrote it right.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "What is seen is not everything",
+   "html": "The page can look perfect while part of it is missing: a button that cannot be reached with the keyboard, a heading with no name, an image with no description.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "The chapter is split into three layers. The first layer (from zero) is the one you read in order, and it holds the work by hand: a small page built step by step, with a screenshot and a timing at each step. The second layer (at work) shows the same page being made in a real project with an agent, and the check after each step. The third layer (under the hood) shows where the agent gets it wrong on exactly this subject, and how to confirm before the work reaches a client. If you are in a hurry, read the third layer only, and it will show you the traps.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "Section",
+    "What it is about",
+    "What you can do after it"
+   ],
+   "rows": [
+    [
+     "6.1",
+     "the whole journey: from text to a page on screen",
+     "name the five steps in order, and know what each one costs"
+    ],
+    [
+     "6.2",
+     "DOM: how HTML becomes a tree",
+     "open the page's tree and read it, and tell the file you wrote from the page that runs"
+    ],
+    [
+     "6.3",
+     "CSSOM: how rules get applied",
+     "know which rule won and why, and find the final value of any property"
+    ],
+    [
+     "6.4",
+     "Layout: who is where, and how big",
+     "read a box by its four edges, work out its width by hand, and stop the slowdown"
+    ],
+    [
+     "6.5",
+     "Paint: from boxes to pixels",
+     "tell recalculation from repainting, and see the painting with your eyes"
+    ],
+    [
+     "6.6",
+     "the accessibility tree: the page for blind readers",
+     "read the tree, confirm every button has a name, and that the order is right"
+    ],
+    [
+     "6.7",
+     "the same page with an agent in 2026",
+     "write the request, and check the agent's output at each step"
+    ],
+    [
+     "6.8",
+     "where the agent gets it wrong here",
+     "eighty repeated mistakes, and a check for each before the handoff"
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The page we will work on",
+   "html": "A page called “today's orders”: a heading, two order cards, a confirm button, and a link below. Small on purpose: 21 elements, four levels deep. Every number in this chapter was measured on this page, in Chrome 159 on Linux, on 26 December 2026, and the images are from the same run.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The everyday story",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a workshop that prints posters. It receives paper with the words written on it, and with it another sheet holding the measurements and colours, and also saying “the big heading in the centre, the image on the left”. The workshop does two things: first it arranges everything on the paper, then it prints the colours. If the measurements change, it has to arrange again. If only the colour changed, the arrangement stays and it reprints in the same place.",
+   "text": "Imagine a workshop that prints posters. It receives paper with the words written on it, and with it another sheet holding the measurements and colours, and also saying “the big heading in the centre, the image on the left”. The workshop does two things: first it arranges everything on the paper, then it prints the colours. If the measurements change, it has to arrange again. If only the colour changed, the arrangement stays and it reprints in the same place.",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "The browser is the same story. The paper = the HTML file. The measurement sheet = the CSS file. Arranging = layout calculation. Printing = painting. And there is one thing the workshop does not do: a sign written in the way a blind reader reads, placed beside everything, and that is the accessibility tree.",
+   "text": "The browser is the same story. The paper = the HTML file. The measurement sheet = the CSS file. Arranging = layout calculation. Printing = painting. And there is one thing the workshop does not do: a sign written in the way a blind reader reads, placed beside everything, and that is the accessibility tree.",
+   "i": 13
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The five steps in order",
+   "id": "h14",
+   "i": 14
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "Input",
+    "Output"
+   ],
+   "rows": [
+    [
+     "1",
+     "HTML parsing",
+     "the file's text as it comes from the server",
+     "the DOM tree: every tag is now a node with a parent and children"
+    ],
+    [
+     "2",
+     "CSS parsing (CSSOM)",
+     "CSS files and styles",
+     "ordered rules: a selector plus values, ready to be matched"
+    ],
+    [
+     "3",
+     "layout calculation",
+     "DOM + CSSOM",
+     "for each box: its place, its width and its height"
+    ],
+    [
+     "4",
+     "painting",
+     "boxes with measurements and colours",
+     "pixels in layers, then an image on screen"
+    ],
+    [
+     "5",
+     "the accessibility tree",
+     "DOM + CSS + ARIA properties",
+     "for each thing: a role, a name, a state, and whether the keyboard reaches it"
+    ]
+   ],
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "Notice two things in that table. The first is that the fifth step happens alongside the others rather than after them, so if something was removed from the tree in the first step, it will not be there in the fifth. The second is that the fourth step has stages inside it (layers and separate painting), and that is what governs how smooth motion is.",
+   "text": "Notice two things in that table. The first is that the fifth step happens alongside the others rather than after them, so if something was removed from the tree in the first step, it will not be there in the fifth. The second is that the fourth step has stages inside it (layers and separate painting), and that is what governs how smooth motion is.",
+   "i": 16
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram 1 · the journey from text to an image on screen",
+   "atoms": [],
+   "i": 17
+  },
+  {
+   "kind": "steps",
+   "items": [
+    {
+     "n": "1",
+     "html": "<span><b>HTML text</b> arrives from the server, and the browser splits it into tags and text</span>"
+    },
+    {
+     "n": "2",
+     "html": "<span><b>the DOM tree</b> and the <b>CSSOM rules</b> are built at roughly the same time, and each completes the other</span>"
+    },
+    {
+     "n": "3",
+     "html": "<span><b>the render tree</b>: only the things that get painted, meaning what is hidden with display:none is not in it</span>"
+    },
+    {
+     "n": "4",
+     "html": "<span><b>Layout</b> works out where each box is in pixels, and this is what any change of size affects</span>"
+    },
+    {
+     "n": "5",
+     "html": "<span><b>Paint</b> draws the pixels in layers, and <b>Composite</b> puts the layers together on screen</span>"
+    }
+   ],
+   "i": 18
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "The step that stops the journey is called blocking. A CSS file stops painting until it arrives, and an ordinary JS file stops HTML parsing until it has run.",
+   "i": 19
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The step that stops the journey",
+   "id": "h20",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "Two things stop the journey, and each has an understandable reason. The first is a CSS file in head: the browser waits for the rules before painting, so it does not paint an unstyled page and then repaint. And the second is a script tag without defer or async: the browser stops HTML parsing entirely until the script finishes, because the script may write into the page.",
+   "text": "Two things stop the journey, and each has an understandable reason. The first is a CSS file in head: the browser waits for the rules before painting, so it does not paint an unstyled page and then repaint. And the second is a script tag without defer or async: the browser stops HTML parsing entirely until the script finishes, because the script may write into the page.",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "I tried it on our page: an ordinary copy, and a copy with a script taking 300 milliseconds before anything else. The difference in load time:",
+   "text": "I tried it on our page: an ordinary copy, and a copy with a script taking 300 milliseconds before anything else. The difference in load time:",
+   "i": 22
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// the same page, one line different in the head\nno script        →  DOMContentLoaded = 21.8 ms\nwith a 300 ms script →  DOMContentLoaded = 311.7 ms",
+   "i": 23
+  },
+  {
+   "kind": "codecap",
+   "html": "A real measurement in Chrome 159, 26 December 2026. The 300 milliseconds turned into 290 milliseconds of waiting in the user's face.",
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "And the lesson is not “ban scripts”. The lesson is to put defer on any script that does not need to run before the page appears, and to put scripts at the end of body if you cannot. And if the script does heavy work, keep it until after the page appears, not before.",
+   "text": "And the lesson is not “ban scripts”. The lesson is to put defer on any script that does not need to run before the page appears, and to put scripts at the end of body if you cannot. And if the script does heavy work, keep it until after the page appears, not before.",
+   "i": 25
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same journey with real numbers",
+   "id": "h26",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "The page we will work on was opened in Chrome 159, and these numbers come from the browser itself, not from a feeling:",
+   "text": "The page we will work on was opened in Chrome 159, and these numbers come from the browser itself, not from a feeling:",
+   "i": 27
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "21",
+     "l": "elements on the page"
+    },
+    {
+     "v": "12",
+     "l": "CSS rules"
+    },
+    {
+     "v": "52",
+     "l": "milliseconds to the first paint"
+    },
+    {
+     "v": "46",
+     "l": "nodes in the accessibility tree"
+    }
+   ],
+   "i": 28
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// in the console: the load numbers as the browser recorded them\nperformance.getEntriesByType('navigation')[0]\n  .domContentLoadedEventEnd   // 22.6\nperformance.getEntriesByType('navigation')[0]\n  .loadEventEnd               // 23.2\nperformance.getEntriesByType('paint')\n  // [{name:'first-paint', startTime:52},\n  //  {name:'first-contentful-paint', startTime:52}]",
+   "i": 29
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from a local page, 26 December 2026. The numbers are in milliseconds from the moment navigation started.",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "Notice the difference: the page finished loading in 23 milliseconds, and the first thing coloured on screen appeared at 52. That difference is the work between the second step and the fourth: building the tree, matching the rules, calculating the measurements, and painting. On a small local page the difference is 29 milliseconds and you will not feel it. On a site with images, fonts and many files, the same work becomes seconds, and that difference is what the user sees.",
+   "text": "Notice the difference: the page finished loading in 23 milliseconds, and the first thing coloured on screen appeared at 52. That difference is the work between the second step and the fourth: building the tree, matching the rules, calculating the measurements, and painting. On a small local page the difference is 29 milliseconds and you will not feel it. On a site with images, fonts and many files, the same work becomes seconds, and that difference is what the user sees.",
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "Before measuring a real site, we need to know what a single number says. Our page has 21 elements, and a real site has thousands. The number alone is not a verdict on anything; the verdict comes from comparison: the same page before and after, or your page and another working page in the same field. Without the comparison, the number stays a number.",
+   "text": "Before measuring a real site, we need to know what a single number says. Our page has 21 elements, and a real site has thousands. The number alone is not a verdict on anything; the verdict comes from comparison: the same page before and after, or your page and another working page in the same field. Without the comparison, the number stays a number.",
+   "i": 32
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same numbers on a real site",
+   "id": "h33",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "Our page has 21 elements and 12 rules, which is why everything on it is measured in milliseconds. Real sites are not like that. I measured two well-known pages from the same machine and the same network:",
+   "text": "Our page has 21 elements and 12 rules, which is why everything on it is measured in milliseconds. Real sites are not like that. I measured two well-known pages from the same machine and the same network:",
+   "i": 34
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "our page",
+    "example.com",
+    "an HTML page on MDN"
+   ],
+   "rows": [
+    [
+     "requests",
+     "1",
+     "2",
+     "64"
+    ],
+    [
+     "DOM elements",
+     "21",
+     "22",
+     "1577"
+    ],
+    [
+     "CSS rules",
+     "12",
+     "4",
+     "383"
+    ],
+    [
+     "CSS files",
+     "1",
+     "0",
+     "17"
+    ],
+    [
+     "JS files",
+     "0",
+     "1",
+     "28"
+    ],
+    [
+     "images and fonts",
+     "0",
+     "0",
+     "16"
+    ],
+    [
+     "DOMContentLoaded",
+     "22 ms",
+     "81 ms",
+     "294 ms"
+    ],
+    [
+     "full load",
+     "23 ms",
+     "82 ms",
+     "325 ms"
+    ]
+   ],
+   "i": 35
+  },
+  {
+   "kind": "codecap",
+   "html": "A real measurement in Chrome 159 from the same machine, 26 December 2026. The transferred total for the MDN page was 366 kilobytes according to the <code>content-length</code> header, and the real number is higher because some responses do not declare their size.",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "Look at the last column: 64 requests, 1577 elements, and 383 rules. The difference between it and our page is not “code quality”, it is a difference in the kind of page: a documentation page with a lot of content and navigation tools. When you come to work on a site of that size, each of the five steps is measured in tens, and the improvement comes from reducing the work rather than speeding up the line.",
+   "text": "Look at the last column: 64 requests, 1577 elements, and 383 rules. The difference between it and our page is not “code quality”, it is a difference in the kind of page: a documentation page with a lot of content and navigation tools. When you come to work on a site of that size, each of the five steps is measured in tens, and the improvement comes from reducing the work rather than speeding up the line.",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "And the lesson that matters to you as a beginner: the numbers you measure on your page will not look like the numbers of large sites, and that is natural. What matters is that you record them and compare them with themselves after every change, not with another site.",
+   "text": "And the lesson that matters to you as a beginner: the numbers you measure on your page will not look like the numbers of large sites, and that is natural. What matters is that you record them and compare them with themselves after every change, not with another site.",
+   "i": 38
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why this order matters to you at work",
+   "id": "h39",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "Every fault you meet falls in one of the five steps, and once you know the step you know the tool to look with. A word showing wrong? The second or third step. A box escaping its place? The third. A screen shaking while you scroll? The fourth. A button the keyboard cannot reach? The fifth. Without that map, every fault is a guess.",
+   "text": "Every fault you meet falls in one of the five steps, and once you know the step you know the tool to look with. A word showing wrong? The second or third step. A box escaping its place? The third. A screen shaking while you scroll? The fourth. A button the keyboard cannot reach? The fifth. Without that map, every fault is a guess.",
+   "i": 40
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open any page you are working on, press F12, and look at the Elements tab. What is in front of you is the tree, not the file.",
+    "In the console type document.querySelectorAll('*').length and record the number. Our page is 21.",
+    "Type performance.getEntriesByType('paint') and record your first paint. That number is your starting point for comparison.",
+    "Keep those numbers in a file called measurements.txt in the project, and put the new numbers there after any large change. The comparison is what shows the improvement, not the feeling."
+   ],
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "And in the end: the page you build here is all one file. No library, no build tool, no server. The browser opens a text file and makes a page out of it. Once you understand the three languages at that level, what comes after is organisation rather than magic.",
+   "text": "And in the end: the page you build here is all one file. No library, no build tool, no server. The browser opens a text file and makes a page out of it. Once you understand the three languages at that level, what comes after is organisation rather than magic.",
+   "i": 42
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Populating the page: how browsers work</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">web.dev · Render-tree construction, layout and paint</span> · the measurements from a local run in Chrome 159, 26 December 2026.",
+   "i": 43
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What a tree means",
+   "id": "h44",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "A tree is a way of arranging things that relies on one rule: everything has one parent, and a parent can have many children. Like folders on a computer: a folder holding folders, each holding files. And like a family tree: a grandfather, his children below him, and each of their children below them.",
+   "text": "A tree is a way of arranging things that relies on one rule: everything has one parent, and a parent can have many children. Like folders on a computer: a folder holding folders, each holding files. And like a family tree: a grandfather, his children below him, and each of their children below them.",
+   "i": 45
+  },
+  {
+   "kind": "p",
+   "html": "Why does the browser arrange it this way? Because that arrangement lets it answer questions like “who is inside whom” and “who is beside whom” quickly. When you ask JavaScript to change the colour of every card, the browser finds the cards in the tree rather than searching the text line by line. And when you remove something from the tree, everything inside it goes with it, which makes deleting, copying and moving far cheaper than editing by hand.",
+   "text": "Why does the browser arrange it this way? Because that arrangement lets it answer questions like “who is inside whom” and “who is beside whom” quickly. When you ask JavaScript to change the colour of every card, the browser finds the cards in the tree rather than searching the text line by line. And when you remove something from the tree, everything inside it goes with it, which makes deleting, copying and moving far cheaper than editing by hand.",
+   "i": 46
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What becomes a node and what does not",
+   "id": "h47",
+   "i": 47
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The type",
+    "An example from our page",
+    "How it is treated"
+   ],
+   "rows": [
+    [
+     "an element node",
+     "&lt;section&gt; · &lt;h2&gt; · &lt;button&gt;",
+     "it has a tag and a closing tag, it has children, and CSS styles it"
+    ],
+    [
+     "a text node",
+     "“order 124” inside the heading",
+     "no tag, it is not styled on its own, and it takes its parent's styling"
+    ],
+    [
+     "a comment node",
+     "&lt;!-- a note --&gt;",
+     "it is in the tree, it is not painted, and a screen reader does not read it"
+    ],
+    [
+     "attributes",
+     "href=\"/orders\"",
+     "not a node, they are data belonging to a node"
+    ]
+   ],
+   "i": 48
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The work by hand: from a file to a tree",
+   "id": "h49",
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "We will build the page from the start of the chapter, step by step. This step is the foundation: an HTML file with no styling. The file is step1.html, its size is 718 bytes, and it is 24 lines.",
+   "text": "We will build the page from the start of the chapter, step by step. This step is the foundation: an HTML file with no styling. The file is step1.html, its size is 718 bytes, and it is 24 lines.",
+   "i": 50
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>طلبات اليوم</title>\n</head>\n<body>\n  <header>\n    <h1>طلبات اليوم</h1>\n    <p>آخر تحديث: ٢٦ ديسمبر ٢٠٢٦</p>\n  </header>\n  <main>\n    <section>\n      <h2>طلب ١٢٤</h2>\n      <p>عميل: شركة النور — ٣ أصناف — ٤٨٠ جنيه</p>\n      <button>تأكيد الطلب</button>\n    </section>\n    … كارتين بنفس الشكل، وبعدهم لينك في footer\n  </main>\n</body>\n</html>",
+   "i": 51
+  },
+  {
+   "kind": "codecap",
+   "html": "The full file is in the chapter's folder. Mind <code>dir=\"rtl\"</code>: that is what tells the browser the page is Arabic, so it starts from the right.",
+   "i": 52
+  },
+  {
+   "kind": "steps",
+   "items": [
+    {
+     "n": "1",
+     "html": "<span><b>Write the file and save it.</b> The estimate for someone reading it for the first time: two minutes. The final size: 718 bytes.</span>"
+    },
+    {
+     "n": "2",
+     "html": "<span><b>Open it in the browser.</b> The measured time: 23 milliseconds until loading finished (recorded by the browser itself).</span>"
+    },
+    {
+     "n": "3",
+     "html": "<span><b>Open Elements.</b> The measured time for the tree to be built and shown: part of those 23 milliseconds, not a separate step.</span>"
+    }
+   ],
+   "i": 53
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-page1.png",
+   "alt": "The page before CSS",
+   "caption": "Screenshot 1 — 26 December 2026: the file after opening it, with no CSS at all. All the text is there and the appearance is basic: a default font, a heading at a size that is not much bigger, a button that looks old, and a blue underlined link. That is not a browser defect, it is the browser showing the minimum it understands.",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "Look at that image carefully, because it proves something important: the page works with no CSS at all. The text is readable, the heading is recognisable as a heading, and the button can be pressed. That means HTML is the foundation and CSS is the appearance. Lose the appearance and the content stays. And that is what happens in old browsers, and in readers that read text only.",
+   "text": "Look at that image carefully, because it proves something important: the page works with no CSS at all. The text is readable, the heading is recognisable as a heading, and the button can be pressed. That means HTML is the foundation and CSS is the appearance. Lose the appearance and the content stays. And that is what happens in old browsers, and in readers that read text only.",
+   "i": 55
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-elements.png",
+   "alt": "The Elements panel holding the DOM tree and the Styles pane",
+   "caption": "Screenshot 2 — 26 December 2026: the same page after CSS was added, with the Elements panel open. On the right is the tree: html holding head and body, body holding header, main and footer, and main holding two sections. The line with a light background is the selected element: h2 inside section. Below, in the bar: the path from the root to the selected element, html › body › main › section › h2.",
+   "i": 56
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Reading the tree from top to bottom",
+   "id": "h57",
+   "i": 57
+  },
+  {
+   "kind": "p",
+   "html": "The tree in the image has 21 elements, and its deepest point is four levels: html (1) ← body (2) ← main (3) ← section (4). That number is measured with one command:",
+   "text": "The tree in the image has 21 elements, and its deepest point is four levels: html (1) ← body (2) ← main (3) ← section (4). That number is measured with one command:",
+   "i": 58
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// element count and maximum depth\ndocument.querySelectorAll('*').length   // 21\ndocument.body.children.length           // 3  (header, main, footer)\ndocument.querySelectorAll('section').length // 2",
+   "i": 59
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from the page's console, 26 December 2026.",
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "Depth matters for two reasons. The first is that each extra level costs the browser work in calculating measurements, so a very deep tree (like twenty nested divs for no reason) makes the page heavier. The second is that a screen reader walks the tree in order, so if the order is not logical, the listener hears broken speech.",
+   "text": "Depth matters for two reasons. The first is that each extra level costs the browser work in calculating measurements, so a very deep tree (like twenty nested divs for no reason) makes the page heavier. The second is that a screen reader walks the tree in order, so if the order is not logical, the listener hears broken speech.",
+   "i": 61
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The browser corrects your mistakes",
+   "id": "h62",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "One of the most important things that separates the tree from the file: the browser repairs wrong HTML rather than stopping. If you forget to close a tag, or nest a tag inside another in an impossible way, the browser rearranges the tree by fixed rules and carries on. That is useful because your page appears, and harmful because you never learn you made a mistake.",
+   "text": "One of the most important things that separates the tree from the file: the browser repairs wrong HTML rather than stopping. If you forget to close a tag, or nest a tag inside another in an impossible way, the browser rearranges the tree by fixed rules and carries on. That is useful because your page appears, and harmful because you never learn you made a mistake.",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "I wrote a file with three deliberate mistakes: two tags nested wrongly, a table with no tbody, and a list with no closing tags. And this is the tree the browser produced:",
+   "text": "I wrote a file with three deliberate mistakes: two tags nested wrongly, a table with no tbody, and a list with no closing tags. And this is the tree the browser produced:",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "/* the file: <p>فقرة <b>عريض <i>مايل</b> عادي</i> */\ndocument.querySelector('p').outerHTML\n\"<p>فقرة <b>عريض <i>مايل</i></b><i> عادي</i></p>\"\n\ndocument.querySelector('table > tbody')   // present, though it is not written\ndocument.querySelectorAll('li').length     // 2, and the closing tag was added on its own\ndocument.body.children                     // P, TABLE, UL",
+   "i": 65
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from Chrome 159, 26 December 2026. The tree holds 16 nodes, and there is not a single error message in the console.",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "Look at the first line: you wrote &lt;i&gt; inside &lt;b&gt;, and closed &lt;b&gt; before &lt;i&gt;. The browser closed &lt;i&gt; first, closed &lt;b&gt;, and then opened &lt;i&gt; again for the text after it. The result looks acceptable, but the tree is not the one you wrote. And if there was CSS relying on that order, it would apply to something other than what is in your head.",
+   "text": "Look at the first line: you wrote &lt;i&gt; inside &lt;b&gt;, and closed &lt;b&gt; before &lt;i&gt;. The browser closed &lt;i&gt; first, closed &lt;b&gt;, and then opened &lt;i&gt; again for the text after it. The result looks acceptable, but the tree is not the one you wrote. And if there was CSS relying on that order, it would apply to something other than what is in your head.",
+   "i": 67
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The quick test",
+   "html": "Open the tree and look at the final shape. If there are nodes that are not in your file (like tbody), or repeated nodes (like i twice), then your file has a mistake. Tools warn about this, but the browser itself does not.",
+   "i": 68
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Working with the tree by command",
+   "id": "h69",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "The tree is not just something to look at, it is an object that is read and changed. The commands you need for 90% of the work are five, and they all work on the same logic: pick a node, and read from it, or add and remove. Here is their table with the real output from our page:",
+   "text": "The tree is not just something to look at, it is an object that is read and changed. The commands you need for 90% of the work are five, and they all work on the same logic: pick a node, and read from it, or add and remove. Here is their table with the real output from our page:",
+   "i": 70
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "The output on our page",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "document.querySelector('main')",
+     "the main node",
+     "the first element matching the selector"
+    ],
+    [
+     "document.querySelectorAll('section').length",
+     "2",
+     "all matching elements, with a count"
+    ],
+    [
+     "main.children.length",
+     "2",
+     "the number of direct children"
+    ],
+    [
+     "main.parentElement.tagName",
+     "BODY",
+     "the direct parent"
+    ],
+    [
+     "card.querySelector('h2').textContent",
+     "order 124",
+     "the text inside the node"
+    ]
+   ],
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "And when you add something, you do it in three steps: create a node, put content in it, and attach it somewhere. Here is a real session in the console, with its output:",
+   "text": "And when you add something, you do it in three steps: create a node, put content in it, and attach it somewhere. Here is a real session in the console, with its output:",
+   "i": 72
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const main = document.querySelector('main');\nmain.children.length            // 2\n\nconst card = document.createElement('section');\ncard.textContent = 'طلب جديد';\nmain.append(card);\nmain.children.length            // 3\nmain.lastElementChild.textContent // \"طلب جديد\"\n\ncard.remove();\nmain.children.length            // 2",
+   "i": 73
+  },
+  {
+   "kind": "codecap",
+   "html": "A real session on our page, Chrome 159, 26 December 2026. Notice the tree went back as it was after <code>remove</code>.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "And there is something important in that session: textContent puts text, not HTML. Put &lt;b&gt;order&lt;/b&gt; in it and it shows exactly as written, not bold. That is deliberate, and it is what protects you from text coming from a user turning into code that runs. If you really want HTML there is innerHTML, but do not use it with text coming from outside the page.",
+   "text": "And there is something important in that session: textContent puts text, not HTML. Put &lt;b&gt;order&lt;/b&gt; in it and it shows exactly as written, not bold. That is deliberate, and it is what protects you from text coming from a user turning into code that runs. If you really want HTML there is innerHTML, but do not use it with text coming from outside the page.",
+   "i": 75
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The difference between reading the tree and changing it",
+   "html": "Reading is safe and costs nothing. Changing gives the browser work: recalculating measurements and repainting. Which is why in serious work you gather the changes and apply them once, rather than changing node by node in a long loop.",
+   "i": 76
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tree you see is not the file you wrote",
+   "id": "h77",
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "This is the first difference beginners get wrong. The file on disk holds what you wrote. The tree in the browser holds what you wrote plus what the browser corrected plus what JavaScript changed. Write &lt;table&gt; and forget &lt;tbody&gt;, and the browser adds it itself. And change something from the console, and the tree changes while the file stays as it was.",
+   "text": "This is the first difference beginners get wrong. The file on disk holds what you wrote. The tree in the browser holds what you wrote plus what the browser corrected plus what JavaScript changed. Write &lt;table&gt; and forget &lt;tbody&gt;, and the browser adds it itself. And change something from the console, and the tree changes while the file stays as it was.",
+   "i": 78
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Evidence from the screen",
+   "html": "In the screenshot for section 6.5 you will find in the Styles pane a line element.style holding background: rgb(242, 234, 248). That is a colour set from the console with one command, and it is not in the file at all. The tree changed, and the file did not. Which is why any change you like in Elements has to be carried into the file by hand, or it is lost the moment you refresh.",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "And to tell the two apart you have two commands: Ctrl+U opens the source (the file as it is from the server), and Elements shows you the current tree. If the two differ, something changed the tree after loading.",
+   "text": "And to tell the two apart you have two commands: Ctrl+U opens the source (the file as it is from the server), and Elements shows you the current tree. If the two differ, something changed the tree after loading.",
+   "i": 80
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the page above into a file, open it, press F12, and compare what you wrote with what is in the tree.",
+    "Count the elements with document.querySelectorAll('*').length, and record the number.",
+    "In Elements, press the small arrow beside body to open the branches, and walk the tree until you reach the deepest thing. Count the levels.",
+    "Try changing the heading's text from Elements, then press refresh. It goes back as it was, because you changed the tree, not the file."
+   ],
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Five tree mistakes that repeat",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "The tree is not a theoretical subject, it is where most interface faults are born. These five are what repeats in review:",
+   "text": "The tree is not a theoretical subject, it is where most interface faults are born. These five are what repeats in review:",
+   "i": 83
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "What happens after it"
+   ],
+   "rows": [
+    [
+     "a tag opened and never closed",
+     "the browser closes it somewhere else, so elements end up nested wrongly"
+    ],
+    [
+     "headings in reverse order (h1 after h3)",
+     "whoever navigates by headings gets lost in the order"
+    ],
+    [
+     "a table built out of divs",
+     "no rows and no cells, and the reader reads numbers with nothing tying them together"
+    ],
+    [
+     "elements moved by JavaScript before the tree is done",
+     "the element does not exist at run time, so the command fails silently"
+    ],
+    [
+     "content hidden with display:none that the reader needs",
+     "the element leaves the tree entirely and nobody can read it"
+    ]
+   ],
+   "i": 84
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "How to check the tree quickly",
+   "html": "Open Elements, and run your eye down the tree once. If you find nodes you did not expect, or text with no logical parent, or a heading that is not inside its section, you have a tree problem and not a styling one.",
+   "i": 85
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Document Object Model (DOM)</span> and <span class=\"ltr\" dir=\"ltr\">Introduction to the DOM</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">WHATWG HTML · Parsing HTML documents</span> · screenshots 1 and 2 and the element counts from a local run, 26 December 2026.",
+   "i": 86
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What a rule looks like",
+   "id": "h87",
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "A CSS file is not commands, it is rules. Each rule has two parts: a selector saying who the rule is for, and declarations inside braces, each declaration a property and a value. The browser reads the whole file and produces a table from it: for each element, which rules apply to it. That table is the CSSOM.",
+   "text": "A CSS file is not commands, it is rules. Each rule has two parts: a selector saying who the rule is for, and declarations inside braces, each declaration a property and a value. The browser reads the whole file and produces a table from it: for each element, which rules apply to it. That table is the CSSOM.",
+   "i": 88
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "/* a selector + declarations */\nsection h2 { font-size: 20px; margin: 0 0 6px; }\n  └ selector ┘   └ declaration 1 ┘  └ declaration 2 ┘",
+   "i": 89
+  },
+  {
+   "kind": "codecap",
+   "html": "One rule from our page, and it really is on line 13 of the file as it appears in screenshot 2.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The work by hand: from unstyled to styled",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "This step adds one &lt;style&gt; block in head. The file became 1388 bytes, holding 10 rules. The measured time: the page appeared in about the same 23 milliseconds, because it is one small local file; on a real site every extra CSS file delays the first paint.",
+   "text": "This step adds one &lt;style&gt; block in head. The file became 1388 bytes, holding 10 rules. The measured time: the page appeared in about the same 23 milliseconds, because it is one small local file; on a real site every extra CSS file delays the first paint.",
+   "i": 92
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<style>\n  body{margin:0;padding:24px;background:#faf7fc;color:#15111a;font-family:Tajawal,sans-serif}\n  header h1{font-size:30px;margin:0 0 4px;color:#743E87}\n  main{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px}\n  section{background:#fff;border:1px solid #e8e2ee;border-radius:14px;padding:16px}\n  section h2{font-size:20px;margin:0 0 6px}\n  button{background:#B949D0;color:#fff;border:0;border-radius:9px;padding:9px 16px}\n</style>",
+   "i": 93
+  },
+  {
+   "kind": "codecap",
+   "html": "Only ten rules. What changed the whole page's appearance: the background, the grid that put the two cards side by side, the borders, and the button.",
+   "i": 94
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-page2.png",
+   "alt": "The page after adding CSS",
+   "caption": "Screenshot 3 — 26 December 2026: the same page after the 10 rules. The two cards are now side by side from right to left, the background is light, the button is purple, and the font is Tajawal. Not one letter changed in the HTML: the tree is as it was, what changed is the rules applied to it.",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "Compare screenshot 1 with screenshot 3. The same tree, letter for letter. The whole difference is in the second step. And that is the most important lesson in the chapter: when the appearance breaks, the problem is not in the content, it is in the rules applied to it, or in the order they apply in.",
+   "text": "Compare screenshot 1 with screenshot 3. The same tree, letter for letter. The whole difference is in the second step. And that is the most important lesson in the chapter: when the appearance breaks, the problem is not in the content, it is in the rules applied to it, or in the order they apply in.",
+   "i": 96
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Who wins: the three things that rule",
+   "id": "h97",
+   "i": 97
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The ruler",
+    "What it means",
+    "An example from our page"
+   ],
+   "rows": [
+    [
+     "importance and origin",
+     "the browser's own rules are weaker than yours, and !important reverses the order",
+     "the browser's rule for h2 lost immediately once you wrote yours"
+    ],
+    [
+     "specificity",
+     "the more specific selector wins, even when written first",
+     "section h2 is stronger than h2"
+    ],
+    [
+     "order",
+     "if the first two are equal, the later one wins",
+     "two files holding the same rule: the later in order wins"
+    ]
+   ],
+   "i": 98
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Specificity is calculated like this",
+   "id": "h99",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "Every selector turns into three numbers: the number of ids, the number of classes, attributes and states, and the number of tags. Compare the first number, then if equal the second, then if equal the third.",
+   "text": "Every selector turns into three numbers: the number of ids, the number of classes, attributes and states, and the number of tags. Compare the first number, then if equal the second, then if equal the third.",
+   "i": 100
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The selector",
+    "The numbers",
+    "What it beats"
+   ],
+   "rows": [
+    [
+     "h2",
+     "(0, 0, 1)",
+     "the browser's default rule"
+    ],
+    [
+     "section h2",
+     "(0, 0, 2)",
+     "h2 alone"
+    ],
+    [
+     ".card h2",
+     "(0, 1, 1)",
+     "section h2"
+    ],
+    [
+     "#special",
+     "(1, 0, 0)",
+     "any class or tag"
+    ],
+    [
+     "style=\"…\" (inline style)",
+     "stronger than all the numbers",
+     "any rule in a file"
+    ]
+   ],
+   "i": 101
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A real experiment: who actually won",
+   "id": "h102",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "I wrote a page holding one heading, and put five conflicting rules on it at the same time: a tag, a tag inside a tag, a class, an id, and an inline style. Then I removed them one by one, and recorded the final size after each removal. These are the outputs as they came:",
+   "text": "I wrote a page holding one heading, and put five conflicting rules on it at the same time: a tag, a tag inside a tag, a class, an id, and an inline style. Then I removed them one by one, and recorded the final size after each removal. These are the outputs as they came:",
+   "i": 103
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// the final size after each step, from the same page\n[inline style present      , \"50px\"]\n[removed the inline style  , \"30px\"]\n[removed the id            , \"22px\"]\n[removed the class         , \"26px\"]",
+   "i": 104
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from Chrome 159, 26 December 2026. The inline style was 50, the id 30, the most specific rule 22, and the parent class 26.",
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "Read those numbers in order: the moment the inline style was removed, the ruling went to the id (30). When the id was removed, the ruling went to the most specific rule on the page: section h2.big at (0, 1, 2), so it came out 22. When the class was removed, that rule no longer applied, so the ruling went to .card h2 (26), which is stronger than section h2 (20) because it holds a class.",
+   "text": "Read those numbers in order: the moment the inline style was removed, the ruling went to the id (30). When the id was removed, the ruling went to the most specific rule on the page: section h2.big at (0, 1, 2), so it came out 22. When the class was removed, that rule no longer applied, so the ruling went to .card h2 (26), which is stronger than section h2 (20) because it holds a class.",
+   "i": 106
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The thing that surprises everyone",
+   "html": "Put !important in a CSS file and it beats the inline style on the element itself. I tried it: the rule was 22 pixels and the inline style was 50, and the result was 22. Which is why !important creates problems that are impossible to trace, and the practical rule: use it when you must, and record it in a comment beside it.",
+   "i": 107
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The final value: getComputedStyle",
+   "id": "h108",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "Once the rules have fought, the browser produces one value per property for each element, called the computed value. You see it from the Styles pane (the upper part, holding the rules that won), or from Computed, or from the console:",
+   "text": "Once the rules have fought, the browser produces one value per property for each element, called the computed value. You see it from the Styles pane (the upper part, holding the rules that won), or from Computed, or from the console:",
+   "i": 109
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const card = document.querySelector('section');\ngetComputedStyle(card).padding       // \"16px\"\ngetComputedStyle(card).borderTopWidth // \"1px\"\ngetComputedStyle(card).display       // \"block\"\ngetComputedStyle(card).boxSizing     // \"content-box\"",
+   "i": 110
+  },
+  {
+   "kind": "codecap",
+   "html": "These values are final: measurements in pixels, not words in a file. Anything unclear about the appearance, ask here first.",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "And there is something called inheritance: properties like font and colour descend from parent to child when nobody set them. In screenshot 4 you will find below the Styles pane a section labelled “Inherited from body”, holding font-family: Tajawal and color: #15111a, meaning the card took them from body and they are not written on it. Which is why changing the page's font on body changes everything with it, and why when you try to change the font of one thing and it does not change, there is usually a stronger rule that won.",
+   "text": "And there is something called inheritance: properties like font and colour descend from parent to child when nobody set them. In screenshot 4 you will find below the Styles pane a section labelled “Inherited from body”, holding font-family: Tajawal and color: #15111a, meaning the card took them from body and they are not written on it. Which is why changing the page's font on body changes everything with it, and why when you try to change the font of one thing and it does not change, there is usually a stronger rule that won.",
+   "i": 112
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Units: the pixel is not the only unit",
+   "id": "h113",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "When you write font-size: 20px, you are telling the browser a fixed number. The problem is that a fixed number does not adapt to a small screen, nor to a user who enlarged the text to read it. Which is why there are other units, and each has a different meaning:",
+   "text": "When you write font-size: 20px, you are telling the browser a fixed number. The problem is that a fixed number does not adapt to a small screen, nor to a user who enlarged the text to read it. Which is why there are other units, and each has a different meaning:",
+   "i": 114
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The unit",
+    "What it is measured against",
+    "When to use it"
+   ],
+   "rows": [
+    [
+     "px",
+     "a pixel, a fixed number",
+     "borders, thin lines, and values that are not supposed to change"
+    ],
+    [
+     "rem",
+     "the page's base font (1rem = 16px usually)",
+     "fonts and spacing, so they grow with the user's settings"
+    ],
+    [
+     "em",
+     "the element's own font, or the parent's",
+     "padding inside a button sized to its font, so it grows with it"
+    ],
+    [
+     "%",
+     "the parent's width or height",
+     "relative widths"
+    ],
+    [
+     "fr",
+     "a share of the space available in the grid",
+     "dividing columns"
+    ],
+    [
+     "clamp()",
+     "a minimum, a preferred, and a maximum",
+     "a font that grows with the screen up to a point"
+    ]
+   ],
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "And these numbers are measured on our page: the base font is 16 pixels, the big heading 30, the card heading 20, the text 15, and the button 16. So if the user enlarges the font in the browser settings, all of these change together if they were written in rem, and stay as they are if they were in px.",
+   "text": "And these numbers are measured on our page: the base font is 16 pixels, the big heading 30, the card heading 20, the text 15, and the button 16. So if the user enlarges the font in the browser settings, all of these change together if they were written in rem, and stay as they are if they were in px.",
+   "i": 116
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// the computed values as the browser sees them\ndocument.documentElement  →  16px   // 1rem\nh1                        →  30px\nh2                        →  20px\np                         →  15px\nbutton                    →  16px",
+   "i": 117
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output, 26 December 2026. If the page used <code>rem</code>, that 16 is what rules everything.",
+   "i": 118
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "More than one file: order and layers",
+   "id": "h119",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "As a project grows, CSS gets split into files: basics, components, pages. The split helps, but it opens a door to a problem: order. When two rules of equal weight conflict, the one loaded later wins, so the order of files in head becomes part of the design.",
+   "text": "As a project grows, CSS gets split into files: basics, components, pages. The split helps, but it opens a door to a problem: order. When two rules of equal weight conflict, the one loaded later wins, so the order of files in head becomes part of the design.",
+   "i": 120
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<!-- this order is what decides who wins -->\n<link rel=\"stylesheet\" href=\"base.css\">\n<link rel=\"stylesheet\" href=\"components.css\">\n<link rel=\"stylesheet\" href=\"page-orders.css\">",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "And there is a newer answer called @layer: you name layers in an order, and that order governs priority regardless of where the file sits. The layer defined first is the weakest, and rules outside any layer are stronger than all layers.",
+   "text": "And there is a newer answer called @layer: you name layers in an order, and that order governs priority regardless of where the file sits. The layer defined first is the weakest, and rules outside any layer are stronger than all layers.",
+   "i": 122
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "@layer base, components, pages;\n\n@layer base       { h2 { font-size: 18px; } }\n@layer components { .card h2 { font-size: 20px; } }\n@layer pages      { .orders h2 { font-size: 22px; } }",
+   "i": 123
+  },
+  {
+   "kind": "codecap",
+   "html": "The result on a heading inside <code>.orders</code>: 22 pixels, because <code>pages</code> is defined last, meaning the strongest.",
+   "i": 124
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Why CSS stops the page",
+   "id": "h125",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "A CSS file stops painting until it arrives and is parsed. The reason is logical: the browser does not want to paint something in the wrong colour and size and then paint it again. Which is why any external CSS file in head is a waiting point. The practical rule: fewer CSS files, send only what this page needs, and do not put files the page does not use “for tomorrow”.",
+   "text": "A CSS file stops painting until it arrives and is parsed. The reason is logical: the browser does not want to paint something in the wrong colour and size and then paint it again. Which is why any external CSS file in head is a waiting point. The practical rule: fewer CSS files, send only what this page needs, and do not put files the page does not use “for tomorrow”.",
+   "i": 126
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "When a colour or size refuses to change, open the Styles pane and look at the rules with a line through them: those were struck out because a stronger rule won. The rule that won appears above.",
+    "Use the Computed tab, type the property name, and you will find the final value and what set it.",
+    "Do not use !important as a quick fix. If you must, put a comment beside it with the reason.",
+    "Keep the order of CSS files fixed in the project, because order matters when the numbers tie."
+   ],
+   "i": 127
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · CSS cascade</span>, <span class=\"ltr\" dir=\"ltr\">Specificity</span> and <span class=\"ltr\" dir=\"ltr\">Computed value</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">W3C · CSS Cascading and Inheritance</span> · the conflict experiment and its output from a local run in Chrome 159, 26 December 2026.",
+   "i": 128
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Every element is a box, and the box has four edges",
+   "id": "h129",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "In the browser, every element becomes a rectangle. Even when it does not look rectangular, like a circle or text, the browser measures it inside a rectangle. That rectangle has four layers from inside out: the content, the padding, the border, and the margin.",
+   "text": "In the browser, every element becomes a rectangle. Even when it does not look rectangular, like a circle or text, the browser measures it inside a rectangle. That rectangle has four layers from inside out: the content, the padding, the border, and the margin.",
+   "i": 130
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "What it is",
+    "On our page"
+   ],
+   "rows": [
+    [
+     "the content",
+     "the text or the image itself",
+     "339 × 106.18 pixels"
+    ],
+    [
+     "the padding",
+     "space inside the box, between the content and the border",
+     "16 pixels on all four sides"
+    ],
+    [
+     "the border",
+     "the line around the box",
+     "1 pixel, colour #e8e2ee"
+    ],
+    [
+     "the margin",
+     "space outside the box, between it and what is beside it",
+     "zero (the spacing comes from gap in the grid)"
+    ]
+   ],
+   "i": 131
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-layout.png",
+   "alt": "The Styles pane holding the box diagram",
+   "caption": "Screenshot 4 — 26 December 2026: the card selected in the tree, and the Styles pane showing the rules that won (background, border, padding), and above everything the box diagram: margin 0, border 1, padding 16, and the content 339 × 106.18. Below, the bar shows the full path, and below the rules there is an “Inherited from body” section, which is the inheritance we talked about.",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Work out the width by hand",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "The diagram says the content is 339, the padding 16 on each side, and the border 1 on each side. So the total width = 339 + (16 × 2) + (1 × 2) = 373. And that is exactly the number the browser returns:",
+   "text": "The diagram says the content is 339, the padding 16 on each side, and the border 1 on each side. So the total width = 339 + (16 × 2) + (1 × 2) = 373. And that is exactly the number the browser returns:",
+   "i": 134
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const card = document.querySelector('section');\ncard.offsetWidth    // 373\ncard.offsetHeight   // 140\ncard.clientWidth    // 371  (without the border)\ngetComputedStyle(card).boxSizing  // \"content-box\"",
+   "i": 135
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output, 26 December 2026. The difference between 373 and 371 is the 1-pixel border on each side.",
+   "i": 136
+  },
+  {
+   "kind": "p",
+   "html": "That difference is the cause of the most famous layout fault: width: 100% with padding and a border, so the box comes out wider than its parent and escapes the screen. The usual fix in projects:",
+   "text": "That difference is the cause of the most famous layout fault: width: 100% with padding and a border, so the box comes out wider than its parent and escapes the screen. The usual fix in projects:",
+   "i": 137
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "*, *::before, *::after { box-sizing: border-box; }",
+   "i": 138
+  },
+  {
+   "kind": "codecap",
+   "html": "After that line, the width includes the padding and the border, so <code>width: 100%</code> really is 100%.",
+   "i": 139
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Direction: you are Arabic, and the page starts from the right",
+   "id": "h140",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "When you put dir=\"rtl\" on the page, the browser flips the whole calculation direction: the first element starts from the right, and the space called “start” becomes the right. Which is why modern CSS has logical properties: margin-inline-start means “the margin on the start side”, which is the right in Arabic and the left in English. Use margin-left and it works in English and breaks in Arabic.",
+   "text": "When you put dir=\"rtl\" on the page, the browser flips the whole calculation direction: the first element starts from the right, and the space called “start” becomes the right. Which is why modern CSS has logical properties: margin-inline-start means “the margin on the start side”, which is the right in Arabic and the left in English. Use margin-left and it works in English and breaks in Arabic.",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "And the grid in our page is made with one line: grid-template-columns: 1fr 1fr with gap: 14px. That means two equal columns with a space between them. Because the page is Arabic, the first column starts from the right, which is what you see in screenshot 3: “order 124” on the right and “order 125” on the left.",
+   "text": "And the grid in our page is made with one line: grid-template-columns: 1fr 1fr with gap: 14px. That means two equal columns with a space between them. Because the page is Arabic, the first column starts from the right, which is what you see in screenshot 3: “order 124” on the right and “order 125” on the left.",
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The work by hand: the page that breaks at 360",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "The fault an agent hands over most often: the layout is beautiful on a 1280 screen and falls apart on mobile. The cause is always the same: absolute positions with a fixed width. The file below is our same page, but with the cards made position:absolute and width:373px.",
+   "text": "The fault an agent hands over most often: the layout is beautiful on a 1280 screen and falls apart on mobile. The cause is always the same: absolute positions with a fixed width. The file below is our same page, but with the cards made position:absolute and width:373px.",
+   "i": 144
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": ".card { position: absolute; width: 373px; padding: 16px; }\n.c1 { right: 24px;  top: 110px; }\n.c2 { right: 420px; top: 110px; }",
+   "i": 145
+  },
+  {
+   "kind": "codecap",
+   "html": "That code produces exactly the wanted shape on a wide screen, because <code>right: 420px</code> is calculated for a specific size.",
+   "i": 146
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "/* the fix: a layout that adapts instead of calculated positions */\nmain { display: grid;\n       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n       gap: 14px; max-width: 760px; }\n.card { padding: 16px; }",
+   "i": 147
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-broken360.png",
+   "alt": "The page broken at a width of 360",
+   "caption": "Screenshot 8 — before: a width of 360. The card is 407 pixels, the text is cut off on the left, and the second card is off screen at right: 420px.",
+   "i": 148
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-fixed360.png",
+   "alt": "The same page after the fix at 360",
+   "caption": "Screenshot 9 — after: the same width. The two cards are one below the other, each 312 wide, the page width is exactly 360, and there is no horizontal scroll.",
+   "i": 149
+  },
+  {
+   "kind": "codecap",
+   "html": "Both photographed at the same moment, 26 December 2026, on the same machine, and the difference between them is four lines of CSS.",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "Two lines changed the number from 827 to 360. auto-fit means “fit as many columns as will go”, and minmax(240px, 1fr) means “minimum width 240, and if there is space let the width grow equally”. At 360 one column fits, and at 768 two do.",
+   "text": "Two lines changed the number from 827 to 360. auto-fit means “fit as many columns as will go”, and minmax(240px, 1fr) means “minimum width 240, and if there is space let the width grow equally”. At 360 one column fits, and at 768 two do.",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Measuring on three screens",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "The check is not on one screen. These numbers were measured on the same page, before and after the fix:",
+   "text": "The check is not on one screen. These numbers were measured on the same page, before and after the fix:",
+   "i": 153
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Screen width",
+    "Card width (before)",
+    "Card width (after)",
+    "Page width"
+   ],
+   "rows": [
+    [
+     "360 pixels",
+     "407 — overflowing",
+     "312",
+     "360 (was 827)"
+    ],
+    [
+     "768 pixels",
+     "407 — overflowing",
+     "353",
+     "768 (was 827)"
+    ],
+    [
+     "1280 pixels",
+     "407",
+     "373",
+     "1280"
+    ]
+   ],
+   "i": 154
+  },
+  {
+   "kind": "codecap",
+   "html": "A real measurement in Chrome 159, 26 December 2026. “Page width” is <code>document.documentElement.scrollWidth</code>.",
+   "i": 155
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The trap the numbers do not show",
+   "html": "The original page (with two fixed columns) does not overflow at 360, but the card drops to 149 pixels and the text breaks across two or three lines. The numbers say “fine” and the eye says “awful”. Which is why the check is by number and eye together, not one of them.",
+   "i": 156
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Height is not like width",
+   "id": "h157",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "Width is calculated from the parent, and height from the content. That difference is the cause of half the cases of “the page does not fill the screen” and “the footer is in the middle”. The rule: with no height set, the box grows to the size of what is inside it, and with a percentage set, it needs a parent that has a known height.",
+   "text": "Width is calculated from the parent, and height from the content. That difference is the cause of half the cases of “the page does not fill the screen” and “the footer is in the middle”. The rule: with no height set, the box grows to the size of what is inside it, and with a percentage set, it needs a parent that has a known height.",
+   "i": 158
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you want",
+    "What you write"
+   ],
+   "rows": [
+    [
+     "the page to fill the screen at least",
+     "min-height: 100dvh on the page"
+    ],
+    [
+     "the footer to stay at the end even with little content",
+     "a grid with rows: header, content 1fr, footer"
+    ],
+    [
+     "long content scrolling inside itself",
+     "max-height with overflow: auto"
+    ],
+    [
+     "a card as tall as the one beside it",
+     "a grid, because rows stretch equally"
+    ]
+   ],
+   "i": 159
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Why dvh and not vh",
+   "html": "The vh unit on mobile is calculated against the screen height without the browser bars, so content gets cut off at the bottom. dvh is calculated against the height actually visible, and updates when the bar disappears.",
+   "i": 160
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Grid or flex: a decision table",
+   "id": "h161",
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "The question that repeats: grid or flex? Both distribute space, and the difference is the kind of decision. A grid distributes in two directions at once, and flex distributes in one direction.",
+   "text": "The question that repeats: grid or flex? Both distribute space, and the difference is the kind of decision. A grid distributes in two directions at once, and flex distributes in one direction.",
+   "i": 162
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The shape you want",
+    "The better fit",
+    "Why"
+   ],
+   "rows": [
+    [
+     "cards in rows and columns",
+     "grid",
+     "the decision is in two directions, and the spacing is calculated once"
+    ],
+    [
+     "a logo, a menu and a button in a header",
+     "flex",
+     "one direction, and the space is shared between two things"
+    ],
+    [
+     "a list of items one below another with fixed spacing",
+     "vertical flex",
+     "there are no columns to distribute"
+    ],
+    [
+     "a whole page: header, content, footer",
+     "grid",
+     "rows that rise and fall, and the content takes what is left"
+    ],
+    [
+     "cards that wrap on small screens",
+     "grid with auto-fit",
+     "it reduces the columns itself without a media query"
+    ]
+   ],
+   "i": 163
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A quick rule",
+   "html": "If you are thinking of one “row”, use flex. If you are thinking of a “table”, a “grid”, or “the whole page”, use grid. And they marry: a grid for the page, and a row inside each card.",
+   "i": 164
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Recalculation: the most expensive operation on the page",
+   "id": "h165",
+   "i": 165
+  },
+  {
+   "kind": "p",
+   "html": "Every time you change something that affects size (width, padding, font, text, adding an element), the browser has to recalculate the measurements. And the danger is not the operation itself, the danger is forcing it to happen hundreds of times a second, which is called layout thrashing.",
+   "text": "Every time you change something that affects size (width, padding, font, text, adding an element), the browser has to recalculate the measurements. And the danger is not the operation itself, the danger is forcing it to happen hundreds of times a second, which is called layout thrashing.",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "I measured the difference myself: 2000 rounds of changing the card's width and reading its size at the same moment, then 2000 rounds of changing all the widths and reading the size once at the end, then 2000 rounds of changing only the colour.",
+   "text": "I measured the difference myself: 2000 rounds of changing the card's width and reading its size at the same moment, then 2000 rounds of changing all the widths and reading the size once at the end, then 2000 rounds of changing only the colour.",
+   "i": 167
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// 2000 rounds, Chrome 159, 26 December 2026\nchange + read the size immediately  →  58.2 ms  (29.1 µs per round)\nchange everything, read once       →   0.2 ms  ( 0.1 µs per round)\nchange only the colour             →   0.4 ms  ( 0.2 µs per round)",
+   "i": 168
+  },
+  {
+   "kind": "codecap",
+   "html": "Exactly the same work, and the difference is 290 times. The reason: reading immediately forces the browser to calculate the measurements before it can continue.",
+   "i": 169
+  },
+  {
+   "kind": "p",
+   "html": "The practical lesson: read first, then change. If you must read the size of many elements and change them, do a whole loop of reading, then a whole loop of changing. If the code is in an event that loops a lot, gather the work into requestAnimationFrame so it happens once per frame.",
+   "text": "The practical lesson: read first, then change. If you must read the size of many elements and change them, do a whole loop of reading, then a whole loop of changing. If the code is in an event that loops a lot, gather the work into requestAnimationFrame so it happens once per frame.",
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Things that shift the page without you seeing",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "an image with no size: the browser does not know its height, so it reserves zero, and when it loads it pushes what is below it down. The fix: set width and height in the tag, or an aspect ratio in CSS.",
+    "a font that loads late: the default font has different measurements, so when the new font arrives the text shifts. The fix: font-display: swap with a fallback font of a close size.",
+    "an ad or a notice inserted above the content: it pushes the whole page. The fix: reserve its place up front, or keep it above the content without pushing it.",
+    "tables and numbers that change: a column grows when the number gets longer, so the whole row moves. The fix: a fixed width, or numbers of equal width."
+   ],
+   "i": 172
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "How to see the shift",
+   "html": "In the Rendering tab (as we will do in 6.5) there is an option called Layout Shift Regions. Turn it on and anything shifting the page shows a blue outline for a moment. That is the fastest way to prove to a client there is a problem, and to prove to yourself the fix worked.",
+   "i": 173
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Put box-sizing: border-box at the top of your CSS file, from day one.",
+    "Use logical properties (margin-inline-start and padding-inline) instead of left and right.",
+    "Any image or video: set the size or the aspect ratio before it loads.",
+    "If the code loops over many elements, separate reading from changing, and try measuring before and after."
+   ],
+   "i": 174
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to know whether you have a layout problem, do not guess. Open Performance, record ten seconds while using the page, and look at the Layout bar. That bar tells you how many milliseconds went into calculating measurements. If that step dominates the work, your problem is layout, and if painting dominates, your problem is painting.",
+   "text": "And if you want to know whether you have a layout problem, do not guess. Open Performance, record ten seconds while using the page, and look at the Layout bar. That bar tells you how many milliseconds went into calculating measurements. If that step dominates the work, your problem is layout, and if painting dominates, your problem is painting.",
+   "i": 175
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you see in Performance",
+    "Where the problem is",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "a long Layout bar",
+     "reading and writing in the same loop",
+     "separate reading from changing, and measure before and after"
+    ],
+    [
+     "a long Style bar",
+     "many selectors and large style files",
+     "simplify the selectors, and reduce the number of files"
+    ],
+    [
+     "a long Paint bar",
+     "many shadows, gradients and layers",
+     "remove the shadow where it is not needed, and reduce the layers"
+    ]
+   ],
+   "i": 176
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · CSS box model</span> and <span class=\"ltr\" dir=\"ltr\">Block and inline layout</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">web.dev · Avoid large, complex layouts and layout thrashing</span> · the performance measurement and its output from a local run in Chrome 159, 26 December 2026.",
+   "i": 177
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Painting in order",
+   "id": "h178",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "The browser paints every box in stages, in a fixed order: the background, then the borders, then the content (text or image), then the things above the content like the shadow or the outline. That order is what decides who covers whom when elements overlap. Which is why of two elements at the same level, the one later in the tree is painted on top.",
+   "text": "The browser paints every box in stages, in a fixed order: the background, then the borders, then the content (text or image), then the things above the content like the shadow or the outline. That order is what decides who covers whom when elements overlap. Which is why of two elements at the same level, the one later in the tree is painted on top.",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "And after painting, the browser gathers the result into layers, then puts the layers together on screen in a step called compositing. Things that move a lot (like an element that slides, or a menu that opens) go into a layer of their own, so they move without the whole page being painted again.",
+   "text": "And after painting, the browser gathers the result into layers, then puts the layers together on screen in a step called compositing. Things that move a lot (like an element that slides, or a menu that opens) go into a layer of their own, so they move without the whole page being painted again.",
+   "i": 180
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram 2 · the difference between recalculating, repainting and compositing",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · a size change</b>width, padding, font, text<br><span>calculate + paint + composite</span>"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · a colour change</b>background, text colour, shadow<br><span>paint + composite</span>"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · motion</b>transform, opacity<br><span>composite only</span>"
+    },
+    {
+     "k": "dnote",
+     "html": "The rule: moving with transform and opacity is cheaper than moving with left and top, because the first does no measurement calculation."
+    }
+   ],
+   "i": 181
+  },
+  {
+   "kind": "p",
+   "html": "And before you look at the image, know what you are looking for. The green in the screenshot is not decoration: every green rectangle means the browser painted that area again at the moment the image was taken.",
+   "text": "And before you look at the image, know what you are looking for. The green in the screenshot is not decoration: every green rectangle means the browser painted that area again at the moment the image was taken.",
+   "i": 182
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you see",
+    "What it means",
+    "Does it mean a problem?"
+   ],
+   "rows": [
+    [
+     "green over the whole page",
+     "a full repaint",
+     "yes, if it happens on every press"
+    ],
+    [
+     "green over a small element",
+     "a limited repaint",
+     "no, that is normal"
+    ],
+    [
+     "green staying fixed while you type",
+     "painting repeats with every letter",
+     "yes, look at the state and the layers"
+    ]
+   ],
+   "i": 183
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Seeing the painting with your own eyes",
+   "id": "h184",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "Chrome has a tool that lets you see everything being painted: it colours the painted area green for a moment. It is called Paint flashing, and it answers the question “is this repainting everything every time?”.",
+   "text": "Chrome has a tool that lets you see everything being painted: it colours the painted area green for a moment. It is called Paint flashing, and it answers the question “is this repainting everything every time?”.",
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "I did that on our page: opened Rendering, chose Paint flashing, then changed the page's background colour from the console every 220 milliseconds. The result is in the image:",
+   "text": "I did that on our page: opened Rendering, chose Paint flashing, then changed the page's background colour from the console every 220 milliseconds. The result is in the image:",
+   "i": 186
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-paint.png",
+   "alt": "The whole page green with Paint flashing on",
+   "caption": "Screenshot 5 — 26 December 2026: the whole page turned green, which means the entire page was painted again, not part of it. In the Styles pane on the right, element.style shows background: rgb(242, 234, 248), the colour I set from the console. And below, in the console, the same command shows: setInterval changing the colour every 220 milliseconds.",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "That image proves three things at once. The first is that changing the background colour on body repaints the whole area, because everything inside it is painted over the background. The second is that painting happens every time the colour changes, not once. The third is that this is not theory: the screen shows you the areas exactly.",
+   "text": "That image proves three things at once. The first is that changing the background colour on body repaints the whole area, because everything inside it is painted over the background. The second is that painting happens every time the colour changes, not once. The third is that this is not theory: the screen shows you the areas exactly.",
+   "i": 188
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to open it",
+   "html": "Press Ctrl+Shift+P, type Show Rendering, then tick Paint flashing. After that anything painted shows green for a moment. Leave it open while you tune a transition or a hover, and you will see with your own eyes the thing repainting more than it should.",
+   "i": 189
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Motion: why transform is cheaper than left",
+   "id": "h190",
+   "i": 190
+  },
+  {
+   "kind": "p",
+   "html": "When you move an element with left, you change its place, so the browser has to recalculate measurements. When you move it with transform, you are telling it “shift the final image”, so there is no measurement calculation, no new painting, only compositing. I measured the difference on the same element, 2000 rounds, reading the size each time to force the calculation:",
+   "text": "When you move an element with left, you change its place, so the browser has to recalculate measurements. When you move it with transform, you are telling it “shift the final image”, so there is no measurement calculation, no new painting, only compositing. I measured the difference on the same element, 2000 rounds, reading the size each time to force the calculation:",
+   "i": 191
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// 2000 rounds, Chrome 159, 26 December 2026\nmoving with left       →  25.0 ms\nmoving with transform  →   7.7 ms\nchanging opacity       →   5.1 ms",
+   "i": 192
+  },
+  {
+   "kind": "codecap",
+   "html": "The same motion on screen, and the cost is under a third. These numbers are why the well-known rule exists: animate with transform, and do not change left.",
+   "i": 193
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Who works: the main thread and the rest",
+   "id": "h194",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "The page does not work on one thread. There is a main thread doing HTML parsing, layout calculation and JavaScript. And there are other threads doing the actual painting and turning layers into an image. The reason for that split is one: if everything were on one thread, any long script would stop the painting and the screen would freeze.",
+   "text": "The page does not work on one thread. There is a main thread doing HTML parsing, layout calculation and JavaScript. And there are other threads doing the actual painting and turning layers into an image. The reason for that split is one: if everything were on one thread, any long script would stop the painting and the screen would freeze.",
+   "i": 195
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram 3 · who does what",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The main thread</b>parsing · layout · script · paint ordering"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The paint threads</b>turning the commands into pixels in the background"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>Compositing</b>gathering the layers and showing them on screen"
+    },
+    {
+     "k": "dnote",
+     "html": "If the main thread is busy, nothing new appears, even when the other threads are idle. Which is why a heavy script looks like the page freezing."
+    }
+   ],
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "And there is something called a long task: any work on the main thread taking more than 50 milliseconds prevents the browser from answering the user, so a press appears late. If you find interaction slow, look for that work first, before looking at painting.",
+   "text": "And there is something called a long task: any work on the main thread taking more than 50 milliseconds prevents the browser from answering the user, so a press appears late. If you find interaction slow, look for that work first, before looking at painting.",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the browser makes a new layer",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "A layer is not a luxury, it is the browser's decision. It makes a layer when it sees a reason: an element that moves on its own, an element moving in a third dimension, a video, an element clipping its own shape, or something marked with will-change. The rule: a layer helps when the element moves, and hurts when the element is static, because every layer takes memory.",
+   "text": "A layer is not a luxury, it is the browser's decision. It makes a layer when it sees a reason: an element that moves on its own, an element moving in a third dimension, a video, an element clipping its own shape, or something marked with will-change. The rule: a layer helps when the element moves, and hurts when the element is static, because every layer takes memory.",
+   "i": 199
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The reason",
+    "Does it make a layer?",
+    "A note"
+   ],
+   "rows": [
+    [
+     "transform: translate3d() or translateZ(0)",
+     "yes",
+     "an old trick for smooth motion, and it works but costs memory"
+    ],
+    [
+     "will-change: transform",
+     "yes",
+     "put it on the element that moves, and remove it afterwards"
+    ],
+    [
+     "position: fixed",
+     "usually",
+     "it stays fixed while you scroll, so it goes into a layer"
+    ],
+    [
+     "a moving opacity",
+     "usually",
+     "transparency is handled in compositing"
+    ],
+    [
+     "filter or backdrop-filter",
+     "yes",
+     "filters are calculated on the whole layer"
+    ],
+    [
+     "a static element with a large box-shadow",
+     "no",
+     "it paints normally, but costs in the painting itself"
+    ]
+   ],
+   "i": 200
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "See the layers yourself",
+   "html": "Press Ctrl+Shift+P and type Show Layers. The panel shows you the layers the browser made, and the memory each takes. Find twenty layers on a page with no motion and something in the CSS is making the browser create layers for nothing.",
+   "i": 201
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Two traps that repeat in every project",
+   "id": "h202",
+   "i": 202
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "will-change on everything",
+   "html": "The will-change property tells the browser “this element is going to move, prepare a layer for it”. Put it on every element and the browser makes many layers, memory suffers, and the result is worse than before. Put it on the element that really moves, and remove it after the motion if you can.",
+   "i": 203
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Shadows and filters over a large area",
+   "html": "A large shadow and a filter (blur) are calculated on every pixel in the area. A shadow on one card is ordinary, and a shadow on 50 cards in a scrolling list is pain. Try removing the shadow and watch the difference while scrolling.",
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "And there is a third, harder case: an element holding content that changes a lot (like a counter or a chat), itself inside a layer that moves. There the browser repaints the content every time, so if you can put the content in a layer of its own, the motion stays smooth and the counter updates on its own.",
+   "text": "And there is a third, harder case: an element holding content that changes a lot (like a counter or a chat), itself inside a layer that moves. There the browser repaints the content every time, so if you can put the content in a layer of its own, the motion stays smooth and the counter updates on its own.",
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When painting looks bad to the user",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What the user sees",
+    "The usual cause"
+   ],
+   "rows": [
+    [
+     "the page shakes while you scroll",
+     "painting or layout calculation repeating with every scroll movement"
+    ],
+    [
+     "motion stutters every so often",
+     "long JavaScript work on the main thread stopping the painting"
+    ],
+    [
+     "the page is empty for a moment and then appears",
+     "a CSS or JS file stopping the painting, or a font loading late"
+    ],
+    [
+     "something moves and then goes back to its place",
+     "measurements not reserved, or an image loading and shifting what is beside it"
+    ]
+   ],
+   "i": 207
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Use Paint flashing at least once in every project, while hovering, scrolling and opening a menu.",
+    "Any motion in the project: transform and opacity. Not left, top and width.",
+    "Remove will-change from any element that does not really move.",
+    "If the screen stutters, open the Performance tab, record 5 seconds of use, and look for long work on the main thread."
+   ],
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "And the question that makes the difference at work: where does this change happen? In the compositor, or does the browser have to paint again? That table is what decides whether your animation runs smoothly on an old phone or not.",
+   "text": "And the question that makes the difference at work: where does this change happen? In the compositor, or does the browser have to paint again? That table is what decides whether your animation runs smoothly on an old phone or not.",
+   "i": 209
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The change",
+    "Rebuilds?",
+    "Touches layers?",
+    "The cost"
+   ],
+   "rows": [
+    [
+     "transform",
+     "no",
+     "yes, the layer moves",
+     "cheap, and this is what you use for motion"
+    ],
+    [
+     "opacity",
+     "no",
+     "yes, the transparency changes",
+     "cheap, exactly like transform"
+    ],
+    [
+     "background-color",
+     "yes, in the layer",
+     "no",
+     "medium, and better when the layer is small"
+    ],
+    [
+     "box-shadow",
+     "yes, in the layer",
+     "no",
+     "expensive, and a large shadow makes it more so"
+    ],
+    [
+     "filter",
+     "yes, in the layer",
+     "maybe",
+     "expensive, and calculated on every pixel in the element"
+    ],
+    [
+     "width and height",
+     "yes, with layout too",
+     "no",
+     "the most expensive, because it recalculates what is around it"
+    ]
+   ],
+   "i": 210
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The rule that resolves it:</b> if the motion repeats a lot, do it with <code>transform</code> and <code>opacity</code> only. Everything else, leave it for changes that happen once, like pressing a button or loading a page.",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "And there is something else that matters: an extra layer is not free. Every layer means more memory, and an old browser can fall over when the layers pile up. The sign of too many layers is finding in the list elements you cannot explain being a layer on their own.",
+   "text": "And there is something else that matters: an extra layer is not free. Every layer means more memory, and an old browser can fall over when the layers pile up. The sign of too many layers is finding in the list elements you cannot explain being a layer on their own.",
+   "i": 212
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The reason",
+    "An example",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "will-change on an element that does not move",
+     "a card in a long list",
+     "remove it, or set it only during the motion"
+    ],
+    [
+     "translateZ(0) to “speed up” something",
+     "a shadow on an image",
+     "remove it; speed comes from the work, not the layer"
+    ],
+    [
+     "a moving opacity on a large element",
+     "a whole section appearing",
+     "move the small element inside it instead"
+    ]
+   ],
+   "i": 213
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">web.dev · Inside the browser: paint, layers and compositing</span> · <span class=\"ltr\" dir=\"ltr\">MDN · CSS transforms</span> and <span class=\"ltr\" dir=\"ltr\">will-change</span> (read 26 December 2026) · screenshot 5 and the comparison numbers from a local run in Chrome 159, 26 December 2026.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this tree actually is",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The accessibility tree is a copy of the DOM, but with different information: each node describes the thing for assistive technologies. Those technologies are not only screen readers. They include screen magnification, voice control, single-switch devices, and programs that turn text into speech. All of them read from the same tree.",
+   "text": "The accessibility tree is a copy of the DOM, but with different information: each node describes the thing for assistive technologies. Those technologies are not only screen readers. They include screen magnification, voice control, single-switch devices, and programs that turn text into speech. All of them read from the same tree.",
+   "i": 216
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The property",
+    "What it means",
+    "An example from our page"
+   ],
+   "rows": [
+    [
+     "the role",
+     "what this thing is in the user's eyes",
+     "heading · button · link"
+    ],
+    [
+     "the name",
+     "what is said when you land on it",
+     "“confirm the order” · “all orders”"
+    ],
+    [
+     "the state",
+     "open, closed, selected, disabled",
+     "the button is not disabled right now"
+    ],
+    [
+     "keyboard reach",
+     "whether Tab reaches it or not",
+     "focusable: true on the button and the link"
+    ]
+   ],
+   "i": 217
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-ax.png",
+   "alt": "The accessibility tree in the Accessibility panel",
+   "caption": "Screenshot 6 — 26 December 2026: the Accessibility tab in the Elements panel, holding the whole tree. Read it from the top: RootWebArea named “today's orders”, below it banner (that is the header), below that a heading named “today's orders”, then a paragraph, then main, below it two headings and two buttons, and at the end contentinfo (that is the footer) with a link named “all orders” and the address it leads to. Below, in the Accessibility tab: the name, the role heading, and level 2.",
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "Notice something important in the image: there is no div and no span in the tree. The roles showing (banner, main, contentinfo) come from the tags themselves: header, main, footer. So you do not need to add anything to have a tree; you need to use the right tag. Tags are what build the tree, and that is what makes semantic HTML not a luxury.",
+   "text": "Notice something important in the image: there is no div and no span in the tree. The roles showing (banner, main, contentinfo) come from the tags themselves: header, main, footer. So you do not need to add anything to have a tree; you need to use the right tag. Tags are what build the tree, and that is what makes semantic HTML not a luxury.",
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A real experiment: what enters the tree and what does not",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "I made a small page with four boxes: one visible, one display:none, one visibility:hidden, and one opacity:0. With them a button made from a div with onclick, a real button, and two images, one with no description and one with. And I pulled the tree out of the browser itself:",
+   "text": "I made a small page with four boxes: one visible, one display:none, one visibility:hidden, and one opacity:0. With them a button made from a div with onclick, a real button, and two images, one with no description and one with. And I pulled the tree out of the browser itself:",
+   "i": 221
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "heading      | name=اختبار                | focusable=-\nbutton       | name=زرار حقيقي            | focusable=true\nimage        | name=                      | focusable=-\nimage        | name=صورة ليها وصف         | focusable=-\nStaticText   | name=صندوق ظاهر\nStaticText   | name=صندوق opacity zero\nStaticText   | name=زرار معمول بديف\n--- إجمالي عقد الشجرة: 23 | متجاهلة: 2",
+   "i": 222
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from Chrome 159, 26 December 2026. The tree is shortened here to the important lines.",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "Read that result carefully, it holds four facts that will save you hours:",
+   "text": "Read that result carefully, it holds four facts that will save you hours:",
+   "i": 224
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "display:none leaves the tree entirely. The box is not there, and is not read, and that is right: what is really hidden is not for the user.",
+    "visibility:hidden also leaves the tree. The box takes its place in the layout but is not read. Many people use it to “hide visually and let the screen reader read”, and that is wrong.",
+    "opacity:0 stays in the tree. The box is fully transparent, and a screen reader reads it normally. That cuts both ways: it helps when you want to hide something visually and leave it readable, and hurts when you hid something “with transparency” and think it is hidden.",
+    "The button made from a div is not a button. It appeared in the tree as ordinary text, with no button role, and it is not focusable. So someone using a keyboard cannot reach it, and someone using a screen reader hears words without knowing they can be pressed."
+   ],
+   "i": 225
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "And the image with no description",
+   "html": "The image with no alt appeared in the tree with the role image and an empty name. A screen reader stops on it and says “image” and nothing more. The command that finds them in a second: document.querySelectorAll('img:not([alt])').length, and the result on my page was 1.",
+   "i": 226
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the screen reader actually says",
+   "id": "h227",
+   "i": 227
+  },
+  {
+   "kind": "p",
+   "html": "The tree is not an abstraction, it is sentences said in order. Walk our page from top to bottom in the tree's order and the listener hears something like this:",
+   "text": "The tree is not an abstraction, it is sentences said in order. Walk our page from top to bottom in the tree's order and the listener hears something like this:",
+   "i": 228
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "What is said",
+    "Where it comes from"
+   ],
+   "rows": [
+    [
+     "1",
+     "“web page, today's orders”",
+     "the page title in title"
+    ],
+    [
+     "2",
+     "“region, heading level one, today's orders”",
+     "header and h1"
+    ],
+    [
+     "3",
+     "“last update: 26 December 2026”",
+     "p inside header"
+    ],
+    [
+     "4",
+     "“main region”",
+     "main"
+    ],
+    [
+     "5",
+     "“heading level two, order 124”",
+     "h2 in the first card"
+    ],
+    [
+     "6",
+     "“client: al-Nour company, 3 items, 480 pounds”",
+     "p inside the card"
+    ],
+    [
+     "7",
+     "“button, confirm the order”",
+     "button"
+    ],
+    [
+     "8",
+     "“heading level two, order 125” …",
+     "the second card in the same order"
+    ],
+    [
+     "9",
+     "“information region, link, all orders”",
+     "footer and a"
+    ]
+   ],
+   "i": 229
+  },
+  {
+   "kind": "codecap",
+   "html": "That order is the real tree order of our page, not an imagined one. The roles come from the tags, and the names come from the text inside them.",
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "Notice three things. The first is that the words “region” and “heading level two” are not text on the page, they are information the screen reader knows from the role. The second is that the button's name is said, because it holds text. The third is that the link's name is said, and it is known to be a link from the tag, not from its colour.",
+   "text": "Notice three things. The first is that the words “region” and “heading level two” are not text on the page, they are information the screen reader knows from the role. The second is that the button's name is said, because it holds text. The third is that the link's name is said, and it is known to be a link from the tag, not from its colour.",
+   "i": 231
+  },
+  {
+   "kind": "p",
+   "html": "Which is why when you turn the button into a div, sentence seven is no longer “button, confirm the order”, it becomes “confirm the order” and nothing more. The listener does not know it can be pressed, and cannot reach it with the keyboard. The change in the tree is not a detail, it is the difference between something that works and something that looks like it works.",
+   "text": "Which is why when you turn the button into a div, sentence seven is no longer “button, confirm the order”, it becomes “confirm the order” and nothing more. The listener does not know it can be pressed, and cannot reach it with the keyboard. The change in the tree is not a detail, it is the difference between something that works and something that looks like it works.",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "Before contrast, there is something more important: colour alone is not a means. If the only thing making something a link is a different colour, and green and red look nearly the same to you, that link is ordinary text for you. Which is why a link must be underlined or shaped differently, and colour must be an extra factor rather than the only one.",
+   "text": "Before contrast, there is something more important: colour alone is not a means. If the only thing making something a link is a different colour, and green and red look nearly the same to you, that link is ordinary text for you. Which is why a link must be underlined or shaped differently, and colour must be an extra factor rather than the only one.",
+   "i": 233
+  },
+  {
+   "kind": "sym",
+   "html": "<b>A quick colour test</b> Take a screenshot of the page, and turn it black and white. If two things that were different look the same, the difference between them was colour alone, and it needs another mark: an underline, a shape, or a word.",
+   "i": 234
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Contrast: a number, not a taste",
+   "id": "h235",
+   "i": 235
+  },
+  {
+   "kind": "p",
+   "html": "Before we talk about the keyboard, there is something set by a number: how clearly the text reads on its background. The international standard (WCAG) requires a contrast ratio of 4.5 to 1 for ordinary text, and 3 to 1 for large text. That ratio is calculated by a fixed formula from the text colour and the background colour, not by eye.",
+   "text": "Before we talk about the keyboard, there is something set by a number: how clearly the text reads on its background. The international standard (WCAG) requires a contrast ratio of 4.5 to 1 for ordinary text, and 3 to 1 for large text. That ratio is calculated by a fixed formula from the text colour and the background colour, not by eye.",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "I calculated the ratios for our page's colours with the same formula, and this is what came out:",
+   "text": "I calculated the ratios for our page's colours with the same formula, and this is what came out:",
+   "i": 237
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The text on the background",
+    "The ratio",
+    "The verdict"
+   ],
+   "rows": [
+    [
+     "main text #15111a on #faf7fc",
+     "17.55",
+     "passes with room to spare"
+    ],
+    [
+     "secondary text #6b6472 on #faf7fc",
+     "5.36",
+     "passes"
+    ],
+    [
+     "white on #743E87",
+     "7.55",
+     "passes"
+    ],
+    [
+     "white on #B949D0",
+     "4.26",
+     "for large text only"
+    ],
+    [
+     "#B949D0 on white",
+     "4.26",
+     "for large text only"
+    ]
+   ],
+   "i": 238
+  },
+  {
+   "kind": "codecap",
+   "html": "Ratios calculated with the WCAG contrast formula, 26 December 2026. The required minimum is 4.5 for ordinary text and 3 for large text.",
+   "i": 239
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The result on our page",
+   "html": "The page's button has white text on #B949D0 at 16 pixels. The ratio is 4.26, and the requirement is 4.5, so the button falls short in the ordinary-text test by a small margin. The fix is not changing the brand, the fix is a darker colour for the button like #743E87 (ratio 7.55), or a larger, heavier font that makes it “large text” and 3 becomes enough.",
+   "i": 240
+  },
+  {
+   "kind": "p",
+   "html": "And the lesson is that contrast is not an opinion: you can calculate it, prove it in a review, and explain it to a client with a number. “The colour is a bit light” is a sentence, and “4.26 against a required 4.5” is an argument.",
+   "text": "And the lesson is that contrast is not an opinion: you can calculate it, prove it in a review, and explain it to a client with a number. “The colour is a bit light” is a sentence, and “4.26 against a required 4.5” is an argument.",
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The keyboard is the cheapest test",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "Before any tool and before any report, there is a free test that does one thing: shows you the order of access. Press Tab from the top of the page, and walk. Everything reachable must show a clear mark, and the order must follow the natural reading order.",
+   "text": "Before any tool and before any report, there is a free test that does one thing: shows you the order of access. Press Tab from the top of the page, and walk. Everything reachable must show a clear mark, and the order must follow the natural reading order.",
+   "i": 243
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch06/shot-focus.png",
+   "alt": "The button showing a clear focus ring",
+   "caption": "Screenshot 7 — 26 December 2026: the page after pressing Tab twice. The first button shows a clear purple ring, because a rule button:focus-visible draws a 3-pixel outline. Without that rule, Chrome draws a thin default outline, and many people remove it with outline: none and close the door on the keyboard user.",
+   "i": 244
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things that break without you seeing",
+   "id": "h245",
+   "i": 245
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "What happens to the user",
+    "The check"
+   ],
+   "rows": [
+    [
+     "outline: none with no replacement",
+     "they do not know where they are on the page",
+     "press Tab and walk the page with your eyes"
+    ],
+    [
+     "two h1 headings on a page",
+     "the heading order confuses navigation",
+     "document.querySelectorAll('h1').length"
+    ],
+    [
+     "a button with no text, only an icon",
+     "they hear “button” with no name",
+     "[…document.querySelectorAll('button')].filter(b=&gt;!b.textContent.trim()&amp;&amp;!b.getAttribute('aria-label')).length"
+    ],
+    [
+     "the tree order differs from the visual order",
+     "the reader walks in a strange order",
+     "read the tree top to bottom and compare with the screen"
+    ],
+    [
+     "light grey text on white",
+     "they cannot read it in the sun",
+     "check contrast in the Lighthouse tab"
+    ]
+   ],
+   "i": 246
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Read the tree once on every page, top to bottom, and ask of each node: what is this called for the user?",
+    "Walk the page with Tab to the end. If you stop somewhere and see no cursor, that is a problem.",
+    "Anything clickable: it must be a button or an a, not a div with onclick.",
+    "Any image: an alt with a useful description, or alt=\"\" if the image is decoration."
+   ],
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Your turn: a sign-in page",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "Before you move to the second layer, make a small page by hand with no agent. The goal is not the appearance, the goal is that you do the five steps and know how to measure each one. The page: a heading, two fields (email and password), a button, and a hidden error line.",
+   "text": "Before you move to the second layer, make a small page by hand with no agent. The goal is not the appearance, the goal is that you do the five steps and know how to measure each one. The page: a heading, two fields (email and password), a button, and a hidden error line.",
+   "i": 249
+  },
+  {
+   "kind": "steps",
+   "items": [
+    {
+     "n": "1",
+     "html": "<span><b>The tree:</b> <code>main</code> holding <code>h1</code>, and <code>form</code> holding a <code>label</code> and an <code>input</code> twice, and <code>button type=\"submit\"</code>, and a <code>p</code> for the error message. Each field has a <code>label</code> bound with <code>for</code>, and no extra <code>div</code>.</span>"
+    },
+    {
+     "n": "2",
+     "html": "<span><b>The rules:</b> 8 rules are enough: background, font, a one-column grid, field padding, button shape, the error colour, and hiding the error message at first.</span>"
+    },
+    {
+     "n": "3",
+     "html": "<span><b>The measurements:</b> set the fields to <code>100%</code> width with <code>box-sizing: border-box</code>, and confirm there is no overflow at 360.</span>"
+    },
+    {
+     "n": "4",
+     "html": "<span><b>Painting:</b> turn on Paint flashing, press in the field, and see what gets painted. It should be the field's border only, not the whole page.</span>"
+    },
+    {
+     "n": "5",
+     "html": "<span><b>Access:</b> open the Accessibility tab on each field, and confirm the role is <code>textbox</code> and the name is the <code>label</code>'s text. If the name is empty, the <code>label</code> is not bound.</span>"
+    }
+   ],
+   "i": 250
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Signs of success",
+   "html": "If you can do those five without asking, you are ready for the second layer. And if you stopped at one, go back to the section that talks about it in the chapter. This is not a test, it is a map of what you still need to read.",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "And the difference between the two trees is not a theoretical detail, it is what decides why a screen reader says something different from what you see. The tree adds what the DOM does not know: whether this element is a button or a link, closed or open, read or hidden.",
+   "text": "And the difference between the two trees is not a theoretical detail, it is what decides why a screen reader says something different from what you see. The tree adds what the DOM does not know: whether this element is a button or a link, closed or open, read or hidden.",
+   "i": 252
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "In the DOM",
+    "In the accessibility tree"
+   ],
+   "rows": [
+    [
+     "a button made from a div with onclick",
+     "an ordinary element with no role",
+     "not a button, and the keyboard cannot reach it"
+    ],
+    [
+     "an empty alt on an image",
+     "the attribute is there with an empty value",
+     "the image is removed from the tree and not read"
+    ],
+    [
+     "an element hidden with display:none",
+     "present in the tree",
+     "not there at all"
+    ],
+    [
+     "aria-hidden=\"true\"",
+     "present, and it looks ordinary",
+     "present on the page, and hidden from the reader"
+    ]
+   ],
+   "i": 253
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A sign you understood",
+   "html": "If you read the tree out loud and heard the same as what the user sees, the page is sound. And if you heard “element” instead of “button”, the problem is in the tag and not in the words.",
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "And the check needs no expensive program. Tab and the keyboard expose half the problems, and the accessibility tree inside DevTools exposes the rest. And the last part is exposed by a free screen reader like NVDA on Windows and VoiceOver on a Mac.",
+   "text": "And the check needs no expensive program. Tab and the keyboard expose half the problems, and the accessibility tree inside DevTools exposes the rest. And the last part is exposed by a free screen reader like NVDA on Windows and VoiceOver on a Mac.",
+   "i": 255
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The order of checking that works:</b> start with the keyboard (ten minutes), then the tree (five minutes), then a screen reader on the most important screen in the application (a quarter of an hour). If the three pass, the rest is detail.",
+   "i": 256
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Accessibility tree</span> and <span class=\"ltr\" dir=\"ltr\">ARIA roles</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">W3C · Core Accessibility API Mappings 1.2</span> · the tree experiment and screenshots 6 and 7 from a local run in Chrome 159, 26 December 2026.",
+   "i": 257
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The spine: the five subjects in three rows",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "That table is the whole chapter compressed. Each of the five subjects, how it is done by hand, how it is done with an agent, and the mistake that happens in it exactly. Come back to it any time while working.",
+   "text": "That table is the whole chapter compressed. Each of the five subjects, how it is done by hand, how it is done with an agent, and the mistake that happens in it exactly. Come back to it any time while working.",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The subject",
+    "By hand",
+    "With an agent in 2026",
+    "Where it goes wrong"
+   ],
+   "rows": [
+    [
+     "DOM",
+     "write the right tags: header, main, section, h2",
+     "describe the page in words, and the agent produces the tree",
+     "it writes a div for everything, so the tree becomes boxes with no meaning"
+    ],
+    [
+     "CSSOM",
+     "few rules, simple selectors, a fixed order",
+     "write the whole styling from one description",
+     "too much !important and long selectors, so editing becomes a gamble"
+    ],
+    [
+     "Layout",
+     "work out the box by its four edges, and use the grid",
+     "make a grid, spacing and responsiveness in one command",
+     "absolute positions and fixed pixel values, so the page breaks on mobile"
+    ],
+    [
+     "Paint",
+     "animate with transform, and remove extra shadows",
+     "add motion and hover in seconds",
+     "motion on left and will-change on every element, so the page gets heavy"
+    ],
+    [
+     "the accessibility tree",
+     "right tags, alt, a clear focus ring",
+     "make the appearance, with access not in the request at all",
+     "a button from a div, images with no description, and outline: none"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request you write",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "A good request in this case is not “make me an orders page”. A good request states the shape, the constraints, and how we will know it succeeded. The request below is what produced the page in this chapter:",
+   "text": "A good request in this case is not “make me an orders page”. A good request states the shape, the constraints, and how we will know it succeeded. The request below is what produced the page in this chapter:",
+   "i": 263
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Make one page called orders.html in the project folder.\n\nContent: the heading \"Today's orders\", a date line, two order cards\n(order number, client, item count, total), a \"Confirm the order\" button\nin each card, and an \"All orders\" link below.\n\nConstraints:\n- semantic HTML only: header · main · section · h2 · button · a · footer.\n  No div where a more precise tag exists.\n- CSS in one file inside the page, under 40 lines, no libraries.\n- The page is Arabic, right to left, and the font is Tajawal.\n- No fixed pixel value for the overall width; the grid uses grid.\n- No outline: none, and the button needs a clear focus ring.\n\nAcceptance criteria (must hold before handoff):\n1. Fewer than 30 elements, and a depth of 4 or less.\n2. Exactly one h1, and every card holds an h2.\n3. No image without alt, and no button without a name.\n4. No element overflowing the screen width at 360 pixels.\n5. The button is reached with Tab, and the focus ring shows.",
+   "i": 264
+  },
+  {
+   "kind": "codecap",
+   "html": "Notice that every item in the acceptance criteria is measured with a command, not with a feeling. That is what makes the handoff checkable.",
+   "i": 265
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The bad request and the good request",
+   "id": "h266",
+   "i": 266
+  },
+  {
+   "kind": "p",
+   "html": "The same page, the same agent, and two different results. The difference is in six things only:",
+   "text": "The same page, the same agent, and two different results. The difference is in six things only:",
+   "i": 267
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The bad request",
+    "The good request"
+   ],
+   "rows": [
+    [
+     "the place",
+     "“make me an orders page”",
+     "“one page called orders.html in the project folder”"
+    ],
+    [
+     "the content",
+     "“with order cards”",
+     "“order number, client, item count, total, and a confirm button”"
+    ],
+    [
+     "the constraints",
+     "none",
+     "“semantic HTML, no div where a more precise tag exists, CSS under 40 lines, no libraries”"
+    ],
+    [
+     "direction and font",
+     "none",
+     "“Arabic, right to left, and the font Tajawal”"
+    ],
+    [
+     "acceptance criteria",
+     "none",
+     "“fewer than 30 elements, one h1, no image without alt, no overflow at 360”"
+    ],
+    [
+     "the forbidden",
+     "none",
+     "“no outline: none, and no !important”"
+    ]
+   ],
+   "i": 268
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A practical rule",
+   "html": "Every line missing from the request becomes a line in the review. Writing is cheaper than correcting, and a request holding acceptance criteria saves you a whole round.",
+   "i": 269
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "One task from start to finish",
+   "id": "h270",
+   "i": 270
+  },
+  {
+   "kind": "p",
+   "html": "This is a real task path in order, with the approximate time for each step and what you do in it. The time is an estimate for a task the size of our page, and the point is that you see review is not one step at the end, it is steps distributed along the way:",
+   "text": "This is a real task path in order, with the approximate time for each step and what you do in it. The time is an estimate for a task the size of our page, and the point is that you see review is not one step at the end, it is steps distributed along the way:",
+   "i": 271
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The minute",
+    "What you do",
+    "The output you hold after it"
+   ],
+   "rows": [
+    [
+     "0",
+     "write the request with acceptance criteria",
+     "a request holding 5 checkable items"
+    ],
+    [
+     "2",
+     "receive the page and open it",
+     "a first appearance, and no verdict yet"
+    ],
+    [
+     "3",
+     "check the tree and the roles",
+     "a list of the wrong tags, if any"
+    ],
+    [
+     "5",
+     "check the styling and the computed values",
+     "the final number for every important property"
+    ],
+    [
+     "7",
+     "check the measurements at 360 and 768",
+     "the card widths, and whether there is overflow"
+    ],
+    [
+     "9",
+     "look at painting and motion",
+     "the areas painted more than they should be"
+    ],
+    [
+     "11",
+     "run the checking tool and take the report",
+     "a numbers file to attach to the handoff"
+    ],
+    [
+     "12",
+     "go back to the agent with the notes",
+     "a correction request with item by item, not a general description"
+    ]
+   ],
+   "i": 272
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "What makes the difference",
+   "html": "Whoever goes back to the agent with “the look is not nice” gets a second round with the same problems. Whoever goes back with a command and an output (“the card at 360 is 407 wide, and it should be 312”) gets a correction first time.",
+   "i": 273
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Reviewing the agent's output in five minutes",
+   "id": "h274",
+   "i": 274
+  },
+  {
+   "kind": "p",
+   "html": "The time here is an estimate for a small page like ours. The point is not the exact minutes, the point is that the order stops you drowning in detail before you see the danger:",
+   "text": "The time here is an estimate for a small page like ours. The point is not the exact minutes, the point is that the order stops you drowning in detail before you see the danger:",
+   "i": 275
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The minute",
+    "What you do",
+    "Why it is in that order"
+   ],
+   "rows": [
+    [
+     "0 – 1",
+     "open the page, and press Tab from the start to the end",
+     "the keyboard exposes a fake button in a second"
+    ],
+    [
+     "1 – 2",
+     "look at the tree in Elements, and read the roles",
+     "you learn whether the tags are right or they are divs"
+    ],
+    [
+     "2 – 3",
+     "change the screen width to 360, and look for overflow",
+     "the most common fault, and it shows in a moment"
+    ],
+    [
+     "3 – 4",
+     "Paint flashing while you hover and scroll",
+     "it shows you the extra work in painting"
+    ],
+    [
+     "4 – 5",
+     "run the checking tool, and compare the numbers",
+     "a written report to attach to the handoff"
+    ]
+   ],
+   "i": 276
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The check after each step",
+   "id": "h277",
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "The agent returns all the work at once, but you check it in stages, because each stage has a tool and an output. That order saves time, because a mistake in the first stage breaks what follows:",
+   "text": "The agent returns all the work at once, but you check it in stages, because each stage has a tool and an output. That order saves time, because a mistake in the first stage breaks what follows:",
+   "i": 278
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The stage",
+    "The command",
+    "The acceptable result"
+   ],
+   "rows": [
+    [
+     "1",
+     "the tree",
+     "document.querySelectorAll('*').length",
+     "a number close to the expected one, and no extra nesting"
+    ],
+    [
+     "2",
+     "the headings",
+     "document.querySelectorAll('h1').length",
+     "exactly 1"
+    ],
+    [
+     "3",
+     "the styling",
+     "the Styles pane on the card",
+     "one rule won, and no !important"
+    ],
+    [
+     "4",
+     "the measurements",
+     "el.scrollWidth &gt; el.clientWidth on every element",
+     "no results, meaning no overflow"
+    ],
+    [
+     "5",
+     "painting",
+     "Rendering ← Paint flashing",
+     "green appears only on the thing that changed"
+    ],
+    [
+     "6",
+     "access",
+     "the Accessibility tab plus Tab on the page",
+     "everything has a role and a name, and the focus shows"
+    ]
+   ],
+   "i": 279
+  },
+  {
+   "kind": "p",
+   "html": "Those six checks are what happens in review, and doing them by hand every time is not practical. The rule that saves time: any check you do twice, turn into one command that prints it once. A check written once is a check done every time.",
+   "text": "Those six checks are what happens in review, and doing them by hand every time is not practical. The rule that saves time: any check you do twice, turn into one command that prints it once. A check written once is a check done every time.",
+   "i": 280
+  },
+  {
+   "kind": "sym",
+   "html": "<b>A check is not a report</b> A check asks questions with one answer: a number, or yes and no. A report saying “the page is good” is not a check. A report saying “21 elements, 3 of them reachable with the keyboard, 0 images without a description” is the check.",
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "One checking tool instead of six commands",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "p",
+   "html": "Instead of opening six things every time, you write a small script that prints the whole report. This is the tool's output on the page in the chapter:",
+   "text": "Instead of opening six things every time, you write a small script that prints the whole report. This is the tool's output on the page in the chapter:",
+   "i": 283
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "{\n \"elements\": 21,\n \"depth\": 4,\n \"headings\": [\"h1:طلبات اليوم\", \"h2:طلب ١٢٤\", \"h2:طلب ١٢٥\"],\n \"h1\": 1,\n \"imgNoAlt\": 0,\n \"emptyButtons\": 0,\n \"emptyLinks\": 0,\n \"clickableDivs\": 0,\n \"overflow\": [],\n \"rules\": 12,\n \"focusables\": 3\n}",
+   "i": 284
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from Chrome 159, 26 December 2026. The tool itself is written at the end of the chapter.",
+   "i": 285
+  },
+  {
+   "kind": "p",
+   "html": "The reading is simple: every number has its expected value beside it. overflow empty means no overflow. clickableDivs zero means no fake button. focusables three means three things are reachable with the keyboard: two buttons and a link. Had that number come out as one, the two buttons would not be reachable with the keyboard.",
+   "text": "The reading is simple: every number has its expected value beside it. overflow empty means no overflow. clickableDivs zero means no fake button. focusables three means three things are reachable with the keyboard: two buttons and a link. Had that number come out as one, the two buttons would not be reachable with the keyboard.",
+   "i": 286
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Put the check in the request itself",
+   "html": "Put the acceptance criteria in the request and the agent works to them from the start, returning work closer to right first time. Put them in after it finished and you are correcting, which costs more than asking correctly.",
+   "i": 287
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The appendix: the whole tool",
+   "id": "h288",
+   "i": 288
+  },
+  {
+   "kind": "p",
+   "html": "This tool is what produced the report in 6.7. It opens the page in an automated browser, and prints all the numbers we discussed in one go. Run it on any page, and compare the numbers with the limits in 6.8.",
+   "text": "This tool is what produced the report in 6.7. It opens the page in an automated browser, and prints all the numbers we discussed in one go. Run it on any page, and compare the numbers with the limits in 6.8.",
+   "i": 289
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// check.mjs — the check that prints the whole report\nimport puppeteer from 'puppeteer-core';\n\nconst url = process.argv[2];\nconst b = await puppeteer.launch({\n  executablePath: '/usr/bin/google-chrome', headless: 'new',\n  args: ['--no-sandbox', '--lang=ar']\n});\nconst p = await b.newPage();\nawait p.setViewport({ width: 1280, height: 860 });\nawait p.goto(url, { waitUntil: 'load' });\n\nconst r = await p.evaluate(() => {\n  const $ = s => [...document.querySelectorAll(s)];\n  return {\n    elements: $('*').length,\n    depth: (() => { let d = 0; $('*').forEach(el => {\n      let n = 0, x = el; while (x.parentElement) { n++; x = x.parentElement; }\n      if (n > d) d = n; }); return d; })(),\n    h1: $('h1').length,\n    imgNoAlt: $('img:not([alt])').length,\n    emptyButtons: $('button').filter(x => !x.textContent.trim()\n      && !x.getAttribute('aria-label')).length,\n    clickableDivs: $('div[onclick]').length,\n    overflow: $('*').filter(x => x.scrollWidth > x.clientWidth + 1)\n      .map(x => x.tagName.toLowerCase()),\n    rules: [...document.styleSheets].reduce((n, s) => n + s.cssRules.length, 0)\n  };\n});\nconsole.log(JSON.stringify(r, null, 1));\nawait b.close();",
+   "i": 290
+  },
+  {
+   "kind": "codecap",
+   "html": "That file needs <code>puppeteer-core</code> and an installed Chrome. To run it: <code>node check.mjs file:///path/page.html</code>",
+   "i": 291
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why the tool is not a replacement for your eye",
+   "html": "The tool measures what can be measured: counts, overflow, empty names. What it does not measure: is the order logical? is the name understandable? does the page look respectable? Those three stay your work, and the tool saves you the time you would spend on them.",
+   "i": 292
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ask for the explanation, not only the code",
+   "id": "h293",
+   "i": 293
+  },
+  {
+   "kind": "p",
+   "html": "Once the work passes the check, there is a step that separates someone who grows from someone who stops: make the agent explain what it did in the order of the five steps. The default explanation is a narration of the code, and that is not useful. The request below produces something you can use a month later:",
+   "text": "Once the work passes the check, there is a step that separates someone who grows from someone who stops: make the agent explain what it did in the order of the five steps. The default explanation is a narration of the code, and that is not useful. The request below produces something you can use a month later:",
+   "i": 294
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Explain the page you made in exactly five lines, one line per step:\n1. The tree: which tags you used, and why those in particular.\n2. The rules: which rule is most likely to conflict with a future change.\n3. The measurements: what breaks if the content doubles.\n4. Painting: which elements repaint on every interaction.\n5. Access: which things would stop being read if you removed their text.\n\nAnd if there is a line you are not sure about, say \"not sure\" rather than guessing.",
+   "i": 295
+  },
+  {
+   "kind": "codecap",
+   "html": "The last line is what surfaces what the agent itself sees as weak, and that is usually what breaks a month later.",
+   "i": 296
+  },
+  {
+   "kind": "p",
+   "html": "That explanation gets saved in the PR description or in a commit, and becomes the reference when someone asks “why is this work built this way”. And the difference between “what this code does” and “why it was done this way” is the difference between a review and a read.",
+   "text": "That explanation gets saved in the PR description or in a commit, and becomes the reference when someone asks “why is this work built this way”. And the difference between “what this code does” and “why it was done this way” is the difference between a review and a read.",
+   "i": 297
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, with their answers at this layer",
+   "id": "h298",
+   "i": 298
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "You have a page with 64 elements and a depth of 9, and everything is made of divs. You want to know what can be fixed without seeing the whole code.",
+   "i": 299
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The answer",
+   "html": "Read the tree top to bottom, and record every div that holds text or takes a press. What holds a heading becomes h2 or h3, what is pressed becomes button, and what is a group of content becomes section. After the change, measure the depth again: it must drop, and the number of useful nodes must rise.",
+   "i": 300
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "The link's colour will not change whatever you write. What are the first three things you check, in order?",
+   "i": 301
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The answer",
+   "html": "The first: the rule with a line through it in the Styles pane, which was struck out. The second: whether there is a stronger rule with an id or !important. The third: whether the selector matches the element at all (the link is inside something with a stronger rule). The final fix is usually reducing specificity, not increasing it.",
+   "i": 302
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 3",
+   "html": "A page shifts when it loads, and you want the cause in a minute.",
+   "i": 303
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The answer",
+   "html": "Turn on Layout Shift Regions in the Rendering tab, and refresh. The area that shows a blue outline is the cause. Usually an image with no size or a font loading late. The fix: a size for the image, and font-display with a close fallback, then refresh again to confirm.",
+   "i": 304
+  },
+  {
+   "kind": "p",
+   "html": "And in the end, the request to the agent does not have to be “fix the page”. The request that works is the one holding the number you measured, the tab you looked at, and the result you want. The agent can read numbers, and cannot guess what you are seeing.",
+   "text": "And in the end, the request to the agent does not have to be “fix the page”. The request that works is the one holding the number you measured, the tab you looked at, and the result you want. The agent can read numbers, and cannot guess what you are seeing.",
+   "i": 305
+  },
+  {
+   "kind": "sym",
+   "html": "<b>A ready sentence to use:</b> “The page has 1240 elements, and Performance says Layout is 68 milliseconds. Look at the code reading <code>offsetHeight</code> inside a loop, tell me the lines, and change nothing else.”",
+   "i": 306
+  },
+  {
+   "kind": "p",
+   "html": "And mind something: the agent can read the accessibility tree without seeing the screen, so use that. Ask it to print the tree, compare it with what you see, and tell you the difference.",
+   "text": "And mind something: the agent can read the accessibility tree without seeing the screen, so use that. Ask it to print the tree, compare it with what you see, and tell you the difference.",
+   "i": 307
+  },
+  {
+   "kind": "sym",
+   "html": "<b>A question that exposes a lot:</b> “Print the accessibility tree for the first twenty elements on the page, and tell me which element has no role, which element is hidden from the reader, and which element the keyboard reaches.”",
+   "i": 308
+  },
+  {
+   "kind": "p",
+   "html": "And once the agent has fixed it, that is not the end. Five questions get asked in review, and each exposes a different kind of mistake. Ask them in this order, and you will know whether the fix is real or looks real.",
+   "text": "And once the agent has fixed it, that is not the end. Five questions get asked in review, and each exposes a different kind of mistake. Ask them in this order, and you will know whether the fix is real or looks real.",
+   "i": 309
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What it exposes",
+    "The answer you accept"
+   ],
+   "rows": [
+    [
+     "did you measure before and after?",
+     "a fix with no evidence",
+     "two numbers, and the difference between them"
+    ],
+    [
+     "did you try it on mobile?",
+     "a fix that works on your screen only",
+     "a screenshot at 360"
+    ],
+    [
+     "did you try it with JavaScript off?",
+     "content that depends on the script",
+     "the main content still showing"
+    ],
+    [
+     "did you try it with the keyboard?",
+     "a button that cannot be reached",
+     "Tab walking over everything"
+    ],
+    [
+     "did you change something that was not asked for?",
+     "a fix that widens the problem",
+     "a list of the changes, one line each"
+    ]
+   ],
+   "i": 310
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">web.dev · Rendering performance</span> and <span class=\"ltr\" dir=\"ltr\">Chrome DevTools documentation</span> (read 26 December 2026) · the checking tool's output from a local run in Chrome 159, 26 December 2026.",
+   "i": 311
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 312
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The complete table",
+   "id": "h313",
+   "i": 313
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The sign you see",
+    "The check command",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "a div for everything",
+     "the whole tree is divs, and no roles in the accessibility tree",
+     "document.querySelectorAll('div').length",
+     "semantic tags: header · main · section · button"
+    ],
+    [
+     "a button made from a div",
+     "it looks like a button, and the keyboard cannot reach it",
+     "document.querySelectorAll('div[onclick]').length",
+     "replace it with button"
+    ],
+    [
+     "too much !important",
+     "a simple change needs a new !important",
+     "document.styleSheets[0].cssRules and count the ones holding important",
+     "reduce specificity, and order the files"
+    ],
+    [
+     "absolute positions",
+     "elements overlap on mobile",
+     "getComputedStyle(el).position",
+     "a grid or flex instead of position:absolute"
+    ],
+    [
+     "fixed pixel values",
+     "horizontal scroll at 360 pixels",
+     "el.scrollWidth &gt; el.clientWidth",
+     "relative units: % · rem · fr · clamp()"
+    ],
+    [
+     "outline: none",
+     "you cannot see where you are while pressing Tab",
+     "Tab across the page in order",
+     ":focus-visible with a clear outline"
+    ],
+    [
+     "hiding with transparency",
+     "something “hidden” and still read in the accessibility tree",
+     "the Accessibility tab on the element",
+     "hidden or display:none for what is really hidden"
+    ],
+    [
+     "motion on left",
+     "the page stutters while you scroll",
+     "Paint flashing plus the Performance tab",
+     "transform and opacity only"
+    ]
+   ],
+   "i": 314
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four cases in detail",
+   "id": "h315",
+   "i": 315
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · The button that looks like a button",
+   "id": "h316",
+   "i": 316
+  },
+  {
+   "kind": "p",
+   "html": "This is the most common mistake and the most dangerous, because it does not show in the appearance at all. The code that comes back like this:",
+   "text": "This is the most common mistake and the most dangerous, because it does not show in the appearance at all. The code that comes back like this:",
+   "i": 317
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<!-- غلط -->\n<div class=\"btn\" onclick=\"confirm()\">تأكيد الطلب</div>\n\n<!-- صح -->\n<button type=\"button\" onclick=\"confirm()\">تأكيد الطلب</button>",
+   "i": 318
+  },
+  {
+   "kind": "p",
+   "html": "Both look exactly the same after CSS. The difference is that the second takes the button role in the accessibility tree, is reachable with the keyboard, is pressed with Enter and space, and is sent with the form. The first needs three additions to do the same thing: role=\"button\", tabindex=\"0\", and a keyboard handler. Meaning access is not added, it is the result of using the right tag.",
+   "text": "Both look exactly the same after CSS. The difference is that the second takes the button role in the accessibility tree, is reachable with the keyboard, is pressed with Enter and space, and is sent with the form. The first needs three additions to do the same thing: role=\"button\", tabindex=\"0\", and a keyboard handler. Meaning access is not added, it is the result of using the right tag.",
+   "i": 319
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · The world war over specificity",
+   "id": "h320",
+   "i": 320
+  },
+  {
+   "kind": "p",
+   "html": "When the styling becomes long selectors and !important, every new change needs a stronger !important, and a month later nobody knows who wins. The sign is opening Styles and finding five rules on the same property, three of them struck out.",
+   "text": "When the styling becomes long selectors and !important, every new change needs a stronger !important, and a month later nobody knows who wins. The sign is opening Styles and finding five rules on the same property, three of them struck out.",
+   "i": 321
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "/* the fix is not stronger, the fix is simpler */\n.card h2 { font-size: 20px; }          /* instead of: section .card div h2 */\n.card--big h2 { font-size: 24px; }     /* the change with one selector, not with !important */",
+   "i": 322
+  },
+  {
+   "kind": "p",
+   "html": "The practical rule: if you need !important to change something, the mistake is in how the files are organised, not in the line. Fix the organisation, and do not add an exclamation mark.",
+   "text": "The practical rule: if you need !important to change something, the mistake is in how the files are organised, not in the line. Fix the organisation, and do not add an exclamation mark.",
+   "i": 323
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · The page that breaks on mobile",
+   "id": "h324",
+   "i": 324
+  },
+  {
+   "kind": "p",
+   "html": "The agent is comfortable with absolute positions because they produce exactly the wanted shape on the screen it is looking at. Then you open it on a phone, the cards overlap, and the text escapes the screen.",
+   "text": "The agent is comfortable with absolute positions because they produce exactly the wanted shape on the screen it is looking at. Then you open it on a phone, the cards overlap, and the text escapes the screen.",
+   "i": 325
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "/* wrong: a fixed pixel place */\n.card { position: absolute; left: 720px; top: 140px; width: 373px; }\n\n/* right: a grid that adapts */\n.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }",
+   "i": 326
+  },
+  {
+   "kind": "p",
+   "html": "The check is one line: loop over every element, and any one whose scrollWidth is greater than its clientWidth is overflowing. Try it at 360 pixels wide, because that is the narrowest common width.",
+   "text": "The check is one line: loop over every element, and any one whose scrollWidth is greater than its clientWidth is overflowing. Try it at 360 pixels wide, because that is the narrowest common width.",
+   "i": 327
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · The hidden thing that talks",
+   "id": "h328",
+   "i": 328
+  },
+  {
+   "kind": "p",
+   "html": "This is what we saw in experiment 6.6: opacity: 0 leaves the element in the accessibility tree, so the screen reader reads it. And visibility: hidden removes it, but leaves its place in the layout. The right choice depends on the goal:",
+   "text": "This is what we saw in experiment 6.6: opacity: 0 leaves the element in the accessibility tree, so the screen reader reads it. And visibility: hidden removes it, but leaves its place in the layout. The right choice depends on the goal:",
+   "i": 329
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you want",
+    "What you use"
+   ],
+   "rows": [
+    [
+     "fully hidden: not seen, not read, and taking no space",
+     "hidden or display:none"
+    ],
+    [
+     "hidden visually only and readable by a screen reader",
+     "a “read only” class: 1-pixel size and clipped"
+    ],
+    [
+     "visible but not reachable",
+     "aria-disabled with the behaviour blocked, not hiding"
+    ]
+   ],
+   "i": 330
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A complete case: a page that came back with five mistakes",
+   "id": "h331",
+   "i": 331
+  },
+  {
+   "kind": "p",
+   "html": "This is a real example of a page returned by an agent after an incomplete request. The request was “a simple orders page”, and what came back looked perfectly acceptable. Five mistakes, each caught by a different thing, and all of them repeat:",
+   "text": "This is a real example of a page returned by an agent after an incomplete request. The request was “a simple orders page”, and what came back looked perfectly acceptable. Five mistakes, each caught by a different thing, and all of them repeat:",
+   "i": 332
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The mistake",
+    "What caught it",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "1",
+     "the button is a div with onclick",
+     "Tab has no effect on it",
+     "converted to button"
+    ],
+    [
+     "2",
+     "the cards are position:absolute",
+     "page width 827 on a 360 screen",
+     "a grid with auto-fit"
+    ],
+    [
+     "3",
+     "outline: none on every element",
+     "no focus marker in the tree or on screen",
+     ":focus-visible"
+    ],
+    [
+     "4",
+     "the header image with no alt",
+     "an image node with an empty name",
+     "a descriptive alt"
+    ],
+    [
+     "5",
+     "!important in 6 rules",
+     "the struck-out rules in the Styles pane",
+     "a simpler selector chain"
+    ]
+   ],
+   "i": 333
+  },
+  {
+   "kind": "p",
+   "html": "Five mistakes, and three tools: the keyboard, the measurements, and the accessibility tree. None of them needs reading code line by line, and none of them shows in an ordinary screenshot of the page. That is exactly the difference between “nice looking” and “ready work”.",
+   "text": "Five mistakes, and three tools: the keyboard, the measurements, and the accessibility tree. None of them needs reading code line by line, and none of them shows in an ordinary screenshot of the page. That is exactly the difference between “nice looking” and “ready work”.",
+   "i": 334
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The lesson in this case",
+   "html": "The request was incomplete, and the agent filled the gap with its own guess. Not one of those mistakes is “wrong artificial intelligence”; all of them are acceptable decisions in a vacuum. A complete request prevents them before they happen.",
+   "i": 335
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The checklist before handoff",
+   "id": "h336",
+   "i": 336
+  },
+  {
+   "kind": "p",
+   "html": "Ten items, each with a command. If you want a quick version, the items marked ★ are the ones you should not let work leave without:",
+   "text": "Ten items, each with a command. If you want a quick version, the items marked ★ are the ones you should not let work leave without:",
+   "i": 337
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The item",
+    "The check"
+   ],
+   "rows": [
+    [
+     "1 ★",
+     "everything clickable is a real button or link",
+     "div[onclick] must be zero"
+    ],
+    [
+     "2 ★",
+     "one h1, and a logical order",
+     "count the headings and read them in order"
+    ],
+    [
+     "3 ★",
+     "every image has a useful alt, or an empty one on purpose",
+     "img:not([alt]) must be zero"
+    ],
+    [
+     "4 ★",
+     "a clear focus ring, and no outline:none",
+     "Tab across the page"
+    ],
+    [
+     "5",
+     "no horizontal overflow at 360 pixels",
+     "scrollWidth &gt; clientWidth"
+    ],
+    [
+     "6",
+     "no new !important",
+     "search the file"
+    ],
+    [
+     "7",
+     "no absolute positions in the main layout",
+     "position:absolute in the file"
+    ],
+    [
+     "8",
+     "motion with transform and opacity",
+     "Paint flashing during the motion"
+    ],
+    [
+     "9",
+     "the font loads properly, and no shift on load",
+     "Layout Shift Regions"
+    ],
+    [
+     "10",
+     "the element count and depth within limits",
+     "the checking tool at the end of the chapter"
+    ]
+   ],
+   "i": 338
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that passes every check",
+   "html": "Checking on your own screen only. Open the page at 360 wide, raise the font size to 200%, and move with the keyboard. Three minutes on those three exposes more than an hour of code review.",
+   "i": 339
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Accessibility</span> and <span class=\"ltr\" dir=\"ltr\">CSS layout</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">web.dev · Layout thrashing</span> · the tree and measurement experiments from a local run in Chrome 159, 26 December 2026.",
+   "i": 340
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The three points",
+   "id": "h341",
+   "i": 341
+  },
+  {
+   "kind": "summary",
+   "num": "3",
+   "items": [
+    {
+     "t": "1 · The page is five steps, and every fault sits in one",
+     "body": [
+      "a tree, rules, measurements, painting, and an accessibility tree. Know the step and you know where to open. Without that map every fault is a guess, and guessing in the browser costs more than guessing in the code."
+     ]
+    },
+    {
+     "t": "2 · The evidence is an output, not a feeling",
+     "body": [
+      "“the look is nice” is not evidence. The evidence: an element count, a computed value, a box width, a number of nodes in the accessibility tree, and a screenshot. Everything in this chapter was measured with a command, and the number was the verdict."
+     ]
+    },
+    {
+     "t": "3 · Access is not an addition, it is a result",
+     "body": [
+      "Use the right tag and the tree is right with no effort. Use a <code>div</code> for everything and you will need roles, properties and keyboard handling, and still fall short. Tags are the cheapest answer for access."
+     ]
+    }
+   ],
+   "i": 342
+  },
+  {
+   "kind": "p",
+   "html": "The exercises at the end of the chapter are not theoretical questions. Each one asks you to open the page, run a command, and read a number. The answer written beside it is the output you are supposed to reach, and not the only way to get there, but it is the route that can be checked.",
+   "text": "The exercises at the end of the chapter are not theoretical questions. Each one asks you to open the page, run a command, and read a number. The answer written beside it is the output you are supposed to reach, and not the only way to get there, but it is the route that can be checked.",
+   "i": 343
+  },
+  {
+   "kind": "p",
+   "html": "If your answer comes out as a different number, do not change it to match. The difference itself is the lesson: a faster machine, a different browser version, or changed page content. Record the difference, and move on.",
+   "text": "If your answer comes out as a different number, do not change it to match. The difference itself is the lesson: a faster machine, a different browser version, or changed page content. Record the difference, and move on.",
+   "i": 344
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tools map: the question takes you where",
+   "id": "h345",
+   "i": 345
+  },
+  {
+   "kind": "p",
+   "html": "This is the table you come back to while working. The question is in the first column, the panel and tab in the second and third, and what to look at in the fourth:",
+   "text": "This is the table you come back to while working. The question is in the first column, the panel and tab in the second and third, and what to look at in the fourth:",
+   "i": 346
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question in your head",
+    "The panel",
+    "The tab",
+    "What to look at"
+   ],
+   "rows": [
+    [
+     "does the tree look right?",
+     "Elements",
+     "the tree itself",
+     "the tags, the depth, and where the element sits"
+    ],
+    [
+     "where does this rule come from?",
+     "Elements",
+     "Styles",
+     "the struck-out rules, and the parent's inheritance"
+    ],
+    [
+     "what is the final value?",
+     "Elements",
+     "Computed",
+     "the number in pixels and what set it"
+    ],
+    [
+     "how big is this box?",
+     "Elements",
+     "Layout",
+     "the box diagram: content, padding, border, margin"
+    ],
+    [
+     "what is this called for the user?",
+     "Elements",
+     "Accessibility",
+     "the role, the name, and whether it is reachable"
+    ],
+    [
+     "what is being painted now?",
+     "Rendering",
+     "Paint flashing",
+     "the green areas during the motion"
+    ],
+    [
+     "what is shifting the page?",
+     "Rendering",
+     "Layout Shift Regions",
+     "the blue outlines on load"
+    ],
+    [
+     "where does this work spend time?",
+     "Performance",
+     "a 5-second recording",
+     "long work on the main thread"
+    ],
+    [
+     "why is the page stopping?",
+     "Network",
+     "the timeline",
+     "the CSS and JS files stopping the painting"
+    ],
+    [
+     "how big are the files?",
+     "Network",
+     "the sizes",
+     "the three largest files, and the images"
+    ]
+   ],
+   "i": 347
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "If the question is not in the table",
+   "html": "Go back to the five-step map in 6.1. Every question in the browser belongs to one of the five steps, and the step tells you the panel.",
+   "i": 348
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h349",
+   "i": 349
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "What it means in one line"
+   ],
+   "rows": [
+    [
+     "شجرة الصفحة",
+     "DOM",
+     "the browser's representation of the content: nodes with a parent and children, changing while it runs"
+    ],
+    [
+     "شجرة القواعد",
+     "CSSOM",
+     "every CSS rule after parsing, ready to be matched against elements"
+    ],
+    [
+     "شجرة العرض",
+     "render tree",
+     "only the things that get painted, meaning what is hidden with display:none is not in it"
+    ],
+    [
+     "حساب المقاسات",
+     "layout",
+     "determining the place and size of each box in pixels"
+    ],
+    [
+     "إعادة الحساب",
+     "reflow",
+     "recalculating measurements after a change in size or content"
+    ],
+    [
+     "الرسم",
+     "paint",
+     "turning boxes into coloured pixels"
+    ],
+    [
+     "التركيب",
+     "compositing",
+     "gathering the painted layers into one image on screen"
+    ],
+    [
+     "شجرة الوصول",
+     "accessibility tree",
+     "a copy of the tree read by assistive technologies: role, name and state"
+    ],
+    [
+     "الدور",
+     "role",
+     "what the thing is in the user's eyes: heading, button, link"
+    ],
+    [
+     "الاسم",
+     "accessible name",
+     "what is said when you land on the thing"
+    ],
+    [
+     "الخصوصية",
+     "specificity",
+     "the selector's weight in numbers, and it decides who wins a conflict"
+    ],
+    [
+     "التتابع",
+     "cascade",
+     "the order rules apply in: importance, then specificity, then order"
+    ],
+    [
+     "القيمة المحسوبة",
+     "computed style",
+     "the final value after all conflicts, as the browser sees it"
+    ],
+    [
+     "صندوق المحتوى",
+     "box model",
+     "four layers: content, padding, border, margin"
+    ],
+    [
+     "إجهاد التنسيق",
+     "layout thrashing",
+     "reading a size after every change, so measurements are calculated hundreds of times"
+    ],
+    [
+     "زحزحة التخطيط",
+     "layout shift",
+     "elements moving after load because of an unreserved size"
+    ],
+    [
+     "أول رسم",
+     "first paint",
+     "the first pixel appearing on screen, and the first number in any measurement"
+    ],
+    [
+     "أول محتوى",
+     "first contentful paint",
+     "the first text or image appearing to the user, and the one actually felt"
+    ],
+    [
+     "القاعدة المطابقة",
+     "matched rule",
+     "the rule the browser actually applied to the element, not any rule written"
+    ],
+    [
+     "الوصول",
+     "accessibility",
+     "every thing on the page being readable and reachable by any means, not only the mouse"
+    ]
+   ],
+   "i": 350
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h351",
+   "i": 351
+  },
+  {
+   "kind": "p",
+   "html": "Six questions. Answer before reading the solution, and the solution is written after each question.",
+   "text": "Six questions. Answer before reading the solution, and the solution is written after each question.",
+   "i": 352
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · What is the difference between the DOM and an HTML file?",
+   "id": "h353",
+   "i": 353
+  },
+  {
+   "kind": "p",
+   "html": "The file is text on disk. The DOM is a tree in memory: the browser corrects it and adds nodes, and JavaScript changes it. The proof: a change from Elements alters the tree while the file stays as it is.",
+   "text": "The file is text on disk. The DOM is a tree in memory: the browser corrects it and adds nodes, and JavaScript changes it. The proof: a change from Elements alters the tree while the file stays as it is.",
+   "i": 354
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · An element has a #x rule, a .y rule and a div rule. Who wins?",
+   "id": "h355",
+   "i": 355
+  },
+  {
+   "kind": "p",
+   "html": "#x, because its numbers are (1, 0, 0) and higher than (0, 1, 0) and (0, 0, 1). Order does not matter unless the numbers tie.",
+   "text": "#x, because its numbers are (1, 0, 0) and higher than (0, 1, 0) and (0, 0, 1). Order does not matter unless the numbers tie.",
+   "i": 356
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · A box has 300 of content, 12 of padding, 2 of border, and box-sizing is not set. What is its total width?",
+   "id": "h357",
+   "i": 357
+  },
+  {
+   "kind": "p",
+   "html": "300 + (12 × 2) + (2 × 2) = 328. The default is content-box, so padding and border are added. With border-box the width would be 300 with the padding inside.",
+   "text": "300 + (12 × 2) + (2 × 2) = 328. The default is content-box, so padding and border are added. With border-box the width would be 300 with the padding inside.",
+   "i": 358
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · Something with opacity: 0 — does a screen reader read it?",
+   "id": "h359",
+   "i": 359
+  },
+  {
+   "kind": "p",
+   "html": "Yes. opacity: 0 hides the appearance only, and the element stays in the accessibility tree. Real hiding is hidden or display:none.",
+   "text": "Yes. opacity: 0 hides the appearance only, and the element stays in the accessibility tree. Real hiding is hidden or display:none.",
+   "i": 360
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "5 · Why is moving an element with transform cheaper than left?",
+   "id": "h361",
+   "i": 361
+  },
+  {
+   "kind": "p",
+   "html": "Because left changes the place in layout, so the browser recalculates measurements. transform shifts the painted result, so there is no measurement calculation and usually no new painting. In my measurement: 25 milliseconds against 7.7 for the same 2000 rounds.",
+   "text": "Because left changes the place in layout, so the browser recalculates measurements. transform shifts the painted result, so there is no measurement calculation and usually no new painting. In my measurement: 25 milliseconds against 7.7 for the same 2000 rounds.",
+   "i": 362
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "6 · What is the fastest access test, needing no tool?",
+   "id": "h363",
+   "i": 363
+  },
+  {
+   "kind": "p",
+   "html": "Tab. Walk the whole page with the keyboard. If you cannot see a clear marker, or cannot reach something that gets pressed, you have a certain problem.",
+   "text": "Tab. Walk the whole page with the keyboard. If you cannot see a clear marker, or cannot reach something that gets pressed, you have a certain problem.",
+   "i": 364
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Extra exercises",
+   "id": "h365",
+   "i": 365
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "Take any page of yours, and record: the element count, the depth, the number of CSS rules, and the number of nodes in the accessibility tree. Then delete any div that is not needed, and measure again.",
+   "i": 366
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The answer",
+   "html": "The comparison is the benefit: the depth drops, the number of useful nodes stays or rises, and the accessibility tree gains roles. If the numbers did not improve, the div you removed had a layout job.",
+   "i": 367
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "Make a page with two buttons: one button and one div, the same shape. Open the accessibility tree and record the difference.",
+   "i": 368
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The answer",
+   "html": "The button appears with the button role and a name, and focusable: true. The div appears as ordinary text, with no role and no reach. Try Tab and compare.",
+   "i": 369
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 3",
+   "html": "Test the performance of a motion of yours: once with left and once with transform, and record both numbers.",
+   "i": 370
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The answer",
+   "html": "Use a loop of changes with a size read after each step, like the one in 6.4. The expected difference is around three times in favour of transform. If the difference does not show, the motion is not your problem.",
+   "i": 371
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h372",
+   "i": 372
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What is expected of you"
+   ],
+   "rows": [
+    [
+     "What is the difference between reflow and repaint?",
+     "reflow recalculates measurements, repaint only recolours pixels, and motion with transform reaches compositing"
+    ],
+    [
+     "How do you make a page load faster?",
+     "fewer files stopping the painting, images with sizes, fonts with a fallback, and deferring what is not needed"
+    ],
+    [
+     "How do you confirm a page is accessible to everyone?",
+     "keyboard, accessibility tree, contrast, text sizes, and a test at 360 pixels"
+    ],
+    [
+     "When do you use !important?",
+     "almost never in new code; if you must, with a reason documented in a comment"
+    ],
+    [
+     "What makes CSS hard to maintain?",
+     "long selectors, files layered in an unclear order, and repeated fixed values"
+    ],
+    [
+     "How do you measure a performance improvement?",
+     "a measurement before and after on the same machine and network, and numbers recorded with a date, not a feeling"
+    ]
+   ],
+   "i": 373
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The browser is not a black box, it is five steps you can all see with tools open in front of you. Whoever learns to measure hands over work that passes; and whoever learns to see hands over work that looks nice and falls apart at the first real use.",
+   "i": 374
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers",
+    "The link"
+   ],
+   "rows": [
+    [
+     "MDN · Populating the page: how browsers work",
+     "the whole journey: parsing, tree, measurements, painting",
+     "developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work"
+    ],
+    [
+     "MDN · Document Object Model (DOM)",
+     "the DOM tree and how JavaScript works with it",
+     "developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model"
+    ],
+    [
+     "MDN · CSS Object Model (CSSOM)",
+     "representing rules in code",
+     "developer.mozilla.org/en-US/docs/Web/API/CSS_Object_Model"
+    ],
+    [
+     "MDN · Accessibility tree",
+     "the accessibility tree and its relation to the DOM",
+     "developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree"
+    ],
+    [
+     "MDN · Specificity",
+     "calculating selector priority",
+     "developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Specificity"
+    ],
+    [
+     "MDN · CSS box model",
+     "content, padding, border and margin",
+     "developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model"
+    ],
+    [
+     "web.dev · Render-tree construction, layout, and paint",
+     "the render tree and the three steps after it",
+     "web.dev/articles/critical-rendering-path/render-tree-construction"
+    ],
+    [
+     "web.dev · Avoid large, complex layouts and layout thrashing",
+     "layout thrashing and how to avoid it",
+     "web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing"
+    ],
+    [
+     "W3C · Core Accessibility API Mappings 1.2",
+     "mapping roles to operating system properties",
+     "w3.org/TR/core-aam-1.2/"
+    ],
+    [
+     "WHATWG · HTML Standard, parsing",
+     "how text turns into nodes",
+     "html.spec.whatwg.org/multipage/parsing.html"
+    ]
+   ],
+   "i": 375
+  },
+  {
+   "kind": "codecap",
+   "html": "All these sources were read on 26 December 2026. The links are written without https at the front for brevity, and the full link is the same path after https://",
+   "i": 376
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h377",
+   "i": 377
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The browser engine itself",
+   "html": "The chapter explains the steps as you see them from outside. The engine's code (Blink and WebKit) is another subject, and you do not need it to work.",
+   "i": 378
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Performance tuning in detail",
+   "html": "There are pointers to measurement here, but the full performance file (bundling, caching, preloading) has a chapter of its own.",
+   "i": 379
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Design systems",
+   "html": "The chapter says how styling gets applied, not how to build a whole design system with variables and components.",
+   "i": 380
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Professional accessibility testing",
+   "html": "The chapter teaches the quick check with open tools. Testing with a real screen reader and standards conformance reports is a wider subject.",
+   "i": 381
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The network and the server",
+   "html": "The chapter measures what happens inside the browser after the files arrive. The request, the response, caching and compression are the subject of the next chapter.",
+   "i": 382
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Automated tests",
+   "html": "The tool in the appendix checks one page by hand. A test that runs on its own with every change has a whole chapter.",
+   "i": 383
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "One last thing",
+   "html": "The five steps in this chapter happen on every page, even one you open without thinking. The difference between someone who can work and someone who can fix: the second has a map, and knows which step every fault asks about. That map is what you take with you from here.",
+   "i": 384
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
