@@ -1,0 +1,217 @@
+{
+ "276": {
+  "head": [
+   "The minute",
+   "What you do",
+   "Why it is in that order"
+  ],
+  "rows": [
+   [
+    "0 – 1",
+    "open the page, and press Tab from the start to the end",
+    "the keyboard exposes a fake button in a second"
+   ],
+   [
+    "1 – 2",
+    "look at the tree in Elements, and read the roles",
+    "you learn whether the tags are right or they are divs"
+   ],
+   [
+    "2 – 3",
+    "change the screen width to 360, and look for overflow",
+    "the most common fault, and it shows in a moment"
+   ],
+   [
+    "3 – 4",
+    "Paint flashing while you hover and scroll",
+    "it shows you the extra work in painting"
+   ],
+   [
+    "4 – 5",
+    "run the checking tool, and compare the numbers",
+    "a written report to attach to the handoff"
+   ]
+  ]
+ },
+ "277": {
+  "text": "The check after each step"
+ },
+ "278": {
+  "html": "The agent returns all the work at once, but you check it in stages, because each stage has a tool and an output. That order saves time, because a mistake in the first stage breaks what follows:"
+ },
+ "279": {
+  "head": [
+   "#",
+   "The stage",
+   "The command",
+   "The acceptable result"
+  ],
+  "rows": [
+   [
+    "1",
+    "the tree",
+    "document.querySelectorAll('*').length",
+    "a number close to the expected one, and no extra nesting"
+   ],
+   [
+    "2",
+    "the headings",
+    "document.querySelectorAll('h1').length",
+    "exactly 1"
+   ],
+   [
+    "3",
+    "the styling",
+    "the Styles pane on the card",
+    "one rule won, and no !important"
+   ],
+   [
+    "4",
+    "the measurements",
+    "el.scrollWidth &gt; el.clientWidth on every element",
+    "no results, meaning no overflow"
+   ],
+   [
+    "5",
+    "painting",
+    "Rendering ← Paint flashing",
+    "green appears only on the thing that changed"
+   ],
+   [
+    "6",
+    "access",
+    "the Accessibility tab plus Tab on the page",
+    "everything has a role and a name, and the focus shows"
+   ]
+  ]
+ },
+ "280": {
+  "html": "Those six checks are what happens in review, and doing them by hand every time is not practical. The rule that saves time: any check you do twice, turn into one command that prints it once. A check written once is a check done every time."
+ },
+ "281": {
+  "html": "<b>A check is not a report</b> A check asks questions with one answer: a number, or yes and no. A report saying “the page is good” is not a check. A report saying “21 elements, 3 of them reachable with the keyboard, 0 images without a description” is the check."
+ },
+ "282": {
+  "text": "One checking tool instead of six commands"
+ },
+ "283": {
+  "html": "Instead of opening six things every time, you write a small script that prints the whole report. This is the tool's output on the page in the chapter:"
+ },
+ "285": {
+  "html": "Real output from Chrome 159, 26 December 2026. The tool itself is written at the end of the chapter."
+ },
+ "286": {
+  "html": "The reading is simple: every number has its expected value beside it. overflow empty means no overflow. clickableDivs zero means no fake button. focusables three means three things are reachable with the keyboard: two buttons and a link. Had that number come out as one, the two buttons would not be reachable with the keyboard."
+ },
+ "287": {
+  "title": "Put the check in the request itself",
+  "html": "Put the acceptance criteria in the request and the agent works to them from the start, returning work closer to right first time. Put them in after it finished and you are correcting, which costs more than asking correctly."
+ },
+ "288": {
+  "text": "The appendix: the whole tool"
+ },
+ "289": {
+  "html": "This tool is what produced the report in 6.7. It opens the page in an automated browser, and prints all the numbers we discussed in one go. Run it on any page, and compare the numbers with the limits in 6.8."
+ },
+ "290": {
+  "text": "// check.mjs — the check that prints the whole report\nimport puppeteer from 'puppeteer-core';\n\nconst url = process.argv[2];\nconst b = await puppeteer.launch({\n  executablePath: '/usr/bin/google-chrome', headless: 'new',\n  args: ['--no-sandbox', '--lang=ar']\n});\nconst p = await b.newPage();\nawait p.setViewport({ width: 1280, height: 860 });\nawait p.goto(url, { waitUntil: 'load' });\n\nconst r = await p.evaluate(() => {\n  const $ = s => [...document.querySelectorAll(s)];\n  return {\n    elements: $('*').length,\n    depth: (() => { let d = 0; $('*').forEach(el => {\n      let n = 0, x = el; while (x.parentElement) { n++; x = x.parentElement; }\n      if (n > d) d = n; }); return d; })(),\n    h1: $('h1').length,\n    imgNoAlt: $('img:not([alt])').length,\n    emptyButtons: $('button').filter(x => !x.textContent.trim()\n      && !x.getAttribute('aria-label')).length,\n    clickableDivs: $('div[onclick]').length,\n    overflow: $('*').filter(x => x.scrollWidth > x.clientWidth + 1)\n      .map(x => x.tagName.toLowerCase()),\n    rules: [...document.styleSheets].reduce((n, s) => n + s.cssRules.length, 0)\n  };\n});\nconsole.log(JSON.stringify(r, null, 1));\nawait b.close();"
+ },
+ "291": {
+  "html": "That file needs <code>puppeteer-core</code> and an installed Chrome. To run it: <code>node check.mjs file:///path/page.html</code>"
+ },
+ "292": {
+  "title": "Why the tool is not a replacement for your eye",
+  "html": "The tool measures what can be measured: counts, overflow, empty names. What it does not measure: is the order logical? is the name understandable? does the page look respectable? Those three stay your work, and the tool saves you the time you would spend on them."
+ },
+ "293": {
+  "text": "Ask for the explanation, not only the code"
+ },
+ "294": {
+  "html": "Once the work passes the check, there is a step that separates someone who grows from someone who stops: make the agent explain what it did in the order of the five steps. The default explanation is a narration of the code, and that is not useful. The request below produces something you can use a month later:"
+ },
+ "295": {
+  "text": "Explain the page you made in exactly five lines, one line per step:\n1. The tree: which tags you used, and why those in particular.\n2. The rules: which rule is most likely to conflict with a future change.\n3. The measurements: what breaks if the content doubles.\n4. Painting: which elements repaint on every interaction.\n5. Access: which things would stop being read if you removed their text.\n\nAnd if there is a line you are not sure about, say \"not sure\" rather than guessing."
+ },
+ "296": {
+  "html": "The last line is what surfaces what the agent itself sees as weak, and that is usually what breaks a month later."
+ },
+ "297": {
+  "html": "That explanation gets saved in the PR description or in a commit, and becomes the reference when someone asks “why is this work built this way”. And the difference between “what this code does” and “why it was done this way” is the difference between a review and a read."
+ },
+ "298": {
+  "text": "Exercises, with their answers at this layer"
+ },
+ "299": {
+  "title": "Exercise 1",
+  "html": "You have a page with 64 elements and a depth of 9, and everything is made of divs. You want to know what can be fixed without seeing the whole code."
+ },
+ "300": {
+  "title": "The answer",
+  "html": "Read the tree top to bottom, and record every div that holds text or takes a press. What holds a heading becomes h2 or h3, what is pressed becomes button, and what is a group of content becomes section. After the change, measure the depth again: it must drop, and the number of useful nodes must rise."
+ },
+ "301": {
+  "title": "Exercise 2",
+  "html": "The link's colour will not change whatever you write. What are the first three things you check, in order?"
+ },
+ "302": {
+  "title": "The answer",
+  "html": "The first: the rule with a line through it in the Styles pane, which was struck out. The second: whether there is a stronger rule with an id or !important. The third: whether the selector matches the element at all (the link is inside something with a stronger rule). The final fix is usually reducing specificity, not increasing it."
+ },
+ "303": {
+  "title": "Exercise 3",
+  "html": "A page shifts when it loads, and you want the cause in a minute."
+ },
+ "304": {
+  "title": "The answer",
+  "html": "Turn on Layout Shift Regions in the Rendering tab, and refresh. The area that shows a blue outline is the cause. Usually an image with no size or a font loading late. The fix: a size for the image, and font-display with a close fallback, then refresh again to confirm."
+ },
+ "305": {
+  "html": "And in the end, the request to the agent does not have to be “fix the page”. The request that works is the one holding the number you measured, the tab you looked at, and the result you want. The agent can read numbers, and cannot guess what you are seeing."
+ },
+ "306": {
+  "html": "<b>A ready sentence to use:</b> “The page has 1240 elements, and Performance says Layout is 68 milliseconds. Look at the code reading <code>offsetHeight</code> inside a loop, tell me the lines, and change nothing else.”"
+ },
+ "307": {
+  "html": "And mind something: the agent can read the accessibility tree without seeing the screen, so use that. Ask it to print the tree, compare it with what you see, and tell you the difference."
+ },
+ "308": {
+  "html": "<b>A question that exposes a lot:</b> “Print the accessibility tree for the first twenty elements on the page, and tell me which element has no role, which element is hidden from the reader, and which element the keyboard reaches.”"
+ },
+ "309": {
+  "html": "And once the agent has fixed it, that is not the end. Five questions get asked in review, and each exposes a different kind of mistake. Ask them in this order, and you will know whether the fix is real or looks real."
+ },
+ "310": {
+  "head": [
+   "The question",
+   "What it exposes",
+   "The answer you accept"
+  ],
+  "rows": [
+   [
+    "did you measure before and after?",
+    "a fix with no evidence",
+    "two numbers, and the difference between them"
+   ],
+   [
+    "did you try it on mobile?",
+    "a fix that works on your screen only",
+    "a screenshot at 360"
+   ],
+   [
+    "did you try it with JavaScript off?",
+    "content that depends on the script",
+    "the main content still showing"
+   ],
+   [
+    "did you try it with the keyboard?",
+    "a button that cannot be reached",
+    "Tab walking over everything"
+   ],
+   [
+    "did you change something that was not asked for?",
+    "a fix that widens the problem",
+    "a list of the changes, one line each"
+   ]
+  ]
+ }
+}
