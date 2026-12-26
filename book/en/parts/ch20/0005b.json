@@ -1,0 +1,60 @@
+{
+ "220": {
+  "kind": "table",
+  "head": [
+   "The box",
+   "What was written"
+  ],
+  "rows": [
+   [
+    "what happened",
+    "The service stopped answering entirely from 01:26:58 to 01:27:16 (18 seconds). Whoever was using the site in that period saw an error from the browser, no page and no explanation."
+   ],
+   [
+    "the cause",
+    "The process serving the site stopped working. The connection to the port became refused, and the answer became code=000, meaning no answer at all, not an answer with an error."
+   ],
+   [
+    "how it got fixed",
+    "Restarting the process. The service answered 200 on the first check after the restart, and the uptime on the status page started again from zero."
+   ],
+   [
+    "why the discovery was late (or never came)",
+    "The discovery was not late: the watcher caught the fall in 6 seconds and sent an alert after 3 consecutive failures. What was missing was not speed, it was that nobody had confirmed that alert reaches a place someone actually reads."
+   ],
+   [
+    "what will change",
+    "(1) Adding a check from outside every 5 minutes, because all the current checking is from the same machine. (2) Trying the alert with our own hands once a month, on a phone. (3) Writing the reason for the stop into the log itself, because the current log records the requests and does not record why the process fell."
+   ]
+  ]
+ },
+ "222": {
+  "kind": "table",
+  "head": [
+   "The box",
+   "What was written"
+  ],
+  "rows": [
+   [
+    "what happened",
+    "At 01:24:54, 1,500 rows were erased from the orders table (every row numbered above 3,500). The count dropped from 5,000 to 3,500. The service stayed up answering 200 the whole time, and no alert went out."
+   ],
+   [
+    "the cause",
+    "A delete command was run against the real database instead of a test environment. The command was written correctly, technically, and did exactly what it said."
+   ],
+   [
+    "how it got fixed",
+    "A restore from a backup taken at 01:24:52, which is two seconds before the incident. The rows came back to 5,000, the integrity check was sound, the service answered 200, and the total time was 1,032 milliseconds."
+   ],
+   [
+    "why the discovery was late",
+    "Because no check was watching the row count. The integrity check was sound after the delete, because it checks the file's structure, not the completeness of the data. The monitoring was watching “does the service answer” and nothing more, and the service was answering."
+   ],
+   [
+    "what will change",
+    "(1) A check every 5 minutes counting the rows and comparing them with an expected number. (2) The delete command does not run except against a copy of the database, and after a fresh backup. (3) Keeping a backup from before every big change, and not deleting the older one before confirming the newer one."
+   ]
+  ]
+ }
+}

@@ -1,0 +1,334 @@
+{
+ "189": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "190": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r240",
+    "html": "<b>By hand</b> you put the eight checks in a file, and put a day in the calendar once a month. And you write next to each item who is responsible. A list with no owner does not get done."
+   },
+   {
+    "id": "r241",
+    "html": "<b>With the agent in 2026</b> the agent runs the whole check and produces a report: the last backup, its size, the row count, the result of the trial restore, and the free space. And it turns the list from an intention into a record with numbers and dates."
+   },
+   {
+    "id": "r242",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent runs the whole check and says “all fine” without mentioning a number. Or it checks the newest backup only, which is exactly the one holding the damage. Or it treats the integrity check as sufficient evidence. The check: ask for a report holding numbers (rows, size, date), ask it to check an old backup as well and not only the newest, and open the backup file yourself once a month."
+   }
+  ]
+ },
+ "191": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the backup and restore experiments in this chapter (26 December 2026) · the SQLite documentation for backup and the integrity check (sqlite.org/backup.html, sqlite.org/pragma.html) · the practices of backup retention and periodic checking as they are common in systems administration."
+ },
+ "192": {
+  "kind": "h",
+  "level": 2,
+  "text": "The whole journey with its times",
+  "id": "h192"
+ },
+ "193": {
+  "kind": "p",
+  "html": "When you request a page, the total time divides into stages. Each stage has a different meaning, and each falls in a different way. These numbers are real, from my machine to three sites on 26 December 2026:"
+ },
+ "194": {
+  "kind": "code",
+  "lang": null,
+  "text": "https://example.com/  code=200 dns=0.000501 tcp=0.002236 tls=0.028178 ttfb=0.036685 total=0.036801 bytes=577\nhttps://vercel.com/  code=200 dns=0.000494 tcp=0.010963 tls=0.039125 ttfb=0.077185 total=0.118108 bytes=622145\nhttps://www.cloudflare.com/  code=200 dns=0.000516 tcp=0.002142 tls=0.021972 ttfb=0.029889 total=0.078380 bytes=1374162"
+ },
+ "195": {
+  "kind": "codecap",
+  "html": "Three sites, and the same fields: dns, tcp, tls, ttfb, the total time and the size. Note the difference in size: 577 bytes against 1.3 megabytes."
+ },
+ "196": {
+  "kind": "p",
+  "html": "Read these rows in order. dns is half a millisecond in all three, because the answer was in the cache on the machine. tcp from 2 to 11 ms: that is the time to open the connection to the server, and the difference comes from distance. tls from 22 to 39 ms: the time to agree on the encryption and verify the certificate. ttfb is the time to the first byte of the answer: that is the one holding the server's own work."
+ },
+ "197": {
+  "kind": "p",
+  "html": "And in the second line there is something worth a pause: the page is 622 kilobytes and the total time is 118 ms. Meaning most of the time is not in the server, it is in moving the content. That is why compressing images and shrinking the page affects more than optimising the code on many sites."
+ },
+ "198": {
+  "kind": "h",
+  "level": 2,
+  "text": "The certificate is sound, but its name is not yours",
+  "id": "h198"
+ },
+ "199": {
+  "kind": "p",
+  "html": "During the experiment I used a public tunnel to reach the machine from outside. The certificate was perfectly sound, issued by a known authority, and valid for 90 days. And it holds one thing worth noticing:"
+ },
+ "200": {
+  "kind": "code",
+  "lang": null,
+  "text": "subject=CN = loca.lt\nissuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov  8 15:59:07 2026 GMT\nnotAfter=Feb  6 15:59:06 2027 GMT"
+ },
+ "201": {
+  "kind": "codecap",
+  "html": "The certificate: the subject CN = loca.lt. Meaning the certificate is in the tunnel's name, not in the name of any domain of mine. Issued by Let's Encrypt, and valid from 8 November to 6 February."
+ },
+ "202": {
+  "kind": "p",
+  "html": "This certificate works, the browser shows the green lock, and there is no warning at all. But the name in it is not your name. And that means two things: the first, that you do not own the certificate, and it can change at any moment without your knowledge. And the second, that whoever reads the certificate knows you are on a tunnel, not on a real domain. If this is a work site, that is not an acceptable situation, not because it is insecure, because it is not yours."
+ },
+ "203": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Things on the tunnel you will not see from inside",
+  "html": "When I read the answer's headers from outside, I found a line x-robots-tag: noindex, nofollow, meaning the tunnel is telling search engines not to index the site. And another line exposing the client's IP addresses. Those two things are not in your server, they get added in between. A practical lesson: checking from inside does not see what the intermediary adds."
+ },
+ "204": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS -H 'bypass-tunnel-reminder: 1' -D - -o /dev/null https://hungry-experts-repeat-wf2w.loca.lt/\nHTTP/1.1 200 OK\nx-release: v2\nx-resp-ms: 1.26\netag: \"9d9b8fe7cd2eb94a\"\ncontent-type: text/html; charset=utf-8\ncache-control: public, max-age=60, must-revalidate\ncontent-length: 1205\ndate: Sat, 26 Dec 2026 01:24:17 GMT\nkeep-alive: timeout=5\nx-robots-tag: noindex, nofollow, noarchive, nosnippet, nositelinksearchbox, noimageindex\nx-localtunnel-agent-ips: [\"64.70.115.141\"]"
+ },
+ "205": {
+  "kind": "codecap",
+  "html": "The answer's headers from outside: note x-release and x-resp-ms (from the server), and x-robots-tag and x-localtunnel-agent-ips (from the tunnel)."
+ },
+ "206": {
+  "kind": "p",
+  "html": "And in the first line of that file there is something else: the address that came back is 193.34.76.44 with no CNAME at all. Meaning this name is not tied to another name, it is a direct address to the tunnel's server. If the tunnel fails, you will find nothing in your log saying so, because the request never reaches you."
+ },
+ "207": {
+  "kind": "h",
+  "level": 2,
+  "text": "What each check measures, and what it misses",
+  "id": "h207"
+ },
+ "208": {
+  "kind": "table",
+  "head": [
+   "The stage",
+   "How it is measured",
+   "What it misses"
+  ],
+  "rows": [
+   [
+    "the name (DNS)",
+    "dig +short from outside",
+    "if your own cache holds an old answer, you will see the right thing while you are wrong"
+   ],
+   [
+    "the connection (TCP)",
+    "the time to open the connection",
+    "a firewall that lets you through and blocks others"
+   ],
+   [
+    "the certificate (TLS)",
+    "openssl s_client or curl -v",
+    "a certificate in the wrong name, or about to expire"
+   ],
+   [
+    "the answer (TTFB)",
+    "the time to the first byte",
+    "an error page with a 200 code coming from the intermediary"
+   ],
+   [
+    "the content",
+    "the answer's size and content",
+    "an old copy from the cache"
+   ]
+  ]
+ },
+ "209": {
+  "kind": "h",
+  "level": 2,
+  "text": "A check from outside with one command",
+  "id": "h209"
+ },
+ "210": {
+  "kind": "p",
+  "html": "You do not need a paid tool to know these numbers. One curl command prints all the stages on one line, and if you run it from somewhere else (a small server, or an outside checking service) you see what the user sees:"
+ },
+ "211": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The command that produces the table above",
+  "html": "curl -sS -o /dev/null -w 'code=%{http_code} dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} size=%{size_download}\\n' https://example.com/ and these fields are defined in curl's official guide. Run it from your machine once, and from somewhere else once, and compare. The difference between them is what tells you whether the problem is the network or the server."
+ },
+ "212": {
+  "kind": "p",
+  "html": "And in our experiment, the check from outside against the tunnel gave a ttfb of about 260 milliseconds, while the local check against the same service was around one millisecond. That difference is not slowness in the code, it is the network journey and the tunnel. If I had not measured from outside, I would have thought the service was slow and been fixing something that was not there."
+ },
+ "213": {
+  "kind": "p",
+  "html": "And this is the same command against the same service from outside, three times in a row, so you know the number is not a one-off:"
+ },
+ "214": {
+  "kind": "code",
+  "lang": null,
+  "text": "run1: code=200 dns=0.000578s connect=0.058356s tls=0.140806s ttfb=0.262195s total=0.262255s size=1049\nrun2: code=200 dns=0.000505s connect=0.058575s tls=0.137068s ttfb=0.259697s total=0.259768s size=1049\nrun3: code=200 dns=0.000416s connect=0.057940s tls=0.134868s ttfb=0.254652s total=0.254700s size=1049"
+ },
+ "215": {
+  "kind": "codecap",
+  "html": "Three measurements in a row from outside against the public tunnel. ttfb and total are close: most of the time went on the connection and the encryption, not on the server."
+ },
+ "216": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "217": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r269",
+    "html": "<b>By hand</b> you put two checks in the monitoring file: one from inside (fast, every two seconds) and one from outside (every 5 minutes, from a different place). And you compare the two: if the inside one works and the outside one is down, the problem is the path, not the code."
+   },
+   {
+    "id": "r270",
+    "html": "<b>With the agent in 2026</b> the agent writes the measurement command and reads the fields, and can compare a result from your machine with one from another place and tell you which stage the difference is in. That is clear number analysis, so the agent is good at it."
+   },
+   {
+    "id": "r271",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent measures from the same machine and says “the site is fast”, when it is measuring without a network. Or it reads <code>ttfb</code> and counts it as the server's time, when it holds the tunnel and the intermediary. Or it treats a sound certificate as meaning it is the site's certificate. The check: ask where the command it produced was run, compare the numbers from two places, and open the certificate and read the name inside it yourself."
+   }
+  ]
+ },
+ "218": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> real <code>curl</code> measurements for three sites (example.com, vercel.com, cloudflare.com) and a public tunnel, 26 December 2026 · the <code>-w</code> fields in curl's official guide (curl.se/docs/manpage.html) · a TLS certificate read with <code>openssl s_client</code> · DNS records with <code>dig</code> (the BIND documentation) · RFC 8446 (TLS 1.3) for the stages of the agreement."
+ },
+ "219": {
+  "kind": "h",
+  "level": 2,
+  "text": "The first report: the service stopped",
+  "id": "h219"
+ },
+ "221": {
+  "kind": "h",
+  "level": 2,
+  "text": "The second report: 1,500 rows disappeared",
+  "id": "h221"
+ },
+ "223": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "What the two reports say about the work itself",
+  "html": "The second incident is far more dangerous than the first, even though the first is the one people felt. The first stopped for 18 seconds and came back. The second lost data, and nobody would have known if there had been no row count. That is why the report always writes these two boxes: who was affected, and how we found out. The incident you discover by accident is the one that will repeat."
+ },
+ "224": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to write a report in 15 minutes",
+  "id": "h224"
+ },
+ "225": {
+  "kind": "p",
+  "html": "Take the times from the log, not from your memory. Take the numbers from the output, not from your feeling. And write the last box in sentences that start with a verb: “we add”, “we change”, “we stop”, not “we need to care more”. A sentence with no verb behind it does not get done."
+ },
+ "226": {
+  "kind": "table",
+  "head": [
+   "The step",
+   "The time",
+   "The source"
+  ],
+  "rows": [
+   [
+    "gathering the times",
+    "3 minutes",
+    "the server log + the watcher's log"
+   ],
+   [
+    "writing the first four boxes",
+    "5 minutes",
+    "the numbers you gathered"
+   ],
+   [
+    "choosing two changes only",
+    "4 minutes",
+    "the fourth box (why the discovery was late)"
+   ],
+   [
+    "reviewing with whoever was affected",
+    "3 minutes",
+    "the report itself"
+   ]
+  ]
+ },
+ "227": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "228": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r282",
+    "html": "<b>By hand</b> you keep the report template in a file, and write it after every incident while you still remember, even if the incident is small. Small reports teach you to write the big ones."
+   },
+   {
+    "id": "r283",
+    "html": "<b>With the agent in 2026</b> the agent gathers the times from different files and writes the timeline, and that is the cleanest work it does. And it prepares a draft of the first four boxes from the numbers. The last box you write, because it is a decision, not a gathering."
+   },
+   {
+    "id": "r284",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent fills the “cause” box with a convincing sentence with no line of evidence, and that is the most dangerous mistake in the whole report because it closes the investigation early. The check: every cause box has to have a time, a number or a command output beside it. And if there is none, you write “unknown” and open a task to find it. And the agent also writes “what will change” as a wish list of ten items, and that is not execution. Choose two, and give them an owner and a date."
+   }
+  ]
+ },
+ "229": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> a report built entirely on the output of the two incidents in this chapter (the watcher log, the alerts, the backups, the restore), 26 December 2026 · the five-box template as it is common in incident management practice (a timeline, a root cause, a corrective action)."
+ },
+ "230": {
+  "kind": "summary",
+  "num": "20",
+  "items": [
+   {
+    "t": "Three things to remember",
+    "body": []
+   }
+  ]
+ },
+ "231": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "Monitoring is a repeated question with an expected answer, and an alert that fires after repeated failure. Without it, you find out from the client.",
+   "A backup that has not been tried is not a backup. The real check is a restore into a separate file, and the row count before and after.",
+   "The bill has five lines, and the most dangerous line is the limit that stops the work, not the money that gets charged."
+  ]
+ },
+ "232": {
+  "kind": "rich",
+  "cls": "ec-t",
+  "html": "The terms that were introduced"
+ },
+ "233": {
+  "kind": "p",
+  "html": "health check · /healthz · code 000 · code 500 · log · p50 · p95 · consecutive failure · alert · recovery message · backup · sha256 fingerprint · integrity check · restore · separate file · RPO · RTO · incident report · data transfer · requests · storage · compute time · plan limit",
+  "text": "health check · /healthz · code 000 · code 500 · log · p50 · p95 · consecutive failure · alert · recovery message · backup · sha256 fingerprint · integrity check · restore · separate file · RPO · RTO · incident report · data transfer · requests · storage · compute time · plan limit"
+ },
+ "234": {
+  "kind": "rich",
+  "cls": "ec-t",
+  "html": "Two quick questions"
+ },
+ "235": {
+  "kind": "p",
+  "html": "The service fell, and the first thing you want to know? The answer on /healthz: 000 or 500. How do you know that of two backups 3 seconds apart one holds incomplete data? By the row count and the fingerprint, not by the size."
+ },
+ "236": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's summary",
+  "id": "h236"
+ },
+ "237": {
+  "kind": "p",
+  "html": "1. “Working” is not code 200. A serious check asks three questions: the process is running, the answer is right, and the data is there. The third question is the one that goes missing, and the one that lets incidents live for days."
+ },
+ "238": {
+  "kind": "p",
+  "html": "2. The log is the evidence. Not an opinion and not a feeling. A JSON line holding a time, a code, a duration and a version, and three numbers come out of it in a minute: the distribution of codes, p95, and the paths returning 404 or 500."
+ },
+ "239": {
+  "kind": "p",
+  "html": "3. The average lies, and the percentiles describe. p50 and p95 describe people's experience, and the average hides the one slow request someone waited on."
+ }
+}
