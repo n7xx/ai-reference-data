@@ -1,0 +1,265 @@
+{
+ "206": {
+  "text": "The chain as it comes back"
+ },
+ "208": {
+  "html": "Four certificates, and the order from top to bottom is the order of sending: the site's certificate first, then the intermediate that signed it, then the intermediate above. And the fourth certificate is the root, which is usually not sent at all, because the machine holds a copy of it in its list. The last line Verify return code: 0 (ok) means the chain was built up to a known root."
+ },
+ "209": {
+  "text": "How the machine builds the chain"
+ },
+ "210": {
+  "head": [
+   "#",
+   "The step",
+   "What happens if it fails"
+  ],
+  "rows": [
+   [
+    "1",
+    "it takes the site's certificate and reads its name and the authority that signed it",
+    "no chain gets built, immediate refusal"
+   ],
+   [
+    "2",
+    "it looks for that authority's certificate among what arrived",
+    "if it is missing, it says “unable to get local issuer”"
+   ],
+   [
+    "3",
+    "it repeats until it reaches a root",
+    "if the root is not in its list, the chain breaks"
+   ],
+   [
+    "4",
+    "it verifies every signature along the way",
+    "any change to any certificate fails verification"
+   ]
+  ]
+ },
+ "211": {
+  "html": "The second step is the root of a well-known problem: the server sends the site's certificate only, and forgets to send the intermediate. Large browsers try to complete the missing part themselves from cache or from the network, so the problem disappears for some people, while small tools and old devices fail. And that is what makes the defect look like “it happens for some people”."
+ },
+ "212": {
+  "text": "The root: the list nobody sees"
+ },
+ "213": {
+  "html": "Every machine and system holds a list of trusted root certificates, and that is what closes the chain. That list is not yours, it is part of the system or the browser, and it updates with updates. Which is why a server can work on a modern machine and fail on an old one: the root in the chain is not in the old list."
+ },
+ "214": {
+  "html": "And at work there is a case that confuses people: a company with an internal root that certifies its own machines. Employees see the site working, and anyone from outside sees a warning. The cause is that the internal root is on their machines only. The fix is not to ask people to trust the root, the fix is a certificate from a public authority for the sites served outside."
+ },
+ "215": {
+  "text": "A missing chain is an operations problem, not a security problem"
+ },
+ "216": {
+  "html": "When the chain is incomplete, nothing is broken in the encryption, and the certificate itself is sound. What happened is that the machine could not verify, so it refused. And that is an important difference in the ticket: “the chain is incomplete” is a configuration problem on the server, it is fixed with an extra file, and it does not need a new certificate."
+ },
+ "217": {
+  "title": "A sign of the cause",
+  "html": "If the message holds unable to get local issuer certificate, the problem is in the chain or the root, not in the site's certificate. And if the message holds certificate has expired, the problem is in the time. And the two messages have different cures."
+ },
+ "218": {
+  "text": "The spine · the chain"
+ },
+ "219": {
+  "items": [
+   {
+    "id": "r244",
+    "html": "<b>1 · By hand</b>Run <code>-showcerts</code> and read the <code>s:</code> and <code>i:</code> lines. If the root is not in the chain, that is normal. What is not normal is a missing intermediate."
+   },
+   {
+    "id": "r245",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me how many certificates are in the chain, who the root is, and whether an intermediate is missing.” That is a question answered from the output, and the agent passes it along."
+   },
+   {
+    "id": "r246",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the chain is incomplete” without knowing the root list on the machine, when the root may be present and need no sending. Another mistake: it says “the fix is to buy a more expensive certificate”, when the problem is the intermediate file. <b>Check:</b> read the verification code and the message, and compare the number of certificates sent with the expected number."
+   }
+  ]
+ },
+ "220": {
+  "html": "<b>Sources for this section:</b> RFC 5280 “X.509” (May 2008) for building and verifying the path · RFC 9846 (July 2026) · the chain pulled from <span class=\"ltr\" dir=\"ltr\">example.com</span> on 26 December 2026, 03:05 Cairo time."
+ },
+ "221": {
+  "text": "Two different things: valid and accepted"
+ },
+ "222": {
+  "html": "A valid certificate is one whose time is inside its period. An accepted certificate is one whose time is inside its period and which is also not on the revocation list. The browser checks both, and the difference between them is what creates the strange cases: a valid certificate that is refused, or a revoked one that works for some people."
+ },
+ "223": {
+  "text": "How revocation is checked"
+ },
+ "224": {
+  "head": [
+   "The method",
+   "How it works",
+   "Its problem"
+  ],
+  "rows": [
+   [
+    "CRL",
+    "a file holding the list of revoked certificates, downloaded from an address in the certificate",
+    "the file gets very large, and goes stale between updates"
+   ],
+   [
+    "OCSP",
+    "a direct question to the authority about one certificate, with a small answer",
+    "every visit makes a request to another authority, and privacy suffers"
+   ],
+   [
+    "Stapling",
+    "the server fetches the OCSP answer and sends it with the certificate",
+    "it has to be set up and kept updated, and if it is not, there is no answer"
+   ]
+  ]
+ },
+ "225": {
+  "html": "And in reality, large browsers do not ask about every certificate, because that would slow the whole web. They use compressed lists that arrive with browser updates, holding only the serious cases. So revocation checking in the browser is not as complete as people think."
+ },
+ "226": {
+  "text": "The real answer from a working server"
+ },
+ "227": {
+  "html": "This command makes a handshake and asks for the OCSP answer from the server itself. The answer shows in the output if the server sends it with the certificate:"
+ },
+ "229": {
+  "html": "The answer good means the certificate is not revoked at this moment, and the dates say the answer was made on 21 December and is valid until 28 December. So the answer itself has a validity period, and if the server sends an old answer the machine may refuse it."
+ },
+ "230": {
+  "html": "And in the same certificate there are two important addresses: the address for the OCSP question, and the address of the CRL file:"
+ },
+ "232": {
+  "html": "Notice both addresses are http, not https. That is not an oversight: those answers are signed, and the signature is what protects them, not the channel. But it also means anyone along the way can see which certificate you are asking about, or block the answer altogether."
+ },
+ "233": {
+  "text": "When to revoke a certificate"
+ },
+ "234": {
+  "head": [
+   "The case",
+   "What you do"
+  ],
+  "rows": [
+   [
+    "the private key leaked or was published",
+    "immediate revocation, a new certificate with a new key, and a review of the logs"
+   ],
+   [
+    "a server was stolen or wiped",
+    "revocation, and a new key. The old certificate may have been copied"
+   ],
+   [
+    "a development machine holding a production key",
+    "revocation, because the key is now somewhere uncontrolled"
+   ],
+   [
+    "the name is no longer yours",
+    "revocation, and pulling the name from every configuration"
+   ],
+   [
+    "an ordinary renewal",
+    "no revocation needed. The old certificate expires on its own"
+   ]
+  ]
+ },
+ "235": {
+  "html": "And in ACME, revocation has its address in the directory we saw in 2.3: revokeCert. The command in the tools is one line, but more important than the command is the timing: revocation happens the moment you learn the key is not safe, not after you finish today's work."
+ },
+ "236": {
+  "title": "Something to know before relying on revocation",
+  "html": "Revocation is not guaranteed to arrive. If a browser uses compressed lists, or a server does not staple, or a machine is offline at check time, a revoked certificate can still work. Which is why short-lived certificates became the main answer: a certificate living 90 days means the worst case for a leaked key is 90 days, not a year."
+ },
+ "237": {
+  "text": "The spine · revocation"
+ },
+ "238": {
+  "items": [
+   {
+    "id": "r265",
+    "html": "<b>1 · By hand</b>Request the <span class=\"ltr\" dir=\"ltr\">OCSP</span> answer with <code>-status</code>, and read the status and the dates. Then print the <span class=\"ltr\" dir=\"ltr\">OCSP</span> address and the <span class=\"ltr\" dir=\"ltr\">CRL</span> address from the certificate."
+   },
+   {
+    "id": "r266",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look at this certificate, tell me whether there is stapling, and what the revocation status and the answer date are.” That comes from the handshake, and the agent passes it along."
+   },
+   {
+    "id": "r267",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the certificate is revoked” because it found no answer, and no answer does not mean revoked. Another mistake: it says “revocation stops the certificate immediately for everyone”, when revocation arrives according to each machine's checking method. <b>Check:</b> ask: is there an answer or not? and if there is, what is its status and its date?"
+   }
+  ]
+ },
+ "239": {
+  "html": "<b>Sources for this section:</b> RFC 5280 (May 2008) for revocation lists and <span class=\"ltr\" dir=\"ltr\">CRL</span> · RFC 6960 “OCSP” for the certificate status protocol · RFC 8555 (March 2019) for the <code>revokeCert</code> address · the answer and addresses from a real handshake with <span class=\"ltr\" dir=\"ltr\">example.com</span> on 26 December 2026, 03:09 Cairo time."
+ },
+ "240": {
+  "text": "The eight"
+ },
+ "241": {
+  "head": [
+   "#",
+   "The check",
+   "The command",
+   "What it closes"
+  ],
+  "rows": [
+   [
+    "1",
+    "verifying the certificate and the name",
+    "openssl s_client ... | grep Verification",
+    "“the certificate is not secure”"
+   ],
+   [
+    "2",
+    "the expiry date",
+    "openssl x509 -dates",
+    "the site that stops suddenly"
+   ],
+   [
+    "3",
+    "the names covered",
+    "openssl x509 -ext subjectAltName",
+    "a subdomain that warns"
+   ],
+   [
+    "4",
+    "the full chain",
+    "-showcerts + Verify return code",
+    "“it does not open for some people”"
+   ],
+   [
+    "5",
+    "the redirect from http",
+    "curl -sI http://the-name",
+    "an exposed first request"
+   ],
+   [
+    "6",
+    "the HSTS header",
+    "curl -sI https://the-name | grep -i strict",
+    "the visitor falling back to an insecure copy"
+   ],
+   [
+    "7",
+    "external resources",
+    "curl -sS -o /dev/null https://the-resource",
+    "mixed content"
+   ],
+   [
+    "8",
+    "the versions accepted",
+    "openssl s_client -tls1_2 and -tls1_3",
+    "old devices that stop"
+   ]
+  ]
+ },
+ "242": {
+  "text": "The fourth check is the one forgotten"
+ },
+ "243": {
+  "html": "People check the certificate on the machine they are comfortable with, and the fourth check is what exposes a chain that is incomplete somewhere else. This command shows the whole chain and the verification code in one line:"
+ },
+ "245": {
+  "html": "Four certificates and a code of zero. If the count comes out as one, the server is sending the site's certificate only, which is the most common cause of the “works for me” problem. And a non-zero code means the chain is not complete on the machine you ran the command on."
+ }
+}

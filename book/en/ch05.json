@@ -1,0 +1,2741 @@
+{
+ "number": 5,
+ "slug": "5",
+ "title_ar": "HTTPS: الأمـــان اللي محتاجـــه من أول يـــوم",
+ "title_en": "HTTPS: The Security You Need from Day One",
+ "running_head": "Chapter 5 · HTTPS: The Security You Need from Day One",
+ "opener": {
+  "kicker": "Security · the thing that has to be there from day one",
+  "title": "HTTPS: The Security You Need from Day One",
+  "lead": "The network your data travels on is not yours. Every router between you and the server can see what passes, and can change it. HTTPS is what prevents that, and it does not do it with a single patch: it does two things, it locks the road, and it confirms that what sits at the end of it is the thing you wanted. This chapter takes both apart."
+ },
+ "words": 7441,
+ "minutes": 39,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and what will take your time",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "Look at any browser today and you will find the lock on most sites, with no difference in appearance. The difference shows when something goes wrong: an expired certificate, a name that does not match, a site redirecting to an insecure copy, or a page pulling a file from an insecure place so the lock disappears. This chapter shows you those cases with real output, shows you how to read the certificate the server sends, and explains the chain that reaches a root your machine trusts.",
+   "text": "Look at any browser today and you will find the lock on most sites, with no difference in appearance. The difference shows when something goes wrong: an expired certificate, a name that does not match, a site redirecting to an insecure copy, or a page pulling a file from an insecure place so the lock disappears. This chapter shows you those cases with real output, shows you how to read the certificate the server sends, and explains the chain that reaches a root your machine trusts.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "And here you will find something important at work: the difference between “the site has HTTPS” and “the site enforces HTTPS”. The two are not the same thing, and many people believe they have done the first and that is that. The measurement in this chapter shows you two sites, one enforcing and one not.",
+   "text": "And here you will find something important at work: the difference between “the site has HTTPS” and “the site enforces HTTPS”. The two are not the same thing, and many people believe they have done the first and that is that. The measurement in this chapter shows you two sites, one enforcing and one not.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "The build is like the rest of the book: three layers. The first from zero, holding the handshake and the certificate with real output. The second at work: enforcement, mixed content, and the exercises. The third under the hood: TLS versions, sharing an address, the chain and trust, revocation, and the checklist.",
+   "text": "The build is like the rest of the book: three layers. The first from zero, holding the handshake and the certificate with real output. The second at work: enforcement, mixed content, and the exercises. The third under the hood: TLS versions, sharing an address, the chain and trust, revocation, and the checklist.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Encryption",
+   "html": "What passes over the network is not readable to anyone along the way, and nobody can change it without both sides noticing.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Identity",
+   "html": "The certificate says this server is the owner of this name, and a known authority signed that statement.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Enforcement",
+   "html": "The site refuses the insecure copy, and tells the browser to remember that, so nobody goes back by mistake.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "The commands here are all on a Linux machine, and their output is in the chapter as it came out. Run the same command on your own site and the numbers will differ, and the shape is what repeats. And if you are responsible for a site, start with section 2.1, section 2.3 and section 3.5, because those close the problems that reach the customer.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Section",
+    "Answers the question",
+    "Layer"
+   ],
+   "rows": [
+    [
+     "1.1",
+     "what exactly does HTTPS add on top of HTTP?",
+     "from zero"
+    ],
+    [
+     "1.2",
+     "what happens in the first second, before any request?",
+     "from zero"
+    ],
+    [
+     "1.3",
+     "what is in the certificate, and how do you read it?",
+     "from zero"
+    ],
+    [
+     "1.4",
+     "an expired certificate or a wrong name: how do you diagnose it?",
+     "from zero"
+    ],
+    [
+     "2.1",
+     "how do you enforce HTTPS on every visitor?",
+     "at work"
+    ],
+    [
+     "2.2",
+     "what removes the lock after it is set?",
+     "at work"
+    ],
+    [
+     "2.3",
+     "ACME: how does the certificate renew without you?",
+     "at work"
+    ],
+    [
+     "2.4",
+     "exercises on real certificates and outputs",
+     "at work"
+    ],
+    [
+     "3.1",
+     "TLS 1.3 and 1.2: what changed in the handshake?",
+     "under the hood"
+    ],
+    [
+     "3.2",
+     "how does one address serve many sites?",
+     "under the hood"
+    ],
+    [
+     "3.3",
+     "the chain and the root: who does the machine trust?",
+     "under the hood"
+    ],
+    [
+     "3.4",
+     "revocation: the certificate that dies before its time",
+     "under the hood"
+    ],
+    [
+     "3.5",
+     "a checklist before you hand over a site with security on it",
+     "under the hood"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note before you start",
+   "html": "Every output in this chapter is from a Linux machine, with openssl 3.0.2 and curl 7.81.0, on 26 December 2026 between 03:05 and 03:06 Cairo time. The sites asked are real, working sites, including sites built to fail on purpose, such as badssl.com.",
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 11
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The two things it adds",
+   "id": "h12",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "When you open a site over http, the data travels across the network as text. Any device along the way can read it, can change it, and nobody will know. And when you open it over https, two things happen before a single character of your request is sent:",
+   "text": "When you open a site over http, the data travels across the network as text. Any device along the way can read it, can change it, and nobody will know. And when you open it over https, two things happen before a single character of your request is sent:",
+   "i": 13
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What it solves",
+    "What it closes"
+   ],
+   "rows": [
+    [
+     "encryption",
+     "anyone along the way understands nothing, and cannot change anything without it showing",
+     "reading and changing from the network"
+    ],
+    [
+     "identity",
+     "the server proves it owns this name with a signed certificate",
+     "the fake site taking the place of the real one"
+    ]
+   ],
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "Those two things are not one thing, and that is where people get confused. You can have strong encryption while talking to the wrong server, and you can be sure of the identity while talking in the open. HTTPS needs both together, which is why the certificate is part of the agreement rather than something added to it.",
+   "text": "Those two things are not one thing, and that is where people get confused. You can have strong encryption while talking to the wrong server, and you can be sure of the identity while talking in the open. HTTPS needs both together, which is why the certificate is part of the agreement rather than something added to it.",
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The time it costs",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "Nothing is free, and the real question is: how much? This measurement is from the same machine against the same site, three times in a row. connect is the time to open the connection, tls is the time until the encrypted connection is ready, and ttfb is the time to the first byte of the response:",
+   "text": "Nothing is free, and the real question is: how much? This measurement is from the same machine against the same site, three times in a row. connect is the time to open the connection, tls is the time until the encrypted connection is ready, and ttfb is the time to the first byte of the response:",
+   "i": 17
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for i in 1 2 3; do curl -s -o /dev/null \\\n    -w 'tls=%{time_appconnect} connect=%{time_connect} ttfb=%{time_starttransfer}\\n' https://example.com; done\ntls=0.044815 connect=0.006878 ttfb=0.055964\ntls=0.046125 connect=0.006970 ttfb=0.056658\ntls=0.049337 connect=0.006773 ttfb=0.062477",
+   "i": 18
+  },
+  {
+   "kind": "p",
+   "html": "The difference between tls and connect is the cost of security: about 38 to 42 milliseconds in this measurement. And that number is not fixed, it depends on distance, the machine and the TLS version. What matters is that it is not the large number people fear, and that it is paid once per connection, not on every request.",
+   "text": "The difference between tls and connect is the cost of security: about 38 to 42 milliseconds in this measurement. And that number is not fixed, it depends on distance, the machine and the TLS version. What matters is that it is not the large number people fear, and that it is paid once per connection, not on every request.",
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "And in truth the real cost is lower than that, because the encrypted connection gets reused. If the site has twenty files, the agreement is made once, and the rest travel down the same tunnel.",
+   "text": "And in truth the real cost is lower than that, because the encrypted connection gets reused. If the site has twenty files, the agreement is made once, and the rest travel down the same tunnel.",
+   "i": 20
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · what sits on top of what",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · HTTP</b>the request and the response: a line, headers, and a body. It knows nothing about security"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · TLS</b>takes HTTP's bytes and locks them. It works before the first request"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · TCP</b>delivers the bytes in order. It does not understand what it is delivering"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · IP</b>delivers the packets to an address. And does not guarantee they arrive"
+    }
+   ],
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "That order is what makes HTTPS a thing on top of HTTP rather than a replacement for it. Which is why any tool that speaks HTTP can speak HTTPS without knowing anything about certificates, because the layer beneath is what handles it.",
+   "text": "That order is what makes HTTPS a thing on top of HTTP rather than a replacement for it. Which is why any tool that speaks HTTP can speak HTTPS without knowing anything about certificates, because the layer beneath is what handles it.",
+   "i": 22
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What HTTPS does not do",
+   "id": "h23",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "Three things people believe HTTPS does and it does not:",
+   "text": "Three things people believe HTTPS does and it does not:",
+   "i": 24
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The wrong idea",
+    "The truth"
+   ],
+   "rows": [
+    [
+     "“HTTPS means the site is safe”",
+     "it means the road is safe and the identity is confirmed. The site itself may have vulnerabilities, or be a scam"
+    ],
+    [
+     "“HTTPS hides which site I visit”",
+     "the site name (SNI) is usually sent before encryption, and the place you are going is known"
+    ],
+    [
+     "“HTTPS protects the data on the server”",
+     "the protection ends at the server. After that the data is stored the way the code stores it"
+    ]
+   ],
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "And there is a fourth thing, more important at work: HTTPS does not stop anyone from knowing you visit the site, and does not stop the site itself from logging everything. It protects the road only, and that it does well.",
+   "text": "And there is a fourth thing, more important at work: HTTPS does not stop anyone from knowing you visit the site, and does not stop the site itself from logging everything. It protects the road only, and that it does well.",
+   "i": 26
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · understanding HTTPS",
+   "i": 27
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r35",
+     "html": "<b>1 · By hand</b>Run <code>curl -sv https://</code> and read the TLS lines: the version, the cipher, and the certificate. Then run the same command against <code>http://</code> and compare."
+    },
+    {
+     "id": "r36",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me which TLS version and which certificate this site uses, who signed it, and when it expires.” That comes from real output, and the agent passes it along well."
+    },
+    {
+     "id": "r37",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the site is safe” the moment it sees the lock, and the lock means the road is secured, not the site. Another mistake: it takes HTTPS to hide the address completely, when the name usually shows. <b>Check:</b> ask about the two things separately: how the road is encrypted, and where the identity is confirmed from."
+    }
+   ],
+   "i": 28
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9846 “TLS 1.3” (July 2026, replacing 8446) · RFC 9110 “HTTP Semantics” (June 2022) for HTTP's relationship with the layer beneath · the measurements from a Linux machine on 26 December 2026, 03:05 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The conversation as it appears on screen",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "This command requests a page, and prints the TLS lines only. Each line is a message between the two sides:",
+   "text": "This command requests a page, and prints the TLS lines only. Each line is a message between the two sides:",
+   "i": 31
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv --tlsv1.3 https://example.com -o /dev/null 2>&1 | grep -iE 'ALPN|TLSv1.3 \\(OUT\\)|TLSv1.3 \\(IN\\)|SSL connection'\n* ALPN, offering h2\n* ALPN, offering http/1.1\n* TLSv1.3 (OUT), TLS handshake, Client hello (1):\n* TLSv1.3 (IN), TLS handshake, Server hello (2):\n* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):\n* TLSv1.3 (IN), TLS handshake, Certificate (11):\n* TLSv1.3 (IN), TLS handshake, CERT verify (15):\n* TLSv1.3 (IN), TLS handshake, Finished (20):\n* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):\n* TLSv1.3 (OUT), TLS handshake, Finished (20):\n* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "The order is the story. Your machine sends Client hello: “I know these versions, these ciphers, and I can speak h2”. The server answers with Server hello and picks, then sends its certificate, then a message confirming it owns the certificate, then a Finished message. Your machine sends its last message, and the tunnel is ready.",
+   "text": "The order is the story. Your machine sends Client hello: “I know these versions, these ciphers, and I can speak h2”. The server answers with Server hello and picks, then sends its certificate, then a message confirming it owns the certificate, then a Finished message. Your machine sends its last message, and the tunnel is ready.",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "And in those lines there is a detail that matters: from the Encrypted Extensions message onward, everything after it is encrypted, including the certificate itself. In older versions the certificate travelled in the open, which let anyone along the way see who you were talking to.",
+   "text": "And in those lines there is a detail that matters: from the Encrypted Extensions message onward, everything after it is encrypted, including the certificate itself. In older versions the certificate travelled in the open, which let anyone along the way see who you were talking to.",
+   "i": 34
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What they agree on",
+   "id": "h35",
+   "i": 35
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Who chooses",
+    "What is in the measurement"
+   ],
+   "rows": [
+    [
+     "the TLS version",
+     "the server, from the machine's list",
+     "TLSv1.3"
+    ],
+    [
+     "the cipher",
+     "the server, from the machine's list",
+     "TLS_AES_256_GCM_SHA384"
+    ],
+    [
+     "the HTTP version",
+     "the server, through ALPN",
+     "h2"
+    ],
+    [
+     "the certificate",
+     "the server sends it, and the machine verifies",
+     "CN=example.com from Cloudflare"
+    ]
+   ],
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "The choice is always from the machine's list. If the machine offers only an old version, the server picks the old one or refuses. And if the server offers only a new version while the machine is old, the connection fails with a message that is unclear to the user, and that is the root of many complaints of the kind “the site does not open for some people”.",
+   "text": "The choice is always from the machine's list. If the machine offers only an old version, the server picks the old one or refuses. And if the server offers only a new version while the machine is old, the connection fails with a message that is unclear to the user, and that is the root of many complaints of the kind “the site does not open for some people”.",
+   "i": 37
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to replay the conversation yourself",
+   "id": "h38",
+   "i": 38
+  },
+  {
+   "kind": "p",
+   "html": "This command does a full handshake and nothing else, with no HTTP request, and prints the verification result and the cipher:",
+   "text": "This command does a full handshake and nothing else, with no HTTP request, and prints the verification result and the cipher:",
+   "i": 39
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | \\\n    grep -iE 'Verification|Protocol|Cipher is|public key'\nVerification: OK\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nServer public key is 256 bit",
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "The line Verification: OK is the summary that matters: the machine managed to build a chain of trust from the certificate up to a root it trusts, the certificate is valid, and the name matches. If any of the three is wrong, that line changes, and the failure detail appears in the lines below it.",
+   "text": "The line Verification: OK is the summary that matters: the machine managed to build a chain of trust from the certificate up to a root it trusts, the certificate is valid, and the name matches. If any of the three is wrong, that line changes, and the failure detail appears in the lines below it.",
+   "i": 41
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A small difference in the command",
+   "html": "The -servername word is not extra. One server serves many sites on the same address, and that name is what decides which certificate the server sends. Without it, the server sends a default certificate, and verification fails or relies on a certificate that is not the site's.",
+   "i": 42
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · the handshake",
+   "i": 43
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r53",
+     "html": "<b>1 · By hand</b>Run <code>openssl s_client</code> with the right name, read the <code>Verification</code> line first, then the version and the cipher. Then compare with what the browser says."
+    },
+    {
+     "id": "r54",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Make a handshake with this site and tell me the version, the cipher and the verification result, and no talk about appearance.” The agent passes these lines along well if it really runs the command."
+    },
+    {
+     "id": "r55",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “security works” while looking at <code>Verification: OK</code> without checking the name it asked for. Another mistake: it says “TLS 1.3 is faster, always”, when the real difference is in the number of round trips, not in the speed of encryption itself. <b>Check:</b> ask for the version and the name that was verified together, not the result alone."
+    }
+   ],
+   "i": 44
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9846 “TLS 1.3” (July 2026) for the order of the handshake messages · RFC 7301 “ALPN” (July 2014) for choosing the HTTP version · all outputs from a Linux machine on 26 December 2026, 03:05 Cairo time, with <span class=\"ltr\" dir=\"ltr\">openssl 3.0.2</span> and <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>.",
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The real certificate, line by line",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "This command pulls the certificate from the server and prints four things from it: the name, the authority that signed it, the dates, and the names the certificate is valid for:",
+   "text": "This command pulls the certificate from the server and prints four things from it: the name, the authority that signed it, the dates, and the names the certificate is valid for:",
+   "i": 47
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | \\\n    openssl x509 -noout -subject -issuer -dates -ext subjectAltName\nsubject=CN = example.com\nissuer=C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\nnotBefore=Nov 24 23:48:34 2026 GMT\nnotAfter=Feb 22 23:53:08 2027 GMT\nX509v3 Subject Alternative Name:\n    DNS:example.com, DNS:*.example.com",
+   "i": 48
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "subject",
+     "the name the certificate was made for: example.com"
+    ],
+    [
+     "issuer",
+     "the authority that signed the certificate. Here an intermediate authority, not the root"
+    ],
+    [
+     "notBefore",
+     "the first moment it is valid. Before that the certificate is not valid"
+    ],
+    [
+     "notAfter",
+     "the last moment. After it the browser refuses the connection"
+    ],
+    [
+     "subjectAltName",
+     "the names the certificate really covers. This is what the requested name is compared against"
+    ]
+   ],
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "And the last line holds a detail that matters: this certificate covers example.com and *.example.com. That means any name under the domain, which is what they call a wildcard certificate. But it does not cover example.com.evil.com, nor a.b.example.com, because the star covers one level only.",
+   "text": "And the last line holds a detail that matters: this certificate covers example.com and *.example.com. That means any name under the domain, which is what they call a wildcard certificate. But it does not cover example.com.evil.com, nor a.b.example.com, because the star covers one level only.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How long a certificate lives",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "p",
+   "html": "In the certificate above, the period runs from 24 November 2026 to 22 February 2027, about 90 days. That short period is not the site's choice, it is a general direction in the industry: the shorter a certificate lives, the smaller the damage from a leaked key, and the more renewal becomes a routine rather than a yearly event that gets forgotten.",
+   "text": "In the certificate above, the period runs from 24 November 2026 to 22 February 2027, about 90 days. That short period is not the site's choice, it is a general direction in the industry: the shorter a certificate lives, the smaller the damage from a leaked key, and the more renewal becomes a routine rather than a yearly event that gets forgotten.",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "Which is why automatic renewal has become part of the job rather than a luxury. A certificate renewed by hand every three months will be forgotten one day, and the site will stop for everyone at the same moment.",
+   "text": "Which is why automatic renewal has become part of the job rather than a luxury. A certificate renewed by hand every three months will be forgotten one day, and the site will stop for everyone at the same moment.",
+   "i": 53
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something that hurts at work",
+   "html": "Automatic renewal can work and still be incomplete: the certificate renews on the server, and the CDN serves an old copy, or the second server in the distribution never received the new certificate. The result is a site that works for some people and is dead for others. The fix is to check every point that serves the site, not one point.",
+   "i": 54
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What exactly the machine verifies",
+   "id": "h55",
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "When the browser receives a certificate, it runs three checks in order, and any one of them failing means refusal:",
+   "text": "When the browser receives a certificate, it runs three checks in order, and any one of them failing means refusal:",
+   "i": 56
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "When it fails"
+   ],
+   "rows": [
+    [
+     "1",
+     "the chain reaches a trusted root",
+     "the certificate is signed by an authority not in the machine's list"
+    ],
+    [
+     "2",
+     "the name matches",
+     "the name in the request is not in subjectAltName"
+    ],
+    [
+     "3",
+     "the time is inside the period",
+     "the certificate has not started yet, or has expired"
+    ]
+   ],
+   "i": 57
+  },
+  {
+   "kind": "p",
+   "html": "And the first check is the one working in the background without you noticing. The certificate that reached you is signed by an intermediate authority, and the intermediate is signed by a root. The machine builds that chain from the bottom up, and if it reaches a root in its list, the certificate is accepted. And if the server did not send the intermediate, the chain breaks, and the machine says “the certificate is not trusted” while looking at a certificate that appears sound.",
+   "text": "And the first check is the one working in the background without you noticing. The certificate that reached you is signed by an intermediate authority, and the intermediate is signed by a root. The machine builds that chain from the bottom up, and if it reaches a root in its list, the certificate is accepted. And if the server did not send the intermediate, the chain breaks, and the machine says “the certificate is not trusted” while looking at a certificate that appears sound.",
+   "i": 58
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · the certificate",
+   "i": 59
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r71",
+     "html": "<b>1 · By hand</b>Pull the certificate with the command above, and read four lines: <code>subject</code>, <code>issuer</code>, <code>notAfter</code> and <code>subjectAltName</code>. Those are what rule on any complaint."
+    },
+    {
+     "id": "r72",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me when this certificate expires, which names it covers, and who signed it.” The agent extracts that from real output easily."
+    },
+    {
+     "id": "r73",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the certificate is valid” while looking at the date only, without comparing the names. Another mistake: it confuses <code>subject</code> with <code>subjectAltName</code>, and browsers look at the second in the first place. <b>Check:</b> ask for the names from <code>subjectAltName</code> specifically, and compare them with the name in the browser."
+    }
+   ],
+   "i": 60
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 5280 “X.509 Certificate Profile” (May 2008) for the certificate fields · RFC 9846 “TLS 1.3” (July 2026) for using the certificate in the handshake · the certificate pulled from <span class=\"ltr\" dir=\"ltr\">example.com</span> on 26 December 2026, 03:05 Cairo time.",
+   "i": 61
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The three cases",
+   "id": "h62",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "These commands request three sites built for testing, each with a deliberate defect. The first has an expired certificate, the second a self-signed one, and the third a sound certificate for a different name:",
+   "text": "These commands request three sites built for testing, each with a deliberate defect. The first has an expired certificate, the second a self-signed one, and the third a sound certificate for a different name:",
+   "i": 63
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for h in expired.badssl.com self-signed.badssl.com wrong.host.badssl.com; do\n    printf '%-24s ' $h; curl -sS -o /dev/null https://$h 2>&1 | head -1; done\nexpired.badssl.com       curl: (60) SSL certificate problem: certificate has expired\nself-signed.badssl.com   curl: (60) SSL certificate problem: self-signed certificate\nwrong.host.badssl.com    curl: (60) SSL: no alternative certificate subject name matches target host name 'wrong.host.badssl.com'",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "Three messages, three causes, and three cures:",
+   "text": "Three messages, three causes, and three cures:",
+   "i": 65
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The message",
+    "The cause",
+    "The cure"
+   ],
+   "rows": [
+    [
+     "certificate has expired",
+     "the date passed notAfter",
+     "renew the certificate, and confirm automatic renewal is working"
+    ],
+    [
+     "self-signed certificate",
+     "the certificate is signed by itself, with no chain to a trusted root",
+     "a certificate from an approved authority, not an internal one"
+    ],
+    [
+     "no alternative certificate subject name matches",
+     "the requested name is not in subjectAltName",
+     "a certificate holding the right name, or correcting the name you are reaching for"
+    ]
+   ],
+   "i": 66
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why the number is 000",
+   "id": "h67",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "In the command above, if you wanted to see the status code you would find 000, not 404 or 500. That number is not from the server, it is from the tool: it means “no HTTP response at all”. The connection closed before any request, because verification failed. And that is an important difference in diagnosis: 000 means the problem is in the layer under HTTP, and numeric responses mean HTTP ran.",
+   "text": "In the command above, if you wanted to see the status code you would find 000, not 404 or 500. That number is not from the server, it is from the tool: it means “no HTTP response at all”. The connection closed before any request, because verification failed. And that is an important difference in diagnosis: 000 means the problem is in the layer under HTTP, and numeric responses mean HTTP ran.",
+   "i": 68
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w '%{http_code}\\n' https://expired.badssl.com\n000",
+   "i": 69
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch05/warn.png",
+   "alt": "The certificate warning page in the browser",
+   "caption": "Screenshot · the warning page the browser shows when the certificate is refused, dated 26 December 2026. This page appears before any content from the site, and it holds the name whose security failed, the Advanced button that opens the detail, and the button back to safety.",
+   "i": 70
+  },
+  {
+   "kind": "p",
+   "html": "And in the browser the story differs in shape, not in meaning: the browser shows you a large warning page, with an “advanced” button that opens the error detail. If the user presses “continue”, the browser continues and the site opens. And that is what makes some people say “it works for me”, when it works because they passed the warning without noticing.",
+   "text": "And in the browser the story differs in shape, not in meaning: the browser shows you a large warning page, with an “advanced” button that opens the error detail. If the user presses “continue”, the browser continues and the site opens. And that is what makes some people say “it works for me”, when it works because they passed the warning without noticing.",
+   "i": 71
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The steps taken in order",
+   "id": "h72",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "If someone tells you “the site says the certificate is not secure”, this order reaches the cause in four steps:",
+   "text": "If someone tells you “the site says the certificate is not secure”, this order reaches the cause in four steps:",
+   "i": 73
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The command"
+   ],
+   "rows": [
+    [
+     "1",
+     "see the message itself, not a description of it",
+     "curl -sS -o /dev/null https://the-name"
+    ],
+    [
+     "2",
+     "pull the certificate and read the dates",
+     "openssl s_client ... | openssl x509 -dates"
+    ],
+    [
+     "3",
+     "compare the names with the requested name",
+     "openssl x509 -ext subjectAltName"
+    ],
+    [
+     "4",
+     "see the whole chain",
+     "openssl s_client -showcerts"
+    ]
+   ],
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "The first step is the one that saves time. The message states the cause verbatim, and the description “not secure” throws that information away. And notice the three messages above all begin with the same two words: SSL certificate problem. What follows them is the difference, and that is what must be read.",
+   "text": "The first step is the one that saves time. The message states the cause verbatim, and the description “not secure” throws that information away. And notice the three messages above all begin with the same two words: SSL certificate problem. What follows them is the difference, and that is what must be read.",
+   "i": 75
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The line to write in the ticket",
+   "html": "The connection to expired.badssl.com fails before any HTTP request, the message is certificate has expired, and the certificate that came back has notAfter before the measurement date. The tool returned 000 because there was no HTTP response. Measured on 26 December 2026, 03:05 Cairo time. Needed: renew the certificate on every point that serves the site.",
+   "i": 76
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · a refused certificate",
+   "i": 77
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r91",
+     "html": "<b>1 · By hand</b>Print the message in full, then the dates, the names and the chain. Each of the three closes one possibility, and this order saves time."
+    },
+    {
+     "id": "r92",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this message and tell me which of the three checks failed: the chain, the name, or the time.” The agent maps the message to the check well."
+    },
+    {
+     "id": "r93",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the certificate has expired” when it finds an old date, without seeing that the certificate that arrived is not the site's at all. Another mistake: it says “the user should bypass the warning”, which teaches users a dangerous habit. <b>Check:</b> name the check that failed, state the cause in one line, and do not advise bypassing the warning."
+    }
+   ],
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "And there is something else that matters in diagnosis: the same problem appears differently depending on the tool. curl closes the connection and returns a message on one line, openssl completes the handshake and shows you the certificate even when verification failed, and the browser shows a warning page with a button to continue. All three read the same certificate, and the difference is the decision each one takes. Which is why when someone says “it works for me”, the right question is: works with what?",
+   "text": "And there is something else that matters in diagnosis: the same problem appears differently depending on the tool. curl closes the connection and returns a message on one line, openssl completes the handshake and shows you the certificate even when verification failed, and the browser shows a warning page with a button to continue. All three read the same certificate, and the difference is the decision each one takes. Which is why when someone says “it works for me”, the right question is: works with what?",
+   "i": 79
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 5280 (May 2008) for the rules of verifying the path · RFC 9846 (July 2026) for handshake errors · the sites used are built to fail on purpose (<span class=\"ltr\" dir=\"ltr\">badssl.com</span>) · all outputs from a Linux machine on 26 December 2026, 03:05 Cairo time.",
+   "i": 80
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Three sites, three answers",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "This command requests the same address over http at three sites, and prints the status line and the redirect header:",
+   "text": "This command requests the same address over http at three sites, and prints the status line and the redirect header:",
+   "i": 83
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for h in example.com github.com google.com; do\n    printf '%-14s ' $h; curl -sI http://$h | grep -iE '^HTTP/|^location' | tr '\\n' ' '; echo; done\nexample.com    HTTP/1.1 200 OK\ngithub.com     HTTP/1.1 301 Moved Permanently Location: https://github.com/\ngoogle.com     HTTP/1.1 301 Moved Permanently Location: http://www.google.com/",
+   "i": 84
+  },
+  {
+   "kind": "p",
+   "html": "The three results differ, and each has a meaning:",
+   "text": "The three results differ, and each has a meaning:",
+   "i": 85
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The site",
+    "What happens",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "example.com",
+     "200 over http",
+     "it really serves the insecure copy, and does not redirect or refuse"
+    ],
+    [
+     "github.com",
+     "301 to https",
+     "it redirects, and the redirect is permanent, so the browser remembers the new address"
+    ],
+    [
+     "google.com",
+     "301 to http://www.google.com",
+     "it redirects, but to an insecure copy too. A redirect does not mean security"
+    ]
+   ],
+   "i": 86
+  },
+  {
+   "kind": "p",
+   "html": "The third line is the one that stops people: a 301 redirect with http in the address. That is not a measurement error, it is the site's behaviour at that moment. And the lesson is that a redirect alone is not proof of security; what makes the difference is the address in location.",
+   "text": "The third line is the one that stops people: a 301 redirect with http in the address. That is not a measurement error, it is the site's behaviour at that moment. And the lesson is that a redirect alone is not proof of security; what makes the difference is the address in location.",
+   "i": 87
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The three levels of enforcement",
+   "id": "h88",
+   "i": 88
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The level",
+    "How it is done",
+    "What stays exposed"
+   ],
+   "rows": [
+    [
+     "an ordinary redirect",
+     "301 from http to https",
+     "the first request travels in the open before the redirect"
+    ],
+    [
+     "HSTS",
+     "a header in the response telling the browser: do not talk to me except encrypted",
+     "the first visit, if the browser has not yet seen the header"
+    ],
+    [
+     "HSTS preload",
+     "the name goes into a list inside the browser itself",
+     "nothing, from the very first visit"
+    ]
+   ],
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "The difference between the first and the second is not cosmetic. A redirect protects the user from staying on the insecure copy, but it does not protect the first request, and what happens in the first request is what an attacker uses. HSTS prevents that request at the source after the first visit, and preload prevents it even on the first visit.",
+   "text": "The difference between the first and the second is not cosmetic. A redirect protects the user from staying on the insecure copy, but it does not protect the first request, and what happens in the first request is what an attacker uses. HSTS prevents that request at the source after the first visit, and preload prevents it even on the first visit.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The header itself",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "This command prints the HSTS header from a site that enforces security, and checks whether the second site has one:",
+   "text": "This command prints the HSTS header from a site that enforces security, and checks whether the second site has one:",
+   "i": 92
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://github.com | grep -i strict-transport\nstrict-transport-security: max-age=31536000; includeSubdomains; preload\n$ curl -sI https://example.com | grep -i strict-transport || echo \"none\"\nnone",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "The value is read like any header holding instructions: max-age is the period the browser remembers the instruction for, here a year in seconds. includeSubdomains means the ruling extends to every name under the domain, and that is a dangerous instruction if you have a subdomain that does not yet run with security. preload means the site is asking for its name to go into the browsers' list, and that is a long commitment.",
+   "text": "The value is read like any header holding instructions: max-age is the period the browser remembers the instruction for, here a year in seconds. includeSubdomains means the ruling extends to every name under the domain, and that is a dangerous instruction if you have a subdomain that does not yet run with security. preload means the site is asking for its name to go into the browsers' list, and that is a long commitment.",
+   "i": 94
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The order that prevents disasters",
+   "html": "Get the certificate working on every subdomain first, then add includeSubdomains, then preload. Do it the other way round and the subdomains that are not ready will stop for everyone, and that one-year period is not something you can undo quickly.",
+   "i": 95
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When http keeps working",
+   "id": "h96",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "In the example above, example.com returns 200 over http. That is not necessarily a serious defect, because that page is a general explanatory page holding no data. But the rule at work: any page with a sign-in, a form, or personal data must refuse http. And any site a client is built on is better off enforcing security on everything without exceptions, because exceptions get forgotten.",
+   "text": "In the example above, example.com returns 200 over http. That is not necessarily a serious defect, because that page is a general explanatory page holding no data. But the rule at work: any page with a sign-in, a form, or personal data must refuse http. And any site a client is built on is better off enforcing security on everything without exceptions, because exceptions get forgotten.",
+   "i": 97
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · enforcing security",
+   "i": 98
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r114",
+     "html": "<b>1 · By hand</b>Request the address over <span class=\"ltr\" dir=\"ltr\">http</span> and see: <code>200</code>, <code>301</code>, or a refusal. Then print the <span class=\"ltr\" dir=\"ltr\">HSTS</span> header on the secure copy, and look at <code>max-age</code> and <code>includeSubdomains</code>."
+    },
+    {
+     "id": "r115",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me whether this site enforces HTTPS, how you know, and whether there is HSTS.” That is a question answered with two commands, and the agent passes the result along."
+    },
+    {
+     "id": "r116",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent sees <code>301</code> and says “the site enforces security”, without seeing that the address in <code>location</code> is itself <span class=\"ltr\" dir=\"ltr\">http</span>. Another mistake: it advises <code>preload</code> before confirming the subdomains. <b>Check:</b> read the <code>location</code> value verbatim, and request every subdomain over <span class=\"ltr\" dir=\"ltr\">http</span> before enabling <code>includeSubdomains</code>."
+    }
+   ],
+   "i": 99
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 6797 “HSTS” (November 2012) for the <code>max-age</code>, <code>includeSubdomains</code> and <code>preload</code> instructions · RFC 9110 (June 2022) for the meaning of <code>301</code> · all outputs from a Linux machine on 26 December 2026, 03:05 Cairo time.",
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Mixed content",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "If a page that arrives over https pulls a file over http, the browser does one of two things depending on the file type: dangerous files like scripts it blocks and reports in the console as mixed content, and simple files like images it shows but removes the lock and warns. Either way you have lost the guarantee you paid for.",
+   "text": "If a page that arrives over https pulls a file over http, the browser does one of two things depending on the file type: dangerous files like scripts it blocks and reports in the console as mixed content, and simple files like images it shows but removes the lock and warns. Either way you have lost the guarantee you paid for.",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "And the cause is usually not a typo, it is an old link that got copied. And when you hunt the problem, searching for http:// in your page is not sufficient evidence, as a real measurement shows:",
+   "text": "And the cause is usually not a typo, it is an old link that got copied. And when you hunt the problem, searching for http:// in your page is not sufficient evidence, as a real measurement shows:",
+   "i": 103
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for h in example.com github.com; do printf '%-14s ' $h; curl -s https://$h | grep -o 'http://[^\"'\"'\"' )]*' | wc -l; done\nexample.com    0\ngithub.com     21\n$ curl -s https://github.com | grep -o 'http://[^\"'\"'\"' )]*' | sort | uniq -c | sort -rn | head -3\n     19 http://www.w3.org/2000/svg\n      2 http://github.com/logseq/logseq/releases.",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "The twenty-one hits on github.com are not a security problem. Nineteen of them are a namespace address inside SVG files, which is fixed text never requested from the network at all, and the other two are text in a page pointing at releases. So searching for the text gives many signals, not all of them problems.",
+   "text": "The twenty-one hits on github.com are not a security problem. Nineteen of them are a namespace address inside SVG files, which is fixed text never requested from the network at all, and the other two are text in a page pointing at releases. So searching for the text gives many signals, not all of them problems.",
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "The real evidence is not searching the HTML, it is the browser itself saying so. Open the browser tools, look at the console and the network tab, and see the requests that were refused or that were turned into http. Any such request means a problem, and its place in the code is what gets fixed.",
+   "text": "The real evidence is not searching the HTML, it is the browser itself saying so. Open the browser tools, look at the console and the network tab, and see the requests that were refused or that were turned into http. Any such request means a problem, and its place in the code is what gets fixed.",
+   "i": 106
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The other causes that remove the lock",
+   "id": "h107",
+   "i": 107
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The cause",
+    "The symptoms",
+    "The diagnosis"
+   ],
+   "rows": [
+    [
+     "a subdomain not covered by the certificate",
+     "the site works, and the subdomain gives a warning",
+     "compare the names in subjectAltName with the names actually used"
+    ],
+    [
+     "an expired certificate on an external resource",
+     "the page opens, and an image or a font does not show",
+     "request the resource on its own with curl -sS and read the message"
+    ],
+    [
+     "a redirect to an insecure copy",
+     "the visitor moves from https to http after the first page",
+     "print every redirect with -L and read location at each step"
+    ],
+    [
+     "internal files served from an insecure path",
+     "the page opens, and some functions do not work",
+     "request the internal path itself, and see which protocol it is on"
+    ]
+   ],
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "And in all these cases, the message the user gives is not precise. “The site is not working” may be an image not showing, a button not sending, or a warning page. Which is why the first question in the ticket is: “what did you see exactly?”, not “is the site down?”.",
+   "text": "And in all these cases, the message the user gives is not precise. “The site is not working” may be an image not showing, a button not sending, or a warning page. Which is why the first question in the ticket is: “what did you see exactly?”, not “is the site down?”.",
+   "i": 109
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Checking one resource",
+   "id": "h110",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "If you want to confirm an external resource, you need one command. This command requests the file, measures the security time, and returns a message if there is a problem:",
+   "text": "If you want to confirm an external resource, you need one command. This command requests the file, measures the security time, and returns a message if there is a problem:",
+   "i": 111
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS -o /dev/null -w '%{http_code} tls=%{time_appconnect}\\n' https://example.com\n200 tls=0.043\n$ curl -sS -o /dev/null -w '%{http_code}\\n' https://expired.badssl.com\ncurl: (60) SSL certificate problem: certificate has expired",
+   "i": 112
+  },
+  {
+   "kind": "p",
+   "html": "The first line says the resource works and is secured, and the second says security failed before any request. Put the same command on every external resource in your page and you have done the check the browser does, only faster and without opening the page.",
+   "text": "The first line says the resource works and is secured, and the second says security failed before any request. Put the same command on every external resource in your page and you have done the check the browser does, only faster and without opening the page.",
+   "i": 113
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · mixed content",
+   "i": 114
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r132",
+     "html": "<b>1 · By hand</b>Open the page in the browser, and look at the console and the network tab. Any refused request, or one turned into <span class=\"ltr\" dir=\"ltr\">http</span>, is the problem. Then request the same resource with <code>curl -sS</code>."
+    },
+    {
+     "id": "r133",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this list of external resources, and tell me which one's security fails, and with what message.” The agent does this fast if it works on the outputs."
+    },
+    {
+     "id": "r134",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent searches for <code>http://</code> in the page and says “there is mixed content”, and the result is full of false signals like namespaces. Another mistake: it says “the lock is missing because the certificate is wrong”, when the certificate can be sound and the problem is one resource. <b>Check:</b> ask: which request exactly? and what is the message?"
+    }
+   ],
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "And there is an intermediate fix that helps discovery before repair: a content policy that turns any insecure request into a secure one, a single instruction in the content-security-policy header called upgrade-insecure-requests. That instruction does not fix the link in the code, it fixes the request at run time, so the page works and stays secure, while you see in the console every link that was upgraded and fix it at the source.",
+   "text": "And there is an intermediate fix that helps discovery before repair: a content policy that turns any insecure request into a secure one, a single instruction in the content-security-policy header called upgrade-insecure-requests. That instruction does not fix the link in the code, it fixes the request at run time, so the page works and stays secure, while you see in the console every link that was upgraded and fix it at the source.",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to prevent the problem at the root, there is a rule that works at development time: make every link in the code start without a protocol, or with the secure protocol from the start. Links starting with // take the protocol of the page itself, which lets the same code run secured in production and unsecured on your machine without changing anything.",
+   "text": "And if you want to prevent the problem at the root, there is a rule that works at development time: make every link in the code start without a protocol, or with the secure protocol from the start. Links starting with // take the protocol of the page itself, which lets the same code run secured in production and unsecured on your machine without changing anything.",
+   "i": 117
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 (June 2022) for the relationship of resources to the page · RFC 5280 (May 2008) for verifying certificates · the measurements from a Linux machine on 26 December 2026, 03:05–03:06 Cairo time.",
+   "i": 118
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The starting point: the evidence",
+   "id": "h119",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "Everything in ACME starts from one address that returns a file holding every other address. This command fetches it as it is:",
+   "text": "Everything in ACME starts from one address that returns a file holding every other address. This command fetches it as it is:",
+   "i": 120
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s https://acme-v02.api.letsencrypt.org/directory\n{\n  \"keyChange\": \"https://acme-v02.api.letsencrypt.org/acme/key-change\",\n  \"meta\": {\n    \"caaIdentities\": [\"letsencrypt.org\"],\n    \"profiles\": {\n      \"classic\": \"https://letsencrypt.org/docs/profiles#classic\",\n      \"shortlived\": \"https://letsencrypt.org/docs/profiles#shortlived\",\n      \"tlsserver\": \"https://letsencrypt.org/docs/profiles#tlsserver\"\n    },\n    \"termsOfService\": \"https://letsencrypt.org/documents/LE-SA-v1.8-July-06-2026.pdf\",\n    \"website\": \"https://letsencrypt.org\"\n  },\n  \"newAccount\": \"https://acme-v02.api.letsencrypt.org/acme/new-acct\",\n  \"newNonce\": \"https://acme-v02.api.letsencrypt.org/acme/new-nonce\",\n  \"newOrder\": \"https://acme-v02.api.letsencrypt.org/acme/new-order\",\n  \"renewalInfo\": \"https://acme-v02.api.letsencrypt.org/acme/renewal-info\",\n  \"revokeCert\": \"https://acme-v02.api.letsencrypt.org/acme/revoke-cert\"\n}",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "That file is the map. It holds an address for creating an account, an address for requesting a certificate, an address for revoking a certificate, and an address telling you when to renew. And in meta there is the version of the agreement you accept, the names of the authorities allowed to block issuance through CAA, and a list of the certificate types available.",
+   "text": "That file is the map. It holds an address for creating an account, an address for requesting a certificate, an address for revoking a certificate, and an address telling you when to renew. And in meta there is the version of the agreement you accept, the names of the authorities allowed to block issuance through CAA, and a list of the certificate types available.",
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "And in the list there is a type called shortlived. That is not a technical detail, it is the direction of the market: shorter-lived certificates, more renewal, and more reliance on automation. The shorter the period, the lower the risk from a certificate whose key leaked.",
+   "text": "And in the list there is a type called shortlived. That is not a technical detail, it is the direction of the market: shorter-lived certificates, more renewal, and more reliance on automation. The shorter the period, the lower the risk from a certificate whose key leaked.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The conversation in six steps",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "What happens"
+   ],
+   "rows": [
+    [
+     "1",
+     "newNonce",
+     "the server gives a random number used once, and every request must be signed with it"
+    ],
+    [
+     "2",
+     "newAccount",
+     "it creates an account with a key, needing no email and no password; the key is the identity"
+    ],
+    [
+     "3",
+     "newOrder",
+     "it requests a certificate for specific names, and the server answers with challenges that must be solved"
+    ],
+    [
+     "4",
+     "the challenge",
+     "proving control of the name: a file on the site, or a TXT record in DNS"
+    ],
+    [
+     "5",
+     "finalize",
+     "it sends the signing request, and the server issues the certificate"
+    ],
+    [
+     "6",
+     "the download",
+     "it takes the certificate and the chain, and installs them on the server"
+    ]
+   ],
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "The fourth step is the one that stops people. A challenge means proving you own the name, and the method you choose decides what can fail. A challenge on the site (HTTP-01) needs port 80 open to the world, and a challenge in DNS (DNS-01) needs permission to change the DNS zone.",
+   "text": "The fourth step is the one that stops people. A challenge means proving you own the name, and the method you choose decides what can fail. A challenge on the site (HTTP-01) needs port 80 open to the world, and a challenge in DNS (DNS-01) needs permission to change the DNS zone.",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The shape of the challenge record",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "In DNS challenges, a TXT record goes under the name _acme-challenge. This measurement shows you that record's shape on a real domain:",
+   "text": "In DNS challenges, a TXT record goes under the name _acme-challenge. This measurement shows you that record's shape on a real domain:",
+   "i": 128
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +short TXT _acme-challenge.example.com\n\"12Z-wRjmkwPupycBbFJ3ZjujOps9gCGmBPj9BzUSvyA\" \"DUB6OB4ruWFHMZ7mVn1z01dC6kZBeCjthZsKCP94VjE\"",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "Those two values are not a secret, they are random text placed in the record, and the server compares it with what it holds. If the record is missing, or the value differs, the challenge fails and no certificate is issued. And that is the most common cause of failed automatic renewal: the DNS permission changed, or the DNS provider takes longer than the timeout the tool is waiting for.",
+   "text": "Those two values are not a secret, they are random text placed in the record, and the server compares it with what it holds. If the record is missing, or the value differs, the challenge fails and no certificate is issued. And that is the most common cause of failed automatic renewal: the DNS permission changed, or the DNS provider takes longer than the timeout the tool is waiting for.",
+   "i": 130
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When it renews",
+   "id": "h131",
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "The certificate in this example is from Let's Encrypt, and its period is exactly three months. This measurement is from the authority's own official site:",
+   "text": "The certificate in this example is from Let's Encrypt, and its period is exactly three months. This measurement is from the authority's own official site:",
+   "i": 132
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect letsencrypt.org:443 -servername letsencrypt.org 2>/dev/null | \\\n    openssl x509 -noout -issuer -dates\nissuer=C = US, O = Let's Encrypt, CN = YE1\nnotBefore=Dec  7 18:53:16 2026 GMT\nnotAfter=Mar  7 18:53:15 2027 GMT",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "From 7 December to 7 March, which is 90 days. And the accepted rule is that renewal starts 30 days before the end, so there is room for two or three attempts if the first fails. And in the directory above there is a renewalInfo address, which is the newer approach: the authority tells the tool when to renew rather than the tool working it out itself.",
+   "text": "From 7 December to 7 March, which is 90 days. And the accepted rule is that renewal starts 30 days before the end, so there is room for two or three attempts if the first fails. And in the directory above there is a renewalInfo address, which is the newer approach: the authority tells the tool when to renew rather than the tool working it out itself.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The real work: the commands and the check",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "The tools hide the six steps behind one command. The two best known:",
+   "text": "The tools hide the six steps behind one command. The two best known:",
+   "i": 136
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# certbot: a certificate for specific names, with the challenge on the site\n$ certbot certonly --webroot -w /var/www/html -d example.com -d www.example.com\n\n# acme.sh: the same request, with the challenge in DNS through the DNS provider\n$ acme.sh --issue --dns dns_cf -d example.com -d www.example.com",
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "And when the command finishes, there are four things to confirm, not one:",
+   "text": "And when the command finishes, there are four things to confirm, not one:",
+   "i": 138
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "The command"
+   ],
+   "rows": [
+    [
+     "1",
+     "the certificate now on the server is the new one",
+     "openssl x509 -noout -dates"
+    ],
+    [
+     "2",
+     "all the names are there, not just the first",
+     "openssl x509 -noout -ext subjectAltName"
+    ],
+    [
+     "3",
+     "the chain is complete",
+     "openssl s_client -showcerts"
+    ],
+    [
+     "4",
+     "the server that really serves the site is the one that was updated",
+     "curl -sI https://the-name from outside"
+    ]
+   ],
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "The fourth check is the one forgotten. The certificate renews on the machine you ran the command on, and the site sits behind a distributor or an intermediary server serving an old copy. The result is that the tool says “done”, visitors see an old certificate, and what exposes it is a check from outside, not a local one.",
+   "text": "The fourth check is the one forgotten. The certificate renews on the machine you ran the command on, and the site sits behind a distributor or an intermediary server serving an old copy. The result is that the tool says “done”, visitors see an old certificate, and what exposes it is a check from outside, not a local one.",
+   "i": 140
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A sign of a problem",
+   "html": "If renewal works by hand and fails when the scheduler runs it, the difference is usually in the environment: a different path, missing permission on a key file, or DNS taking longer than the timeout. The scheduler does not tell you the reason, the log does.",
+   "i": 141
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · renewal",
+   "i": 142
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r162",
+     "html": "<b>1 · By hand</b>Read the directory from the ACME address, and see which addresses exist. Then check the certificate on the server by its dates and names, and then check from outside."
+    },
+    {
+     "id": "r163",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look at the current certificate, tell me when it expires, whether automatic renewal is working, and which log says so.” The agent reads dates well, and judging renewal needs a real log."
+    },
+    {
+     "id": "r164",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “automatic renewal is working” because it saw a command in a configuration file, and configuration is not proof the job ran. Another mistake: it confirms the certificate was updated from a local check, while the site serves a different copy from somewhere else. <b>Check:</b> the date on the certificate that arrives from outside, not on the file on the server."
+    }
+   ],
+   "i": 143
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 8555 “ACME” (March 2019) for the directory, the account, the order and the challenges · the <span class=\"ltr\" dir=\"ltr\">Let's Encrypt</span> directory from <span class=\"ltr\" dir=\"ltr\">acme-v02.api.letsencrypt.org/directory</span> on 26 December 2026, 03:09 Cairo time · the <span class=\"ltr\" dir=\"ltr\">letsencrypt.org</span> certificate pulled at the same time · the challenge record from a real <code>dig</code> query the same day. A note: no certificate was issued in this build, because there is no domain under control; the commands here are the standard commands for the two tools, and the directory, the certificate and the record are all real output.",
+   "i": 144
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1 · read the handshake",
+   "id": "h145",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "The task: from this output, extract: did verification succeed? which TLS version? and which cipher?",
+   "text": "The task: from this output, extract: did verification succeed? which TLS version? and which cipher?",
+   "i": 146
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | \\\n    grep -iE 'Verification|Protocol|Cipher is'\nVerification: OK\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "The answer: verification succeeded, the version is TLSv1.3, and the cipher is TLS_AES_256_GCM_SHA384.",
+   "text": "The answer: verification succeeded, the version is TLSv1.3, and the cipher is TLS_AES_256_GCM_SHA384.",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the Verification: OK line means the chain reached a trusted root, the name matches, and the time is inside the period. All three together, not one of them alone. And the cipher on the second line is of the AEAD type, which is what makes a change on the path show up.",
+   "text": "The reason: the Verification: OK line means the chain reached a trusted root, the name matches, and the time is inside the period. All three together, not one of them alone. And the cipher on the second line is of the AEAD type, which is what makes a change on the path show up.",
+   "i": 149
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2 · which check failed",
+   "id": "h150",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "The task: which of the three checks does this message belong to: the chain, the name, or the time? And what is the first thing you do?",
+   "text": "The task: which of the three checks does this message belong to: the chain, the name, or the time? And what is the first thing you do?",
+   "i": 151
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS -o /dev/null https://wrong.host.badssl.com\ncurl: (60) SSL: no alternative certificate subject name matches target host name 'wrong.host.badssl.com'",
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the name check failed. The certificate is valid and signed by a trusted authority, but the names in it do not cover the name we requested. The first thing: pull the certificate and compare subjectAltName with the requested name.",
+   "text": "The answer: the name check failed. The certificate is valid and signed by a trusted authority, but the names in it do not cover the name we requested. The first thing: pull the certificate and compare subjectAltName with the requested name.",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the message says no alternative certificate subject name matches, which is explicit text in the name check. Had the failing check been the time, the message would say expired or not yet valid, and had the chain failed, the message would say unable to get local issuer certificate.",
+   "text": "The reason: the message says no alternative certificate subject name matches, which is explicit text in the name check. Had the failing check been the time, the message would say expired or not yet valid, and had the chain failed, the message would say unable to get local issuer certificate.",
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3 · who enforces security",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "The task: from this output, say: which site really enforces security, which one does a redirect that secures nothing, and which one enforces nothing at all.",
+   "text": "The task: from this output, say: which site really enforces security, which one does a redirect that secures nothing, and which one enforces nothing at all.",
+   "i": 156
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for h in example.com github.com google.com; do\n    printf '%-14s ' $h; curl -sI http://$h | grep -iE '^HTTP/|^location' | tr '\\n' ' '; echo; done\nexample.com    HTTP/1.1 200 OK\ngithub.com     HTTP/1.1 301 Moved Permanently Location: https://github.com/\ngoogle.com     HTTP/1.1 301 Moved Permanently Location: http://www.google.com/",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "The answer: github.com really enforces, because it redirects to an https address. And google.com redirects, but to an http address, meaning the redirect secures nothing. And example.com returns 200 on the insecure copy, meaning it enforces nothing.",
+   "text": "The answer: github.com really enforces, because it redirects to an https address. And google.com redirects, but to an http address, meaning the redirect secures nothing. And example.com returns 200 on the insecure copy, meaning it enforces nothing.",
+   "i": 158
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the ruling is not on the redirect existing, it is on the address in location. And the difference matters at work: a redirect to http gives a false sense of security, the first request stayed exposed, and the visitor continued on an insecure protocol.",
+   "text": "The reason: the ruling is not on the redirect existing, it is on the address in location. And the difference matters at work: a redirect to http gives a false sense of security, the first request stayed exposed, and the visitor continued on an insecure protocol.",
+   "i": 159
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 4 · read the HSTS header",
+   "id": "h160",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "The task: what does this header mean exactly? And what is the risk if the site has a subdomain that is not yet secured?",
+   "text": "The task: what does this header mean exactly? And what is the risk if the site has a subdomain that is not yet secured?",
+   "i": 161
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://github.com | grep -i strict-transport\nstrict-transport-security: max-age=31536000; includeSubdomains; preload",
+   "i": 162
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the browser remembers that this site does not talk except encrypted for a whole year, that extends to every subdomain, and the site is also asking for its name to go into the browsers' ready list. The risk: any subdomain not prepared for security will stop for everyone, and that one-year period is not something you can undo quickly.",
+   "text": "The answer: the browser remembers that this site does not talk except encrypted for a whole year, that extends to every subdomain, and the site is also asking for its name to go into the browsers' ready list. The risk: any subdomain not prepared for security will stop for everyone, and that one-year period is not something you can undo quickly.",
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "The reason: max-age is a year in seconds, includeSubdomains is what extends the ruling, and preload is what carries the ruling into users' browsers before the first visit. And the reverse is not easy, because the browser does not ask the server before applying the ruling.",
+   "text": "The reason: max-age is a year in seconds, includeSubdomains is what extends the ruling, and preload is what carries the ruling into users' browsers before the first visit. And the reverse is not easy, because the browser does not ask the server before applying the ruling.",
+   "i": 164
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 5 · read the chain",
+   "id": "h165",
+   "i": 165
+  },
+  {
+   "kind": "p",
+   "html": "The task: from this output, how many certificates are in the chain? who is the root? and what does Verify return code: 0 mean?",
+   "text": "The task: from this output, how many certificates are in the chain? who is the root? and what does Verify return code: 0 mean?",
+   "i": 166
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | \\\n    grep -E '^ *[0-9]+ s:|^ *i:' | head -8\n 0 s:CN = example.com\n   i:C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\n 1 s:C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\n   i:C = US, O = SSL Corporation, CN = SSL.com TLS Transit ECC CA R2\n 2 s:C = US, O = SSL Corporation, CN = SSL.com TLS Transit ECC CA R2\n   i:C = US, O = SSL Corporation, CN = SSL.com TLS ECC Root CA 2022\n 3 s:C = US, O = SSL Corporation, CN = SSL.com TLS ECC Root CA 2022\n   i:C = GB, ST = Greater Manchester, L = Salford, O = Comodo CA Limited, CN = AAA Certificate Services",
+   "i": 167
+  },
+  {
+   "kind": "p",
+   "html": "The answer: four certificates: the site's certificate, two intermediate certificates, and a root certificate. The root is AAA Certificate Services from Comodo CA Limited. And Verify return code: 0 means the chain was built successfully up to a root present in the machine's list.",
+   "text": "The answer: four certificates: the site's certificate, two intermediate certificates, and a root certificate. The root is AAA Certificate Services from Comodo CA Limited. And Verify return code: 0 means the chain was built successfully up to a root present in the machine's list.",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "The reason: every s: line is a certificate, and every i: line is the authority that signed it. The chain is read from the bottom up: the root signed the second intermediate, the second intermediate signed the first, and the first signed the site's certificate. If any link is missing, the chain breaks, and the machine refuses even when the site's own certificate is sound.",
+   "text": "The reason: every s: line is a certificate, and every i: line is the authority that signed it. The chain is read from the bottom up: the root signed the second intermediate, the second intermediate signed the first, and the first signed the site's certificate. If any link is missing, the chain breaks, and the machine refuses even when the site's own certificate is sound.",
+   "i": 169
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> all outputs are real, from a Linux machine on 26 December 2026, 03:05–06 Cairo time · RFC 9846 (July 2026) · RFC 5280 (May 2008) · RFC 6797 (November 2012).",
+   "i": 170
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 171
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The difference in the numbers",
+   "id": "h172",
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "The same site, the same machine, three measurements per version, and the difference in the security time:",
+   "text": "The same site, the same machine, three measurements per version, and the difference in the security time:",
+   "i": 173
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for v in \"--tlsv1.2 --tls-max 1.2\" \"--tlsv1.3 --tls-max 1.3\"; do\n    for i in 1 2 3; do printf '%-26s ' \"$v\"; curl -s -o /dev/null $v \\\n      -w 'tls=%{time_appconnect} ttfb=%{time_starttransfer}\\n' https://example.com; done; done\n--tlsv1.2 --tls-max 1.2    tls=0.057061 ttfb=0.067623\n--tlsv1.2 --tls-max 1.2    tls=0.051487 ttfb=0.062395\n--tlsv1.2 --tls-max 1.2    tls=0.050738 ttfb=0.061348\n--tlsv1.3 --tls-max 1.3    tls=0.045502 ttfb=0.056369\n--tlsv1.3 --tls-max 1.3    tls=0.044477 ttfb=0.056578\n--tlsv1.3 --tls-max 1.3    tls=0.044510 ttfb=0.058581",
+   "i": 174
+  },
+  {
+   "kind": "p",
+   "html": "The average difference is about 7 milliseconds in this measurement. The number is not large, and the reason is that the distance is short and the connection fast. The real difference shows on slow networks and over long distances, because 1.3 saves one whole round trip of the handshake.",
+   "text": "The average difference is about 7 milliseconds in this measurement. The number is not large, and the reason is that the distance is short and the connection fast. The real difference shows on slow networks and over long distances, because 1.3 saves one whole round trip of the handshake.",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What was removed",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "In 1.2",
+    "In 1.3"
+   ],
+   "rows": [
+    [
+     "the certificate",
+     "travels in the open at the start of the conversation",
+     "encrypted from the first message"
+    ],
+    [
+     "the number of round trips",
+     "two before any data",
+     "one"
+    ],
+    [
+     "reconnecting",
+     "a full or near-full handshake",
+     "a short handshake that can send data from the first message"
+    ],
+    [
+     "old algorithms",
+     "present, and blocked by configuration",
+     "removed from the protocol itself"
+    ]
+   ],
+   "i": 177
+  },
+  {
+   "kind": "p",
+   "html": "The last line is the most important for security: in 1.2 the weak algorithms are present and blocking happens by configuration. Change a server's configuration, or run an old library, and the weak algorithm comes back. In 1.3 those things are not in the protocol, so no configuration brings them back.",
+   "text": "The last line is the most important for security: in 1.2 the weak algorithms are present and blocking happens by configuration. Change a server's configuration, or run an old library, and the weak algorithm comes back. In 1.3 those things are not in the protocol, so no configuration brings them back.",
+   "i": 178
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Old versions in reality",
+   "id": "h179",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "This command tries to make a handshake with different versions. The result differs by machine and by server:",
+   "text": "This command tries to make a handshake with different versions. The result differs by machine and by server:",
+   "i": 180
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for v in tls1 tls1_1 tls1_2 tls1_3; do printf '%-8s ' $v\n    echo | openssl s_client -$v -connect example.com:443 -servername example.com 2>&1 | \\\n    grep -m1 -iE 'Protocol *:|no protocols available' || echo FAIL; done\ntls1     ...:error:...:no protocols available\ntls1_1   ...:error:...:no protocols available\ntls1_2   Protocol  : TLSv1.2\ntls1_3   New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384",
+   "i": 181
+  },
+  {
+   "kind": "p",
+   "html": "The message no protocols available comes from the machine itself, not from the server: the openssl 3.0.2 library does not allow the two old versions at all. So this measurement shows you that a modern client refuses the old version before asking. And the server at the same time accepted 1.2 and 1.3, which is a common setting in 2026: 1.2 for compatibility, and 1.3 for the majority.",
+   "text": "The message no protocols available comes from the machine itself, not from the server: the openssl 3.0.2 library does not allow the two old versions at all. So this measurement shows you that a modern client refuses the old version before asking. And the server at the same time accepted 1.2 and 1.3, which is a common setting in 2026: 1.2 for compatibility, and 1.3 for the majority.",
+   "i": 182
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something that stops sites",
+   "html": "When a site shuts off 1.0 and 1.1, some old devices and internal tools stop. The fix is not to bring the old version back, the fix is to find out from the logs who still uses it, fix them, and then shut it off. Shutting it off without measuring looks like the site went down for a slice of people.",
+   "i": 183
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · versions",
+   "i": 184
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r206",
+     "html": "<b>1 · By hand</b>Measure the security time with both versions on the same site, and compare. Then try a handshake with <code>tls1</code> and <code>tls1_1</code> and see where the message comes from."
+    },
+    {
+     "id": "r207",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Measure the handshake time with both versions, tell me the difference, and where the message came from when the old version failed.” That is a measurement made with two commands."
+    },
+    {
+     "id": "r208",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent sees <code>no protocols available</code> and says “the server does not support the old version”, when the message came from the machine. Another mistake: it says “1.3 speeds up the site”, when the difference is in connection time only, and not in the response time itself. <b>Check:</b> ask: is the message from the client or the server? and the difference is in which number exactly?"
+    }
+   ],
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "And in this story there is a third party that gets forgotten: the client. The list it sends is not fixed, it is the result of a setting on the machine. If the machine's setting removed a version, or removed a cipher type, the server cannot use it even when it supports it. Which is why the failure comes from the client's side in many cases, while the message looks like it came from the server.",
+   "text": "And in this story there is a third party that gets forgotten: the client. The list it sends is not fixed, it is the result of a setting on the machine. If the machine's setting removed a version, or removed a cipher type, the server cannot use it even when it supports it. Which is why the failure comes from the client's side in many cases, while the message looks like it came from the server.",
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "And in 1.3 there is a feature with a price you should know: a returning connection uses a short handshake and can send data from the first message. The feature saves a round trip, and the price is that the first data can repeat if the network retransmits, because the two sides did not agree up front. Which is why requests that change something should not travel in that part of the connection, and what decides that is the server and application configuration, not the protocol alone.",
+   "text": "And in 1.3 there is a feature with a price you should know: a returning connection uses a short handshake and can send data from the first message. The feature saves a round trip, and the price is that the first data can repeat if the network retransmits, because the two sides did not agree up front. Which is why requests that change something should not travel in that part of the connection, and what decides that is the server and application configuration, not the protocol alone.",
+   "i": 187
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9846 “TLS 1.3” (July 2026, replacing 8446) · RFC 5246 “TLS 1.2” · all measurements from a Linux machine on 26 December 2026, 03:05–06 Cairo time, with <span class=\"ltr\" dir=\"ltr\">openssl 3.0.2</span> and <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>.",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "And before that idea spread, a numeric address meant one certificate. Any site wanting security needed its own numeric address, addresses became expensive, and security became a luxury. Two things changed that: SNI, which let the name be sent in the first handshake, and free certificates, which made the certificate itself cost nothing. The result is that sharing an address became the rule, not the exception.",
+   "text": "And before that idea spread, a numeric address meant one certificate. Any site wanting security needed its own numeric address, addresses became expensive, and security became a luxury. Two things changed that: SNI, which let the name be sent in the first handshake, and free certificates, which made the certificate itself cost nothing. The result is that sharing an address became the rule, not the exception.",
+   "i": 189
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The experiment: one address, different certificates",
+   "id": "h190",
+   "i": 190
+  },
+  {
+   "kind": "p",
+   "html": "The address 104.20.23.154 is a delivery network's address, and it serves thousands of sites. This command makes a handshake with the same address five times, and the only difference is the name sent in -servername:",
+   "text": "The address 104.20.23.154 is a delivery network's address, and it serves thousands of sites. This command makes a handshake with the same address five times, and the only difference is the name sent in -servername:",
+   "i": 191
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for h in example.com cloudflare.com discord.com medium.com www.cloudflare.com; do\n    printf '%-20s ' $h\n    echo | openssl s_client -connect 104.20.23.154:443 -servername $h 2>/dev/null | \\\n    openssl x509 -noout -subject; done\nexample.com          subject=CN = example.com\ncloudflare.com       subject=CN = cloudflare.com\ndiscord.com          subject=CN = discord.com\nmedium.com           subject=CN = medium.com\nwww.cloudflare.com   subject=CN = www.cloudflare.com",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "The same address, the same port, and five different certificates. The server does not know where you are going from the address, it knows it from the name in SNI. And that is what allows thousands of sites on one numeric address, and what has kept IPv4 sufficient until now.",
+   "text": "The same address, the same port, and five different certificates. The server does not know where you are going from the address, it knows it from the name in SNI. And that is what allows thousands of sites on one numeric address, and what has kept IPv4 sufficient until now.",
+   "i": 193
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When the name is not said",
+   "id": "h194",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "If the name is not in the handshake, the server does not know which certificate to send. The result is not a wrong certificate, the result is a failure in the handshake itself:",
+   "text": "If the name is not in the handshake, the server does not know which certificate to send. The result is not a wrong certificate, the result is a failure in the handshake itself:",
+   "i": 195
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect 104.20.23.154:443 2>&1 | egrep -i 'alert|no peer'\n...:SSL routines:ssl3_read_bytes:sslv3 alert handshake failure:...:SSL alert number 40\nno peer certificate available",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "The message SSL alert number 40 means the server refused to continue, and it is not at fault: there is no default certificate for all the sites it holds. And that is what happens when an old tool, or a script connecting by IP directly without a name, tries to make a secure connection. The fix in both cases is the same: write the name, not the address.",
+   "text": "The message SSL alert number 40 means the server refused to continue, and it is not at fault: there is no default certificate for all the sites it holds. And that is what happens when an old tool, or a script connecting by IP directly without a name, tries to make a secure connection. The fix in both cases is the same: write the name, not the address.",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The name travels in the open",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "The name in SNI is sent before they agree on encryption keys, so it is not encrypted. That means any device along the way can know which site you are visiting, even when the content itself is unreadable. And that matters in security accounting: encryption protects the content, it does not protect the name.",
+   "text": "The name in SNI is sent before they agree on encryption keys, so it is not encrypted. That means any device along the way can know which site you are visiting, even when the content itself is unreadable. And that matters in security accounting: encryption protects the content, it does not protect the name.",
+   "i": 199
+  },
+  {
+   "kind": "p",
+   "html": "And there is an attempt to solve that point called ECH, which makes the name itself encrypted, and needs cooperation between the server, the browser and DNS. What matters for you at work now is knowing the rule: HTTPS hides what you say, not who you are talking to.",
+   "text": "And there is an attempt to solve that point called ECH, which makes the name itself encrypted, and needs cooperation between the server, the browser and DNS. What matters for you at work now is knowing the rule: HTTPS hides what you say, not who you are talking to.",
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What it changes at work",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "What happens, and what you do"
+   ],
+   "rows": [
+    [
+     "a site on shared hosting",
+     "the server picks the certificate by name, so every site needs its own. One certificate does not cover sites that are not yours"
+    ],
+    [
+     "connecting to the numeric address",
+     "it fails or takes a default certificate. Use the name always, even in tests"
+    ],
+    [
+     "old internal tools",
+     "they may not send the name, and the connection fails at shared servers. Updating them is the fix"
+    ],
+    [
+     "a new name under the same domain",
+     "if the certificate is wildcard, the new name is covered. If not, it needs a certificate or an extra name"
+    ],
+    [
+     "a service hosting clients' sites",
+     "every client needs its own certificate or one covering its domain, and sharing the address is not a problem"
+    ]
+   ],
+   "i": 202
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · SNI",
+   "i": 203
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r227",
+     "html": "<b>1 · By hand</b>Make a handshake with the same address using different names, and compare <code>subject</code>. Then do it without <code>-servername</code> and read the message."
+    },
+    {
+     "id": "r228",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me which certificate comes back for this name on this address, and whether the name in SNI matches it.” That is a question answered from the handshake."
+    },
+    {
+     "id": "r229",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the site is on a dedicated server” because it saw one address, when one address can serve thousands of sites. Another mistake: it reads a failed connection without a name as a fault in the site. <b>Check:</b> try two names on the same address, and compare the two certificates."
+    }
+   ],
+   "i": 204
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 6066 for the <span class=\"ltr\" dir=\"ltr\">server_name</span> section in the TLS extensions · RFC 9846 (July 2026) for the order of the handshake · all handshakes from a Linux machine to the address <span class=\"ltr\" dir=\"ltr\">104.20.23.154</span> on 26 December 2026, 03:09 Cairo time.",
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The chain as it comes back",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | \\\n    grep -E '^ *[0-9]+ s:|^ *i:|Verify return code'\n 0 s:CN = example.com\n   i:C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\n 1 s:C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\n   i:C = US, O = SSL Corporation, CN = SSL.com TLS Transit ECC CA R2\n 2 s:C = US, O = SSL Corporation, CN = SSL.com TLS Transit ECC CA R2\n   i:C = US, O = SSL Corporation, CN = SSL.com TLS ECC Root CA 2022\n 3 s:C = US, O = SSL Corporation, CN = SSL.com TLS ECC Root CA 2022\n   i:C = GB, ST = Greater Manchester, L = Salford, O = Comodo CA Limited, CN = AAA Certificate Services\nVerify return code: 0 (ok)",
+   "i": 207
+  },
+  {
+   "kind": "p",
+   "html": "Four certificates, and the order from top to bottom is the order of sending: the site's certificate first, then the intermediate that signed it, then the intermediate above. And the fourth certificate is the root, which is usually not sent at all, because the machine holds a copy of it in its list. The last line Verify return code: 0 (ok) means the chain was built up to a known root.",
+   "text": "Four certificates, and the order from top to bottom is the order of sending: the site's certificate first, then the intermediate that signed it, then the intermediate above. And the fourth certificate is the root, which is usually not sent at all, because the machine holds a copy of it in its list. The last line Verify return code: 0 (ok) means the chain was built up to a known root.",
+   "i": 208
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How the machine builds the chain",
+   "id": "h209",
+   "i": 209
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "What happens if it fails"
+   ],
+   "rows": [
+    [
+     "1",
+     "it takes the site's certificate and reads its name and the authority that signed it",
+     "no chain gets built, immediate refusal"
+    ],
+    [
+     "2",
+     "it looks for that authority's certificate among what arrived",
+     "if it is missing, it says “unable to get local issuer”"
+    ],
+    [
+     "3",
+     "it repeats until it reaches a root",
+     "if the root is not in its list, the chain breaks"
+    ],
+    [
+     "4",
+     "it verifies every signature along the way",
+     "any change to any certificate fails verification"
+    ]
+   ],
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "The second step is the root of a well-known problem: the server sends the site's certificate only, and forgets to send the intermediate. Large browsers try to complete the missing part themselves from cache or from the network, so the problem disappears for some people, while small tools and old devices fail. And that is what makes the defect look like “it happens for some people”.",
+   "text": "The second step is the root of a well-known problem: the server sends the site's certificate only, and forgets to send the intermediate. Large browsers try to complete the missing part themselves from cache or from the network, so the problem disappears for some people, while small tools and old devices fail. And that is what makes the defect look like “it happens for some people”.",
+   "i": 211
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The root: the list nobody sees",
+   "id": "h212",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "Every machine and system holds a list of trusted root certificates, and that is what closes the chain. That list is not yours, it is part of the system or the browser, and it updates with updates. Which is why a server can work on a modern machine and fail on an old one: the root in the chain is not in the old list.",
+   "text": "Every machine and system holds a list of trusted root certificates, and that is what closes the chain. That list is not yours, it is part of the system or the browser, and it updates with updates. Which is why a server can work on a modern machine and fail on an old one: the root in the chain is not in the old list.",
+   "i": 213
+  },
+  {
+   "kind": "p",
+   "html": "And at work there is a case that confuses people: a company with an internal root that certifies its own machines. Employees see the site working, and anyone from outside sees a warning. The cause is that the internal root is on their machines only. The fix is not to ask people to trust the root, the fix is a certificate from a public authority for the sites served outside.",
+   "text": "And at work there is a case that confuses people: a company with an internal root that certifies its own machines. Employees see the site working, and anyone from outside sees a warning. The cause is that the internal root is on their machines only. The fix is not to ask people to trust the root, the fix is a certificate from a public authority for the sites served outside.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A missing chain is an operations problem, not a security problem",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "When the chain is incomplete, nothing is broken in the encryption, and the certificate itself is sound. What happened is that the machine could not verify, so it refused. And that is an important difference in the ticket: “the chain is incomplete” is a configuration problem on the server, it is fixed with an extra file, and it does not need a new certificate.",
+   "text": "When the chain is incomplete, nothing is broken in the encryption, and the certificate itself is sound. What happened is that the machine could not verify, so it refused. And that is an important difference in the ticket: “the chain is incomplete” is a configuration problem on the server, it is fixed with an extra file, and it does not need a new certificate.",
+   "i": 216
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A sign of the cause",
+   "html": "If the message holds unable to get local issuer certificate, the problem is in the chain or the root, not in the site's certificate. And if the message holds certificate has expired, the problem is in the time. And the two messages have different cures.",
+   "i": 217
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · the chain",
+   "i": 218
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r244",
+     "html": "<b>1 · By hand</b>Run <code>-showcerts</code> and read the <code>s:</code> and <code>i:</code> lines. If the root is not in the chain, that is normal. What is not normal is a missing intermediate."
+    },
+    {
+     "id": "r245",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me how many certificates are in the chain, who the root is, and whether an intermediate is missing.” That is a question answered from the output, and the agent passes it along."
+    },
+    {
+     "id": "r246",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the chain is incomplete” without knowing the root list on the machine, when the root may be present and need no sending. Another mistake: it says “the fix is to buy a more expensive certificate”, when the problem is the intermediate file. <b>Check:</b> read the verification code and the message, and compare the number of certificates sent with the expected number."
+    }
+   ],
+   "i": 219
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 5280 “X.509” (May 2008) for building and verifying the path · RFC 9846 (July 2026) · the chain pulled from <span class=\"ltr\" dir=\"ltr\">example.com</span> on 26 December 2026, 03:05 Cairo time.",
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Two different things: valid and accepted",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "A valid certificate is one whose time is inside its period. An accepted certificate is one whose time is inside its period and which is also not on the revocation list. The browser checks both, and the difference between them is what creates the strange cases: a valid certificate that is refused, or a revoked one that works for some people.",
+   "text": "A valid certificate is one whose time is inside its period. An accepted certificate is one whose time is inside its period and which is also not on the revocation list. The browser checks both, and the difference between them is what creates the strange cases: a valid certificate that is refused, or a revoked one that works for some people.",
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How revocation is checked",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "How it works",
+    "Its problem"
+   ],
+   "rows": [
+    [
+     "CRL",
+     "a file holding the list of revoked certificates, downloaded from an address in the certificate",
+     "the file gets very large, and goes stale between updates"
+    ],
+    [
+     "OCSP",
+     "a direct question to the authority about one certificate, with a small answer",
+     "every visit makes a request to another authority, and privacy suffers"
+    ],
+    [
+     "Stapling",
+     "the server fetches the OCSP answer and sends it with the certificate",
+     "it has to be set up and kept updated, and if it is not, there is no answer"
+    ]
+   ],
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "And in reality, large browsers do not ask about every certificate, because that would slow the whole web. They use compressed lists that arrive with browser updates, holding only the serious cases. So revocation checking in the browser is not as complete as people think.",
+   "text": "And in reality, large browsers do not ask about every certificate, because that would slow the whole web. They use compressed lists that arrive with browser updates, holding only the serious cases. So revocation checking in the browser is not as complete as people think.",
+   "i": 225
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The real answer from a working server",
+   "id": "h226",
+   "i": 226
+  },
+  {
+   "kind": "p",
+   "html": "This command makes a handshake and asks for the OCSP answer from the server itself. The answer shows in the output if the server sends it with the certificate:",
+   "text": "This command makes a handshake and asks for the OCSP answer from the server itself. The answer shows in the output if the server sends it with the certificate:",
+   "i": 227
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com -status 2>/dev/null | \\\n    grep -iE 'OCSP Response Status|Cert Status|This Update|Next Update'\nOCSP Response Status: successful (0x0)\nCert Status: good\nThis Update: Dec 21 19:35:00 2026 GMT\nNext Update: Dec 28 19:35:00 2026 GMT",
+   "i": 228
+  },
+  {
+   "kind": "p",
+   "html": "The answer good means the certificate is not revoked at this moment, and the dates say the answer was made on 21 December and is valid until 28 December. So the answer itself has a validity period, and if the server sends an old answer the machine may refuse it.",
+   "text": "The answer good means the certificate is not revoked at this moment, and the dates say the answer was made on 21 December and is valid until 28 December. So the answer itself has a validity period, and if the server sends an old answer the machine may refuse it.",
+   "i": 229
+  },
+  {
+   "kind": "p",
+   "html": "And in the same certificate there are two important addresses: the address for the OCSP question, and the address of the CRL file:",
+   "text": "And in the same certificate there are two important addresses: the address for the OCSP question, and the address of the CRL file:",
+   "i": 230
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | \\\n    openssl x509 -noout -ocsp_uri -ext crlDistributionPoints\nhttp://o.cf-i.ssl.com\nX509v3 CRL Distribution Points:\n    Full Name:\n      URI:http://c.cf-i.ssl.com/ae801ed1c55bb579d79208b0d772acfb8cc3a208.crl",
+   "i": 231
+  },
+  {
+   "kind": "p",
+   "html": "Notice both addresses are http, not https. That is not an oversight: those answers are signed, and the signature is what protects them, not the channel. But it also means anyone along the way can see which certificate you are asking about, or block the answer altogether.",
+   "text": "Notice both addresses are http, not https. That is not an oversight: those answers are signed, and the signature is what protects them, not the channel. But it also means anyone along the way can see which certificate you are asking about, or block the answer altogether.",
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When to revoke a certificate",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "the private key leaked or was published",
+     "immediate revocation, a new certificate with a new key, and a review of the logs"
+    ],
+    [
+     "a server was stolen or wiped",
+     "revocation, and a new key. The old certificate may have been copied"
+    ],
+    [
+     "a development machine holding a production key",
+     "revocation, because the key is now somewhere uncontrolled"
+    ],
+    [
+     "the name is no longer yours",
+     "revocation, and pulling the name from every configuration"
+    ],
+    [
+     "an ordinary renewal",
+     "no revocation needed. The old certificate expires on its own"
+    ]
+   ],
+   "i": 234
+  },
+  {
+   "kind": "p",
+   "html": "And in ACME, revocation has its address in the directory we saw in 2.3: revokeCert. The command in the tools is one line, but more important than the command is the timing: revocation happens the moment you learn the key is not safe, not after you finish today's work.",
+   "text": "And in ACME, revocation has its address in the directory we saw in 2.3: revokeCert. The command in the tools is one line, but more important than the command is the timing: revocation happens the moment you learn the key is not safe, not after you finish today's work.",
+   "i": 235
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something to know before relying on revocation",
+   "html": "Revocation is not guaranteed to arrive. If a browser uses compressed lists, or a server does not staple, or a machine is offline at check time, a revoked certificate can still work. Which is why short-lived certificates became the main answer: a certificate living 90 days means the worst case for a leaked key is 90 days, not a year.",
+   "i": 236
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · revocation",
+   "i": 237
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r265",
+     "html": "<b>1 · By hand</b>Request the <span class=\"ltr\" dir=\"ltr\">OCSP</span> answer with <code>-status</code>, and read the status and the dates. Then print the <span class=\"ltr\" dir=\"ltr\">OCSP</span> address and the <span class=\"ltr\" dir=\"ltr\">CRL</span> address from the certificate."
+    },
+    {
+     "id": "r266",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look at this certificate, tell me whether there is stapling, and what the revocation status and the answer date are.” That comes from the handshake, and the agent passes it along."
+    },
+    {
+     "id": "r267",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the certificate is revoked” because it found no answer, and no answer does not mean revoked. Another mistake: it says “revocation stops the certificate immediately for everyone”, when revocation arrives according to each machine's checking method. <b>Check:</b> ask: is there an answer or not? and if there is, what is its status and its date?"
+    }
+   ],
+   "i": 238
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 5280 (May 2008) for revocation lists and <span class=\"ltr\" dir=\"ltr\">CRL</span> · RFC 6960 “OCSP” for the certificate status protocol · RFC 8555 (March 2019) for the <code>revokeCert</code> address · the answer and addresses from a real handshake with <span class=\"ltr\" dir=\"ltr\">example.com</span> on 26 December 2026, 03:09 Cairo time.",
+   "i": 239
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The eight",
+   "id": "h240",
+   "i": 240
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "The command",
+    "What it closes"
+   ],
+   "rows": [
+    [
+     "1",
+     "verifying the certificate and the name",
+     "openssl s_client ... | grep Verification",
+     "“the certificate is not secure”"
+    ],
+    [
+     "2",
+     "the expiry date",
+     "openssl x509 -dates",
+     "the site that stops suddenly"
+    ],
+    [
+     "3",
+     "the names covered",
+     "openssl x509 -ext subjectAltName",
+     "a subdomain that warns"
+    ],
+    [
+     "4",
+     "the full chain",
+     "-showcerts + Verify return code",
+     "“it does not open for some people”"
+    ],
+    [
+     "5",
+     "the redirect from http",
+     "curl -sI http://the-name",
+     "an exposed first request"
+    ],
+    [
+     "6",
+     "the HSTS header",
+     "curl -sI https://the-name | grep -i strict",
+     "the visitor falling back to an insecure copy"
+    ],
+    [
+     "7",
+     "external resources",
+     "curl -sS -o /dev/null https://the-resource",
+     "mixed content"
+    ],
+    [
+     "8",
+     "the versions accepted",
+     "openssl s_client -tls1_2 and -tls1_3",
+     "old devices that stop"
+    ]
+   ],
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fourth check is the one forgotten",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "People check the certificate on the machine they are comfortable with, and the fourth check is what exposes a chain that is incomplete somewhere else. This command shows the whole chain and the verification code in one line:",
+   "text": "People check the certificate on the machine they are comfortable with, and the fourth check is what exposes a chain that is incomplete somewhere else. This command shows the whole chain and the verification code in one line:",
+   "i": 243
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | \\\n    grep -cE '^ *[0-9]+ s:' ; echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | \\\n    grep 'Verify return code'\n4\nVerify return code: 0 (ok)",
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "Four certificates and a code of zero. If the count comes out as one, the server is sending the site's certificate only, which is the most common cause of the “works for me” problem. And a non-zero code means the chain is not complete on the machine you ran the command on.",
+   "text": "Four certificates and a code of zero. If the count comes out as one, the server is sending the site's certificate only, which is the most common cause of the “works for me” problem. And a non-zero code means the chain is not complete on the machine you ran the command on.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things forgotten on every handoff",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What happens if it is forgotten"
+   ],
+   "rows": [
+    [
+     "an alert before the certificate expires",
+     "the site stops on an ordinary day, and everyone sees a warning"
+    ],
+    [
+     "the certificate on every point that serves the site",
+     "one old point serves an expired copy, and the result hits a slice of people"
+    ],
+    [
+     "the http redirect on every path",
+     "one path gets forgotten, and it stays an open door"
+    ],
+    [
+     "external resources",
+     "a font or a script comes back over http, and the lock is removed"
+    ],
+    [
+     "new subdomains",
+     "a new name with no certificate, and a warning on the first visit"
+    ]
+   ],
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The correction: wrong conclusions that repeat",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The conclusion",
+    "The right one"
+   ],
+   "rows": [
+    [
+     "“the lock means the site is safe”",
+     "it means the road is secured and the identity confirmed. The site itself is judged separately"
+    ],
+    [
+     "“a 301 to https means security is enforced”",
+     "it means there is a redirect. The first request stayed exposed until HSTS is active"
+    ],
+    [
+     "“the certificate is valid, so everything is fine”",
+     "valid is one of three checks: the chain, the name and the time"
+    ],
+    [
+     "“http:// in the page means mixed content”",
+     "usually it is text that is never requested. The evidence is the browser refusing a specific request"
+    ],
+    [
+     "“no protocols available means the server is old”",
+     "that message comes from the client, not the server"
+    ],
+    [
+     "“automatic renewal is working, so we are done”",
+     "you have to confirm every point that serves the site, not one point"
+    ]
+   ],
+   "i": 249
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · the handoff",
+   "i": 250
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r280",
+     "html": "<b>1 · By hand</b>Run the eight on every name that serves the site, and save the output to a file with the date. The fourth check must hold the certificate count and the verification code."
+    },
+    {
+     "id": "r281",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this list against these names, and print me a table with the result of each check and its number, and add no conclusions.” The agent builds the table, and the conclusion is yours."
+    },
+    {
+     "id": "r282",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent writes “all checks passed” when it ran five of the eight, or checks one name and generalises to the rest. <b>Check:</b> ask for the number of names and the number of checks, and compare them with the table."
+    }
+   ],
+   "i": 251
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 5280 (May 2008) · RFC 6797 “HSTS” (November 2012) · RFC 9846 (July 2026) · all commands from a Linux machine on 26 December 2026, 03:05–06 Cairo time.",
+   "i": 252
+  },
+  {
+   "kind": "summary",
+   "num": "05",
+   "items": [],
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "HTTPS adds two things: a locked road, and a confirmed identity. Both have to be there, and one of them is not enough.",
+    "The certificate is verified by three things: a chain reaching a root, a matching name, and a time inside the period. Any one failing, and the connection closes before any request.",
+    "A site having a certificate is one thing, and a site refusing to work without it is another. The difference is measured with one request over http."
+   ],
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "TLS · handshake · certificate · chain · root · intermediate · subjectAltName · HSTS · preload · mixed content · SNI · ALPN · ACME",
+   "text": "TLS · handshake · certificate · chain · root · intermediate · subjectAltName · HSTS · preload · mixed content · SNI · ALPN · ACME",
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between encryption and identity? Encryption locks the road, and identity says who you are talking to. You can have one without the other, and both are not enough alone.",
+    "Why does a server work for some people and fail for others? Usually a missing chain, or a root absent from an old machine's list, or a subdomain not covered by the certificate.",
+    "What does HSTS do beyond a redirect? It stops the first request travelling in the open after the first visit, and a redirect leaves it exposed.",
+    "When do you shut off TLS 1.0 and 1.1? After measuring from the logs who still uses them and fixing it, not before."
+   ],
+   "i": 259
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Twelve rules that came out of the chapter",
+   "id": "h260",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The rule",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "1",
+     "a certificate is not security, it is half of it",
+     "encryption alone protects the road to an unknown server"
+    ],
+    [
+     "2",
+     "read the message in full before any interpretation",
+     "the message names the check that failed verbatim"
+    ],
+    [
+     "3",
+     "compare the name with subjectAltName",
+     "that is what the browser looks at, not subject"
+    ],
+    [
+     "4",
+     "check the chain, not the site's certificate alone",
+     "the most common cause of “works for me”"
+    ],
+    [
+     "5",
+     "separate a redirect from enforcement",
+     "a redirect leaves the first request exposed"
+    ],
+    [
+     "6",
+     "add includeSubdomains after preparing the names",
+     "the reverse order stops subdomains"
+    ],
+    [
+     "7",
+     "get mixed content evidence from the browser",
+     "searching for http:// gives false signals"
+    ],
+    [
+     "8",
+     "check every point that serves the site",
+     "one old point breaks the experience for a slice"
+    ],
+    [
+     "9",
+     "automatic renewal has to be watched",
+     "the certificate renews, and the copy being served may not update"
+    ],
+    [
+     "10",
+     "the command's output in the ticket, not the word “secure”",
+     "evidence gets read a week later, and a description gets forgotten"
+    ],
+    [
+     "11",
+     "revocation is not guaranteed, so shorten the period",
+     "a certificate living 90 days sets the ceiling on damage"
+    ],
+    [
+     "12",
+     "check the certificate from outside the server",
+     "the file on the server is not what the visitor sees"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The term",
+    "In English",
+    "What it means in one line"
+   ],
+   "rows": [
+    [
+     "transport security layer",
+     "TLS",
+     "the layer that locks the road and verifies identity before any request"
+    ],
+    [
+     "Handshake",
+     "Handshake",
+     "the first conversation where the two sides agree on version and cipher"
+    ],
+    [
+     "Certificate",
+     "Certificate",
+     "a published file holding the name, the signing authority, the period and the covered names"
+    ],
+    [
+     "Chain of trust",
+     "Chain",
+     "a path from the site's certificate up to a root the machine trusts"
+    ],
+    [
+     "Intermediate authority",
+     "Intermediate",
+     "a certificate in the middle of the chain, and it must be sent with the site's"
+    ],
+    [
+     "Root authority",
+     "Root CA",
+     "a certificate in the machine's list, and the last link in trust"
+    ],
+    [
+     "Certificate names",
+     "subjectAltName",
+     "the names the certificate really covers, and what the browser compares against"
+    ],
+    [
+     "Server name indication",
+     "SNI",
+     "the name sent before encryption so the server can pick the certificate"
+    ],
+    [
+     "Enforced security",
+     "HSTS",
+     "a header making the browser refuse the insecure copy after the first visit"
+    ],
+    [
+     "Preload list",
+     "preload",
+     "the site's name is stored inside the browser, so the rule applies from the first visit"
+    ],
+    [
+     "Mixed content",
+     "Mixed content",
+     "a secured page pulling an insecure resource, so the lock is removed"
+    ],
+    [
+     "Protocol negotiation",
+     "ALPN",
+     "an agreement inside the handshake on the HTTP version used"
+    ],
+    [
+     "Automatic issuance",
+     "ACME",
+     "a protocol letting the server renew its certificate with no one touching it"
+    ],
+    [
+     "Certificate status",
+     "OCSP",
+     "a question to the authority about one certificate, answered valid or revoked"
+    ],
+    [
+     "Revocation list",
+     "CRL",
+     "a file of revoked certificates, and it goes stale between updates"
+    ],
+    [
+     "Stapled answer",
+     "Stapling",
+     "the server sends the status answer with the certificate instead of the client asking"
+    ],
+    [
+     "Server name",
+     "SNI",
+     "the name sent before encryption, and it decides which certificate comes back"
+    ]
+   ],
+   "i": 263
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions, and what makes an answer stand out",
+   "id": "h264",
+   "i": 264
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The ordinary answer",
+    "What makes the difference"
+   ],
+   "rows": [
+    [
+     "What does HTTPS add?",
+     "“encryption”",
+     "encryption and identity. Encryption alone protects the road to an unknown server"
+    ],
+    [
+     "How does the browser verify a certificate?",
+     "“it looks at the date”",
+     "three checks: the chain, the name and the time. And each has a different message"
+    ],
+    [
+     "What is the difference between HSTS and a redirect?",
+     "“both enforce security”",
+     "a redirect leaves the first request exposed, and HSTS prevents it after the first visit"
+    ],
+    [
+     "How do you renew certificates?",
+     "“we make a new one every year”",
+     "automatic renewal every three months, with an alert and monitoring on every point that serves the site"
+    ],
+    [
+     "What is mixed content?",
+     "“images from http”",
+     "any insecure resource in a secured page; scripts are blocked, and the rest removes the lock"
+    ]
+   ],
+   "i": 265
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Chapter sources",
+   "id": "h266",
+   "i": 266
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The source",
+    "Date",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "RFC 9846",
+     "July 2026",
+     "TLS 1.3: the handshake and its messages, replacing RFC 8446"
+    ],
+    [
+     "RFC 5246",
+     "August 2008",
+     "TLS 1.2, and the difference in round trips and the unencrypted certificate"
+    ],
+    [
+     "RFC 5280",
+     "May 2008",
+     "the certificate fields and building and verifying the trust path"
+    ],
+    [
+     "RFC 7301",
+     "July 2014",
+     "ALPN and choosing the HTTP version"
+    ],
+    [
+     "RFC 6797",
+     "November 2012",
+     "HSTS and the max-age and includeSubdomains instructions"
+    ],
+    [
+     "RFC 8555",
+     "March 2019",
+     "ACME and automatic renewal"
+    ],
+    [
+     "the chapter's measurements",
+     "26 December 2026",
+     "every number was measured at 03:05–03:06 Cairo time, with openssl 3.0.2 · curl 7.81.0 · Chrome 159"
+    ]
+   ],
+   "i": 267
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "One sheet to take with you",
+   "id": "h268",
+   "i": 268
+  },
+  {
+   "kind": "p",
+   "html": "Ten commands, each closing one of the eight checks or answering a question that repeats. Memorise this table and you can verify any site in minutes.",
+   "text": "Ten commands, each closing one of the eight checks or answering a question that repeats. Memorise this table and you can verify any site in minutes.",
+   "i": 269
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it answers"
+   ],
+   "rows": [
+    [
+     "curl -sI http://the-name",
+     "does it redirect to https, or answer on the insecure copy"
+    ],
+    [
+     "curl -sI https://the-name | grep -i strict",
+     "is there HSTS, how long, and does it extend to subdomains"
+    ],
+    [
+     "openssl s_client -connect the-name:443 -servername the-name",
+     "the verification result, the version and the cipher"
+    ],
+    [
+     "openssl x509 -noout -dates",
+     "when the certificate starts and ends"
+    ],
+    [
+     "openssl x509 -noout -ext subjectAltName",
+     "the names the certificate really covers"
+    ],
+    [
+     "openssl s_client -showcerts",
+     "the whole chain, the certificate count, and who the root is"
+    ],
+    [
+     "curl -sS -o /dev/null https://the-resource",
+     "whether an external resource is secured or removes the lock"
+    ],
+    [
+     "openssl s_client -status",
+     "the revocation status and the OCSP answer the server sends"
+    ],
+    [
+     "openssl s_client -connect the-address -servername the-name",
+     "the certificate that comes back for this name on this address"
+    ],
+    [
+     "curl -s https://acme-v02.api.letsencrypt.org/directory",
+     "the renewal and revocation addresses the tool uses"
+    ]
+   ],
+   "i": 270
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to ask just one question before any handoff, make it: “what happens if someone types the address without https?”.",
+   "text": "And if you want to ask just one question before any handoff, make it: “what happens if someone types the address without https?”.",
+   "i": 271
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
