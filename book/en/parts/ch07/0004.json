@@ -1,0 +1,253 @@
+{
+ "107": {
+  "items": [
+   "Open Elements, select the element, and look in the Styles pane: every applied rule, its file and line, and what is struck out lost.",
+   "If the value is not what you expected, look for !important and for a style written inside the tag before editing your files.",
+   "If the measurement is strange, print getComputedStyle(el).boxSizing and el.offsetWidth. Those two numbers settle the argument in a second.",
+   "Put box-sizing: border-box from the first project, not after the layout breaks."
+  ]
+ },
+ "108": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · CSS: Cascading Style Sheets</span>, <span class=\"ltr\" dir=\"ltr\">MDN · Specificity</span>, <span class=\"ltr\" dir=\"ltr\">MDN · CSS box model</span> and <span class=\"ltr\" dir=\"ltr\">MDN · box-sizing</span> (read 26 December 2026) · the computed values and measurements from a local run in Chrome 159, 26 December 2026."
+ },
+ "109": {
+  "text": "7.9 JavaScript: the page starts listening to you"
+ },
+ "110": {
+  "html": "Until now the page reads. JavaScript is what makes it respond. On our page, pressing the button does three things: adds the product to the basket, changes its own state, and updates a bar below saying what is in the basket. The real measurement before and after two presses:"
+ },
+ "111": {
+  "head": [
+   "The measurement",
+   "before pressing",
+   "after two presses"
+  ],
+  "rows": [
+   [
+    "the basket bar's text",
+    "the basket is empty",
+    "the basket holds 2 products: a wireless headset and a fast charger"
+   ],
+   [
+    "elements in the tree",
+    "36",
+    "36"
+   ],
+   [
+    "disabled buttons",
+    "0 of 3",
+    "2 of 3"
+   ],
+   [
+    "the buttons' text",
+    "add to basket × 3",
+    "added, added, add to basket"
+   ]
+  ]
+ },
+ "112": {
+  "html": "Notice the second line: the tree did not change, 36 elements before and 36 after. What changed is text, and properties of existing elements (disabled). That is an important fact: JavaScript does not have to add elements to do something. In many cases the whole work is changing text and a property, and that is cheaper and simpler than building elements from scratch."
+ },
+ "113": {
+  "alt": "The page after pressing two buttons",
+  "caption": "Screenshot 5 — 26 December 2026: after two presses. The two buttons pressed now read “added” and are disabled, and the basket bar below says 2 products by name. The elements are still 36, and what changed is text and state."
+ },
+ "114": {
+  "text": "7.10 Where the script goes, and what time it eats"
+ },
+ "115": {
+  "html": "The script on its own is not a problem. The problem is that it runs and stands in the page's queue. Put a large script in head with no extra word and the browser stops and waits for it before finishing the page build. I made three pages with exactly the same script (taking 250 milliseconds of calculation) and the only difference being the method:"
+ },
+ "116": {
+  "head": [
+   "The method",
+   "DOMContentLoaded time",
+   "Did the script run?",
+   "What happened"
+  ],
+  "rows": [
+   [
+    "plain head",
+    "281 · 272 · 276 ms",
+    "no",
+    "the page waited 250+ milliseconds, and the script found no element"
+   ],
+   [
+    "defer",
+    "285 · 280 · 279 ms",
+    "yes",
+    "the work was delayed, but the script found the elements and waited for order"
+   ],
+   [
+    "async",
+    "15 · 17 · 17 ms",
+    "yes",
+    "the page carried on immediately, and the script ran when it arrived"
+   ]
+  ]
+ },
+ "117": {
+  "html": "The difference between 276 and 16 milliseconds is the difference between a page that waits and a page that appears. And the reason the plain script “found no element” is that it runs before body is built, so document.getElementById returns null, and the error happens on a line you are not looking at."
+ },
+ "118": {
+  "head": [
+   "The word",
+   "What it promises",
+   "When to use it"
+  ],
+  "rows": [
+   [
+    "with no word",
+    "it stops the page build until it has run",
+    "not in ordinary work. Only if you must set something before the first paint"
+   ],
+   [
+    "defer",
+    "it loads with the page, runs after the tree is built, and in order",
+    "the default for any script working on the page"
+   ],
+   [
+    "async",
+    "it loads in the background and runs as soon as it arrives, in no guaranteed order",
+    "an independent script: analytics, or a tool that depends on nothing else"
+   ]
+  ]
+ },
+ "119": {
+  "text": "7.10.5 One listener or a listener per button"
+ },
+ "120": {
+  "html": "With three buttons there are two ways: a listener on each button, or one listener on the container that sees where the press came from. Both work in the first try, and the difference shows at the first button added after load."
+ },
+ "121": {
+  "html": "I made two pages with the same shape, added a new card after the page loaded in both, and pressed the new button:"
+ },
+ "122": {
+  "head": [
+   "The method",
+   "Buttons on the page",
+   "What happened when the new button was pressed"
+  ],
+  "rows": [
+   [
+    "a listener per button",
+    "3",
+    "nothing: the bar stayed “the basket is empty”"
+   ],
+   [
+    "one listener on the container",
+    "3",
+    "it worked: the bar became “the basket: a cable”"
+   ]
+  ]
+ },
+ "123": {
+  "html": "The reason is clear once you know it: a listener per button binds to the buttons present at load time. The new button has no listener, and does not know it needs one. The listener on the container hears every press inside it, so any new button inside the container is covered with no extra line."
+ },
+ "125": {
+  "html": "<b>Two rules in those two lines</b> <code>closest</code> returns the nearest button ancestor, so a press on text inside the button still works. And <code>if (!btn) return</code> stops the work when the press was on something else inside the container."
+ },
+ "126": {
+  "text": "7.11 innerHTML and textContent: the difference that costs a lot"
+ },
+ "127": {
+  "html": "When you put text coming from a user into the page, there are two ways: textContent puts the text as it is, and innerHTML understands it as HTML and builds elements from it. The difference is not cosmetic: the second runs code if the text holds code."
+ },
+ "128": {
+  "html": "I tried the same text in both boxes: text holding an img tag with an onerror attribute. The real result:"
+ },
+ "129": {
+  "head": [
+   "The measurement",
+   "innerHTML",
+   "textContent"
+  ],
+  "rows": [
+   [
+    "images created in the box",
+    "1",
+    "0"
+   ],
+   [
+    "did the code inside the text run?",
+    "yes",
+    "no"
+   ],
+   [
+    "the visible text length",
+    "0 (no text, there is an element)",
+    "51 characters as they are"
+   ]
+  ]
+ },
+ "130": {
+  "alt": "The same text in two boxes",
+  "caption": "Screenshot 6 — 26 December 2026: exactly the same text. The first box (above) used innerHTML, so the browser built an image element and tried to load it, and the code in the attribute ran. The second used textContent, so the text appeared as it is and no element was created."
+ },
+ "131": {
+  "title": "The rule that does not change",
+  "html": "Text coming from a user, from a link, from a database, from an API response: textContent. innerHTML only for text you wrote yourself. And if you need to build elements from data, use createElement and textContent, not string assembly."
+ },
+ "132": {
+  "text": "7.12 The page without JavaScript"
+ },
+ "133": {
+  "html": "I made a copy of the page with the cards built by JS. I opened it once with JavaScript running, and once with it off:"
+ },
+ "134": {
+  "head": [
+   "The measurement",
+   "JS on",
+   "JS off"
+  ],
+  "rows": [
+   [
+    "cards",
+    "3",
+    "0"
+   ],
+   [
+    "what is on screen",
+    "the heading plus three full cards",
+    "the heading and the description, and no products"
+   ],
+   [
+    "elements",
+    "33",
+    "only the basic elements"
+   ]
+  ]
+ },
+ "135": {
+  "alt": "The page with JavaScript off",
+  "caption": "Screenshot 7 — 26 December 2026: the same page with JavaScript off. The heading is there, and the products are not. That user will not say “the page does not work”, they will say “the shop is empty” and leave."
+ },
+ "136": {
+  "html": "The lesson is not “do not build with JavaScript”. The lesson is that the main content (the products and their prices) belongs in HTML, and JavaScript adds to it: filtering, sorting, the basket. Content in HTML always appears, and keeps loading even if the network drops in the middle of the script."
+ },
+ "137": {
+  "text": "7.13 The loop: why one line stops the whole page"
+ },
+ "138": {
+  "html": "JavaScript runs on one thread. Meaning one line taking time, and everything behind it waits: presses, painting, even timers. I measured that directly: set a zero timer and watched when it ran in two cases, once with fast work, and once with 250 milliseconds of continuous calculation behind it:"
+ },
+ "139": {
+  "head": [
+   "The case",
+   "The delay in running the timer"
+  ],
+  "rows": [
+   [
+    "with no heavy work",
+    "0 ms"
+   ],
+   [
+    "with 250 ms of continuous calculation behind it",
+    "250 ms"
+   ]
+  ]
+ },
+ "140": {
+  "html": "The second number is why the user feels “the page froze”. Not because the machine is slow, but because there is work standing in front of everything else. The fix is not a faster machine, the fix is splitting the work: large loops divided into batches, network reads made asynchronous, and heavy calculation moved to a Web Worker."
+ }
+}
