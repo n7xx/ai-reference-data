@@ -1,0 +1,214 @@
+{
+ "0": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter covers, and where it stops",
+  "id": "h0"
+ },
+ "1": {
+  "kind": "p",
+  "html": "The whole book is built on one rule: every subject is learned twice, once by hand and once with the agent, and then you see where the agent goes wrong and how you check before the work reaches a client. This chapter applies the rule to security, and it is the chapter in the book where one question repeats most: what is your evidence?"
+ },
+ "2": {
+  "kind": "p",
+  "html": "Everything here was done on a small application, 330 lines of Python, running on 127.0.0.1. One copy with the flaws, and another copy of the same code with them fixed, and you move between them with one variable. The numbers you see in the tables are the output of real commands run on 26 December 2026, and the screenshots carry the same date."
+ },
+ "3": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "A flaw is not magic",
+  "html": "Every flaw in the chapter is one place: text coming in from outside, and a program treating it as an instruction. Know the place, know the flaw."
+ },
+ "4": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Evidence is not opinion",
+  "html": "“This code is secure” is not an answer. The answer is a line of output: a page that returned data it had no right to, or a command refused with code 403, or a line in the log."
+ },
+ "5": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The fix is usually one line",
+  "html": "The overwhelming majority of the fixes here are one line or two. The hard part is not the fix, the hard part is finding the place."
+ },
+ "6": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to read this chapter",
+  "html": "If you have never heard of these flaws, read 21.1 in full and in order: it holds the first flaw from beginning to end while you do it with your own hands. If you are already working and have a project, go to 21.2 and take the ten in the work-with-the-agent table, then 21.3 for the checking. And if you are responsible for a client's code, 21.3 is what will protect you in review."
+ },
+ "7": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter map",
+  "id": "h7"
+ },
+ "8": {
+  "kind": "table",
+  "head": [
+   "The section",
+   "What is in it",
+   "What you come out with"
+  ],
+  "rows": [
+   [
+    "21.1 From zero",
+    "one flaw from beginning to end: running the application, the request that leaks data, its cause in the code, and fixing it with one line. And then the 2025 ten and the difference from 2021.",
+    "you can explain any flaw in the same shape: an input, an interpreter, a missing check."
+   ],
+   [
+    "21.2 At work",
+    "each of the ten in three lines: by hand, with the agent in 2026, and where the agent goes wrong. With the checking commands and exercises with their answers.",
+    "a request ready to copy, and a check list you run before handoff."
+   ],
+   [
+    "21.3 Under the lid",
+    "the evidence: the broken code beside the output proving it is broken, a faults table with a diagnosis command for each line, and a verification list before the work reaches a client.",
+    "a written piece of evidence for each flaw, and a plain statement of what you cannot confirm."
+   ]
+  ]
+ },
+ "9": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Before you start",
+  "html": "The application in this chapter is deliberately broken. It cannot be run on a public server or on a network where anyone else is. All the commands here are on 127.0.0.1 and on a fake database with names and emails that are not real."
+ },
+ "10": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "11": {
+  "kind": "h",
+  "level": 2,
+  "text": "What security means, in plain words",
+  "id": "h11"
+ },
+ "12": {
+  "kind": "p",
+  "html": "Imagine a building with twenty flats, and one key that opens every door, and “the key is under the mat” written on the door outside. The problem is not that there is a key, the problem is that nothing asks: do you live here? A flaw in programming is the same story: there is a place that takes words from anyone, and the program does something with those words, and there is no place asking “who are these words from, and what are they allowed to do”."
+ },
+ "13": {
+  "kind": "p",
+  "html": "The words coming in are called the input: what you type in a search box, or in a page's link, or in a form, or in a request header. And the program that takes the input and executes it is called the interpreter: the database interprets SQL commands, the browser interprets HTML and JavaScript, and the terminal interprets system commands. The flaw happens when the input passes from the first to the second with no check."
+ },
+ "14": {
+  "kind": "table",
+  "head": [
+   "Something you do every day",
+   "Its technical name",
+   "When the flaw happens"
+  ],
+  "rows": [
+   [
+    "you type your name in a comment box",
+    "user input",
+    "if the page shows the name as it is, and the browser executes it as code"
+   ],
+   [
+    "you open a link holding ?id=5",
+    "a parameter in the link",
+    "if the server fetches user number 5's data without asking who you are"
+   ],
+   [
+    "you press “search”",
+    "a request to the database",
+    "if the search text gets pasted into the database command instead of being placed as a value"
+   ],
+   [
+    "you paste a link in a “show an image from a link” box",
+    "a fetch from a server",
+    "if the server fetches any link you give it, even one inside your own network"
+   ]
+  ]
+ },
+ "15": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "One rule is enough for the whole chapter",
+  "html": "Any place in the program that takes words from outside has to pass at least one check: a conversion to the right type, or escaping the characters, or the question “who owns this data”. The flaw is the missing check."
+ },
+ "16": {
+  "kind": "h",
+  "level": 2,
+  "text": "The application we will work on",
+  "id": "h16"
+ },
+ "17": {
+  "kind": "p",
+  "html": "A small articles application: sign-in, a user profile, search, comments, files, and fetching content from a link. Written in Python with no outside library, 330 lines, and it runs with one command. There are two copies of the same file: a copy with the flaws and a fixed copy, and the difference between them is an environment variable called FIXED."
+ },
+ "18": {
+  "kind": "diagram",
+  "label": "A diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>The browser</b> sends a request holding words from the user",
+    "text": "The browser sends a request holding words from the user"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The server</b> takes the words and puts them into a command",
+    "text": "The server takes the words and puts them into a command"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The database</b> executes the command as it is",
+    "text": "The database executes the command as it is"
+   },
+   {
+    "k": "dnote",
+    "html": "The gap between the first box and the third is where every flaw in the chapter lives. If the words pass with no check, the database will execute them.",
+    "text": "The gap between the first box and the third is where every flaw in the chapter lives. If the words pass with no check, the database will execute them."
+   }
+  ]
+ },
+ "19": {
+  "kind": "code",
+  "lang": null,
+  "text": "# vulnerable copy - port 8011\nFIXED=0 DBPATH=/workspace/lab/vuln.db python3 app.py 8011\n\n# fixed copy - port 8012, same file\nFIXED=1 DBPATH=/workspace/lab/fixed.db python3 app.py 8012"
+ },
+ "20": {
+  "kind": "codecap",
+  "html": "Two commands, the same file. The whole difference between the two copies is whether the check runs or not."
+ },
+ "21": {
+  "kind": "p",
+  "html": "A real measurement: from the moment of the command to the server answering its first request, 508 milliseconds. The application is small enough that you can run it and try things on it while you read, and that is the point: a flaw is not something you read about, it is something you do."
+ },
+ "22": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-home.png",
+  "alt": "The application's home page",
+  "caption": "Screenshot 26-12-2026 — the home page on 127.0.0.1:8011. Four links only: sign in, my profile, search, comments. The application is deliberately simple so you can see every place words come in through."
+ },
+ "23": {
+  "kind": "h",
+  "level": 2,
+  "text": "The flaw step by step",
+  "id": "h23"
+ },
+ "24": {
+  "kind": "p",
+  "html": "These steps were run in order, with the times written beside them. If you are doing it with me, open a second terminal and follow the same order."
+ },
+ "25": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · Run the application",
+  "id": "h25"
+ }
+}
