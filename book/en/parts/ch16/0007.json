@@ -1,0 +1,142 @@
+{
+ "175": {
+  "text": "The tests, as a file you run"
+ },
+ "176": {
+  "html": "This file is the same one we asked for in the acceptance criteria. Every line asks the server and compares what came back, and no line says “works” without a number."
+ },
+ "177": {
+  "text": "#!/bin/bash\nB=http://localhost:3555\nchk(){ if [ \"$2\" = \"$3\" ]; then echo \"PASS  $1 ($2)\"; else echo \"FAIL  $1 · expected $3 and got $2\"; fi; }\nhdr(){ grep -i \"^$2:\" \"$1\" | tr -d '\\r' | cut -d' ' -f2- ; }\n\ncurl -s -D h1.txt -o b1.html $B/product/1\nchk \"first request with an empty cache\" \"$(hdr h1.txt X-Cache)\" \"MISS\"\ncurl -s -D h2.txt -o b2.html $B/product/1\nchk \"second request from the copy\" \"$(hdr h2.txt X-Cache)\" \"HIT\"\n\nET=$(hdr h1.txt ETag | tr -d '\"')\nchk \"conditional request with code 304\" \"$(curl -s -o /dev/null -w '%{http_code}' -H \"If-None-Match: \\\"$ET\\\"\" $B/product/1)\" \"304\"\nchk \"the conditional request with zero bytes\" \"$(curl -s -o /dev/null -w '%{size_download}' -H \"If-None-Match: \\\"$ET\\\"\" $B/product/1)\" \"0\"\n\nchk \"a large file refused 413\" \"$(curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @big.bin $B/upload/big.bin)\" \"413\"\nchk \"HTML disguised refused 415\" \"$(curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @x.png $B/upload/x.png)\" \"415\"\nchk \"a part request returning 206\" \"$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' $B/files/shot-s1.png)\" \"206\""
+ },
+ "178": {
+  "html": "And the complete file holds 19 tests. This is the result of running it on the example, on the same server I built in 16.3:"
+ },
+ "179": {
+  "text": "$ bash test16.sh\nPASS  first request with an empty cache (MISS)\nPASS  second request from the copy (HIT)\nPASS  conditional request with code 304 (304)\nPASS  the conditional request with zero bytes (0)\nPASS  compression shrinks the body (5374 ← 501)\nPASS  the fingerprint changed after the price change (yes)\nPASS  the cache was invalidated after the write (MISS)\nPASS  the synchronous takes more than 300 milliseconds (yes)\nPASS  the asynchronous request returns 202 (202)\nPASS  and holds a Location for the work (yes)\nPASS  the work finished (done)\nPASS  uploading a sound file 201 (201)\nPASS  the file came back with a fingerprint (1)\nPASS  a large file refused 413 (413)\nPASS  HTML disguised refused 415 (415)\nPASS  a part request returning 206 (206)\nPASS  the part's length 100 bytes (100)\nPASS  Mona's basket for Mona (mona@shop.test)\nPASS  Karim's basket for Karim (karim@shop.test)\nBAD   a deliberate fault · Karim received: {\"owner\":\"mona@shop.test\",...}\n-----\nThe result: 19 passed · 0 failed"
+ },
+ "180": {
+  "html": "A real output · 26 December 2026 · 19 out of 19. The line written beside it <code>BAD</code> is not a failed test: it is the fault route in the example, and its job is to keep failing in front of you until you understand it. The test that prevents the handoff is number 18 and 19: the same route with two users returning two different bodies."
+ },
+ "181": {
+  "text": "Exercises with their answers"
+ },
+ "182": {
+  "title": "Exercise 1 · A cache for the reviews page",
+  "html": "Add a route /product/1/reviews read from a file, and make it store for 30 seconds, and clear the moment someone adds a new review. The answer: (1) the cache key becomes reviews:1, and the TTL 30 seconds. (2) The route POST /product/1/reviews clears this key before answering. (3) The fingerprint from the reviews' text itself, not from the response's time. (4) The test: request twice and see HIT, add a review, and request again: it must be MISS and the fingerprint must change. (5) Ask yourself the question in 16.3: if the new review stayed hidden 30 seconds, is that acceptable? On a reviews page yes, in a review count showing in an ad no."
+ },
+ "183": {
+  "title": "Exercise 2 · A queue that survives the restart",
+  "html": "Make the queue stay there after the server closes and opens, with no database. The answer: every change in any work's state gets written into a queue.json file (the file's name, and the state, and the attempt count, and the next attempt's time). The moment the server comes up, it reads the file and returns the work whose state is queued or running to the queue. The work that was running at the close returns queued with an extra attempt, because it most likely got cut midway. The test: send long work, kill the server with kill -9, run it again, and look at the state: it must continue without sending the request from the start."
+ },
+ "184": {
+  "title": "Exercise 3 · A list of allowed types",
+  "html": "Make the upload accept PDF and PNG images only, and refuse anything else by the real type. The answer: a function reading the first 8 bytes and returning the type: 89 50 4E 47 for PNG, and 25 50 44 46 for PDF. Anything else 415, and the list of allowed types in the settings not in the code. And after accepting, the name gets generated in the server (the content's fingerprint + the right extension), and the file gets stored outside the site's folder. The test: upload the same HTML file with four different names (x.png, x.pdf, x.txt, x): it must be refused in all four, because the check is on the bytes not on the name."
+ },
+ "185": {
+  "html": "<b>Sources for this section:</b> RFC 9110 §15.3.3 (202 Accepted) and §15.3.7 (206 Partial Content) · RFC 9111 (HTTP Caching) · OWASP File Upload Cheat Sheet · MDN Cache-Control · and the results of <code>test16.sh</code> on a local server on 26 December 2026."
+ },
+ "186": {
+  "html": "The third layer · under the hood"
+ },
+ "187": {
+  "text": "16.6.1 The headers: who reads what, and how they act"
+ },
+ "188": {
+  "html": "The cache is not one thing. There is a cache in the browser, and a cache in a middlebox between you and the server (a CDN or the company's proxy), and a cache in the server itself. The three read the same headers, and every one of them does a different thing with them. What always gets forgotten is the middlebox: the code works perfectly on localhost because there is no middlebox, and the moment you put a CDN in front of it a fault shows that was not there."
+ },
+ "189": {
+  "head": [
+   "The header",
+   "What it controls",
+   "When you use it"
+  ],
+  "rows": [
+   [
+    "max-age",
+    "the freshness period in the browser, in seconds",
+    "public pages changing every minutes or hours"
+   ],
+   [
+    "s-maxage",
+    "the freshness period in the shared middlebox, and it overrides max-age there",
+    "when you want the CDN to store longer than the browser"
+   ],
+   [
+    "public",
+    "any cache is allowed to store, even the shared one",
+    "one response for everyone, holding no one's data"
+   ],
+   [
+    "private",
+    "the browser's cache only, the shared middlebox forbidden",
+    "any response holding user data"
+   ],
+   [
+    "no-cache",
+    "it gets stored, but must be confirmed with the server before every use",
+    "content that changes and is not allowed to be delivered stale"
+   ],
+   [
+    "no-store",
+    "it does not get stored at all, neither in a browser nor a middlebox",
+    "payment pages and sensitive data"
+   ],
+   [
+    "must-revalidate",
+    "forbidden to deliver an old copy if the server is not answering",
+    "prices and stock, where the old is wrong"
+   ],
+   [
+    "immutable",
+    "this file will never change, do not ask about it again",
+    "files holding a fingerprint in their name (app.a1b2c3.js)"
+   ]
+  ]
+ },
+ "190": {
+  "title": "The difference that drops people",
+  "html": "no-cache does not mean “do not store”. It means “store it, but ask me before using it”. What prevents storing at all is no-store. The difference between them is a line in the header and a big difference in behaviour: the first saves the download and confirms, and the second prevents any copy in the first place."
+ },
+ "191": {
+  "html": "<span>A diagram</span> the conditional request from beginning to end: the browser sends the fingerprint it has, and the server compares it with the current fingerprint, and one response of two comes back."
+ },
+ "192": {
+  "html": "<b>1 · At the browser</b>an old copy stored, with the fingerprint <code>3845b755</code>"
+ },
+ "193": {
+  "html": "←"
+ },
+ "194": {
+  "html": "<b>2 · The request</b><code>If-None-Match: \"3845b755\"</code> and the rest of the headers"
+ },
+ "195": {
+  "html": "←"
+ },
+ "196": {
+  "html": "<b>3 · The comparison</b>the server computes the current response's fingerprint and compares"
+ },
+ "197": {
+  "html": "←"
+ },
+ "198": {
+  "html": "<b>4 · The response</b>the same? <code>304</code> and zero bytes. Changed? <code>200</code> with the new body"
+ },
+ "199": {
+  "html": "The point that gets missed: the fingerprint is not a random number. If it got generated from the time, every request would be different, and the server answers 200 every time, and the 304 never happens. The measurement in 16.3 proved the difference: a hundred requests with a right fingerprint = 0 bytes, and a hundred requests with an old fingerprint = 537400 bytes."
+ },
+ "200": {
+  "text": "16.6.2 The cache-key fault: how one user's data reaches another"
+ },
+ "201": {
+  "html": "The cache knows nothing about users. It takes a key, and looks it up, and returns what is stored. If the key does not hold the thing that makes the difference between one user and another, the cache will return someone's copy to someone else, while seeing itself as working right. The cache key is made of: the route, and the host, and any header mentioned in Vary. Nothing else."
+ },
+ "202": {
+  "html": "In the example, the route /cart-bug stores with the key cart only, and the user comes in an X-User header and is not in the key. The result that came out of the server:"
+ },
+ "203": {
+  "text": "$ curl -s -H 'X-User: mona@shop.test' http://localhost:3555/cart-bug\n{\"owner\":\"mona@shop.test\",\"items\":[\"a wireless charger\"],\"total\":749}\nX-Cache: MISS\n\n$ curl -s -H 'X-User: karim@shop.test' http://localhost:3555/cart-bug\n{\"owner\":\"mona@shop.test\",\"items\":[\"a wireless charger\"],\"total\":749}\nX-Cache: HIT"
+ },
+ "204": {
+  "html": "Karim opened a basket, and saw Mona's basket, and what is written next to it HIT means the cache served him from the copy at Mona's. There is no wrong line of code in the route: the code does exactly what you asked of it. The mistake is in the decision taken before the code: what makes the difference in the key."
+ }
+}
