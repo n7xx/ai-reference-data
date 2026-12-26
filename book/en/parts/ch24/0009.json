@@ -1,0 +1,125 @@
+{
+ "110": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "What you must not do",
+  "html": "Do not promise that performance will be a particular number at users. What is in your hands is cutting the size, setting the priorities and measuring the difference, and what is not in your hands is the user's network, their machine and the distance. Promising the final number is not work, it is a guess written in the form of a promise."
+ },
+ "111": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the experiment's numbers from <code>measure.js</code> and <code>res.js</code> on <code>127.0.0.1</code> on 26 December 2026 · the reading of TTFB as the foundation for every number from web.dev — Time to First Byte (26 December 2026) · load priority from MDN's documentation (26 December 2026)."
+ },
+ "112": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to run this measurement on your own machine",
+  "id": "h112"
+ },
+ "113": {
+  "kind": "p",
+  "html": "Every number in this chapter came out of one script that runs a real browser. This script is nothing special: anyone with Node and Chrome can run it, and this is the whole code so you can repeat the experiment yourself."
+ },
+ "114": {
+  "kind": "h",
+  "level": 3,
+  "text": "What you need",
+  "id": "h114"
+ },
+ "116": {
+  "kind": "h",
+  "level": 3,
+  "text": "The whole script",
+  "id": "h116"
+ },
+ "118": {
+  "kind": "codecap",
+  "html": "This is the same code that produced 10,796 and 944 milliseconds. Five lines of it are what make the difference: the cache, the network, the processor, the screen, and the three observers."
+ },
+ "119": {
+  "kind": "h",
+  "level": 3,
+  "text": "Five mistakes that make the numbers incomparable",
+  "id": "h119"
+ },
+ "121": {
+  "kind": "h",
+  "level": 3,
+  "text": "When to repeat the experiment",
+  "id": "h121"
+ },
+ "122": {
+  "kind": "p",
+  "html": "Every time something changes in the page, every time the server changes, and every time the images grow. And repeating the experiment means the same commands under the same conditions, not \"I think it is better now\". At the end you write the two numbers, the conditions, and the number of runs, so anyone else can repeat it."
+ },
+ "123": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something important about these numbers",
+  "html": "Everything in this chapter is a lab measurement: one machine, a simulated network, the cache disabled. These numbers show you the difference between one design and another precisely, and they do not show you your users' experience. If you need the users' experience, you need field measurement from real visitors, and that is not in this chapter and is written in its limits."
+ },
+ "124": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> <code>measure.js</code> in <code>/workspace/lab/perf</code>, run on 26 December 2026 on <code>127.0.0.1:8040</code> and <code>8041</code> · the <code>Network.emulateNetworkConditions</code> and <code>Emulation.setCPUThrottlingRate</code> interfaces from the DevTools protocol used in the script · the metric limits from web.dev."
+ },
+ "125": {
+  "kind": "h",
+  "level": 2,
+  "text": "The same page on two networks",
+  "id": "h125"
+ },
+ "126": {
+  "kind": "p",
+  "html": "The heavy page holding 2.2 megabytes: on a fast connection with no throttling, the largest element appeared at 180 milliseconds. And on a 1.6 megabit connection, the same page appeared at 10,712 milliseconds. The same files, the same server, the same machine: the only thing that changed was the network."
+ },
+ "127": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ node net.js   # heavy.html, three runs per network\nfast-net   heavy LCP runs: 180, 180, 292   median 180\nslow-4g    heavy LCP runs: 10712, 10712, 10712   median 10712"
+ },
+ "128": {
+  "kind": "codecap",
+  "html": "Measured on 26 December 2026 on <code>127.0.0.1:8040/heavy.html</code>. \"fast-net\" with no network throttling, and \"slow-4g\" at 1.6 megabits with 150 milliseconds latency. The first number, 180 milliseconds, is roughly the processing time, and the second, 10.7 seconds, is the download time."
+ },
+ "129": {
+  "kind": "h",
+  "level": 3,
+  "text": "What these two numbers say",
+  "id": "h129"
+ },
+ "130": {
+  "kind": "p",
+  "html": "The difference between 180 milliseconds and 10,712 is 59 times. And that is not because the machine got slower: the processor is the same, and the page is the same. The whole difference is the bytes on a slow network. Meaning if someone tried your site on a fast office connection and said \"it is fast\", they are not lying: they measured something else entirely."
+ },
+ "131": {
+  "kind": "p",
+  "html": "And the practical conclusion: image optimisation and compression make more difference on slow networks, and that is most mobile users. And on a fast connection, the difference between 2.2 megabytes and 127 kilobytes does not show, and that is what makes many people say \"the site is fast for me\"."
+ },
+ "133": {
+  "kind": "h",
+  "level": 3,
+  "text": "When to measure on a fast network and when on a slow one",
+  "id": "h133"
+ },
+ "135": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A limit that has to be said",
+  "html": "I tried a third, slower profile (a 400 kilobit network) and the command hit the execution limit before finishing, so there is no number attributed to it in the chapter. Only two numbers exist, and both with three runs. What is not measured is written down, and does not get turned into an estimate."
+ },
+ "136": {
+  "kind": "h",
+  "level": 3,
+  "text": "If your site is fast for you and slow for people",
+  "id": "h136"
+ },
+ "137": {
+  "kind": "p",
+  "html": "This is the most common situation at work, and this table orders what to do, from the cheapest to the most expensive."
+ },
+ "139": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "What happens in most cases",
+  "html": "The page comes out heavy with one image or two, and the number on a slow network is several times the number on a fast one. Resizing the images solves most of the problem, and the rest gets solved with compression, the cache and deferring scripts. What images do not solve is TTFB: if the server is slow, the images will not help."
+ }
+}
