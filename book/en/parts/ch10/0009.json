@@ -1,0 +1,247 @@
+{
+ "201": {
+  "head": [
+   "The version",
+   "The device setting",
+   "The banner's motion",
+   "The measured state"
+  ],
+  "rows": [
+   [
+    "the first (no condition)",
+    "normal",
+    "slide · 0.9 seconds",
+    "an offset of −61.4 pixels and opacity 0.49"
+   ],
+   [
+    "reduce",
+    "slide · 0.9 seconds",
+    "the same offset −61.4 — the motion did not stop"
+   ],
+   [
+    "the fixed (with a condition)",
+    "normal",
+    "slide · 0.9 seconds",
+    "the same offset, the motion running normally"
+   ],
+   [
+    "reduce",
+    "none",
+    "no offset, and opacity 1 — the banner fully visible"
+   ]
+  ]
+ },
+ "202": {
+  "alt": "The banner and spinner in the first version with the reduce setting on",
+  "caption": "Screenshot 26 December 2026 · before — the first version under reduce at 300 milliseconds: two animations running, the banner shifted 61 pixels to the left with its opacity 0.49, and the spinner turning."
+ },
+ "203": {
+  "alt": "The same moment in the fixed version: no motion at all",
+  "caption": "Screenshot 26 December 2026 · after — the fixed version, the same moment and the same setting: zero animations, the banner in its place with opacity 1, and the spinner stopped."
+ },
+ "204": {
+  "html": "And note something in the table: the fixed version does not remove the motion at all. It keeps it inside a condition, so someone with the normal setting sees it as it was. The motion is not wrong, the wrong is imposing it on everyone."
+ },
+ "205": {
+  "title": "The spinner is not proof of loading",
+  "html": "A turning circle tells the user nothing about the state, and a screen reader does not see it at all. If the page is waiting for something, write “loading” in real text, or use aria-live, and leave the circle as decoration that moves only if the device allows."
+ },
+ "206": {
+  "items": [
+   "Animate transform and opacity only. Any other property costs a redo of the styling.",
+   "The duration 150–300 milliseconds for interaction, and no infinite motion on essential content.",
+   "Put every animation inside @media (prefers-reduced-motion:no-preference) rather than removing it altogether.",
+   "Test with both settings, and record animationName and transitionDuration under reduce: they must be none and 0s."
+  ]
+ },
+ "207": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for <code>prefers-reduced-motion</code> (supported in the main browsers since January 2020, read 26 December 2026) and <code>transform</code> · the motion guidance in WCAG 2.2 (success criterion 2.3.3 on animation from interactions) · the measurements from the experiment page, Chrome 159.0.8154.58."
+ },
+ "208": {
+  "text": "The numbers the chapter is built on"
+ },
+ "209": {
+  "html": "Every number in this chapter was measured on a real experiment page in Chrome 159.0.8154.58, on 26 December 2026, on the same machine. This table gathers them in one place so you can repeat them yourself: the last column is the command that produces the number, which you type in the console on the page and read the result."
+ },
+ "210": {
+  "head": [
+   "The measurement",
+   "The first version",
+   "The fixed version",
+   "The command"
+  ],
+  "rows": [
+   [
+    "the width on a 390 screen",
+    "scrollWidth 1100 · clientWidth 390",
+    "390 · 390",
+    "[documentElement.scrollWidth, documentElement.clientWidth]"
+   ],
+   [
+    "the column count at 1280",
+    "one column",
+    "3 columns",
+    "getComputedStyle(grid).gridTemplateColumns"
+   ],
+   [
+    "the heading's letter spacing",
+    "0.6 pixels",
+    "normal",
+    "getComputedStyle(h1).letterSpacing"
+   ],
+   [
+    "the icon's spacing",
+    "marginLeft 8 pixels",
+    "marginInlineStart 0",
+    "getComputedStyle(icon).marginInlineStart"
+   ],
+   [
+    "the faint text's contrast",
+    "2.49 : 1",
+    "5.69 : 1",
+    "a ratio from the rgb values with the formula"
+   ],
+   [
+    "the menu on mobile",
+    "display:block",
+    "flex",
+    "getComputedStyle(nav).display"
+   ],
+   [
+    "the touch target's size",
+    "74 × 17 pixels",
+    "105.6 × 44",
+    "getBoundingClientRect()"
+   ],
+   [
+    "the axe violations",
+    "2 (among them 8 nodes in a region)",
+    "0",
+    "axe.run() · version 4.14.1"
+   ],
+   [
+    "the Tab stops",
+    "4, the last of them body",
+    "7, all real elements",
+    "pressing Tab and reading document.activeElement"
+   ],
+   [
+    "the focus outline",
+    "outline:none",
+    "solid 3 pixels, offset 2",
+    "getComputedStyle(activeElement).outline"
+   ],
+   [
+    "the line height",
+    "18.75 pixels with justify",
+    "28 pixels, with no justify",
+    "getComputedStyle(p).lineHeight"
+   ],
+   [
+    "a long word in a 356 box",
+    "579 pixels, the page scrolls",
+    "it breaks inside the box",
+    "[box.scrollWidth, box.clientWidth]"
+   ],
+   [
+    "the motion under reduce",
+    "2 animations running",
+    "0",
+    "document.getAnimations().length"
+   ],
+   [
+    "laying out 2000 rows",
+    "431 milliseconds",
+    "11 milliseconds",
+    "performance.now() before and after"
+   ],
+   [
+    "the accessibility tree's nodes",
+    "38 nodes",
+    "42 nodes",
+    "walk the tree's nodes in the Accessibility panel"
+   ],
+   [
+    "the load time",
+    "64 milliseconds",
+    "37 milliseconds",
+    "performance.timing"
+   ]
+  ]
+ },
+ "211": {
+  "html": "The absolute numbers differ from machine to machine and network to network, so do not compare your number with mine. What gets compared is the difference between the two versions on the same machine: if the first is 1100 and the fixed is 390, the problem was there and got fixed, whether your machine is faster or slower. And the rule that stays with you after the chapter: every styling change gets closed with a number, and the number gets written in the report."
+ },
+ "212": {
+  "text": "Six motions: three acceptable and three rejected"
+ },
+ "213": {
+  "html": "The rule is not “reduce the motion”, the rule is that the motion has a function. Motion that shows something happening pays for itself, and motion that only decorates costs the user's time:"
+ },
+ "214": {
+  "head": [
+   "The motion",
+   "The verdict",
+   "The reason and the alternative"
+  ],
+  "rows": [
+   [
+    "opening and closing details",
+    "acceptable",
+    "it shows where the content came from; a duration of 150 to 200 milliseconds and it respects reduce"
+   ],
+   [
+    "an alert appearing after sending",
+    "acceptable",
+    "it links the alert to the button pressed; a simple appearance with no sideways movement"
+   ],
+   [
+    "progressive loading of long content",
+    "acceptable",
+    "it reduces the feeling of waiting; a fixed skeleton and the content entering its place"
+   ],
+   [
+    "parallax and motion with the scroll",
+    "rejected",
+    "it causes dizziness in many people and consumes a frame on every scroll; the alternative is a still image"
+   ],
+   [
+    "text flying in from off-screen",
+    "rejected",
+    "it delays reading and moves for no reason; the alternative is appearing in its place"
+   ],
+   [
+    "a button pulsing continuously",
+    "rejected",
+    "it pulls the eye off the content and slows reading; the alternative is a fixed colour or a small mark"
+   ]
+  ]
+ },
+ "215": {
+  "html": "And in all the acceptable cases, the condition is one: the duration under 200 milliseconds for small motions, and the motion stopping when the device asks for reduce. Motion that passes those two conditions is not “an improvement”, it is a deliberate delay wearing the shape of design."
+ },
+ "216": {
+  "html": "<b>Sources for this section:</b> all the measurements from my two experiment pages (broken and fixed) in Chrome 159.0.8154.58 on 26 December 2026 · the property names from MDN's documentation · axe-core version 4.14.1."
+ },
+ "217": {
+  "html": "Second layer · at work"
+ },
+ "218": {
+  "text": "Before the code: the decisions made once"
+ },
+ "219": {
+  "html": "Most of the difference between one page and another is not in skill, it is that every page takes its decisions from scratch. The colours, the spacings and the font sizes get written in one place called design tokens, and after that every file uses those names. That is what makes one colour change travel across the whole site, and gives the agent a reference instead of inventing a number."
+ },
+ "221": {
+  "html": "From the page file I built. Every number in it is used in at least one place, and no colour is written twice."
+ },
+ "222": {
+  "html": "And the benefit is not only organisational: when you ask an agent to “use the colours in the variables”, it leaves one hard-coded colour on the page, and then six months later when you change the colour, you find one element still on the old one. The rule: any colour, spacing or font size written as a hard number somewhere else is a debt you will pay later."
+ },
+ "223": {
+  "text": "Who writes what: three ways to do the CSS"
+ },
+ "224": {
+  "html": "There are three ways that work, and the choice between them is not taste: each has a condition. This table is criteria, not recommendations:"
+ }
+}
