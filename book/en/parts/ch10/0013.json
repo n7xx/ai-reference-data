@@ -1,0 +1,139 @@
+{
+ "297": {
+  "head": [
+   "The symptom",
+   "The command",
+   "The likely cause"
+  ],
+  "rows": [
+   [
+    "a horizontal scroll on mobile",
+    "document.documentElement.scrollWidth",
+    "a fixed width, or a gap with a percentage, or an image larger than the container"
+   ],
+   [
+    "the page is wider than the screen and an element is not visible",
+    "a filter for scrollWidth &gt; clientWidth on all elements",
+    "a long word or a table or code that does not break"
+   ],
+   [
+    "an icon on the wrong side",
+    "getComputedStyle(el).marginLeft",
+    "a physical property with an Arabic direction"
+   ],
+   [
+    "Arabic text scrambled by numbers",
+    "getComputedStyle(el).direction",
+    "an ltr container inside an Arabic page"
+   ],
+   [
+    "the heading's letters pulled apart",
+    "getComputedStyle(h).letterSpacing",
+    "letter-spacing on Arabic text"
+   ],
+   [
+    "the text stuck together",
+    "getComputedStyle(p).lineHeight",
+    "a line height under 1.5"
+   ],
+   [
+    "the button not reachable with the keyboard",
+    "a Tab loop printing document.activeElement",
+    "a div or span with a role and no behaviour"
+   ],
+   [
+    "no marker on the selected element",
+    "getComputedStyle(el).outline",
+    "outline:none with no alternative"
+   ],
+   [
+    "unreadable text",
+    "the contrast formula or a check tool",
+    "a light grey on white"
+   ],
+   [
+    "the button small on mobile",
+    "getBoundingClientRect().height",
+    "small padding with no min-height"
+   ],
+   [
+    "the motion running despite the device setting",
+    "getComputedStyle(el).animationName under reduce",
+    "motion outside the prefers-reduced-motion condition"
+   ],
+   [
+    "the font is not the project's font",
+    "document.fonts.check('16px Tajawal')",
+    "the font file is not arriving or the path is wrong"
+   ]
+  ]
+ },
+ "298": {
+  "text": "Verification before the work reaches a client"
+ },
+ "299": {
+  "html": "This list is not an opinion, it is seven steps each with an output. If a step has no output, the work is not verified:"
+ },
+ "300": {
+  "html": "<b>Four widths, one number:</b> 320, 390, 768 and 1280. What is required is <code>scrollWidth = clientWidth</code> at all four."
+ },
+ "301": {
+  "html": "<b>The two directions:</b> two screenshots, one <code>rtl</code> and one <code>ltr</code>. They must be mirrors. Any element fixed in place = a physical property."
+ },
+ "302": {
+  "html": "<b>The keyboard:</b> Tab from the top of the page to its end. Every target is reachable, and has a visible outline."
+ },
+ "303": {
+  "html": "<b>The contrast:</b> every text colour against its background as a ratio. 4.5 : 1 or more, and 3 : 1 for large text."
+ },
+ "304": {
+  "html": "<b>The sizes:</b> the list of targets under 44 pixels, and each has a written reason if it is under 24."
+ },
+ "305": {
+  "html": "<b>The text:</b> the project's font, a line height of 1.6 or more, no <code>letter-spacing</code>, and no <code>justify</code>."
+ },
+ "306": {
+  "html": "<b>The motion:</b> a measurement under <code>reduce</code>: <code>animationName:none</code> and <code>transitionDuration:0s</code>."
+ },
+ "307": {
+  "text": "Calculating by hand: from rgb to a ratio"
+ },
+ "308": {
+  "html": "The formula you saw in the first layer works on numbers, and those numbers come out of the rgb values the browser returns. Five steps, and if you do it once by hand you will not need to trust a tool after that."
+ },
+ "309": {
+  "items": [
+   "Take each of the three values (red, green, blue) and divide it by 255. The result is between 0 and 1.",
+   "If the result is larger than 0.03928, add 0.055 to it and divide by 1.055, and then raise it to the power 2.4. If it is smaller, just divide it by 12.92.",
+   "Multiply the results: 0.2126 × R + 0.7152 × G + 0.0722 × B. That number is the colour's brightness.",
+   "Repeat the three steps for the second colour (the background).",
+   "The ratio = (the brighter's brightness + 0.05) ÷ (the darker's brightness + 0.05)."
+  ]
+ },
+ "312": {
+  "html": "Note that the difference between the two colours is not large by eye, but the ratio moved from 2.49 to 5.69. That is what makes judging by eye insufficient: the eye compares, and the formula calculates. And note too that the calculation needs no tool and no website: the calculator on the phone is enough, and the tool is faster but no more accurate."
+ },
+ "313": {
+  "title": "The background is not always white",
+  "html": "If the text is on an image or a colour gradient, the calculation is on the worst point under the text, not on the dominant colour. And if you cannot determine the colour, put a solid colour layer under the text; that is cheaper than guessing."
+ },
+ "314": {
+  "html": "<b>Sources for this section:</b> the relative brightness formula and the ratio from WCAG 2.2 (success criterion 1.4.3, w3.org/WAI, read 26 December 2026) · the <code>rgb</code> values from <code>getComputedStyle</code> on the experiment page · the calculation above run on the same values, and the calculation in the browser gave the same result: 2.49 and 5.69."
+ },
+ "315": {
+  "text": "One script that does the seven checks"
+ },
+ "316": {
+  "html": "These seven checks do not need paid tools. The snippet below is typed once in the console, and prints six of the seven; the seventh (the contrast) needs you to calculate the ratio from two rgb values, and the third (the keyboard) needs you to walk with Tab yourself so you see with your own eyes."
+ },
+ "318": {
+  "html": "One line per check, with no library. The first line must print two equal numbers, and the second must print rtl, and the fourth a number larger than the font size, and the fifth zero if the device asked for less motion, and the sixth true."
+ },
+ "319": {
+  "title": "The check says “there is a problem”, not “where”",
+  "html": "This script catches the state, it does not know the cause. If a number comes out wrong, the next step is to find the responsible element: narrow the doubt through the elements one by one, or use document.querySelectorAll with filter to bring out the elements whose width is larger than the parent's. A check that says “fine” without you knowing what was checked is not a check."
+ },
+ "320": {
+  "html": "<b>Sources for this section:</b> the <code>document.fonts</code>, <code>getAnimations</code> and <code>getBoundingClientRect</code> interfaces from MDN's documentation (read 26 December 2026) · the minimum target size from WCAG 2.2 (success criterion 2.5.8) · the experiment in Chrome 159.0.8154.58."
+ }
+}
