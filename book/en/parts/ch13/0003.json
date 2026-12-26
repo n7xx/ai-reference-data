@@ -1,0 +1,243 @@
+{
+ "60": {
+  "text": "The evidence: calling a function by name"
+ },
+ "61": {
+  "text": "$ curl -s -X POST -d '{\"method\":\"getItemWithOwner\",\"params\":{\"id\":1}}' \\\n    http://127.0.0.1:8030/rpc\n{\"result\":{\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"ownerId\":7,\n \"owner\":{\"id\":7,\"name\":\"نور\",\"city\":\"القاهرة\"}}}"
+ },
+ "62": {
+  "html": "The whole request is on one route (/rpc), and the name is inside the body. And the advantage is that any new operation gets added without a new route: you add a function name. And the drawback is that the tools that understand REST (like route-level caching and monitoring) stop helping you, because everything became POST on the same route."
+ },
+ "63": {
+  "text": "The evidence: one request returning the whole tree"
+ },
+ "64": {
+  "html": "For a complete product screen in REST, you need three requests: the item, and then its owner, and then its reviews. In the third pattern, one request returns the three together:"
+ },
+ "65": {
+  "text": "$ curl -s \"http://127.0.0.1:8030/query?item=1\"\n{\"data\":{\"item\":{\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"ownerId\":7,\n \"owner\":{\"id\":7,\"name\":\"نور\",\"city\":\"القاهرة\"},\n \"reviews\":[{\"by\":\"منى\",\"stars\":5},{\"by\":\"خالد\",\"stars\":4}]}}}"
+ },
+ "66": {
+  "title": "This is not real GraphQL",
+  "html": "This route is written by hand to show the idea, not a GraphQL library. The practical difference is that real GraphQL lets the client define the fields it needs (so it saves bytes) and provides tools for the queries and the schema. The idea that matters here is one: one request returning a tree, instead of a chain of requests."
+ },
+ "67": {
+  "text": "The numbers: the bytes and the trips"
+ },
+ "68": {
+  "html": "I measured the responses themselves. The item alone in REST was 60 bytes, and the full response in the single query was 201 bytes. Meaning the single request returns more data (because of the owner and the reviews), so the size is not the gain. The gain is in the trip count:"
+ },
+ "69": {
+  "head": [
+   "The screen needs",
+   "In REST",
+   "In the single query",
+   "The difference in trips"
+  ],
+  "rows": [
+   [
+    "the item + its owner + its reviews",
+    "3 requests",
+    "one request",
+    "2 fewer trips"
+   ],
+   [
+    "the response's size",
+    "60 bytes for the item alone",
+    "201 bytes for everything",
+    "the response is larger, and the trips are fewer"
+   ],
+   [
+    "the time on a network with a 400 millisecond delay",
+    "≈ 1200 milliseconds (3 × 400)",
+    "≈ 400 milliseconds (1 × 400)",
+    "800 milliseconds"
+   ]
+  ]
+ },
+ "70": {
+  "html": "The last row is a calculation not a measurement: 400 milliseconds is the delay I used in the past chapter, and multiplying by the trip count is simple arithmetic. But the logic is built on a real measurement: the trips are what delay the content, and that is exactly what chapter 11 measured. That is why a screen taking three requests pays three times the delay, not three times the bytes."
+ },
+ "71": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you count the requests the screen needs before choosing the pattern, and choose the fewest trips.",
+    "the request count for opening the screen is written and known"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the complete screen, and ask it to say which requests the screen makes, and compare with a lower trip count.",
+    "you open the Network panel and count the requests yourself"
+   ],
+   [
+    "the agent's mistake here",
+    "it uses one query returning everything for every screen, so the response becomes huge on screens that do not need all that.",
+    "the check: the response size for every screen, and whether there are unused fields"
+   ]
+  ]
+ },
+ "72": {
+  "items": [
+   "Count the requests of every screen you have: more than three means there is a real chance to improve.",
+   "If the screen needs a tree, make one request returning it, and measure the size and the time.",
+   "If the screen needs one thing, REST is simpler and easier to cache and monitor."
+  ]
+ },
+ "73": {
+  "html": "Source: the official GraphQL documentation (graphql.org) for the single-query idea · RFC 9110 for the Link header and the cache · the numbers from an actual run on 26 December 2026, and the 400 millisecond delay from chapter 11's measurement."
+ },
+ "74": {
+  "text": "The table that settles the decision"
+ },
+ "75": {
+  "head": [
+   "The case",
+   "The pattern",
+   "Why"
+  ],
+  "rows": [
+   [
+    "clear resources each with an address (products, orders, users)",
+    "REST",
+    "the cache and the monitoring and the testing are easier, and anyone understands it at first sight"
+   ],
+   [
+    "operations that are not a resource (cancelling an order, transferring an amount, generating a report)",
+    "RPC",
+    "the action is the essential thing, and naming it by its name is clearer than turning it into a fake resource"
+   ],
+   [
+    "one screen needing a tree from more than one resource",
+    "a single query",
+    "it saves trips, and it makes the screen ask for what it needs only"
+   ],
+   [
+    "a mobile team independent of the web team",
+    "a single query",
+    "every team asks for its fields, and the interface does not change with every new screen"
+   ],
+   [
+    "an internal interface between two of your services",
+    "RPC",
+    "the two sides are you, so simplicity and speed matter more than the public shape"
+   ],
+   [
+    "a public interface for developers outside the company",
+    "REST + documentation",
+    "developers know it, and the tools understand it, and the support is easier"
+   ]
+  ]
+ },
+ "76": {
+  "text": "Mixing is not a fault"
+ },
+ "77": {
+  "html": "Most real projects mix: REST for the resources, and RPC for the operations, and a single query for the screens that gather from more than one place. Mixing becomes a fault when it is without a rule: the same thing has three routes, and every one answers in a different shape."
+ },
+ "78": {
+  "head": [
+   "The thing",
+   "The right mixing",
+   "The wrong mixing"
+  ],
+  "rows": [
+   [
+    "a product",
+    "GET /items/1 in REST",
+    "the same product on three different routes"
+   ],
+   [
+    "cancelling an order",
+    "POST /orders/1/cancel",
+    "turning the cancel into a status edit on a general route"
+   ],
+   [
+    "the home screen",
+    "one request returning what the screen needs",
+    "one request returning everything on the site"
+   ]
+  ]
+ },
+ "79": {
+  "html": "And the rule that protects from the chaos: every resource has one official route, and any other pattern uses that same route, not duplicating its data in a new place. If you find the same piece of information has two sources, you have a bigger problem than choosing the pattern."
+ },
+ "80": {
+  "text": "The three patterns in one table"
+ },
+ "81": {
+  "html": "After every pattern was built and measured, this is the table that gathers them. The numbers from the past sections, and the notes from the difference between them in implementation:"
+ },
+ "82": {
+  "head": [
+   "The criterion",
+   "REST",
+   "RPC",
+   "A single query"
+  ],
+  "rows": [
+   [
+    "the shape",
+    "resources and actions",
+    "function names",
+    "a shape the client defines"
+   ],
+   [
+    "the request for the full screen",
+    "3 requests",
+    "a request per operation",
+    "one request"
+   ],
+   [
+    "route-level caching",
+    "it works",
+    "hard (everything is POST)",
+    "it needs a special setup"
+   ],
+   [
+    "monitoring and tools",
+    "ready",
+    "it needs a special hook-up",
+    "it needs a special hook-up"
+   ],
+   [
+    "the documentation",
+    "OpenAPI",
+    "a description of functions",
+    "a schema"
+   ],
+   [
+    "best suited for",
+    "public resources",
+    "internal operations",
+    "gathered screens"
+   ]
+  ]
+ },
+ "83": {
+  "html": "And what is not in the table is the most important: any pattern of them works right if the contract is written. And the wrong pattern with a clear contract is better than the right pattern with a lost contract. The choice affects the shape and the tools, and the contract is what affects whether there is work that will be repeated or not."
+ },
+ "84": {
+  "text": "Designing an interface from scratch: six steps"
+ },
+ "85": {
+  "html": "<b>Write the list of names.</b> What things you have: items, orders, users. These are the resources."
+ },
+ "86": {
+  "html": "<b>Write the operations.</b> What gets done on every resource, and what is not a resource (cancel, pay, transfer)."
+ },
+ "87": {
+  "html": "<b>Define the response's shape.</b> The fields and their types, and the dates, and the money, and the encoding."
+ },
+ "88": {
+  "html": "<b>Define the errors.</b> One shape, and codes for every case, and the names of the missing fields."
+ },
+ "89": {
+  "html": "<b>Count the trips of every screen.</b> If more than three, think about a single query or gathering."
+ }
+}
