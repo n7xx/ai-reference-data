@@ -1,0 +1,258 @@
+{
+ "0": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter covers, and where it is slow",
+  "id": "h0"
+ },
+ "1": {
+  "kind": "p",
+  "html": "There is a bitter truth in this work: the first person to know the site is down is usually not you. It is a client saying “the site won't open”, or a message from a friend, or you never find out at all and see the orders missing a week later. This chapter is about being the first one to know, and about having something in your hand to do the moment you know."
+ },
+ "2": {
+  "kind": "p",
+  "html": "Every number in this chapter comes from a real experiment run on 26 December 2026: a service was deliberately brought down, a monitor caught it in 6 seconds, 1,500 rows were erased from a database, and a backup brought them back in a second. The commands are written out, the outputs are real, and whatever I could not confirm I said so in its place."
+ },
+ "3": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Monitoring",
+  "html": "Something that asks your site a question every so often, and tells you when the answer goes wrong. Without it, you find out from people."
+ },
+ "4": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The backup",
+  "html": "A file taken at a particular time, that has to be tried by restoring from it. A backup that has not been tried is not a backup, it is a hope."
+ },
+ "5": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The cost",
+  "html": "Not the plan's price. The total: requests, outgoing data, storage, backups, and limits that stop the work when they are exceeded."
+ },
+ "6": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to read this chapter",
+  "html": "If you have a running site with no monitoring on it, start from 20.3 and set up the alert today before anything else. If you take backups and are not sure they work, go to 20.5 and try a restore into a separate file. If the bill is growing and you do not know from where, 20.8 and 20.9. As for 20.1 and 20.2, they are the foundation everything else stands on."
+ },
+ "7": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you will see with your own eyes in this chapter",
+  "id": "h7"
+ },
+ "8": {
+  "kind": "table",
+  "head": [
+   "What was done",
+   "The tool",
+   "The real number"
+  ],
+  "rows": [
+   [
+    "a service deliberately brought down",
+    "stopping the process",
+    "it fell at 01:26:58"
+   ],
+   [
+    "a monitor asking every two seconds",
+    "a script + curl",
+    "the alert arrived 01:27:04, which is 6 seconds later"
+   ],
+   [
+    "a real backup",
+    "sqlite3 .backup",
+    "180,224 bytes in 6 milliseconds"
+   ],
+   [
+    "a data incident",
+    "deleting 1,500 rows",
+    "from 5,000 to 3,500, and the integrity check said “ok”"
+   ],
+   [
+    "a real restore",
+    "restore.sh",
+    "1,032 milliseconds, and the rows came back to 5,000"
+   ],
+   [
+    "reading real prices",
+    "official pages",
+    "Vercel · Cloudflare · Neon · DigitalOcean · R2"
+   ]
+  ]
+ },
+ "9": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "About the numbers",
+  "html": "The numbers here were measured on one machine and one network on one day. What matters is not that you get the same numbers, it is that you know how to measure your own and read them. The numbers that change from company to company (such as prices) have their source and date written beside them."
+ },
+ "10": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "11": {
+  "kind": "h",
+  "level": 2,
+  "text": "The difference between “the page opens” and “the service works”",
+  "id": "h11"
+ },
+ "12": {
+  "kind": "p",
+  "html": "If you ask the browser for the home page, the answer that comes back may be a complete page. But the page may have been in the cache for an hour, or a server in between may be answering with an old copy, or the page itself may be static and open even when the database is down. So the page opening is not evidence."
+ },
+ "13": {
+  "kind": "p",
+  "html": "The answer is an address made specifically for checking, commonly called /healthz. It shows no design and no content, it returns a small line: whether the process is running, which version, and since when. This is what was done on the site in this chapter:"
+ },
+ "14": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS http://127.0.0.1:8123/healthz\n{\"status\":\"ok\",\"release\":\"v1\",\"uptime_s\":2}"
+ },
+ "15": {
+  "kind": "codecap",
+  "html": "The question and the answer. The line with braces is the answer the monitor reads, and it holds three pieces of information: the state, the version, and the uptime in seconds."
+ },
+ "16": {
+  "kind": "p",
+  "html": "One line like that answers two questions at once: is the service running, and which version is running. The second question is the one that saves you at 3 in the morning, because the most famous confusion in incidents is: “I fixed the problem” while you are not sure the new version actually went out."
+ },
+ "17": {
+  "kind": "h",
+  "level": 2,
+  "text": "A 200 answer does not mean everything is fine",
+  "id": "h17"
+ },
+ "18": {
+  "kind": "p",
+  "html": "Code 200 means “the request arrived, was understood, and the answer is fine”. It does not mean the answer holds correct information. There are many cases where the server answers 200 while showing an error message, or 200 with an empty list, or 200 while it cannot reach the database. That is why a serious check asks three questions, not one:"
+ },
+ "19": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "How it is asked",
+   "When it shows"
+  ],
+  "rows": [
+   [
+    "is the process running?",
+    "the response code on /healthz",
+    "when the server is completely down, the code is 000"
+   ],
+   [
+    "is the answer right?",
+    "does the line hold \"status\":\"ok\" and the expected version",
+    "when an old version comes back, or a cached page"
+   ],
+   [
+    "is the data there?",
+    "a simple count: the row count in a core table",
+    "when the data is erased and the server is running normally"
+   ]
+  ]
+ },
+ "20": {
+  "kind": "p",
+  "html": "The third question is the one most people miss, and the one that lets an incident live for days. The server is up, the page opens, the answer is 200, and the data the client is looking for is not there. In section 20.5 you will see an incident of exactly this kind: the data dropped by 1,500 rows, the integrity check said “ok”, and the service answered 200 the whole time."
+ },
+ "21": {
+  "kind": "p",
+  "html": "The second check is not done on the network, it is done on the data itself. One command against the database returns a number, and that number is what you compare with the expected one before deciding everything is fine:"
+ },
+ "22": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ sqlite3 db/orders.db 'SELECT count(*) FROM orders;'\n5000\n$ sqlite3 db/orders.db 'PRAGMA integrity_check;'\nok"
+ },
+ "23": {
+  "kind": "codecap",
+  "html": "Two commands against the database from the same experiment: the first returns the row count, and the second checks the file's integrity. The number 5,000 is what you compare with the expected one after any incident."
+ },
+ "24": {
+  "kind": "p",
+  "html": "If both checks ran one after the other, you now have an answer to two questions, not one: the service answers, and the data inside it is what it should be. And if only one of them works, you know exactly where to look."
+ },
+ "26": {
+  "kind": "h",
+  "level": 2,
+  "text": "The answer also says which version is running",
+  "id": "h26"
+ },
+ "27": {
+  "kind": "p",
+  "html": "There is a small detail in the headers that saves a lot of time at incident time: a line saying which version of the code is answering right now. This is a real example from the same server, at a moment when the version was not set right:"
+ },
+ "28": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS http://127.0.0.1:8123/healthz\n{\"status\":\"ok\",\"release\":\"unknown\",\"uptime_s\":1}\n$ curl -sS -D - -o /dev/null http://127.0.0.1:8123/\nHTTP/1.1 200 OK\nX-Release: unknown\nX-Resp-Ms: 1.95\nETag: \"fccafb33f4c61d37\"\nContent-Type: text/html; charset=utf-8\nCache-Control: public, max-age=60, must-revalidate\nContent-Length: 1049\nDate: Sat, 26 Dec 2026 01:21:48 GMT\nConnection: keep-alive\nKeep-Alive: timeout=5"
+ },
+ "29": {
+  "kind": "codecap",
+  "html": "Note X-Release: unknown. The server is up and answering 200, but it cannot say which version it is. At incident time that is the first question you ask."
+ },
+ "30": {
+  "kind": "p",
+  "html": "That line alone says: the code runs, but the variable holding the version number is not set, meaning whoever did the deploy forgot something. No error, no outage, but a missing piece of information. And that is exactly the kind of thing that makes an incident last: you cannot see the running version with your own eyes, so you guess."
+ },
+ "31": {
+  "kind": "p",
+  "html": "And in the same headers there are two useful things: X-Resp-Ms: 1.95 tells you how long the server computed this request in, and ETag ties the answer to the content's version for the cache. Neither is a luxury: the first shows you slowness before it becomes an outage, and the second stops an old copy from circulating among people."
+ },
+ "32": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "What I could not confirm",
+  "html": "The site in this chapter ran on a local machine, meaning every number inside one network. I could not measure the effect of the outside network on response time, because the public link I tried (a tunnel) returned a warning page from the provider, and I did not want to publish a picture of a warning page and call it the moment of measurement. What I could not measure I said so, and that matters more than a missing number."
+ },
+ "33": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "34": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r44",
+    "html": "<b>By hand</b> you open one file holding the check's address, and write what the expected answer is, literally: code 200, and <code>\"status\":\"ok\"</code>, and the version number. And you add a third question: the row count in a core table, compared with an expected number. Three lines in a file, and they protect you from most of the confusion."
+   },
+   {
+    "id": "r45",
+    "html": "<b>With the agent in 2026</b> the agent writes the whole check endpoint in a minute: a path, an expected answer, a data check, and a script that compares. And it can explain every header field if you ask. That is clear mechanical work, so the agent is excellent at it."
+   },
+   {
+    "id": "r46",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent is comfortable that code 200 is enough, and writes a check that stops at “the server answered”. The result: a data incident sleeping for weeks. The check: open the check script yourself and read which conditions it compares. If you do not find a condition on the row count or on the version number, the check is incomplete. And confirm the check actually fails if the data drops, otherwise you are checking something that never fails."
+   }
+  ]
+ },
+ "35": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl</code> from a local server on my machine, 26 December 2026 · the definition of status codes in RFC 9110 (HTTP Semantics), section 15 · the description of <code>ETag</code> in RFC 9110 section 8.8 · the description of <code>Cache-Control</code> in RFC 9111 (HTTP Caching) section 5.2."
+ },
+ "36": {
+  "kind": "h",
+  "level": 2,
+  "text": "The log is not text to read, it is rows of data",
+  "id": "h36"
+ },
+ "37": {
+  "kind": "p",
+  "html": "Every request that reaches the server is written into a line. The line holds: when, what the request was, which path, the response code, how many milliseconds, and which version. When you write it in a structured form (such as JSON on one line), you can count it and total it with simple tools, and get numbers out of it instead of a feeling."
+ },
+ "38": {
+  "kind": "code",
+  "lang": null,
+  "text": "status_codes:\n     84 200\n      4 404\nslowest_5:\n2.66 ms 200 /\n2.29 ms 200 /\n1.27 ms 200 /\n0.87 ms 200 /\n0.84 ms 200 /\npercentiles:\nn=88 p50=0.56 p95=0.77 max=2.66\npaths_404:\n      1 /p-1\n      1 /p-2\n      1 /p-3\n      1 /p-4\nraw_line:\n{\"ts\":\"2026-12-26T01:24:56.130Z\",\"method\":\"GET\",\"path\":\"/healthz\",\"status\":200,\"ms\":0.11,\"release\":\"v1\",\"ua\":\"curl/7.81.0\"}"
+ },
+ "39": {
+  "kind": "codecap",
+  "html": "A real log from the server: 88 requests. At the top the codes, in the middle the five slowest requests, below that the percentiles and the paths that returned 404, and the last line is the raw line exactly as written in the file."
+ }
+}
