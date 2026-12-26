@@ -1,0 +1,176 @@
+{
+ "39": {
+  "text": "Why this order matters to you at work"
+ },
+ "40": {
+  "html": "Every fault you meet falls in one of the five steps, and once you know the step you know the tool to look with. A word showing wrong? The second or third step. A box escaping its place? The third. A screen shaking while you scroll? The fourth. A button the keyboard cannot reach? The fifth. Without that map, every fault is a guess."
+ },
+ "41": {
+  "items": [
+   "Open any page you are working on, press F12, and look at the Elements tab. What is in front of you is the tree, not the file.",
+   "In the console type document.querySelectorAll('*').length and record the number. Our page is 21.",
+   "Type performance.getEntriesByType('paint') and record your first paint. That number is your starting point for comparison.",
+   "Keep those numbers in a file called measurements.txt in the project, and put the new numbers there after any large change. The comparison is what shows the improvement, not the feeling."
+  ]
+ },
+ "42": {
+  "html": "And in the end: the page you build here is all one file. No library, no build tool, no server. The browser opens a text file and makes a page out of it. Once you understand the three languages at that level, what comes after is organisation rather than magic."
+ },
+ "43": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Populating the page: how browsers work</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">web.dev · Render-tree construction, layout and paint</span> · the measurements from a local run in Chrome 159, 26 December 2026."
+ },
+ "44": {
+  "text": "What a tree means"
+ },
+ "45": {
+  "html": "A tree is a way of arranging things that relies on one rule: everything has one parent, and a parent can have many children. Like folders on a computer: a folder holding folders, each holding files. And like a family tree: a grandfather, his children below him, and each of their children below them."
+ },
+ "46": {
+  "html": "Why does the browser arrange it this way? Because that arrangement lets it answer questions like “who is inside whom” and “who is beside whom” quickly. When you ask JavaScript to change the colour of every card, the browser finds the cards in the tree rather than searching the text line by line. And when you remove something from the tree, everything inside it goes with it, which makes deleting, copying and moving far cheaper than editing by hand."
+ },
+ "47": {
+  "text": "What becomes a node and what does not"
+ },
+ "48": {
+  "head": [
+   "The type",
+   "An example from our page",
+   "How it is treated"
+  ],
+  "rows": [
+   [
+    "an element node",
+    "&lt;section&gt; · &lt;h2&gt; · &lt;button&gt;",
+    "it has a tag and a closing tag, it has children, and CSS styles it"
+   ],
+   [
+    "a text node",
+    "“order 124” inside the heading",
+    "no tag, it is not styled on its own, and it takes its parent's styling"
+   ],
+   [
+    "a comment node",
+    "&lt;!-- a note --&gt;",
+    "it is in the tree, it is not painted, and a screen reader does not read it"
+   ],
+   [
+    "attributes",
+    "href=\"/orders\"",
+    "not a node, they are data belonging to a node"
+   ]
+  ]
+ },
+ "49": {
+  "text": "The work by hand: from a file to a tree"
+ },
+ "50": {
+  "html": "We will build the page from the start of the chapter, step by step. This step is the foundation: an HTML file with no styling. The file is step1.html, its size is 718 bytes, and it is 24 lines."
+ },
+ "52": {
+  "html": "The full file is in the chapter's folder. Mind <code>dir=\"rtl\"</code>: that is what tells the browser the page is Arabic, so it starts from the right."
+ },
+ "53": {
+  "items": [
+   {
+    "n": "1",
+    "html": "<span><b>Write the file and save it.</b> The estimate for someone reading it for the first time: two minutes. The final size: 718 bytes.</span>"
+   },
+   {
+    "n": "2",
+    "html": "<span><b>Open it in the browser.</b> The measured time: 23 milliseconds until loading finished (recorded by the browser itself).</span>"
+   },
+   {
+    "n": "3",
+    "html": "<span><b>Open Elements.</b> The measured time for the tree to be built and shown: part of those 23 milliseconds, not a separate step.</span>"
+   }
+  ]
+ },
+ "54": {
+  "alt": "The page before CSS",
+  "caption": "Screenshot 1 — 26 December 2026: the file after opening it, with no CSS at all. All the text is there and the appearance is basic: a default font, a heading at a size that is not much bigger, a button that looks old, and a blue underlined link. That is not a browser defect, it is the browser showing the minimum it understands."
+ },
+ "55": {
+  "html": "Look at that image carefully, because it proves something important: the page works with no CSS at all. The text is readable, the heading is recognisable as a heading, and the button can be pressed. That means HTML is the foundation and CSS is the appearance. Lose the appearance and the content stays. And that is what happens in old browsers, and in readers that read text only."
+ },
+ "56": {
+  "alt": "The Elements panel holding the DOM tree and the Styles pane",
+  "caption": "Screenshot 2 — 26 December 2026: the same page after CSS was added, with the Elements panel open. On the right is the tree: html holding head and body, body holding header, main and footer, and main holding two sections. The line with a light background is the selected element: h2 inside section. Below, in the bar: the path from the root to the selected element, html › body › main › section › h2."
+ },
+ "57": {
+  "text": "Reading the tree from top to bottom"
+ },
+ "58": {
+  "html": "The tree in the image has 21 elements, and its deepest point is four levels: html (1) ← body (2) ← main (3) ← section (4). That number is measured with one command:"
+ },
+ "60": {
+  "html": "Real output from the page's console, 26 December 2026."
+ },
+ "61": {
+  "html": "Depth matters for two reasons. The first is that each extra level costs the browser work in calculating measurements, so a very deep tree (like twenty nested divs for no reason) makes the page heavier. The second is that a screen reader walks the tree in order, so if the order is not logical, the listener hears broken speech."
+ },
+ "62": {
+  "text": "The browser corrects your mistakes"
+ },
+ "63": {
+  "html": "One of the most important things that separates the tree from the file: the browser repairs wrong HTML rather than stopping. If you forget to close a tag, or nest a tag inside another in an impossible way, the browser rearranges the tree by fixed rules and carries on. That is useful because your page appears, and harmful because you never learn you made a mistake."
+ },
+ "64": {
+  "html": "I wrote a file with three deliberate mistakes: two tags nested wrongly, a table with no tbody, and a list with no closing tags. And this is the tree the browser produced:"
+ },
+ "66": {
+  "html": "Real output from Chrome 159, 26 December 2026. The tree holds 16 nodes, and there is not a single error message in the console."
+ },
+ "67": {
+  "html": "Look at the first line: you wrote &lt;i&gt; inside &lt;b&gt;, and closed &lt;b&gt; before &lt;i&gt;. The browser closed &lt;i&gt; first, closed &lt;b&gt;, and then opened &lt;i&gt; again for the text after it. The result looks acceptable, but the tree is not the one you wrote. And if there was CSS relying on that order, it would apply to something other than what is in your head."
+ },
+ "68": {
+  "title": "The quick test",
+  "html": "Open the tree and look at the final shape. If there are nodes that are not in your file (like tbody), or repeated nodes (like i twice), then your file has a mistake. Tools warn about this, but the browser itself does not."
+ },
+ "69": {
+  "text": "Working with the tree by command"
+ },
+ "70": {
+  "html": "The tree is not just something to look at, it is an object that is read and changed. The commands you need for 90% of the work are five, and they all work on the same logic: pick a node, and read from it, or add and remove. Here is their table with the real output from our page:"
+ },
+ "71": {
+  "head": [
+   "The command",
+   "The output on our page",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "document.querySelector('main')",
+    "the main node",
+    "the first element matching the selector"
+   ],
+   [
+    "document.querySelectorAll('section').length",
+    "2",
+    "all matching elements, with a count"
+   ],
+   [
+    "main.children.length",
+    "2",
+    "the number of direct children"
+   ],
+   [
+    "main.parentElement.tagName",
+    "BODY",
+    "the direct parent"
+   ],
+   [
+    "card.querySelector('h2').textContent",
+    "order 124",
+    "the text inside the node"
+   ]
+  ]
+ },
+ "72": {
+  "html": "And when you add something, you do it in three steps: create a node, put content in it, and attach it somewhere. Here is a real session in the console, with its output:"
+ },
+ "74": {
+  "html": "A real session on our page, Chrome 159, 26 December 2026. Notice the tree went back as it was after <code>remove</code>."
+ }
+}
