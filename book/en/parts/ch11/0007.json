@@ -1,0 +1,225 @@
+{
+ "181": {
+  "html": "<b>Compare with a static version of the same content.</b> If the static one is much faster, the difference is round trips, not code."
+ },
+ "182": {
+  "text": "The shared code: what can run in both places"
+ },
+ "183": {
+  "html": "There is code that can run on the server and in the browser as it is, and other code that cannot. The difference is not in the language, the difference is in the things the code touches:"
+ },
+ "184": {
+  "head": [
+   "The kind of code",
+   "The server",
+   "The browser",
+   "The note"
+  ],
+  "rows": [
+   [
+    "calculation and text formatting",
+    "works",
+    "works",
+    "the purest kind to share: inputs and outputs only"
+   ],
+   [
+    "reading files or a database",
+    "works",
+    "does not work",
+    "it needs modules not present in the browser"
+   ],
+   [
+    "touching the screen or events",
+    "does not work",
+    "works",
+    "document is not present on the server"
+   ],
+   [
+    "reading keys",
+    "works",
+    "danger",
+    "if it gets into the bundle, the key has become known"
+   ],
+   [
+    "dates and times",
+    "works",
+    "works",
+    "but it gets generated in one place and sent ready, otherwise it differs"
+   ]
+  ]
+ },
+ "185": {
+  "html": "And in the experiment in the chapter, the cards are written twice: once in ssr/page.js and once in csr/app.js. That is a deliberate repetition for illustration, and in a real project it becomes a fault: any edit to the card's shape must be made in two places, and one of them gets forgotten. The right answer is one function in a shared file, and what differs is the place it runs, not the code itself."
+ },
+ "186": {
+  "text": "Worked exercises"
+ },
+ "187": {
+  "html": "Exercise 1: an article page read by 40 thousand visitors a day, and the content updates once a week. What is the pattern? The answer: prebuilt. The visitor does not need the newest version in the second, and building once a week costs minutes, and the server sends ready files. If you chose SSR you would make the server build the same page 40 thousand times a day for no reason."
+ },
+ "188": {
+  "html": "Exercise 2: a stock page showing “the last 3 units” that updates every minute, and the visitor opens it to know whether to order or not. The answer: generated on the server with a one minute cache. The data must be in the HTML so the visitor sees it quickly, and a one minute cache reduces the work from every visitor to once a minute."
+ },
+ "189": {
+  "html": "Exercise 3: a page holding a large data table, and the visitor filters and sorts in it. The answer: the page generated on the server with an initial table, and the filtering and sorting in a client component. That way the visitor saw data on the first round trip, and the interaction worked after hydration. If you made it fully CSR, they would see emptiness while waiting for the data."
+ },
+ "190": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you decide the pattern before the first file, and write the decision in one place (a decisions file or the project's description) so anyone can build on it.",
+    "the decision is written, with a reason, and with a number confirming it."
+   ],
+   [
+    "with an agent in 2026",
+    "you use the five-sentence request formula, and ask for the numbers in the handoff itself, and make the decision part of the files.",
+    "the handoff holds numbers, and you counted them yourself."
+   ],
+   [
+    "the agent's mistake here",
+    "it picks the pattern it can write fastest, or mixes two for no reason, or says “SSR is better” without looking at the page's kind.",
+    "the check: ask it why this pattern, and compare the answer with the page's kind in the decision table."
+   ]
+  ]
+ },
+ "191": {
+  "items": [
+   "Write in the first line of the project's description: the page's kind, the pattern, and the reason. That prevents any agent from choosing in your place.",
+   "Make the handoff hold three numbers: the HTML size, the JavaScript size, and the curl result.",
+   "Check with five steps before you say done, not after the client says."
+  ]
+ },
+ "192": {
+  "html": "Source: the decision table is built on the numbers measured in 11.5, and on the recommendations in the Next.js and React documentation about choosing server components (read 26 December 2026)."
+ },
+ "193": {
+  "html": "Third layer · under the hood"
+ },
+ "194": {
+  "text": "The cache: who stores what, and when"
+ },
+ "195": {
+  "html": "The cache is not one thing, there are three places that store: the browser at the visitor, and the CDN standing in front of your server, and the server itself if it holds an inner cache. Each of them takes its decision from the same headers you send. And if the header is wrong, all three store wrong."
+ },
+ "196": {
+  "text": "Real headers from running sites"
+ },
+ "197": {
+  "html": "This check was done on 26 December 2026 on three sites. Every line is an actual header from the server's response:"
+ },
+ "198": {
+  "head": [
+   "The site",
+   "The important headers",
+   "What they say"
+  ],
+  "rows": [
+   [
+    "developer.mozilla.org",
+    "cache-control: public, max-age=3600 age: 3298 x-cache: MISS, HIT",
+    "the copy is stored for an hour, and this response is 3298 seconds old, and the first request was MISS and the second HIT from the cache"
+   ],
+   [
+    "vercel.com",
+    "cache-control: public, max-age=0, must-revalidate age: 26044 x-vercel-cache: HIT",
+    "the copy is in the edge cache, and is 26044 seconds old, and the browser must ask before using it"
+   ],
+   [
+    "www.cloudflare.com",
+    "cache-control: no-store cf-ray: a6fc1f4d79af7526-SEA server-timing: earlyhints",
+    "no storing at all, and the response came from the Seattle edge, and it carries an Early Hints indicator"
+   ]
+  ]
+ },
+ "199": {
+  "html": "The difference between the three is not arbitrary: a documentation page changing every hour stores for an hour. A marketing page wants to stay in the edge as long as possible and verifies before use. And a page holding content that changes per visitor is not stored at all. All three are right, because each of them chose according to its kind of content."
+ },
+ "200": {
+  "text": "The cache with each pattern"
+ },
+ "201": {
+  "head": [
+   "The pattern",
+   "The suitable header",
+   "What happens if you get it wrong"
+  ],
+  "rows": [
+   [
+    "static / prebuilt",
+    "public, max-age=31536000, immutable on files whose name carries a hash",
+    "if you put the fixed name with a long max-age, the edit never reaches people"
+   ],
+   [
+    "generated on the server",
+    "no-store or private, max-age=0",
+    "if you make it public, one visitor's data appears to another visitor from the cache"
+   ],
+   [
+    "live shared data",
+    "public, s-maxage=60, stale-while-revalidate=30",
+    "with no cache, the server builds the same page for every visitor"
+   ],
+   [
+    "rendering in the browser",
+    "the page itself no-store, and the JavaScript files with a name carrying a hash",
+    "if the page gets stored, the visitor sees an old copy of the application"
+   ]
+  ]
+ },
+ "202": {
+  "text": "Environment variables: what arrives, and what stays"
+ },
+ "203": {
+  "html": "An environment variable is a value placed on the server at runtime, not in the code. The idea is that the code is one across all environments, and the value is what differs. The check I did in 11.1 tells the painful truth: process.env is not present in the browser at all."
+ },
+ "204": {
+  "head": [
+   "The variable",
+   "Its place",
+   "How it reaches the code"
+  ],
+  "rows": [
+   [
+    "a payment or database key",
+    "the server only",
+    "it is read in the server code, and if it is put in the browser code it comes out undefined or leaks"
+   ],
+   [
+    "a public API link",
+    "both",
+    "a public value, holding no secret, and it gets set at build time or sent with the page"
+   ],
+   [
+    "the environment's name (development / production)",
+    "the server and the build",
+    "it is set at runtime, and reaches the client as a readable value only"
+   ],
+   [
+    "a public analytics key",
+    "the browser",
+    "designed to be visible, and it is put in the page openly"
+   ]
+  ]
+ },
+ "205": {
+  "html": "And the dividing line is one: if the value gives you authority (to write, to charge, to read people's data), its place is the server. And if the value gives you a public identity (an analytics id, a public link), it can be visible. Anything between the two, ask: if the visitor saw it, what could they do?"
+ },
+ "206": {
+  "text": "From a local file to a setting on the server"
+ },
+ "207": {
+  "html": "In development you put the values in a file called .env, and in production you put them in the hosting's settings. The code is one, and the value is what differs. And the most famous failure is not that the value is wrong, it is that it is not there at all:"
+ },
+ "209": {
+  "html": "If the code reads a value that is not there, the result is undefined, and the server carries on working as if there is no problem. The result is that the error shows in a completely different place: the request fails, or the prices get calculated wrong, or the key gets sent empty. That is why the first line of any respectable project checks the required values and stops the run if one is missing."
+ },
+ "210": {
+  "title": "A sign you have a settings problem",
+  "html": "If you see undefined in the logs instead of a value, or requests returning 401 without you knowing why, or a page that works on your machine and does not work after deploy, the first diagnosis is the values, not the code. The check: print the names of the required variables (not their values) at the first run, and compare them between the two environments."
+ }
+}
