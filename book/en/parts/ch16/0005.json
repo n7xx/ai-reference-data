@@ -1,0 +1,138 @@
+{
+ "115": {
+  "head": [
+   "The number",
+   "Its meaning",
+   "If it grows"
+  ],
+  "rows": [
+   [
+    "the queue's depth",
+    "the work waiting right now",
+    "the work became taking longer than what you promised the client"
+   ],
+   [
+    "the worker count",
+    "the work executing at this moment",
+    "pressure on the database or on the outside service"
+   ],
+   [
+    "the work's timeout",
+    "the maximum time for one piece of work before it counts as failed",
+    "work holding a worker forever and no one knows"
+   ],
+   [
+    "the oldest work's age",
+    "the difference between now and the entry time of the oldest work",
+    "this is the real number the client feels, not the work count"
+   ]
+  ]
+ },
+ "116": {
+  "html": "In the example, these numbers are all on one route. These are its outputs after the experiment:"
+ },
+ "117": {
+  "text": "$ curl -s http://localhost:3555/stats | jq '{jobs, queue}'\n{\n  \"jobs\": 3,\n  \"queue\": 0\n}"
+ },
+ "118": {
+  "html": "Three pieces of work executed, and zero waiting. At this moment the queue is sound: no late work, and no stuck work. And in a real system, these two numbers are what an alert gets put on: if queue grew above a certain limit for five minutes, someone must look, and if the oldest work's age crossed a minute, then the client is waiting longer than what you promised, and this promise is what breaks."
+ },
+ "119": {
+  "title": "The limit that prevents the collapse",
+  "html": "Put a maximum on the number of work entering the queue a minute. When you reach the limit, refuse quickly with a clear message instead of accepting and delaying everyone. The fast refusal lets the client retry or see a message, and the delay with no limit makes all the requests fail at the same time, and no one knows who was accepted and who was not."
+ },
+ "120": {
+  "text": "How many workers do you open?"
+ },
+ "121": {
+  "html": "A question forgotten until the first day of crowding. The rule is not a magic number, it is a simple calculation: the work count a minute × the single work's time = the worker count you need. If you have 60 pieces of work a minute, and every one takes two seconds, you need two workers at least, and three so there is a margin."
+ },
+ "122": {
+  "head": [
+   "The case",
+   "The worker count",
+   "The reason"
+  ],
+  "rows": [
+   [
+    "light work, and everything internal",
+    "2",
+    "one working, and one covering the maintenance time"
+   ],
+   [
+    "work calling a slow outside service",
+    "4 to 6",
+    "the worker spends most of its time waiting, not working"
+   ]
+  ]
+ },
+ "123": {
+  "html": "And increasing the workers is not a lasting answer: ten workers hitting one database ten times at the same moment."
+ },
+ "124": {
+  "text": "Step 7 · When the work fails: retrying and dying (5 minutes)"
+ },
+ "125": {
+  "html": "Background work fails. The email provider falls, and the payment refuses, and the network cuts. The difference between a calm system and a system spending money is that the first retries with a growing interval, and after a number of attempts stops and puts the work in a place named dead letter, not trying forever."
+ },
+ "126": {
+  "text": "$ JOB=$(curl -s -X POST -H 'Content-Type: application/json' -d '{\"failUntil\":2}' \\\n    http://localhost:3555/order | jq -r .job)\n$ curl -s http://localhost:3555/job/$JOB\n{\"id\":\"job-...\",\"state\":\"running\",\"attempts\":1,...}\n{\"state\":\"retrying\",\"attempts\":1,\"waitMs\":200}\n{\"state\":\"running\",\"attempts\":2,\"waitMs\":200}\n{\"state\":\"retrying\",\"attempts\":2,\"waitMs\":400}\n{\"state\":\"running\",\"attempts\":3,\"waitMs\":400}\n{\"state\":\"done\",\"attempts\":3}"
+ },
+ "127": {
+  "html": "The work failed twice and succeeded on the third. The interval between attempts: 200 milliseconds after the first, and 400 after the second. This is called exponential backoff, and its purpose is that you do not hit a fallen service with requests every 100 milliseconds and make it fall more. In real systems the intervals are counted in seconds and start from a second and reach minutes, and a small random amount gets added so all the workers do not retry at the same moment."
+ },
+ "128": {
+  "html": "And if the failure is permanent? After three attempts the work moves to a dead state, with the last error:"
+ },
+ "129": {
+  "text": "$ curl -s http://localhost:3555/job/$JOB3\n{\"state\":\"dead\",\"attempts\":3,\"lastError\":\"ETIMEDOUT: the email provider did not answer in 340 milliseconds\"}"
+ },
+ "130": {
+  "title": "The mistake that turns into a disaster",
+  "html": "If the background work charges money or sends an email, and the retry does the operation from the start, the client may get charged twice. The answer is called an operation key: every request takes a unique number, and the worker asks “did I execute this request before?” before executing. This is what we call idempotency, and we will see it in code in 16.6.4."
+ },
+ "131": {
+  "text": "Step 8 · The files: a limit, a type, and a fingerprint (4 minutes)"
+ },
+ "132": {
+  "html": "Any route receiving a file from the internet must answer three questions before writing one byte: what is the largest size allowed? what is the real type of the file (not the name)? and what is its fingerprint so you know it arrived complete?"
+ },
+ "133": {
+  "text": "$ curl -s -X PUT --data-binary @s3-account.png http://localhost:3555/upload/s3-account.png\n{\"name\":\"s3-account.png\",\"bytes\":47382,\"sha256\":\"b2de7348...301bd6\",\"type\":\"image/png\"}\ncode=201\n\n$ curl -s -X PUT --data-binary @big.bin http://localhost:3555/upload/big.bin\n{\"error\":\"too_large\",\"limit\":2097152}\ncode=413\n\n$ curl -s -X PUT --data-binary @x.html http://localhost:3555/upload/x.png\n{\"error\":\"bad_type\",\"sniffed\":\"html\"}\ncode=415"
+ },
+ "134": {
+  "html": "The third file was named x.png and it is HTML holding a script. The name is not evidence, and the server reads the file's first bytes to know its real type. If it had been stored and served from the same domain, the script would execute in the browser of anyone opening the link, and that is one of the most famous doors of site breaking."
+ },
+ "135": {
+  "alt": "The upload's limits",
+  "caption": "A screenshot · 26 December 2026. The three cases from the same page: a sound file 201 with the fingerprint, and a 2.5 megabyte file refused 413, and HTML disguised as an image refused 415 with the server saying the type it detected."
+ },
+ "136": {
+  "html": "And there is a fourth question that gets forgotten: how does the file download? If the client plays a video or resumes a download, the server needs to understand the part request:"
+ },
+ "137": {
+  "text": "$ curl -s -D hr.txt -H 'Range: bytes=0-99' http://localhost:3555/files/s3-account.png -o part.bin \\\n    -w 'code=%{http_code} bytes=%{size_download}\\n'\ncode=206 bytes=100\nContent-Range: bytes 0-99/47382"
+ },
+ "138": {
+  "html": "The 206 response means “a part of the file”, and the header says which part of what total. Without these two lines, the video player will not be able to skip forward, and the download will keep starting from the beginning every time."
+ },
+ "139": {
+  "text": "Step 9 · Real time: the server talking to the page (3 minutes)"
+ },
+ "140": {
+  "html": "In the last step, the page will not ask “anything new?” every so often. It opens a channel, and the server sends on it when something new happens:"
+ },
+ "141": {
+  "text": "$ curl -sN --max-time 2 http://localhost:3555/events\nretry: 3000\nid: 1\nevent: stock\ndata: {\"n\":1,\"stock\":11,\"t\":\"2026-12-26T00:57:16.646Z\"}\n\nid: 2\nevent: stock\ndata: {\"n\":2,\"stock\":10,\"t\":\"2026-12-26T00:57:17.046Z\"}"
+ },
+ "142": {
+  "html": "The events came every 400 milliseconds, and the difference between the two times in the response itself shows you the server is the one sending. The word retry: 3000 tells the browser: if the connection cuts, wait 3 seconds and try again. And that is what keeps the page working if the network blinks."
+ },
+ "143": {
+  "alt": "The live stream",
+  "caption": "A screenshot · 26 December 2026. The page receives three events without asking, and the stock updates by itself from 12 to 9. The times are in UTC as the server sends them."
+ },
+ "144": {
+  "text": "The part that gets forgotten: the state"
+ }
+}
