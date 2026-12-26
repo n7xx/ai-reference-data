@@ -1,0 +1,314 @@
+{
+ "241": {
+  "html": "And the lesson is that contrast is not an opinion: you can calculate it, prove it in a review, and explain it to a client with a number. “The colour is a bit light” is a sentence, and “4.26 against a required 4.5” is an argument."
+ },
+ "242": {
+  "text": "The keyboard is the cheapest test"
+ },
+ "243": {
+  "html": "Before any tool and before any report, there is a free test that does one thing: shows you the order of access. Press Tab from the top of the page, and walk. Everything reachable must show a clear mark, and the order must follow the natural reading order."
+ },
+ "244": {
+  "alt": "The button showing a clear focus ring",
+  "caption": "Screenshot 7 — 26 December 2026: the page after pressing Tab twice. The first button shows a clear purple ring, because a rule button:focus-visible draws a 3-pixel outline. Without that rule, Chrome draws a thin default outline, and many people remove it with outline: none and close the door on the keyboard user."
+ },
+ "245": {
+  "text": "Things that break without you seeing"
+ },
+ "246": {
+  "head": [
+   "The mistake",
+   "What happens to the user",
+   "The check"
+  ],
+  "rows": [
+   [
+    "outline: none with no replacement",
+    "they do not know where they are on the page",
+    "press Tab and walk the page with your eyes"
+   ],
+   [
+    "two h1 headings on a page",
+    "the heading order confuses navigation",
+    "document.querySelectorAll('h1').length"
+   ],
+   [
+    "a button with no text, only an icon",
+    "they hear “button” with no name",
+    "[…document.querySelectorAll('button')].filter(b=&gt;!b.textContent.trim()&amp;&amp;!b.getAttribute('aria-label')).length"
+   ],
+   [
+    "the tree order differs from the visual order",
+    "the reader walks in a strange order",
+    "read the tree top to bottom and compare with the screen"
+   ],
+   [
+    "light grey text on white",
+    "they cannot read it in the sun",
+    "check contrast in the Lighthouse tab"
+   ]
+  ]
+ },
+ "247": {
+  "items": [
+   "Read the tree once on every page, top to bottom, and ask of each node: what is this called for the user?",
+   "Walk the page with Tab to the end. If you stop somewhere and see no cursor, that is a problem.",
+   "Anything clickable: it must be a button or an a, not a div with onclick.",
+   "Any image: an alt with a useful description, or alt=\"\" if the image is decoration."
+  ]
+ },
+ "248": {
+  "text": "Your turn: a sign-in page"
+ },
+ "249": {
+  "html": "Before you move to the second layer, make a small page by hand with no agent. The goal is not the appearance, the goal is that you do the five steps and know how to measure each one. The page: a heading, two fields (email and password), a button, and a hidden error line."
+ },
+ "250": {
+  "items": [
+   {
+    "n": "1",
+    "html": "<span><b>The tree:</b> <code>main</code> holding <code>h1</code>, and <code>form</code> holding a <code>label</code> and an <code>input</code> twice, and <code>button type=\"submit\"</code>, and a <code>p</code> for the error message. Each field has a <code>label</code> bound with <code>for</code>, and no extra <code>div</code>.</span>"
+   },
+   {
+    "n": "2",
+    "html": "<span><b>The rules:</b> 8 rules are enough: background, font, a one-column grid, field padding, button shape, the error colour, and hiding the error message at first.</span>"
+   },
+   {
+    "n": "3",
+    "html": "<span><b>The measurements:</b> set the fields to <code>100%</code> width with <code>box-sizing: border-box</code>, and confirm there is no overflow at 360.</span>"
+   },
+   {
+    "n": "4",
+    "html": "<span><b>Painting:</b> turn on Paint flashing, press in the field, and see what gets painted. It should be the field's border only, not the whole page.</span>"
+   },
+   {
+    "n": "5",
+    "html": "<span><b>Access:</b> open the Accessibility tab on each field, and confirm the role is <code>textbox</code> and the name is the <code>label</code>'s text. If the name is empty, the <code>label</code> is not bound.</span>"
+   }
+  ]
+ },
+ "251": {
+  "title": "Signs of success",
+  "html": "If you can do those five without asking, you are ready for the second layer. And if you stopped at one, go back to the section that talks about it in the chapter. This is not a test, it is a map of what you still need to read."
+ },
+ "252": {
+  "html": "And the difference between the two trees is not a theoretical detail, it is what decides why a screen reader says something different from what you see. The tree adds what the DOM does not know: whether this element is a button or a link, closed or open, read or hidden."
+ },
+ "253": {
+  "head": [
+   "The case",
+   "In the DOM",
+   "In the accessibility tree"
+  ],
+  "rows": [
+   [
+    "a button made from a div with onclick",
+    "an ordinary element with no role",
+    "not a button, and the keyboard cannot reach it"
+   ],
+   [
+    "an empty alt on an image",
+    "the attribute is there with an empty value",
+    "the image is removed from the tree and not read"
+   ],
+   [
+    "an element hidden with display:none",
+    "present in the tree",
+    "not there at all"
+   ],
+   [
+    "aria-hidden=\"true\"",
+    "present, and it looks ordinary",
+    "present on the page, and hidden from the reader"
+   ]
+  ]
+ },
+ "254": {
+  "title": "A sign you understood",
+  "html": "If you read the tree out loud and heard the same as what the user sees, the page is sound. And if you heard “element” instead of “button”, the problem is in the tag and not in the words."
+ },
+ "255": {
+  "html": "And the check needs no expensive program. Tab and the keyboard expose half the problems, and the accessibility tree inside DevTools exposes the rest. And the last part is exposed by a free screen reader like NVDA on Windows and VoiceOver on a Mac."
+ },
+ "256": {
+  "html": "<b>The order of checking that works:</b> start with the keyboard (ten minutes), then the tree (five minutes), then a screen reader on the most important screen in the application (a quarter of an hour). If the three pass, the rest is detail."
+ },
+ "257": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Accessibility tree</span> and <span class=\"ltr\" dir=\"ltr\">ARIA roles</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">W3C · Core Accessibility API Mappings 1.2</span> · the tree experiment and screenshots 6 and 7 from a local run in Chrome 159, 26 December 2026."
+ },
+ "258": {
+  "html": "Second layer · at work"
+ },
+ "259": {
+  "text": "The spine: the five subjects in three rows"
+ },
+ "260": {
+  "html": "That table is the whole chapter compressed. Each of the five subjects, how it is done by hand, how it is done with an agent, and the mistake that happens in it exactly. Come back to it any time while working."
+ },
+ "261": {
+  "head": [
+   "The subject",
+   "By hand",
+   "With an agent in 2026",
+   "Where it goes wrong"
+  ],
+  "rows": [
+   [
+    "DOM",
+    "write the right tags: header, main, section, h2",
+    "describe the page in words, and the agent produces the tree",
+    "it writes a div for everything, so the tree becomes boxes with no meaning"
+   ],
+   [
+    "CSSOM",
+    "few rules, simple selectors, a fixed order",
+    "write the whole styling from one description",
+    "too much !important and long selectors, so editing becomes a gamble"
+   ],
+   [
+    "Layout",
+    "work out the box by its four edges, and use the grid",
+    "make a grid, spacing and responsiveness in one command",
+    "absolute positions and fixed pixel values, so the page breaks on mobile"
+   ],
+   [
+    "Paint",
+    "animate with transform, and remove extra shadows",
+    "add motion and hover in seconds",
+    "motion on left and will-change on every element, so the page gets heavy"
+   ],
+   [
+    "the accessibility tree",
+    "right tags, alt, a clear focus ring",
+    "make the appearance, with access not in the request at all",
+    "a button from a div, images with no description, and outline: none"
+   ]
+  ]
+ },
+ "262": {
+  "text": "The request you write"
+ },
+ "263": {
+  "html": "A good request in this case is not “make me an orders page”. A good request states the shape, the constraints, and how we will know it succeeded. The request below is what produced the page in this chapter:"
+ },
+ "264": {
+  "text": "Make one page called orders.html in the project folder.\n\nContent: the heading \"Today's orders\", a date line, two order cards\n(order number, client, item count, total), a \"Confirm the order\" button\nin each card, and an \"All orders\" link below.\n\nConstraints:\n- semantic HTML only: header · main · section · h2 · button · a · footer.\n  No div where a more precise tag exists.\n- CSS in one file inside the page, under 40 lines, no libraries.\n- The page is Arabic, right to left, and the font is Tajawal.\n- No fixed pixel value for the overall width; the grid uses grid.\n- No outline: none, and the button needs a clear focus ring.\n\nAcceptance criteria (must hold before handoff):\n1. Fewer than 30 elements, and a depth of 4 or less.\n2. Exactly one h1, and every card holds an h2.\n3. No image without alt, and no button without a name.\n4. No element overflowing the screen width at 360 pixels.\n5. The button is reached with Tab, and the focus ring shows."
+ },
+ "265": {
+  "html": "Notice that every item in the acceptance criteria is measured with a command, not with a feeling. That is what makes the handoff checkable."
+ },
+ "266": {
+  "text": "The bad request and the good request"
+ },
+ "267": {
+  "html": "The same page, the same agent, and two different results. The difference is in six things only:"
+ },
+ "268": {
+  "head": [
+   "The thing",
+   "The bad request",
+   "The good request"
+  ],
+  "rows": [
+   [
+    "the place",
+    "“make me an orders page”",
+    "“one page called orders.html in the project folder”"
+   ],
+   [
+    "the content",
+    "“with order cards”",
+    "“order number, client, item count, total, and a confirm button”"
+   ],
+   [
+    "the constraints",
+    "none",
+    "“semantic HTML, no div where a more precise tag exists, CSS under 40 lines, no libraries”"
+   ],
+   [
+    "direction and font",
+    "none",
+    "“Arabic, right to left, and the font Tajawal”"
+   ],
+   [
+    "acceptance criteria",
+    "none",
+    "“fewer than 30 elements, one h1, no image without alt, no overflow at 360”"
+   ],
+   [
+    "the forbidden",
+    "none",
+    "“no outline: none, and no !important”"
+   ]
+  ]
+ },
+ "269": {
+  "title": "A practical rule",
+  "html": "Every line missing from the request becomes a line in the review. Writing is cheaper than correcting, and a request holding acceptance criteria saves you a whole round."
+ },
+ "270": {
+  "text": "One task from start to finish"
+ },
+ "271": {
+  "html": "This is a real task path in order, with the approximate time for each step and what you do in it. The time is an estimate for a task the size of our page, and the point is that you see review is not one step at the end, it is steps distributed along the way:"
+ },
+ "272": {
+  "head": [
+   "The minute",
+   "What you do",
+   "The output you hold after it"
+  ],
+  "rows": [
+   [
+    "0",
+    "write the request with acceptance criteria",
+    "a request holding 5 checkable items"
+   ],
+   [
+    "2",
+    "receive the page and open it",
+    "a first appearance, and no verdict yet"
+   ],
+   [
+    "3",
+    "check the tree and the roles",
+    "a list of the wrong tags, if any"
+   ],
+   [
+    "5",
+    "check the styling and the computed values",
+    "the final number for every important property"
+   ],
+   [
+    "7",
+    "check the measurements at 360 and 768",
+    "the card widths, and whether there is overflow"
+   ],
+   [
+    "9",
+    "look at painting and motion",
+    "the areas painted more than they should be"
+   ],
+   [
+    "11",
+    "run the checking tool and take the report",
+    "a numbers file to attach to the handoff"
+   ],
+   [
+    "12",
+    "go back to the agent with the notes",
+    "a correction request with item by item, not a general description"
+   ]
+  ]
+ },
+ "273": {
+  "title": "What makes the difference",
+  "html": "Whoever goes back to the agent with “the look is not nice” gets a second round with the same problems. Whoever goes back with a command and an output (“the card at 360 is 407 wide, and it should be 312”) gets a correction first time."
+ },
+ "274": {
+  "text": "Reviewing the agent's output in five minutes"
+ },
+ "275": {
+  "html": "The time here is an estimate for a small page like ours. The point is not the exact minutes, the point is that the order stops you drowning in detail before you see the danger:"
+ }
+}
