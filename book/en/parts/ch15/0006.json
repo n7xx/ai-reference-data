@@ -1,0 +1,211 @@
+{
+ "110": {
+  "html": "After step 4, every request carries the cookie automatically, and the server looks for the number in memory. If it does not find it, it turns to sign-in, and that is what we saw in step 5."
+ },
+ "111": {
+  "text": "Part 4 · The guard: two lines on every page"
+ },
+ "112": {
+  "html": "The guard is what stops anyone without a session. And it gets put on every protected route, not on the home page only. The way that saves you from forgetting is that you put the guard in one place every request passes through (middleware), and then you open the exceptions that do not need sign-in (the sign-in page, and the home page, and the public files)."
+ },
+ "113": {
+  "title": "The mistake that makes the guard worthless",
+  "html": "If the guard got put on “the account page” only, and you forgot it on “the orders page”, then you have a protected page and an open page, and whoever opened the open page will not know they were supposed to be forbidden. The guard must be at the level of the whole route, and the exceptions written by name."
+ },
+ "114": {
+  "text": "Proving the web does not remember: two requests one after another"
+ },
+ "115": {
+  "html": "Before you accept that “the server does not remember”, see it yourself. Two identical requests with no cookie, and the result is the same in both: a turn to sign-in. There is no memory at all between them."
+ },
+ "116": {
+  "text": "$ for i in 1 2; do curl -sk -o /dev/null -w \"request $i → HTTP %{http_code}\\n\" https://localhost:3443/account; done\nrequest 1 → HTTP 302\nrequest 2 → HTTP 302"
+ },
+ "117": {
+  "html": "A real output · 26 December 2026 · the same result. The only memory that makes the third request different is the cookie the browser keeps, and that is what we have been saying since the start of the chapter."
+ },
+ "118": {
+  "text": "15.3.2 The state: what the server must remember, and what it can compute"
+ },
+ "119": {
+  "html": "Before you choose a session or a token, ask one question: what does the server need to remember? What it will remember needs a place, and every place has a price. And what it can compute again, do not store, because the stored copy ages and becomes wrong."
+ },
+ "120": {
+  "head": [
+   "The information",
+   "State or computed?",
+   "Where it gets stored",
+   "If it got stored wrong"
+  ],
+  "rows": [
+   [
+    "who the user is (the identity id)",
+    "state",
+    "the database",
+    "there is no alternative, it is the data's origin"
+   ],
+   [
+    "that they are signed in now",
+    "state",
+    "a session or a token",
+    "if in memory, it is lost with any restart"
+   ],
+   [
+    "their role (admin or ordinary)",
+    "state, but read on every request",
+    "the database, not the token",
+    "if in the token, the old role keeps working after you remove it"
+   ],
+   [
+    "what they are allowed to do",
+    "computed from the role",
+    "the code",
+    "if stored per user, you forget to update it"
+   ],
+   [
+    "the order's ownership",
+    "computed",
+    "a user_id column in the row",
+    "if stored in the session, it ages with time"
+   ],
+   [
+    "the last activity",
+    "state",
+    "a last_seen column",
+    "without it, there is no real inactivity limit"
+   ]
+  ]
+ },
+ "121": {
+  "html": "The third row in the table is what separates a system that is secured from a system that looks secured: the role gets read from the database on every request, not from the token. If the role is stored in the token, and the user was stripped of the admin role, they still carry a token holding “admin” until the token expires. In an ordinary session, remove the role from the database and they are out on the next request."
+ },
+ "122": {
+  "title": "A rule that shortens the decision",
+  "html": "Any information that changes and affects the permissions: its place is the database, and it gets read on every request. Any information that is fixed and changes rarely: it can go in the token if the token is short-lived. And if you are not sure, put it in the database: a little slower, and far safer."
+ },
+ "123": {
+  "text": "15.3.3 The audit log: the thing that answers “who did that”"
+ },
+ "124": {
+  "html": "Any system with permissions needs a log recording who did what and when. Not to distrust people, to answer the question that always comes after a problem: “who changed this?”. In the example, the log is a text file, every line holding a small JSON:"
+ },
+ "125": {
+  "text": "$ tail -4 audit.log\n{\"t\":\"2026-12-26T00:47:49.818Z\",\"ms\":1492,\"ev\":\"POST /login\",\"email\":\"mona@shop.test\",\"attempt\":1}\n{\"t\":\"2026-12-26T00:47:49.849Z\",\"ms\":1523,\"ev\":\"login ok\",\"email\":\"mona@shop.test\",\"sid\":\"Azwrty_0DW\",\"sessions\":1}\n{\"t\":\"2026-12-26T00:47:49.861Z\",\"ms\":1535,\"ev\":\"POST /login\",\"email\":\"mona@shop.test\",\"attempt\":2}\n{\"t\":\"2026-12-26T00:47:49.890Z\",\"ms\":1564,\"ev\":\"login ok\",\"email\":\"mona@shop.test\",\"sid\":\"k5kjHyY_Rh\",\"sessions\":2}"
+ },
+ "126": {
+  "html": "A real output · 26 December 2026 · four lines out of 50 in the log. Note the session id is written shortened (10 characters), because this log gets read by many people, and it must not hold a complete key that opens an account."
+ },
+ "127": {
+  "html": "This log solves three practical cases: a user saying “it was not me who signed in”, and a team trying to know who changed a setting, and a security review asking about the failed sign-in attempts. And in every case, the line holding the time and the email and the response code is what answers."
+ },
+ "128": {
+  "head": [
+   "What you log",
+   "Why"
+  ],
+  "rows": [
+   [
+    "every successful sign-in: the email, the time, the IP",
+    "you know the devices and countries the account signs in from"
+   ],
+   [
+    "every failed sign-in: the email, the attempt count",
+    "a guessing attack shows in the log before anything else"
+   ],
+   [
+    "changing the password and the role",
+    "the two most important operations in any system, and they must leave a trace"
+   ],
+   [
+    "signing out and revoking the sessions",
+    "you know if someone closed another's session"
+   ],
+   [
+    "forbidden to log",
+    "the password, the full session id, any card data or secret"
+   ]
+  ]
+ },
+ "129": {
+  "title": "A mistake that makes the log dangerous",
+  "html": "If the log stores the password or the full session id, it becomes itself a treasure for anyone who reaches it. The log must be useful in answering “who and when”, and not enough for someone to sign in on another's account."
+ },
+ "130": {
+  "html": "In the example we put Max-Age=1800, meaning 30 minutes. This number is not random: it is less than an hour (for a shared machine in a café or an office), and more than a quarter of an hour (so the user is not thrown out while typing an order). And another rule that often gets forgotten: the session renews with use. Meaning if the user is working, the clock goes back to the start; and if they are silent for 30 minutes, the session dies."
+ },
+ "131": {
+  "head": [
+   "The kind of limit",
+   "How it is counted",
+   "What it solves"
+  ],
+  "rows": [
+   [
+    "an idle timeout",
+    "30 minutes from the last request. Every request returns the counter to zero.",
+    "a forgotten machine left open, or someone leaving the laptop and travelling"
+   ],
+   [
+    "an absolute timeout",
+    "12 hours from the moment of signing in, however active.",
+    "a stolen cookie used quietly from another machine"
+   ],
+   [
+    "a device limit",
+    "the session tied to a light fingerprint: the browser's type, and the approximate address.",
+    "moving the cookie to another machine in another country"
+   ],
+   [
+    "a role limit",
+    "the admin 8 hours, and the ordinary user 30 days.",
+    "balancing safety with comfort by the account's risk"
+   ]
+  ]
+ },
+ "132": {
+  "html": "And there is another decision you must take at the start of the project, and it is not easy to change later: is one session enough, or can the user be signed in from the mobile and the laptop at the same time? If you allow the two, you must have a place where you can see all the user's sessions and close them. And if you do not allow it, you must know who you will throw out: the old session or the new one."
+ },
+ "133": {
+  "items": [
+   "Write two explicit numbers in the settings file: the inactivity duration, and the absolute limit. Do not leave them at the library's default.",
+   "Decide from the start: can there be more than one session for the same user? And if yes, where does the user see them and close them?",
+   "Make signing out delete the session from the server, and do not settle for deleting the cookie.",
+   "Add a line in the account page for “last sign-in” and “the session started when”. The user who sees something strange must find a place to close it from."
+  ]
+ },
+ "134": {
+  "html": "The second layer · at work"
+ },
+ "135": {
+  "html": "The agent does not write “wrong code”. It writes working code, opens pages, makes users, and makes you happy at first. The problem is that this working code looks working in the case you tried only: the user who has the right to sign in, signed in. The one who has no right, you did not think to try. That is why your check in this subject is not “does it sign in?” — that is easy — the check is “does it prevent?”."
+ },
+ "136": {
+  "text": "Sign-in and the session"
+ },
+ "137": {
+  "items": [
+   {
+    "id": "r140",
+    "html": "<b>By hand</b>nine steps like the ones in 15.3: a certificate, a page, a check, generating a session id, a protected cookie, a protected page, permissions, sign-out, a revocation test. About 40 lines of code and 9 tests, and 3 to 4 hours of work if you are doing it for the first time."
+   },
+   {
+    "id": "r141",
+    "html": "<b>With an agent in 2026</b>you give it this request, and it comes back with the complete file in minutes: “Make sign-in with an email and a password in <code>app/auth</code>. The session a random 32-byte number in a cookie HttpOnly; Secure; SameSite=Lax; Max-Age=1800. Storing the token in localStorage is forbidden. A new library is forbidden. There must be a test proving <code>/admin</code> returns 403 for a user whose role is viewer. Write the tests and run them and tell me the real result.”"
+   },
+   {
+    "id": "r142",
+    "html": "<b>Where the agent gets it wrong here</b>it puts the check in the interface (the page hides the link, and the server does not ask), and makes the cookie without <code>HttpOnly</code> or <code>Secure</code>, and leaves the same session id before and after signing in. These three do not show in any ordinary manual experiment."
+   }
+  ]
+ },
+ "138": {
+  "items": [
+   "Sign in as a user whose role is viewer, and then curl -b \"sid=...\" -i /admin. You must see 403 from the server. If you saw 200, the check is in the interface only.",
+   "curl -i -X POST /login and look at the Set-Cookie line. You must find HttpOnly and Secure and SameSite. One missing? Go back to the code.",
+   "Request /login first, take the cookie that came with it (if there is one), and then sign in, and compare. It must change."
+  ]
+ },
+ "139": {
+  "text": "The permissions"
+ }
+}
