@@ -1,0 +1,348 @@
+{
+ "0": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter covers",
+  "id": "h0"
+ },
+ "1": {
+  "kind": "p",
+  "html": "You wrote the application, and it runs on your machine. A week later, someone else runs it on theirs and it fails. A month later, you forget how you ran it yourself. Two months later, you change a line and deploy, the site goes down, and nobody can get back to the version that was working. These are not code problems, they are path problems: how the code travels from your machine to the server, who does each step, and how you go back."
+ },
+ "2": {
+  "kind": "p",
+  "html": "The chapter splits the subject into three layers. In the first you build the path by hand: settings outside the code, three environments, a real pipeline on a real repository, and a deploy with a rollback. In the second you see how the agent writes the Dockerfile and the workflow in 2026, where it goes wrong, and how you verify before it deploys. In the third you open the lid: what is inside a container, how the layers get built, why “it works on my machine” is no excuse, and what happens in the second the server is shutting down."
+ },
+ "3": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The shape is fixed",
+  "html": "Three layers in order: from zero, at work, under the lid. Every subject has a “by hand” line, an “with the agent” line, and a line for “where the agent goes wrong and how you check”."
+ },
+ "4": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The evidence is real",
+  "html": "Every command in the chapter was actually run on 26 December 2026: a pipeline on a real repository, a deploy to a local server, and a pull of an image from Docker Hub with its real numbers. The times are measured in milliseconds, and the screenshots come from a real terminal."
+ },
+ "5": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "No cloud",
+  "html": "Everything is on your machine: node, git and curl. The remote is a folder on the same machine, and the three environments are three ports on the same box. No account, no card."
+ },
+ "6": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to read this chapter",
+  "html": "If this is your first time deploying anything, read the whole first layer and run the steps in order, because each step depends on the one before it. If you are a working developer with a pipeline already, go to the third layer: it has layers and caching, why the image grows, and what happens at shutdown. And if you review agent work, the second layer is what protects you from a Dockerfile that builds and does not run."
+ },
+ "7": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter map",
+  "id": "h7"
+ },
+ "8": {
+  "kind": "p",
+  "html": "Six sections. The ones marked “from zero” you read in order; the ones marked “under the lid” you open when you need them."
+ },
+ "9": {
+  "kind": "table",
+  "variant": "idx",
+  "head": [
+   "The section",
+   "What it answers",
+   "The layer"
+  ],
+  "rows": [
+   [
+    "18.1",
+    "Why do the settings have to live outside the code, and what makes the same file work in three environments?",
+    "From zero"
+   ],
+   [
+    "18.2",
+    "The three environments, the chapter's ten terms, and the difference between a variable and a secret.",
+    "From zero"
+   ],
+   [
+    "18.3",
+    "The hands-on example: nine steps from local settings to a deploy that rolls back, with evidence for each step.",
+    "From zero"
+   ],
+   [
+    "18.4",
+    "The same work in 2026 with the agent: the request, the check, the expected mistake, and the verification.",
+    "At work"
+   ],
+   [
+    "18.5",
+    "The review table, the gate before the deploy, and exercises with their answers.",
+    "At work"
+   ],
+   [
+    "18.6",
+    "Under the lid: what is inside a container, layers and caching, clean shutdown, and secrets in CI.",
+    "Under the lid"
+   ]
+  ]
+ },
+ "10": {
+  "kind": "h",
+  "level": 2,
+  "text": "Numbers from the example in the chapter",
+  "id": "h10"
+ },
+ "11": {
+  "kind": "p",
+  "html": "These numbers were measured on the project you will build in section 18.3, and on real images from Docker Hub on the same day."
+ },
+ "12": {
+  "kind": "stats",
+  "items": [
+   {
+    "v": "602",
+    "l": "milliseconds from push to the last successful stage in the pipeline"
+   },
+   {
+    "v": "106",
+    "l": "milliseconds for the test stage, and 499 for the install"
+   },
+   {
+    "v": "3",
+    "l": "milliseconds for the server to shut down cleanly after SIGTERM"
+   },
+   {
+    "v": "389.8",
+    "l": "megabytes for the node:22 image, against 58.7 for node:22-alpine"
+   }
+  ]
+ },
+ "13": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Before you start",
+  "html": "The example needs on your machine: node (the version it was measured on: 22.24.0), git, curl and bash. You do not need Docker, or a GitHub account, or internet, except in the container step that pulls an image from Docker Hub. The remote in the example is an empty folder called origin.git next to your project, and the pipeline is a hook on that repository, which is exactly what happens on GitHub Actions, except there someone else runs the hook."
+ },
+ "14": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you will do by hand, step by step",
+  "id": "h14"
+ },
+ "15": {
+  "kind": "p",
+  "html": "Section 18.3 has nine steps, and each step has an output you see with your own eyes before moving to the next. The time next to each step is the time it actually took me to run it on the same machine."
+ },
+ "16": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "The time",
+   "What you see at the end of it"
+  ],
+  "rows": [
+   [
+    "1",
+    "running development with its settings",
+    "3 ms to shut down",
+    "a line naming the environment and the database, and /health answering"
+   ],
+   [
+    "2",
+    "the same code with no settings",
+    "immediate",
+    "a missing-variable message naming it, and exit code 1"
+   ],
+   [
+    "3",
+    "the trap: a default value in production",
+    "immediate",
+    "the server comes up in production on the development database"
+   ],
+   [
+    "4",
+    "a secret removed from the file",
+    "immediate",
+    "the file is gone, and the secret is still in the history"
+   ],
+   [
+    "5",
+    "an ordinary push: the pipeline runs",
+    "602 ms",
+    "three green stages and their times"
+   ],
+   [
+    "6",
+    "a push with a broken test",
+    "575 ms",
+    "the second stage red, and the deploy stopped"
+   ],
+   [
+    "7",
+    "linting the workflow and the Dockerfile",
+    "a second",
+    "two errors in the workflow, and three notes on the Dockerfile"
+   ],
+   [
+    "8",
+    "a deploy, a backup and a rollback",
+    "400 ms for the rollback",
+    "/version returns the old version after the rollback"
+   ],
+   [
+    "9",
+    "the same app inside an image",
+    "2 seconds to start",
+    "“Cannot find module” inside the image, and it works on the machine"
+   ]
+  ]
+ },
+ "17": {
+  "kind": "p",
+  "html": "This order is the order of real work: you run locally, you separate the settings, you let the push do the deploying, and you let the image carry its environment with it. If your time is tight, run only 2, 5 and 8, because they teach you the three that make the difference: how to fail early, how to deploy on your own, and how to go back."
+ },
+ "18": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "CI/CD is not a tool, it is an agreement",
+  "html": "CI is the agreement that every push gets checked automatically, and CD is the agreement that the deploy happens without a hidden manual step. The tools vary: GitHub Actions, GitLab CI, Jenkins, or a server with a hook like the one in the example. The agreement is one, and the commands inside are similar. That is why this chapter builds the pipeline by hand first, and then shows you the same shape in a YAML file."
+ },
+ "19": {
+  "kind": "h",
+  "level": 2,
+  "text": "Six commands you will type every day",
+  "id": "h19"
+ },
+ "20": {
+  "kind": "p",
+  "html": "You do not need to memorise a long list. These six cover most of the day, and the rest you look up when you need it."
+ },
+ "21": {
+  "kind": "table",
+  "head": [
+   "The command",
+   "What it says",
+   "When"
+  ],
+  "rows": [
+   [
+    "node app.js",
+    "run the app with the settings in the environment",
+    "before any edit"
+   ],
+   [
+    "npm test",
+    "the tests without a server",
+    "before every commit"
+   ],
+   [
+    "git push",
+    "push, and let the pipeline decide",
+    "whenever you finish something"
+   ],
+   [
+    "curl -s :port/health",
+    "did the server answer or not",
+    "after every deploy"
+   ],
+   [
+    "curl -s :port/version",
+    "which version is running right now",
+    "after the deploy and after a rollback"
+   ],
+   [
+    "./rollback.sh",
+    "go back to the version before",
+    "when the new one misbehaves"
+   ]
+  ]
+ },
+ "22": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to know you are ready to start",
+  "id": "h22"
+ },
+ "23": {
+  "kind": "p",
+  "html": "This chapter needs no previous experience, but it needs three things on your machine. If all three are there, start straight from 18.1."
+ },
+ "24": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The command that confirms it",
+   "What you should see"
+  ],
+  "rows": [
+   [
+    "Node installed",
+    "node -v",
+    "a line with v22 or higher"
+   ],
+   [
+    "An empty folder for the project",
+    "mkdir catalog-api &amp;&amp; cd catalog-api",
+    "an empty folder with nothing in it"
+   ],
+   [
+    "A free port on the machine",
+    "curl -s localhost:3600/health",
+    "no answer, which means the port is free and ready"
+   ]
+  ]
+ },
+ "25": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A note on the numbers",
+  "html": "All the numbers in this chapter are from one machine, so take them as a comparison, not a promise: your install might take two seconds instead of half a second, and your image might be a little bigger. What matters is that you can measure them yourself, and that is what you will do in 18.6."
+ },
+ "26": {
+  "kind": "h",
+  "level": 2,
+  "text": "Who does what on this path",
+  "id": "h26"
+ },
+ "27": {
+  "kind": "p",
+  "html": "Most of the confusion happens because someone thinks they are responsible for a step that is not theirs. This table divides responsibility once, and after that any “who did this?” has an answer."
+ },
+ "28": {
+  "kind": "table",
+  "head": [
+   "Who",
+   "Responsible for",
+   "Not responsible for"
+  ],
+  "rows": [
+   [
+    "You",
+    "the code, the required settings, and the tests",
+    "that the server is up, or that the deploy happened"
+   ],
+   [
+    "The agent",
+    "writing the files, running the commands, and reading the log",
+    "the decision that this is ready for people"
+   ],
+   [
+    "The pipeline",
+    "that the work passes the check before it deploys",
+    "that the work was right in the first place"
+   ],
+   [
+    "The server",
+    "that the process came up and is serving",
+    "that the version running is the one you think it is"
+   ]
+  ]
+ },
+ "29": {
+  "kind": "p",
+  "html": "The last box is the one that hurts: the server does what it was told, and does not ask whether that was what you meant. That is why every step in this chapter has evidence you read, not a “done” message you believe."
+ }
+}
