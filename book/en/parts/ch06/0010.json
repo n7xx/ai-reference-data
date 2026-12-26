@@ -1,0 +1,290 @@
+{
+ "311": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">web.dev · Rendering performance</span> and <span class=\"ltr\" dir=\"ltr\">Chrome DevTools documentation</span> (read 26 December 2026) · the checking tool's output from a local run in Chrome 159, 26 December 2026."
+ },
+ "312": {
+  "html": "Third layer · under the hood"
+ },
+ "313": {
+  "text": "The complete table"
+ },
+ "314": {
+  "head": [
+   "The mistake",
+   "The sign you see",
+   "The check command",
+   "The fix"
+  ],
+  "rows": [
+   [
+    "a div for everything",
+    "the whole tree is divs, and no roles in the accessibility tree",
+    "document.querySelectorAll('div').length",
+    "semantic tags: header · main · section · button"
+   ],
+   [
+    "a button made from a div",
+    "it looks like a button, and the keyboard cannot reach it",
+    "document.querySelectorAll('div[onclick]').length",
+    "replace it with button"
+   ],
+   [
+    "too much !important",
+    "a simple change needs a new !important",
+    "document.styleSheets[0].cssRules and count the ones holding important",
+    "reduce specificity, and order the files"
+   ],
+   [
+    "absolute positions",
+    "elements overlap on mobile",
+    "getComputedStyle(el).position",
+    "a grid or flex instead of position:absolute"
+   ],
+   [
+    "fixed pixel values",
+    "horizontal scroll at 360 pixels",
+    "el.scrollWidth &gt; el.clientWidth",
+    "relative units: % · rem · fr · clamp()"
+   ],
+   [
+    "outline: none",
+    "you cannot see where you are while pressing Tab",
+    "Tab across the page in order",
+    ":focus-visible with a clear outline"
+   ],
+   [
+    "hiding with transparency",
+    "something “hidden” and still read in the accessibility tree",
+    "the Accessibility tab on the element",
+    "hidden or display:none for what is really hidden"
+   ],
+   [
+    "motion on left",
+    "the page stutters while you scroll",
+    "Paint flashing plus the Performance tab",
+    "transform and opacity only"
+   ]
+  ]
+ },
+ "315": {
+  "text": "Four cases in detail"
+ },
+ "316": {
+  "text": "1 · The button that looks like a button"
+ },
+ "317": {
+  "html": "This is the most common mistake and the most dangerous, because it does not show in the appearance at all. The code that comes back like this:"
+ },
+ "319": {
+  "html": "Both look exactly the same after CSS. The difference is that the second takes the button role in the accessibility tree, is reachable with the keyboard, is pressed with Enter and space, and is sent with the form. The first needs three additions to do the same thing: role=\"button\", tabindex=\"0\", and a keyboard handler. Meaning access is not added, it is the result of using the right tag."
+ },
+ "320": {
+  "text": "2 · The world war over specificity"
+ },
+ "321": {
+  "html": "When the styling becomes long selectors and !important, every new change needs a stronger !important, and a month later nobody knows who wins. The sign is opening Styles and finding five rules on the same property, three of them struck out."
+ },
+ "322": {
+  "text": "/* the fix is not stronger, the fix is simpler */\n.card h2 { font-size: 20px; }          /* instead of: section .card div h2 */\n.card--big h2 { font-size: 24px; }     /* the change with one selector, not with !important */"
+ },
+ "323": {
+  "html": "The practical rule: if you need !important to change something, the mistake is in how the files are organised, not in the line. Fix the organisation, and do not add an exclamation mark."
+ },
+ "324": {
+  "text": "3 · The page that breaks on mobile"
+ },
+ "325": {
+  "html": "The agent is comfortable with absolute positions because they produce exactly the wanted shape on the screen it is looking at. Then you open it on a phone, the cards overlap, and the text escapes the screen."
+ },
+ "326": {
+  "text": "/* wrong: a fixed pixel place */\n.card { position: absolute; left: 720px; top: 140px; width: 373px; }\n\n/* right: a grid that adapts */\n.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }"
+ },
+ "327": {
+  "html": "The check is one line: loop over every element, and any one whose scrollWidth is greater than its clientWidth is overflowing. Try it at 360 pixels wide, because that is the narrowest common width."
+ },
+ "328": {
+  "text": "4 · The hidden thing that talks"
+ },
+ "329": {
+  "html": "This is what we saw in experiment 6.6: opacity: 0 leaves the element in the accessibility tree, so the screen reader reads it. And visibility: hidden removes it, but leaves its place in the layout. The right choice depends on the goal:"
+ },
+ "330": {
+  "head": [
+   "What you want",
+   "What you use"
+  ],
+  "rows": [
+   [
+    "fully hidden: not seen, not read, and taking no space",
+    "hidden or display:none"
+   ],
+   [
+    "hidden visually only and readable by a screen reader",
+    "a “read only” class: 1-pixel size and clipped"
+   ],
+   [
+    "visible but not reachable",
+    "aria-disabled with the behaviour blocked, not hiding"
+   ]
+  ]
+ },
+ "331": {
+  "text": "A complete case: a page that came back with five mistakes"
+ },
+ "332": {
+  "html": "This is a real example of a page returned by an agent after an incomplete request. The request was “a simple orders page”, and what came back looked perfectly acceptable. Five mistakes, each caught by a different thing, and all of them repeat:"
+ },
+ "333": {
+  "head": [
+   "#",
+   "The mistake",
+   "What caught it",
+   "The fix"
+  ],
+  "rows": [
+   [
+    "1",
+    "the button is a div with onclick",
+    "Tab has no effect on it",
+    "converted to button"
+   ],
+   [
+    "2",
+    "the cards are position:absolute",
+    "page width 827 on a 360 screen",
+    "a grid with auto-fit"
+   ],
+   [
+    "3",
+    "outline: none on every element",
+    "no focus marker in the tree or on screen",
+    ":focus-visible"
+   ],
+   [
+    "4",
+    "the header image with no alt",
+    "an image node with an empty name",
+    "a descriptive alt"
+   ],
+   [
+    "5",
+    "!important in 6 rules",
+    "the struck-out rules in the Styles pane",
+    "a simpler selector chain"
+   ]
+  ]
+ },
+ "334": {
+  "html": "Five mistakes, and three tools: the keyboard, the measurements, and the accessibility tree. None of them needs reading code line by line, and none of them shows in an ordinary screenshot of the page. That is exactly the difference between “nice looking” and “ready work”."
+ },
+ "335": {
+  "title": "The lesson in this case",
+  "html": "The request was incomplete, and the agent filled the gap with its own guess. Not one of those mistakes is “wrong artificial intelligence”; all of them are acceptable decisions in a vacuum. A complete request prevents them before they happen."
+ },
+ "336": {
+  "text": "The checklist before handoff"
+ },
+ "337": {
+  "html": "Ten items, each with a command. If you want a quick version, the items marked ★ are the ones you should not let work leave without:"
+ },
+ "338": {
+  "head": [
+   "#",
+   "The item",
+   "The check"
+  ],
+  "rows": [
+   [
+    "1 ★",
+    "everything clickable is a real button or link",
+    "div[onclick] must be zero"
+   ],
+   [
+    "2 ★",
+    "one h1, and a logical order",
+    "count the headings and read them in order"
+   ],
+   [
+    "3 ★",
+    "every image has a useful alt, or an empty one on purpose",
+    "img:not([alt]) must be zero"
+   ],
+   [
+    "4 ★",
+    "a clear focus ring, and no outline:none",
+    "Tab across the page"
+   ],
+   [
+    "5",
+    "no horizontal overflow at 360 pixels",
+    "scrollWidth &gt; clientWidth"
+   ],
+   [
+    "6",
+    "no new !important",
+    "search the file"
+   ],
+   [
+    "7",
+    "no absolute positions in the main layout",
+    "position:absolute in the file"
+   ],
+   [
+    "8",
+    "motion with transform and opacity",
+    "Paint flashing during the motion"
+   ],
+   [
+    "9",
+    "the font loads properly, and no shift on load",
+    "Layout Shift Regions"
+   ],
+   [
+    "10",
+    "the element count and depth within limits",
+    "the checking tool at the end of the chapter"
+   ]
+  ]
+ },
+ "339": {
+  "title": "The mistake that passes every check",
+  "html": "Checking on your own screen only. Open the page at 360 wide, raise the font size to 200%, and move with the keyboard. Three minutes on those three exposes more than an hour of code review."
+ },
+ "340": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Accessibility</span> and <span class=\"ltr\" dir=\"ltr\">CSS layout</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">web.dev · Layout thrashing</span> · the tree and measurement experiments from a local run in Chrome 159, 26 December 2026."
+ },
+ "341": {
+  "text": "The three points"
+ },
+ "342": {
+  "items": [
+   {
+    "t": "1 · The page is five steps, and every fault sits in one",
+    "body": [
+     "a tree, rules, measurements, painting, and an accessibility tree. Know the step and you know where to open. Without that map every fault is a guess, and guessing in the browser costs more than guessing in the code."
+    ]
+   },
+   {
+    "t": "2 · The evidence is an output, not a feeling",
+    "body": [
+     "“the look is nice” is not evidence. The evidence: an element count, a computed value, a box width, a number of nodes in the accessibility tree, and a screenshot. Everything in this chapter was measured with a command, and the number was the verdict."
+    ]
+   },
+   {
+    "t": "3 · Access is not an addition, it is a result",
+    "body": [
+     "Use the right tag and the tree is right with no effort. Use a <code>div</code> for everything and you will need roles, properties and keyboard handling, and still fall short. Tags are the cheapest answer for access."
+    ]
+   }
+  ]
+ },
+ "343": {
+  "html": "The exercises at the end of the chapter are not theoretical questions. Each one asks you to open the page, run a command, and read a number. The answer written beside it is the output you are supposed to reach, and not the only way to get there, but it is the route that can be checked."
+ },
+ "344": {
+  "html": "If your answer comes out as a different number, do not change it to match. The difference itself is the lesson: a faster machine, a different browser version, or changed page content. Record the difference, and move on."
+ },
+ "345": {
+  "text": "The tools map: the question takes you where"
+ }
+}
