@@ -1,0 +1,176 @@
+{
+ "322": {
+  "items": [
+   "Make the minimum 15 characters, and allow a long password (100 characters for example) without cutting it. If you will set a maximum, make it large.",
+   "Remove the variety rules. Instead, refuse the common words and the words that appeared in known leaks (a local list or a checking service).",
+   "Do not force anyone to change the password every two months. But keep a “change the password” button and a “close all the devices” button, and use them automatically when you notice a strange sign-in.",
+   "If you will do a two-step verification, that is what allows you to loosen the password constraints, not the opposite."
+  ]
+ },
+ "323": {
+  "title": "Why these rules are accepted with difficulty",
+  "html": "Because they contradict something all of us learned. But the idea behind them is simple: the rule that makes the user write a password on a paper stuck to the screen, or reuse the same word on ten sites, weakens the overall security even if it looks “strict”. And the attacker does not attack the look, they attack a word present in an old leak list."
+ },
+ "324": {
+  "text": "15.7.19 Who does what in the team"
+ },
+ "325": {
+  "html": "Permissions are not a file in the code, they are an agreement between people. If it is not known who approves what, any system gets tightened at first and then opens gradually without anyone intending. This table is the minimum you write at the start of the project:"
+ },
+ "326": {
+  "head": [
+   "The decision",
+   "Who approves",
+   "Why not one person"
+  ],
+  "rows": [
+   [
+    "adding a new role",
+    "the project's owner + the responsible developer",
+    "the new role opens permissions that are not there, and that is a business decision not a code decision"
+   ],
+   [
+    "promoting a user to admin",
+    "the project's owner",
+    "this is the most dangerous change in the whole system"
+   ],
+   [
+    "deploying an edit to the sign-in system",
+    "another developer's review",
+    "any edit here may open a door without showing in the tests"
+   ],
+   [
+    "reading the audit log",
+    "the security officer or the project's owner",
+    "the log holds information about people, and is not open to the whole team"
+   ],
+   [
+    "resetting a user's password",
+    "support, with the user's consent",
+    "without consent, that is a door to changing someone's account"
+   ],
+   [
+    "restoring a backup",
+    "the project's owner + a second key",
+    "the restore erases data, and that is not a routine procedure"
+   ]
+  ]
+ },
+ "327": {
+  "html": "And there is something that happens in almost every project: a shared account. “We all sign in with the admin account” — and that makes the audit log meaningless, because all the changes come out from the same account. If you need a shared account out of necessity, keep it in one known place, and change its password when someone leaves, and do not rely on it in the sensitive operations."
+ },
+ "328": {
+  "title": "The test that reveals this story",
+  "html": "Ask: “if a strange change happened in the data tomorrow, who will you know made it from the log?” If the answer is “we will not know”, then the permissions system is missing something, even if every page is perfectly protected."
+ },
+ "329": {
+  "text": "15.7.20 Four mistakes in the code, and the right thing beside them"
+ },
+ "330": {
+  "html": "These four mistakes are what repeat more than anything in reviews of sign-in systems. Every one of them looks innocent, and every one opens a door. The code is short so you see the difference, not so you copy it as it is."
+ },
+ "331": {
+  "text": "1 · The check in the interface"
+ },
+ "332": {
+  "text": "// wrong: the interface hides the link, and the server does not ask\n{user.role === 'admin' && <a href=\"/admin\">admin panel</a>}\n\n// right: the server refuses before building the page\nif (user.role !== 'admin') return send(res, 403, deniedPage());"
+ },
+ "333": {
+  "html": "Hiding the link is an experience improvement, not protection. Anyone who knows the address opens it."
+ },
+ "334": {
+  "text": "2 · The cookie without properties"
+ },
+ "335": {
+  "text": "// wrong\nres.setHeader('Set-Cookie', `sid=${sid}`);\n\n// right\nres.setHeader('Set-Cookie',\n  `sid=${sid}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800`);"
+ },
+ "336": {
+  "html": "The first line works perfectly in the experiment, and hands over an exposed session to any JavaScript code."
+ },
+ "337": {
+  "text": "3 · The token without verification"
+ },
+ "338": {
+  "text": "// wrong: it decodes the token and believes it\nconst claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));\n\n// right: it checks the signature and the algorithm before reading anything\nconst [h, p, s] = token.split('.');\nif (JSON.parse(Buffer.from(h, 'base64url')).alg !== 'HS256') return deny();\nconst want = crypto.createHmac('sha256', SECRET).update(h + '.' + p).digest('base64url');\nif (!crypto.timingSafeEqual(Buffer.from(want), Buffer.from(s))) return deny();"
+ },
+ "339": {
+  "html": "The first line is the difference between a system and a system that looks secure. Anyone can write a token with the admin role if the check is missing."
+ },
+ "340": {
+  "text": "4 · The role check without the ownership check"
+ },
+ "341": {
+  "text": "// wrong: any signed-in user sees any order\nconst order = db.get('SELECT * FROM orders WHERE id = ?', id);\n\n// right: the ownership is part of the query itself\nconst order = db.get('SELECT * FROM orders WHERE id = ? AND user_id = ?', id, user.id);\nif (!order) return send(res, 404, notFound());"
+ },
+ "342": {
+  "html": "Note that the answer in the right case is 404 not 403. The difference matters: 403 says “the order is there but it is not yours”, and that tells the attacker this number is real. 404 says nothing."
+ },
+ "343": {
+  "title": "The rule that gathers the four",
+  "html": "Every one of these mistakes passes the ordinary tests, because the ordinary tests test the user who has the right. The test that reveals them is the refusal test: another user, another device, an edited token, a number that is not yours. If there is no refusal test, then there is no test."
+ },
+ "344": {
+  "html": "<b>Sources for this section:</b> the experiment's outputs in 15.3 and 15.7.4 · OWASP Top 10:2025 A01 · MDN Set-Cookie."
+ },
+ "345": {
+  "head": [
+   "The source",
+   "What it covers in the chapter"
+  ],
+  "rows": [
+   [
+    "OWASP Top 10 · 2025 · A01 Broken Access Control owasp.org/Top10/2025/A01_2025-Broken_Access_Control/",
+    "15.7.5: that the permissions category is number 1, and the 100 percent in the tested applications, and the occurrence and vulnerability numbers"
+   ],
+   [
+    "OWASP Password Storage Cheat Sheet cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "15.7.2: the Argon2id and scrypt and bcrypt settings, and that the fast functions are not suitable"
+   ],
+   [
+    "OWASP Session Management Cheat Sheet cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "15.7.3: that the session id equals the strongest verification method, and the session's life and revocation"
+   ],
+   [
+    "MDN · Set-Cookie header developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+    "15.7.1: the cookie's properties, and that JavaScript is forbidden from reading this header"
+   ],
+   [
+    "RFC 7519 · JSON Web Token rfc-editor.org/rfc/rfc7519.html",
+    "15.7.4: the token's definition, and that it carries signed data not encrypted"
+   ],
+   [
+    "RFC 6749 · OAuth 2.0 rfc-editor.org/rfc/rfc6749.html",
+    "15.7.17: the OAuth framework and the code path"
+   ],
+   [
+    "RFC 7636 · PKCE rfc-editor.org/rfc/rfc7636.html",
+    "15.7.17: intercepting the code in applications with no secret, and protecting from it"
+   ],
+   [
+    "an actual experiment on a local server 26 December 2026 · Node.js 22.24.0 · OpenSSL 3.0.2 · curl 7.81.0",
+    "all the command outputs, and the headers, and the time numbers, and the 403 and the 429, and the two-server experiment"
+   ]
+  ]
+ },
+ "346": {
+  "html": "And if you want to confirm any number in this table, the whole measurement takes two minutes: run the server in the example, and run the same command next to the number in the section covering it. The numbers above were measured on one machine, and yours will differ in the hundreds and milliseconds by the processor and the memory, but the order between them stays fixed on any machine: the cache is faster than computing, and compression shrinks the page about ten times, and the conditional request downloads zero bytes."
+ },
+ "347": {
+  "html": "And note that all this is on localhost, meaning with no network. On the internet the difference between 200 and 304 is not one millisecond: the first downloads 5374 bytes passing over the client's network, and the second headers only. That is why the real gain is bigger than what is in the table, and the most important thing that improves is the experience of someone opening the site from a mobile on a weak network."
+ },
+ "348": {
+  "text": "What this chapter does not cover"
+ },
+ "349": {
+  "title": "Signing in with a Google or Facebook account",
+  "html": "This is called OAuth, and it has a complete path: the identity provider, and the redirect, and the tokens. This chapter talks about the account you own yourself."
+ },
+ "350": {
+  "title": "Two-step verification (MFA)",
+  "html": "It was mentioned in the handoff list as an item, but its details (TOTP, messages, keys) need a chapter of their own."
+ },
+ "351": {
+  "title": "Signing in without a password",
+  "html": "Magic links and keys (passkeys) take the password out of the equation, and change many questions in this chapter."
+ }
+}
