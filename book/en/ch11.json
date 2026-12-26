@@ -1,0 +1,2890 @@
+{
+ "number": 11,
+ "slug": "11",
+ "title_ar": "الكـــود بيتنفـــذ فيـــن: سيرفـــر ولا متصـــفح",
+ "title_en": "Where the Code Runs: Server or Browser",
+ "running_head": "Chapter 11 · Where the Code Runs: Server or Browser",
+ "opener": {
+  "kicker": "التنفيذ · فين الكود بيشتغل",
+  "title": "الكـــود بيتنفـــذ فيـــن: سيرفـــر ولا متصـــفح",
+  "lead": "نفس اللغة ونفس السطور: لو اتنفذت في المتصفح، اللي بيشوفها هو جهاز المستخدم وبس. ولو اتنفذت على السيرفر، المستخدم بيشوف نتيجتها ومش شايف الكود نفسه. الفرق ده مش تفصيلة تقنية، هو اللي بيحدد الصفحة بتظهر بسرعة ولا لأ، والسر بيفضل سر ولا بيطلع للناس. الفصل ده بياخد مشروع واحد صغير ويشغله ست طرق مختلفة، وكل طريقة بأرقامها."
+ },
+ "words": 8560,
+ "minutes": 45,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "When you open any page on the web, there is one question that decides everything else: the code that builds the page, where did it run? On your laptop while you build the project? Or on a remote server with every visitor? Or inside the visitor's own browser? The answer to that question is what decides speed, cost and security, and it also decides what your agent can do and what it cannot.",
+   "text": "When you open any page on the web, there is one question that decides everything else: the code that builds the page, where did it run? On your laptop while you build the project? Or on a remote server with every visitor? Or inside the visitor's own browser? The answer to that question is what decides speed, cost and security, and it also decides what your agent can do and what it cannot.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "What confuses people is that all the ways produce the same shape in the end. The page in front of you with its products and buttons, and you would not tell them apart by eye. The difference shows in only two things: in the first second, and in what the user can see of your code. This chapter measures both, rather than describing them.",
+   "text": "What confuses people is that all the ways produce the same shape in the end. The page in front of you with its products and buttons, and you would not tell them apart by eye. The difference shows in only two things: in the first second, and in what the user can see of your code. This chapter measures both, rather than describing them.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "So that the talk stays on solid ground, I built a small store: a header, three products, and an “add to basket” button. One page, six ways of running it, on the same machine and the same browser and the same network speed. Every number in the chapter comes from that run on 26 December 2026, and the commands are written in their places so you can repeat them yourself.",
+   "text": "So that the talk stays on solid ground, I built a small store: a header, three products, and an “add to basket” button. One page, six ways of running it, on the same machine and the same browser and the same network speed. Every number in the chapter comes from that run on 26 December 2026, and the commands are written in their places so you can repeat them yourself.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Six ways, one page",
+   "html": "Static, prebuilt, generated per request, streamed, server components, and browser components. The same content word for word, and the difference in the numbers.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The numbers are measured",
+   "html": "Every measurement three times and taking the middle, on a controlled slow network: 400 milliseconds of delay and 1.6 megabits. The numbers in one table in section 11.5.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Three layers",
+   "html": "“From zero” for understanding, “at work” for choosing the pattern and requesting it from the agent, “under the hood” for the cache, the faults and the secrets.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you still do not understand the difference between code that runs in the browser and code that runs on the server, read 11.1 and 11.2 only, and then come back to the rest. If you are taking a new project decision, read 11.5 and 11.7: those are what say when to choose what. And if your page works on your machine and does not work on the server, go straight to the faults table in 11.8.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "p",
+   "html": "Eight sections, and each comes out with something you use in your project.",
+   "text": "Eight sections, and each comes out with something you use in your project.",
+   "i": 9
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "The title",
+    "The layer",
+    "What you come out with"
+   ],
+   "rows": [
+    [
+     "11.1",
+     "three times and three places",
+     "from zero",
+     "knowing where the code runs, and what is available in each place"
+    ],
+    [
+     "11.2",
+     "static and prebuilt",
+     "from zero",
+     "ready files arriving as they are, and proof they did not change"
+    ],
+    [
+     "11.3",
+     "generation per request",
+     "from zero",
+     "a page calculated on the server, and how you know it changes"
+    ],
+    [
+     "11.4",
+     "rendering in the browser",
+     "from zero",
+     "how you know from the HTML alone that the content is not there yet"
+    ],
+    [
+     "11.5",
+     "the six side by side",
+     "from zero",
+     "one table of numbers, and the round-trip rule"
+    ],
+    [
+     "11.6",
+     "server components and hydration",
+     "from zero",
+     "the same component with zero JavaScript, and the most famous mistake after hydration"
+    ],
+    [
+     "11.7",
+     "choosing the pattern with an agent",
+     "at work",
+     "a decision table, a ready request, and a check before handoff"
+    ],
+    [
+     "11.8",
+     "the cache, the environment and the faults",
+     "under the hood",
+     "real headers from running sites, and a faults table with commands"
+    ]
+   ],
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "The rule of the whole chapter",
+   "html": "The place the code runs is what decides what the code can do. The server does not see your screen or your taps, and the browser does not see your database or your keys. Any code that crosses that boundary either makes a mistake, or sends the secret to the wrong place.",
+   "i": 11
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 12
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: the recipe and the cook",
+   "id": "h13",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a paper with a cake recipe written on it. The paper itself is not a cake. What turns it into a cake is the kitchen and the cook. Code is the same story: lines written down, needing something to run them. The place it runs is what decides what can happen.",
+   "text": "Imagine a paper with a cake recipe written on it. The paper itself is not a cake. What turns it into a cake is the kitchen and the cook. Code is the same story: lines written down, needing something to run them. The place it runs is what decides what can happen.",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "If the cook is in a large restaurant kitchen, they have an oven and a database and keys. And if the cook is in a small room at the customer's, they have only what you handed them in the box. Code runs in two completely different places in the same project, and the same file can run in both, but not with the same capabilities.",
+   "text": "If the cook is in a large restaurant kitchen, they have an oven and a database and keys. And if the cook is in a small room at the customer's, they have only what you handed them in the box. Code runs in two completely different places in the same project, and the same file can run in both, but not with the same capabilities.",
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: build time, request time, runtime",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "Build time is the moment you are preparing the files on your machine or on a build server: you turn TypeScript into JavaScript, compress the images, and generate static pages. What comes out of that time is ready files, and none of the visitors see that story.",
+   "text": "Build time is the moment you are preparing the files on your machine or on a build server: you turn TypeScript into JavaScript, compress the images, and generate static pages. What comes out of that time is ready files, and none of the visitors see that story.",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "Request time is the moment a visitor opens the page, and your server receives a request and answers. Any code running here runs once per visitor, and spends the server's resources.",
+   "text": "Request time is the moment a visitor opens the page, and your server receives a request and answers. Any code running here runs once per visitor, and spends the server's resources.",
+   "i": 18
+  },
+  {
+   "kind": "p",
+   "html": "The browser runtime is the moment JavaScript runs inside the visitor's browser, on their device, after the files have arrived. This code can touch the screen and the keyboard, and cannot touch your database.",
+   "text": "The browser runtime is the moment JavaScript runs inside the visitor's browser, on their device, after the files have arrived. This code can touch the screen and the keyboard, and cannot touch your database.",
+   "i": 19
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The difference that gets forgotten",
+   "html": "The same line console.log(typeof window) produces a different result depending on the place. On the server: undefined. In the browser: object. The matter is not a theoretical detail: any library that looks for window on its first line will fall over on the server, and that is the cause of the most famous error you see in SSR projects.",
+   "i": 20
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The proof: the same question in the two places",
+   "id": "h21",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "I ran the same check in the two places on 26 December 2026, on the same machine: Node version 22.24.0, and Chrome version 159.0.8154.58. The first command on the server:",
+   "text": "I ran the same check in the two places on 26 December 2026, on the same machine: Node version 22.24.0, and Chrome version 159.0.8154.58. The first command on the server:",
+   "i": 22
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node -e \"console.log(typeof window, typeof document, typeof localStorage, typeof process)\"\nundefined undefined undefined object",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "And the same command in the browser, from the console:",
+   "text": "And the same command in the browser, from the console:",
+   "i": 24
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "> typeof window, typeof document, typeof localStorage, typeof process\n'object', 'object', 'object', 'undefined'",
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "The result is exactly reversed. The server has process (the runtime, the variables and your keys) and does not have window. The browser has window and document and localStorage, and does not have process at all. Meaning the code that writes process.env.STRIPE_KEY inside a file that reaches the browser, its result there is undefined, and if you try to compensate for it in any way you will be sending the key itself to people.",
+   "text": "The result is exactly reversed. The server has process (the runtime, the variables and your keys) and does not have window. The browser has window and document and localStorage, and does not have process at all. Meaning the code that writes process.env.STRIPE_KEY inside a file that reaches the browser, its result there is undefined, and if you try to compensate for it in any way you will be sending the key itself to people.",
+   "i": 26
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The place",
+    "What is available in it",
+    "What is not available",
+    "When it runs"
+   ],
+   "rows": [
+    [
+     "your machine (build)",
+     "everything: the files, the packages, the secrets, the network",
+     "no visitor, so no real user data",
+     "whenever you run the build command"
+    ],
+    [
+     "the server (request)",
+     "the database, the secrets, the files, the shared memory",
+     "the visitor's screen, their taps, their exact location, their cookies",
+     "once with every request"
+    ],
+    [
+     "the browser (runtime)",
+     "the page, the events, local storage, the network outward",
+     "your database, your keys, the server code, your private files",
+     "after the files arrive"
+    ]
+   ],
+   "i": 27
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: the bundle",
+   "id": "h28",
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "When you write the project as many files, a tool gathers them into one or two small files called a bundle. That bundle is what reaches the browser. Anything put inside the bundle, the visitor can read, even if they do not see it on screen. That is why the question “where will this code run?” translates in practice to another question: “will this code enter the bundle or not?”.",
+   "text": "When you write the project as many files, a tool gathers them into one or two small files called a bundle. That bundle is what reaches the browser. Anything put inside the bundle, the visitor can read, even if they do not see it on screen. That is why the question “where will this code run?” translates in practice to another question: “will this code enter the bundle or not?”.",
+   "i": 29
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you decide for each file: does it run on the server or in the browser, and you separate the secrets into environment variables on the server only.",
+     "open the bundle itself and search it for the key's name: grep -r \"sk_\" dist/ must produce zero."
+    ],
+    [
+     "with an agent in 2026",
+     "you tell it explicitly: “this code runs on the server, and the key comes from an environment variable, and do not put it in any file sent to the browser”.",
+     "you ask it to show you the final bundle and its size, and that the key is not in it."
+    ],
+    [
+     "the agent's mistake here",
+     "it puts the key in a settings file imported by a browser component, or writes process.env inside browser code thinking it works.",
+     "the check: grep on the bundle, and verifying process is not in the client code."
+    ]
+   ],
+   "i": 30
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open your project and write on a paper: every file, and where it will run: build, server, browser.",
+    "Any file holding a secret or a database connection, mark it “server” and forbid importing it from any browser component.",
+    "Run grep -r \"process.env\" dist/ on the build output. If anything comes out, there is a leak that must be fixed before anything else."
+   ],
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "Source: Node's documentation for version 22.24.0 on the global objects, and MDN's documentation for window and document. Both commands are written above with their actual result on the same machine on 26 December 2026.",
+   "text": "Source: Node's documentation for version 22.24.0 on the global objects, and MDN's documentation for window and document. Both commands are written above with their actual result on the same machine on 26 December 2026.",
+   "i": 32
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: a printed sheet on the shelf",
+   "id": "h33",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a restaurant holding a printed menu on the shelf. A customer orders, the waiter reaches out and takes a copy and hands it over. There is no cooking, and no waiting, and all the copies are exactly alike. That is static: a file sitting on disk, and the server sends it.",
+   "text": "Imagine a restaurant holding a printed menu on the shelf. A customer orders, the waiter reaches out and takes a copy and hands it over. There is no cooking, and no waiting, and all the copies are exactly alike. That is static: a file sitting on disk, and the server sends it.",
+   "i": 34
+  },
+  {
+   "kind": "p",
+   "html": "Prebuilt (SSG) is the same shelf, except the paper was printed before the restaurant opened: you have the products' data in a file, you run a command, and that command produces a complete HTML page with the products written inside it. After that it is a file on the shelf like any static file.",
+   "text": "Prebuilt (SSG) is the same shelf, except the paper was printed before the restaurant opened: you have the products' data in a file, you run a command, and that command produces a complete HTML page with the products written inside it. After that it is a file on the shelf like any static file.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first proof: the file does not change",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "I requested the same static page twice in a row and compared the hash. If the file is being sent as it is, the hash must be one:",
+   "text": "I requested the same static page twice in a row and compared the hash. If the file is being sent as it is, the hash must be one:",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://127.0.0.1:8010/index.html | sha256sum\n40f7b01c335af612de7d2a2345f5c83d57d48f481168d7927ff2b7ce31a16933  -\n$ curl -s http://127.0.0.1:8010/index.html | sha256sum\n40f7b01c335af612de7d2a2345f5c83d57d48f481168d7927ff2b7ce31a16933  -",
+   "i": 38
+  },
+  {
+   "kind": "p",
+   "html": "And the same test on the prebuilt page, which was generated from a data file holding three products with the command node ssg/build.js:",
+   "text": "And the same test on the prebuilt page, which was generated from a data file holding three products with the command node ssg/build.js:",
+   "i": 39
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node ssg/build.js\nbuilt 1477 bytes\n$ curl -s http://127.0.0.1:8012/index.html | sha256sum\n4aaaeccb4f81d504ce32b5248205e65d23f1dcc55110bcd764cc0829f8241ec0  -\n$ curl -s http://127.0.0.1:8012/index.html | sha256sum\n4aaaeccb4f81d504ce32b5248205e65d23f1dcc55110bcd764cc0829f8241ec0  -",
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "The hash is one, and the file exists on disk before any visitor: ssg/out/index.html at 1477 bytes. Meaning the page the visitor saw was generated once at build time, and is not calculated again with every request.",
+   "text": "The hash is one, and the file exists on disk before any visitor: ssg/out/index.html at 1477 bytes. Meaning the page the visitor saw was generated once at build time, and is not calculated again with every request.",
+   "i": 41
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The second proof: the headers say the same story",
+   "id": "h42",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "The response headers are the paper the server sends with the file. The check on the static page:",
+   "text": "The response headers are the paper the server sends with the file. The check on the static page:",
+   "i": 43
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI http://127.0.0.1:8010/index.html\nHTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.10.12\nContent-type: text/html\nContent-Length: 896\nLast-Modified: Sat, 26 Dec 2026 00:53:36 GMT",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "Three things worth pausing on. Content-Length: 896 means the server knows the file's size in advance, and that is what lets the browser know when the response has finished without waiting for the connection to close. And Last-Modified is the file's edit date, and that is what the browser uses to ask “has it changed or not?” and take a 304 without downloading the file again. And the thing that is missing: there is no Cache-Control at all, meaning this server does not tell the browser or the CDN to store the file for a period. That is the first thing that gets fixed on any real hosting.",
+   "text": "Three things worth pausing on. Content-Length: 896 means the server knows the file's size in advance, and that is what lets the browser know when the response has finished without waiting for the connection to close. And Last-Modified is the file's edit date, and that is what the browser uses to ask “has it changed or not?” and take a 304 without downloading the file again. And the thing that is missing: there is no Cache-Control at all, meaning this server does not tell the browser or the CDN to store the file for a period. That is the first thing that gets fixed on any real hosting.",
+   "i": 45
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Static does not mean no JavaScript",
+   "html": "The static page holds app.js at 166 bytes, and with it the basket button works. Static means the HTML is not calculated with every request, not that the page is rigid. Most sites that open fast are static HTML with a small piece of JavaScript on top of it.",
+   "i": 46
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When to choose static or prebuilt",
+   "id": "h47",
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "If the content is the same for everyone and does not depend on who is opening it, static is the right choice: product pages, articles, the “about the company” page, help files. And if the content comes from data you have and changes every day or every hour, prebuilt lets you gain the speed of static without writing the pages by hand: you edit the data, run the build, and the files get generated.",
+   "text": "If the content is the same for everyone and does not depend on who is opening it, static is the right choice: product pages, articles, the “about the company” page, help files. And if the content comes from data you have and changes every day or every hour, prebuilt lets you gain the speed of static without writing the pages by hand: you edit the data, run the build, and the files get generated.",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "The limit you hit is live updating: if the price must change in the same second for everyone, prebuilt will not work on its own, because the file on the shelf was printed earlier. Then you need something calculated with the request, and that is the section after this one.",
+   "text": "The limit you hit is live updating: if the price must change in the same second for everyone, prebuilt will not work on its own, because the file on the shelf was printed earlier. Then you need something calculated with the request, and that is the section after this one.",
+   "i": 49
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How the build works, step by step",
+   "id": "h50",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "The build script in the experiment is about 30 lines, and it goes through four steps: it reads the data file, turns each product into an HTML card, puts the cards into the page's template, and writes the output to disk. The command and its result:",
+   "text": "The build script in the experiment is about 30 lines, and it goes through four steps: it reads the data file, turns each product into an HTML card, puts the cards into the page's template, and writes the output to disk. The command and its result:",
+   "i": 51
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node ssg/build.js\nbuilt 1477 bytes\n$ ls -l ssg/out/\n-rw-r--r-- 1 user user  166 Dec 26 00:53 app.js\n-rw-r--r-- 1 user user 1477 Dec 26 00:53 index.html\n-rw-r--r-- 1 user user  614 Dec 26 00:53 styles.css",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "Note that these files exist on disk before any visitor. And if you run the build again after editing a product in data.json, the file gets written again with the new price, and the hash changes. Meaning updating in this pattern is a deliberate operation you do, not something that happens on its own with every visitor.",
+   "text": "Note that these files exist on disk before any visitor. And if you run the build again after editing a product in data.json, the file gets written again with the new price, and the hash changes. Meaning updating in this pattern is a deliberate operation you do, not something that happens on its own with every visitor.",
+   "i": 53
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Where every file runs",
+   "id": "h54",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "One project holds kinds of files, and each kind has a different place it runs. This table is from the experiment's own files, with their real sizes:",
+   "text": "One project holds kinds of files, and each kind has a different place it runs. This table is from the experiment's own files, with their real sizes:",
+   "i": 55
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The file",
+    "The size",
+    "Where it runs",
+    "Its role"
+   ],
+   "rows": [
+    [
+     "index.html",
+     "439 – 1501 bytes",
+     "the browser (gets drawn)",
+     "the structure and the content the visitor sees"
+    ],
+    [
+     "styles.css",
+     "614 bytes",
+     "the browser (the styling engine)",
+     "the appearance, the spacings and the colours"
+    ],
+    [
+     "app.js",
+     "166 – 446 bytes",
+     "the browser (the JavaScript engine)",
+     "the interaction: the button and the counter"
+    ],
+    [
+     "server.js",
+     "1246 bytes",
+     "the server (Node)",
+     "it builds the page and answers the requests"
+    ],
+    [
+     "build.js",
+     "1079 bytes",
+     "your machine (build time)",
+     "it generates the static files"
+    ],
+    [
+     "data.json",
+     "308 bytes",
+     "depends on the pattern",
+     "the data: at build time, or on the server, or in the browser"
+    ]
+   ],
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "The last file is the key to the whole understanding. The same data file gets read in a different place depending on the pattern: in prebuilt the build reads it, and in generated the server reads it with every request, and in browser rendering it gets requested from the network after the page arrives. The thing that changes is not the file, it is who reads it and when.",
+   "text": "The last file is the key to the whole understanding. The same data file gets read in a different place depending on the pattern: in prebuilt the build reads it, and in generated the server reads it with every request, and in browser rendering it gets requested from the network after the page arrives. The thing that changes is not the file, it is who reads it and when.",
+   "i": 57
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you put ready HTML files on hosting, and set Cache-Control and a new version for every edit with a changing file name.",
+     "two requests in a row with the same hash, and Content-Length present, and Cache-Control not missing."
+    ],
+    [
+     "with an agent in 2026",
+     "you give it the data file and ask it for a build script producing a page per product, and you ask for the list of resulting files and their sizes.",
+     "you run the build yourself and compare the resulting file count with the product count in the data."
+    ],
+    [
+     "the agent's mistake here",
+     "it writes the pages by hand and puts the values hard-coded inside the HTML, so any edit in the data does not reach the page, or it generates the files into the build folder only and does not connect them to the hosting.",
+     "the check: edit a product in the data, run the build, and see whether the price changed in the resulting file."
+    ]
+   ],
+   "i": 58
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run the build twice in a row, and compare the files' hashes: they must be one. If they differ, there is a date or a random number being written into the page at build time.",
+    "Look at the headers: curl -sI, and you must find Content-Length and Cache-Control and Last-Modified.",
+    "Edit a value in the data file, run the build, and confirm the edit appeared. If it did not, the build is reading from somewhere else."
+   ],
+   "i": 59
+  },
+  {
+   "kind": "p",
+   "html": "Source: MDN's documentation for the Content-Length, Last-Modified and Cache-Control headers. All the commands and their results above are from an actual run on 127.0.0.1 on 26 December 2026, and the project is in the demo11 folder described in the appendix.",
+   "text": "Source: MDN's documentation for the Content-Length, Last-Modified and Cache-Control headers. All the commands and their results above are from an actual run on 127.0.0.1 on 26 December 2026, and the project is in the demo11 folder described in the appendix.",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: a baker baking for each customer",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "In the previous section there was a shelf holding a printed menu. Here there is no shelf: there is a baker standing there, every customer orders, and he bakes for them on the spot. The advantage is that the bread is fresh and exactly as they ordered it, and the drawback is that every customer consumes flour and time, and if the customers are many the baker will not keep up.",
+   "text": "In the previous section there was a shelf holding a printed menu. Here there is no shelf: there is a baker standing there, every customer orders, and he bakes for them on the spot. The advantage is that the bread is fresh and exactly as they ordered it, and the drawback is that every customer consumes flour and time, and if the customers are many the baker will not keep up.",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "That is exactly server-side generation (SSR). The visitor requests a page, and the server gathers the data from where it is, puts it into an HTML template, and sends the complete result. The browser receives HTML holding the content written out, so it draws it straight away without waiting for any JavaScript.",
+   "text": "That is exactly server-side generation (SSR). The visitor requests a page, and the server gathers the data from where it is, puts it into an HTML template, and sends the complete result. The browser receives HTML holding the content written out, so it draws it straight away without waiting for any JavaScript.",
+   "i": 63
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first proof: two requests, two different results",
+   "id": "h64",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "This page holds a line saying the time it was generated at. I requested it twice in a row and compared the hash:",
+   "text": "This page holds a line saying the time it was generated at. I requested it twice in a row and compared the hash:",
+   "i": 65
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://127.0.0.1:8011/ | sha256sum\nde808936048759d9f95626c334528a95b156c201b8a9b255a460fdf46d016ad8  -\n$ curl -s http://127.0.0.1:8011/ | sha256sum\n4823c543b11f016dfd26d486c4c9de825a198cfaaabb13a80b8896d757d92ba6  -",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "The hash changed, and that is not a fault: it is the proof the page is calculated with every request. And if you were building a static page, a differing hash between two requests would mean something is wrong. The same test, the same command, and a completely opposite meaning, because the kind of execution is different.",
+   "text": "The hash changed, and that is not a fault: it is the proof the page is calculated with every request. And if you were building a static page, a differing hash between two requests would mean something is wrong. The same test, the same command, and a completely opposite meaning, because the kind of execution is different.",
+   "i": 67
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch11/ch11-ssr.png",
+   "alt": "A page generated on the server holding a line saying the generation time",
+   "caption": "Screenshot 26 December 2026 — the page generated on the server: the three products are in the HTML itself, and at its end a line saying «اتولدت السيرفر الساعة ٠٠:٥٧:٥٢ يوم ٢٦ ديسمبر ٢٠٢٦». That time is not in any file on disk; it was written at the moment of the request.",
+   "i": 68
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The second proof: the server tells the browser not to store it",
+   "id": "h69",
+   "i": 69
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI http://127.0.0.1:8011/\nHTTP/1.1 200 OK\ncontent-type: text/html; charset=utf-8\ncache-control: no-store\nConnection: keep-alive",
+   "i": 70
+  },
+  {
+   "kind": "p",
+   "html": "cache-control: no-store means: do not store this copy at your end or at any intermediary. And that is logical, because this copy belongs to the moment it was generated at. And note what is missing: there is no Content-Length, because the server builds the page while it is sending it, so it does not know its final size until the end. That is the mechanical difference between a file on a shelf and a page that gets generated.",
+   "text": "cache-control: no-store means: do not store this copy at your end or at any intermediary. And that is logical, because this copy belongs to the moment it was generated at. And note what is missing: there is no Content-Length, because the server builds the page while it is sending it, so it does not know its final size until the end. That is the mechanical difference between a file on a shelf and a page that gets generated.",
+   "i": 71
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The third proof: the secret stays on the server",
+   "id": "h72",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "This page reads a key from an environment variable on the server, and uses it in printing on the server's black screen only. I checked what reached the browser:",
+   "text": "This page reads a key from an environment variable on the server, and uses it in printing on the server's black screen only. I checked what reached the browser:",
+   "i": 73
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://127.0.0.1:8011/ | grep -c 'sk_live'\n0\n$ grep -o 'sk_live[^ ]*' /tmp/s1.log | head -1\nsk_live_لا_تطلع_من_السيرفر",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "The result is zero in the HTML, and the key is visible in the server's log. Meaning the key worked in the right place, and did not travel to the wrong place at all. That is the most important gain from SSR: anything needing a secret has its natural place here.",
+   "text": "The result is zero in the HTML, and the key is visible in the server's log. Meaning the key worked in the right place, and did not travel to the wrong place at all. That is the most important gain from SSR: anything needing a secret has its natural place here.",
+   "i": 75
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The price you pay",
+   "html": "Every visitor costs the server work. If the page takes 200 milliseconds to prepare, and your server holds 50 requests at the same moment, then this page's ceiling is 250 visitors a second before the queue starts. The static page itself costs almost nothing. That is why large sites put a cache in front of the server: the first request gets calculated, and the rest take the calculated copy.",
+   "i": 76
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write a route on the server that gathers the data and puts it into a template, and you define for each route whether it gets stored or not.",
+     "two requests in a row, with a different hash, and the secret not present in the response."
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for an explicit SSR route, and tell it the key comes from an environment variable, and ask it to show you the raw response rather than the page in the browser.",
+     "you look at curl yourself and compare: is the content in the HTML, or does it need JavaScript?"
+    ],
+    [
+     "the agent's mistake here",
+     "it puts the key in a component that gets sent to the browser, or makes the page SSR and puts another visitor's data into it from the shared cache, or forgets no-store on a page holding personal data.",
+     "the check: grep the response for the key, and request the page with two different accounts and compare the content."
+    ]
+   ],
+   "i": 77
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Request the page twice with curl and compare the hash: if the page is supposed to change, it must differ.",
+    "Look at cache-control: a page holding user data must be no-store or private.",
+    "Search the response for any key: grep -c \"sk_\" must produce zero."
+   ],
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "Source: MDN's documentation for the Cache-Control header and the no-store value · Node's documentation for process.env. The commands and their results from an actual run on 26 December 2026 on Node version 22.24.0.",
+   "text": "Source: MDN's documentation for the Cache-Control header and the no-store value · Node's documentation for process.env. The commands and their results from an actual run on 26 December 2026 on Node version 22.24.0.",
+   "i": 79
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: a box holding the ingredients",
+   "id": "h80",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "Instead of the restaurant handing you a ready plate, it hands you a box holding the ingredients and an instruction sheet. You are the one cooking on your table. If the ingredients arrived, the food is ready quickly and fresh. If something from the box got lost on the way, you do not eat.",
+   "text": "Instead of the restaurant handing you a ready plate, it hands you a box holding the ingredients and an instruction sheet. You are the one cooking on your table. If the ingredients arrived, the food is ready quickly and fresh. If something from the box got lost on the way, you do not eat.",
+   "i": 81
+  },
+  {
+   "kind": "p",
+   "html": "That is rendering in the browser (CSR). The server sends an empty page holding a place for the content, with a JavaScript file along with it. The browser downloads the file, runs it, and the file requests the data from the server, and then it draws the content. Three steps one after another, and each of them takes a full network round trip.",
+   "text": "That is rendering in the browser (CSR). The server sends an empty page holding a place for the content, with a JavaScript file along with it. The browser downloads the file, runs it, and the file requests the data from the server, and then it draws the content. Three steps one after another, and each of them takes a full network round trip.",
+   "i": 82
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first proof: the content is not in the HTML",
+   "id": "h83",
+   "i": 83
+  },
+  {
+   "kind": "p",
+   "html": "The HTML the server sent for this page is complete, at 439 bytes, and it literally says:",
+   "text": "The HTML the server sent for this page is complete, at 439 bytes, and it literally says:",
+   "i": 84
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://127.0.0.1:8013/index.html | tail -6\n<body><header>متجر النور — أدوات بتعيش سنين</header><main>\n<h2>المنتجات</h2>\n<div id=\"root\">بيجهز…</div>\n<button id=\"add\">ضيف للسلة</button><div id=\"cart\">السلة فاضية</div>\n</main><script src=\"app.js\"></script></body></html>",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "Look for the word «حقيبة» in that response: it is not there. Nor the price, nor any product. What is there is <div id=\"root\"> holding the word «بيجهز…» and an app.js file. All the real content gets generated later, inside the browser.",
+   "text": "Look for the word «حقيبة» in that response: it is not there. Nor the price, nor any product. What is there is holding the word «بيجهز…» and an app.js file. All the real content gets generated later, inside the browser.",
+   "i": 86
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch11/ch11-csr-nojs.png",
+   "alt": "The page with JavaScript stopped: the content's place is empty",
+   "caption": "Screenshot 26 December 2026 · JavaScript stopped — this is what the user sees if the file was late or stopped: a heading, the word «بيجهز…», and a button. No products.",
+   "i": 87
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch11/ch11-csr-js.png",
+   "alt": "The same page after the JavaScript ran: the products appeared",
+   "caption": "Screenshot 26 December 2026 · after it ran — the same page after app.js ran and fetched the data: the three products appeared. The content came from the network, not from the HTML.",
+   "i": 88
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The second proof: the extra trip costs time",
+   "id": "h89",
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "I measured this page on the same network I measured all the pages with: 400 milliseconds of delay and 1.6 megabits. The first product appeared on screen after 1256 milliseconds, the middle of three measurements. The same content word for word on a page generated on the server appeared after 431 milliseconds. The difference is 825 milliseconds, and it is roughly two full network round trips, and that is exactly what this page pays.",
+   "text": "I measured this page on the same network I measured all the pages with: 400 milliseconds of delay and 1.6 megabits. The first product appeared on screen after 1256 milliseconds, the middle of three measurements. The same content word for word on a page generated on the server appeared after 431 milliseconds. The difference is 825 milliseconds, and it is roughly two full network round trips, and that is exactly what this page pays.",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "And the difference is not in the file sizes: the files here are smaller. The HTML is 439 bytes instead of 1501, but there is one extra trip before any content appears. On a slow network the delay costs more than the size, and that is what gets forgotten when someone says “the site is light”.",
+   "text": "And the difference is not in the file sizes: the files here are smaller. The HTML is 439 bytes instead of 1501, but there is one extra trip before any content appears. On a slow network the delay costs more than the size, and that is what gets forgotten when someone says “the site is light”.",
+   "i": 91
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The most dangerous number in the table: the first paint of the page",
+   "id": "h92",
+   "i": 92
+  },
+  {
+   "kind": "p",
+   "html": "There is a measure called First Contentful Paint that says the first moment any content appeared on screen. On this page the number is 840 milliseconds, and in the component version a little later 436 milliseconds, and the product in both cases is not there until 1246 to 1256 milliseconds.",
+   "text": "There is a measure called First Contentful Paint that says the first moment any content appeared on screen. On this page the number is 840 milliseconds, and in the component version a little later 436 milliseconds, and the product in both cases is not there until 1246 to 1256 milliseconds.",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "Meaning the measure saw “the page painted” while it was seeing the heading and the word «بيجهز…». The user saw something, but not what they came for. And that is why relying on one measure makes you think the page is fast while it is still building itself.",
+   "text": "Meaning the measure saw “the page painted” while it was seeing the heading and the word «بيجهز…». The user saw something, but not what they came for. And that is why relying on one measure makes you think the page is fast while it is still building itself.",
+   "i": 94
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "From browser rendering to server generation: the same page",
+   "id": "h95",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "The clearest way to understand the difference is to see the same page in the two versions. In the browser version, the empty page and the code that draws it are two separate files, and the content gets built later. In the server version, the code that was drawing now runs on the server and sends the result ready. The difference in the files:",
+   "text": "The clearest way to understand the difference is to see the same page in the two versions. In the browser version, the empty page and the code that draws it are two separate files, and the content gets built later. In the server version, the code that was drawing now runs on the server and sends the result ready. The difference in the files:",
+   "i": 96
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The file",
+    "The browser version",
+    "The server version"
+   ],
+   "rows": [
+    [
+     "index.html",
+     "439 bytes, holding &lt;div id=\"root\"&gt;بيجهز…&lt;/div&gt;",
+     "1501 bytes, holding the three cards written out"
+    ],
+    [
+     "app.js",
+     "446 bytes, fetching the data and drawing",
+     "166 bytes, holding the button only"
+    ],
+    [
+     "server.js",
+     "none",
+     "1246 bytes, reading the data and building the page"
+    ],
+    [
+     "data.json",
+     "requested from the browser after load",
+     "read on the server before the response"
+    ],
+    [
+     "the round trips before content",
+     "3",
+     "1"
+    ],
+    [
+     "the product's first appearance",
+     "1256 milliseconds",
+     "431 milliseconds"
+    ]
+   ],
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "And the conversion itself is not a rewrite: the same draw function moves from the browser file to the server file, the data gets read in its new place, and the HTML comes out ready. What gets removed is the two extra trips, and what gets added is that the server now works with every request.",
+   "text": "And the conversion itself is not a rewrite: the same draw function moves from the browser file to the server file, the data gets read in its new place, and the HTML comes out ready. What gets removed is the two extra trips, and what gets added is that the server now works with every request.",
+   "i": 98
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The conversion is not always right",
+   "html": "If the page holds a lot of interaction and a state changing with every tap, converting it to server only will make you rebuild the interaction in a harder way. The right conversion is for pages whose content is only displayed, or whose content must appear in search.",
+   "i": 99
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you use it in screens behind a sign-in, and in interactive applications needing live updates, and you make the initial state visible to the user.",
+     "displaying the page with JavaScript stopped: the user must see that something is happening, not a dead page."
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it to separate the data from the drawing, and to put in a loading state and an error state, and you ask it for the time the first product appeared rather than the page load time.",
+     "you measure yourself: performance.now() at the first element's appearance, not at the load event."
+    ],
+    [
+     "the agent's mistake here",
+     "it uses it for a page whose content is static and important for search engines, so the visitor sees emptiness and the crawler sees an empty page.",
+     "the check: curl the page, and look for the product's text in the response. If it is not there, the content is not documented."
+    ]
+   ],
+   "i": 100
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Request the page with curl and search for a word from your content: curl -s URL | grep -c \"the product's name\".",
+    "If the result is zero, this page will not appear in search, and will appear empty to anyone whose network is slow.",
+    "If it must stay that way, put at least a skeleton and initial content in the HTML, and let the JavaScript build on it."
+   ],
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "Source: MDN's documentation for First Contentful Paint and for fetch · the measurements from the experiment page in Chrome 159.0.8154.58 on 26 December 2026, on a 400 millisecond and 1.6 megabit network, and the middle of three attempts.",
+   "text": "Source: MDN's documentation for First Contentful Paint and for fetch · the measurements from the experiment page in Chrome 159.0.8154.58 on 26 December 2026, on a 400 millisecond and 1.6 megabit network, and the middle of three attempts.",
+   "i": 102
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Before the table: what takes the time",
+   "id": "h103",
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "To read the numbers correctly, you must know that the time is not lost in the file sizes, it is lost in the round trips. A round trip is: the browser requests, and the server answers. On a network with 400 milliseconds of delay, every trip takes at least 400 milliseconds, even if the response is 100 bytes.",
+   "text": "To read the numbers correctly, you must know that the time is not lost in the file sizes, it is lost in the round trips. A round trip is: the browser requests, and the server answers. On a network with 400 milliseconds of delay, every trip takes at least 400 milliseconds, even if the response is 100 bytes.",
+   "i": 104
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · two paths for one page",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The server path</b>the browser requests ← the server builds the complete HTML with the content ← the browser draws. <b>One round trip.</b>",
+     "text": "The server paththe browser requests ← the server builds the complete HTML with the content ← the browser draws. One round trip."
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The browser path</b>the browser requests ← the server answers with an empty structure ← the browser requests the JavaScript and the data ← the server answers ← the browser draws. <b>Three round trips.</b>",
+     "text": "The browser paththe browser requests ← the server answers with an empty structure ← the browser requests the JavaScript and the data ← the server answers ← the browser draws. Three round trips."
+    },
+    {
+     "k": "dbox",
+     "html": "<b>Why that matters</b>the difference between 431 and 1256 milliseconds is not faster code, it is two extra round trips. The same code, the same data, one extra trip.",
+     "text": "Why that mattersthe difference between 431 and 1256 milliseconds is not faster code, it is two extra round trips. The same code, the same data, one extra trip."
+    },
+    {
+     "k": "arrow",
+     "html": "=",
+     "text": "="
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The rule</b>the time the content appears ≈ the round trip count × the trip time + the calculation time. Reduce the round trips first, and then reduce the calculation.",
+     "text": "The rulethe time the content appears ≈ the round trip count × the trip time + the calculation time. Reduce the round trips first, and then reduce the calculation."
+    }
+   ],
+   "i": 105
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The table: every way on the same network",
+   "id": "h106",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "The measurement on 26 December 2026, in Chrome version 159.0.8154.58 and Node version 22.24.0, with 400 milliseconds of delay and 1.6 megabits of speed, the cache off, and the middle of three attempts per row. The times in milliseconds from the moment of the request.",
+   "text": "The measurement on 26 December 2026, in Chrome version 159.0.8154.58 and Node version 22.24.0, with 400 milliseconds of delay and 1.6 megabits of speed, the cache off, and the middle of three attempts per row. The times in milliseconds from the moment of the request.",
+   "i": 107
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "HTML transferred",
+    "Content in the HTML?",
+    "JavaScript",
+    "The product's first appearance",
+    "First paint",
+    "Trips"
+   ],
+   "rows": [
+    [
+     "static",
+     "1414 B",
+     "yes",
+     "166 B",
+     "433",
+     "440",
+     "1"
+    ],
+    [
+     "prebuilt (SSG)",
+     "1477 B",
+     "yes",
+     "166 B",
+     "431",
+     "436",
+     "1"
+    ],
+    [
+     "generated on the server (SSR)",
+     "1501 B",
+     "yes",
+     "166 B",
+     "431",
+     "436",
+     "1"
+    ],
+    [
+     "streamed server",
+     "streamed",
+     "yes",
+     "166 B",
+     "438",
+     "444",
+     "1"
+    ],
+    [
+     "server component",
+     "1381 B",
+     "yes",
+     "0 B",
+     "436",
+     "448",
+     "1"
+    ],
+    [
+     "browser component",
+     "1024 B",
+     "no",
+     "259 B",
+     "1246",
+     "436",
+     "3"
+    ],
+    [
+     "rendering in the browser (CSR)",
+     "439 B",
+     "no",
+     "446 B",
+     "1256",
+     "840",
+     "3"
+    ]
+   ],
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What the table says exactly",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "The first thing: the four ways that send content in the HTML are all in the same region, from 431 to 438 milliseconds. The difference between them is 7 milliseconds, and that is less than the measurement's own noise. Meaning the choice between static, prebuilt, generated and streamed is not a speed decision: it is a decision about updating and cost. The speed is one across the four.",
+   "text": "The first thing: the four ways that send content in the HTML are all in the same region, from 431 to 438 milliseconds. The difference between them is 7 milliseconds, and that is less than the measurement's own noise. Meaning the choice between static, prebuilt, generated and streamed is not a speed decision: it is a decision about updating and cost. The speed is one across the four.",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "The second thing: the two ways that make the browser build the content jump to 1246 and 1256. The difference from the second region is about 800 milliseconds, and that is two extra trips. And it does not matter that the files are smaller (1024 and 439 bytes): the size is not what decides the time here.",
+   "text": "The second thing: the two ways that make the browser build the content jump to 1246 and 1256. The difference from the second region is about 800 milliseconds, and that is two extra trips. And it does not matter that the files are smaller (1024 and 439 bytes): the size is not what decides the time here.",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "The third thing: the “first paint” column lies in two rows. The browser component paints at 436 milliseconds, and the product is not there until after 1246. That paint is the structure and the word saying «بيجهز…». If you look at that column alone, you would think the page is faster than the static one, while it is in fact three times slower in what matters to the user.",
+   "text": "The third thing: the “first paint” column lies in two rows. The browser component paints at 436 milliseconds, and the product is not there until after 1246. That paint is the structure and the word saying «بيجهز…». If you look at that column alone, you would think the page is faster than the static one, while it is in fact three times slower in what matters to the user.",
+   "i": 112
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Streaming: send what is ready, and carry on with the rest",
+   "id": "h113",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "In the previous section, the page generated on the server waits for all the data and then sends. There is another way: send the first part immediately and carry on with the rest as it is calculated. I did that on the same page, so that the first product appears straight away and the second and third after half a second:",
+   "text": "In the previous section, the page generated on the server waits for all the data and then sends. There is another way: send the first part immediately and carry on with the rest as it is calculated. I did that on the same page, so that the first product appears straight away and the second and third after half a second:",
+   "i": 114
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "res.write(head + card(data[0]));          // the first card appears immediately\nsetTimeout(()=>{ res.write(rest); res.end(tail); },500);   // the rest after 500 milliseconds",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "The result: the first product appeared at 438 milliseconds, and all the products at 518. Meaning the visitor saw content at the same time as the static page, and the delay in the rest of the data did not stop them. The difference between 518 and 431 is the 500 milliseconds I put in the code, not a network delay.",
+   "text": "The result: the first product appeared at 438 milliseconds, and all the products at 518. Meaning the visitor saw content at the same time as the static page, and the delay in the rest of the data did not stop them. The difference between 518 and 431 is the 500 milliseconds I put in the code, not a network delay.",
+   "i": 116
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Streaming is not magic",
+   "html": "Streaming improves the feeling of speed: the user sees something quickly. But the number that actually decides the page's quality is the largest element on screen (LCP), and if the part arriving after 500 milliseconds is the large image, the gain from streaming shrinks. Streaming is useful when the content arriving first is what the user is waiting for.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Diagnosing a real site in thirty seconds",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "This method is not only for the pages you build. The same commands tell you which pattern any running site uses. I tried them on three sites on 26 December 2026, and this is what came out:",
+   "text": "This method is not only for the pages you build. The same commands tell you which pattern any running site uses. I tried them on three sites on 26 December 2026, and this is what came out:",
+   "i": 119
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The site",
+    "HTML",
+    "TTFB",
+    "The title in the HTML",
+    "Scripts",
+    "The verdict"
+   ],
+   "rows": [
+    [
+     "MDN · a property page",
+     "355 KB",
+     "0.20 s",
+     "yes",
+     "7",
+     "content in the HTML and stored at the edge"
+    ],
+    [
+     "vercel.com",
+     "622 KB",
+     "0.11 s",
+     "yes",
+     "171",
+     "content in the HTML with a lot of interaction on top"
+    ],
+    [
+     "cloudflare.com",
+     "1374 KB",
+     "0.03 s",
+     "yes",
+     "27",
+     "content in the HTML, and storing forbidden"
+    ]
+   ],
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "All three have the content in the HTML, and none of them has an empty &lt;div id=\"root\"&gt;&lt;/div&gt;. That is not a coincidence: sites that want to appear in search and receive large traffic do not let their content be generated in the browser. What differs between them is the size and the script count: 355 kilobytes and 7 scripts on a documentation page, against 1.37 megabytes and 27 scripts on a company's home page.",
+   "text": "All three have the content in the HTML, and none of them has an empty &lt;div id=\"root\"&gt;&lt;/div&gt;. That is not a coincidence: sites that want to appear in search and receive large traffic do not let their content be generated in the browser. What differs between them is the size and the script count: 355 kilobytes and 7 scripts on a documentation page, against 1.37 megabytes and 27 scripts on a company's home page.",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "And there is a small detail in the first row: the address I requested is not the address that arrived. curl followed a redirect (301) to a new path, and the final response came from the second path. That shows you something important in diagnosis: you must look at the final address, not the one you typed, because redirects change what you are measuring.",
+   "text": "And there is a small detail in the first row: the address I requested is not the address that arrived. curl followed a redirect (301) to a new path, and the final response came from the second path. That shows you something important in diagnosis: you must look at the final address, not the one you typed, because redirects change what you are measuring.",
+   "i": 122
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sL -o page.html -w \"status=%{http_code} bytes=%{size_download} ttfb=%{time_starttransfer}\\n\" URL\n$ grep -c 'id=\"root\">' page.html\n$ grep -o -i \"a piece of the content\" page.html | wc -l\n$ curl -sIL URL | grep -iE '^(server|x-cache|age|cache-control):'",
+   "i": 123
+  },
+  {
+   "kind": "p",
+   "html": "Four commands: the first measures the size and the time, the second reveals the empty structure, the third confirms the content is written in the response, and the fourth reads the cache and the side that answered. The four together tell you the site's pattern without opening a panel or asking anyone.",
+   "text": "Four commands: the first measures the size and the time, the second reveals the empty structure, the third confirms the content is written in the response, and the fourth reads the cache and the side that answered. The four together tell you the site's pattern without opening a panel or asking anyone.",
+   "i": 124
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Four measures, and each hides something",
+   "id": "h125",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "The numbers in the table above do not all have the same meaning. There are four measures said in the same sentence and measured in different ways, and each of them hides something:",
+   "text": "The numbers in the table above do not all have the same meaning. There are four measures said in the same sentence and measured in different ways, and each of them hides something:",
+   "i": 126
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measure",
+    "What it measures",
+    "Numbers from the experiment",
+    "What it hides"
+   ],
+   "rows": [
+    [
+     "time to first byte (TTFB)",
+     "from the request to the first byte of the response",
+     "3 – 6 ms locally",
+     "that the page itself may be empty"
+    ],
+    [
+     "first contentful paint (FCP)",
+     "the first moment any content appeared",
+     "436 – 840 ms",
+     "that what appeared is the word «بيجهز…»"
+    ],
+    [
+     "largest contentful paint (LCP)",
+     "the appearance of the largest visible element",
+     "436 – 1256 ms",
+     "that the rest of the content is still coming"
+    ],
+    [
+     "the time the important content appeared",
+     "the moment the product itself is on screen",
+     "431 – 1256 ms",
+     "nothing, but nobody measures it by default"
+    ]
+   ],
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "The last measure is the only one that measures what the user came for, and it is the only one not present in any ready tool. That is why in this experiment I measured it myself: a loop checking the page's text on every frame, and the first moment the product's name appears gets recorded. Four lines of code, and a number that tells the truth.",
+   "text": "The last measure is the only one that measures what the user came for, and it is the only one not present in any ready tool. That is why in this experiment I measured it myself: a loop checking the page's text on every frame, and the first moment the product's name appears gets recorded. Four lines of code, and a number that tells the truth.",
+   "i": 128
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "(function poll(){\n  const t = document.body ? document.body.innerText : '';\n  if (!window.__first && t.indexOf('حقيبة جلد') > -1) window.__first = performance.now();\n  requestAnimationFrame(poll);\n})();",
+   "i": 129
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before choosing a way, count the network round trips happening before the content appears: one is excellent, three means you have 800 extra milliseconds on any slow network.",
+    "If your content must appear in search or show for a visitor on a slow network, keep it in the HTML.",
+    "Measure “the content's first appearance”, not “the first paint”: the latter passes while it is looking at an empty place."
+   ],
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "Source: all the numbers from running the experiment page on 26 December 2026, with PerformanceObserver and performance.getEntriesByType in Chrome 159.0.8154.58, and network control through Network.emulateNetworkConditions. The definition of first contentful paint from MDN's documentation.",
+   "text": "Source: all the numbers from running the experiment page on 26 December 2026, with PerformanceObserver and performance.getEntriesByType in Chrome 159.0.8154.58, and network control through Network.emulateNetworkConditions. The definition of first contentful paint from MDN's documentation.",
+   "i": 131
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: a cook and a waiter",
+   "id": "h132",
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "In a restaurant, there is work that must happen in the kitchen (cutting and cooking), and work that must happen in front of the customer (serving and adjusting). If you tried to move the cutting to the table, you would have to hand the customer a knife and teach them, and it would take time and space. The cleverer way: the kitchen finishes what it finishes, and the table receives it ready.",
+   "text": "In a restaurant, there is work that must happen in the kitchen (cutting and cooking), and work that must happen in front of the customer (serving and adjusting). If you tried to move the cutting to the table, you would have to hand the customer a knife and teach them, and it would take time and space. The cleverer way: the kitchen finishes what it finishes, and the table receives it ready.",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "The component that only displays data is the kitchen's work: the server runs it, it produces HTML, and it does not send the browser any code from it. And the component holding interaction is the table's work: its code must arrive. In 2026 the frameworks distinguish the two with two terms: a server component and a client component.",
+   "text": "The component that only displays data is the kitchen's work: the server runs it, it produces HTML, and it does not send the browser any code from it. And the component holding interaction is the table's work: its code must arrive. In 2026 the frameworks distinguish the two with two terms: a server component and a client component.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The proof: the same cards, zero bytes",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "We build the same three products two ways. In the “server component” version the cards are part of the HTML that came from the server, and there is no JavaScript at all. In the “browser component” version the HTML holds an empty place, and a JavaScript file draws the cards. I measured both the same way:",
+   "text": "We build the same three products two ways. In the “server component” version the cards are part of the HTML that came from the server, and there is no JavaScript at all. In the “browser component” version the HTML holds an empty place, and a JavaScript file draws the cards. I measured both the same way:",
+   "i": 136
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "server component",
+    "browser component",
+    "The difference"
+   ],
+   "rows": [
+    [
+     "HTML transferred",
+     "1381 bytes",
+     "1024 bytes",
+     "the first is larger by 357 bytes (the content is inside it)"
+    ],
+    [
+     "JavaScript transferred",
+     "0 bytes",
+     "259 bytes",
+     "the first needs no code in the browser"
+    ],
+    [
+     "the content in the HTML",
+     "yes",
+     "no",
+     "the first is read with no JavaScript"
+    ],
+    [
+     "the product's first appearance",
+     "436 ms",
+     "1246 ms",
+     "810 milliseconds"
+    ]
+   ],
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "The difference is not in the JavaScript size (259 bytes is a very small number), the difference is that its presence adds a network round trip before the content appears. And note that this number shrinks or grows with the component's size, but what does not change is the trip.",
+   "text": "The difference is not in the JavaScript size (259 bytes is a very small number), the difference is that its presence adds a network round trip before the content appears. And note that this number shrinks or grows with the component's size, but what does not change is the trip.",
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: hydration",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "When the server sends ready HTML, and it holds parts that need to interact, the browser must take that HTML and connect it to the code that runs on it. This operation is called hydration: the browser reads the HTML, runs the code, and links each element to its event. Before hydration the page is readable and visible, but the buttons do not work. After hydration it becomes an application.",
+   "text": "When the server sends ready HTML, and it holds parts that need to interact, the browser must take that HTML and connect it to the code that runs on it. This operation is called hydration: the browser reads the HTML, runs the code, and links each element to its event. Before hydration the page is readable and visible, but the buttons do not work. After hydration it becomes an application.",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "And for hydration to work, the HTML the server sent must match what the code draws in the browser. If there is any difference, the browser rejects the result or rebuilds that part from scratch, and that difference is called a hydration mismatch.",
+   "text": "And for hydration to work, the HTML the server sent must match what the code draws in the browser. If there is any difference, the browser rejects the result or rebuilds that part from scratch, and that difference is called a hydration mismatch.",
+   "i": 141
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The proof: how a mismatch happens",
+   "id": "h142",
+   "i": 142
+  },
+  {
+   "kind": "p",
+   "html": "I made a small example by hand: the server sent the price 1250, and the code in the browser calculates the price itself and draws it 1,250 with a comma. The same number, text differing by one character. This is what came out in the console:",
+   "text": "I made a small example by hand: the server sent the price 1250, and the code in the browser calculates the price itself and draws it 1,250 with a comma. The same number, text differing by one character. This is what came out in the console:",
+   "i": 143
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Hydration mismatch: server HTML does not match client render\nserver: <div class=\"card\"><h3>حقيبة جلد</h3><p class=\"p\">1250 جنيه</p></div>\nclient: <div class=\"card\"><h3>حقيبة جلد</h3><p class=\"p\">1,250 جنيه</p></div>\nserver=68 chars, client=69 chars",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "The difference is 68 characters against 69. One character only, and a reason enough for the browser to throw away the server's work and redraw. And the causes that produce this in real projects are four: dates and times, formatted numbers (a comma or a currency), randomness, and any value depending on window or localStorage that is not present on the server.",
+   "text": "The difference is 68 characters against 69. One character only, and a reason enough for the browser to throw away the server's work and redraw. And the causes that produce this in real projects are four: dates and times, formatted numbers (a comma or a currency), randomness, and any value depending on window or localStorage that is not present on the server.",
+   "i": 145
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch11/ch11-hydration.png",
+   "alt": "A page holding a line saying hydration mismatch with the difference in the character count",
+   "caption": "Screenshot 26 December 2026 — the example after running: the price appeared in the shape the browser drew (1,250 with a comma), and under it a line «MISMATCH: server=68 chars, client=69 chars». The server sent one text, and the browser drew another text, so the result is that the two do not match.",
+   "i": 146
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to prevent the mismatch",
+   "html": "Any value that differs between the server and the browser must be generated in one place and sent ready: the date gets generated on the server and sent as text, the numbers get formatted with one function both use, the randomness gets generated on the server and sent, and any read from localStorage gets postponed until after hydration. The rule: the server and the browser must draw the same thing exactly the first time.",
+   "i": 147
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Measure the bundle yourself",
+   "id": "h148",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The bundle size is not a number you read in a panel, it is a file on disk you can measure. In this experiment the files are very small, but the same commands work on any project:",
+   "text": "The bundle size is not a number you read in a panel, it is a file on disk you can measure. In this experiment the files are very small, but the same commands work on any project:",
+   "i": 149
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for f in static/app.js csr/app.js cc/card.js; do echo \"$f $(wc -c < $f) -> $(gzip -c $f | wc -c)\"; done\nstatic/app.js 166 -> 163\ncsr/app.js 446 -> 321\ncc/card.js 259 -> 221\n$ for f in csr/index.html sc/index.html; do echo \"$f $(wc -c < $f) -> $(gzip -c $f | wc -c)\"; done\ncsr/index.html 435 -> 322\nsc/index.html 1381 -> 754",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "The second number is what gets sent over the network when compression is on. Note the compression ratio: a page holding full Arabic content (1381 bytes) reaches 754, meaning roughly half the size. And a small JavaScript file (166 bytes), compression saves almost nothing on it, because compression needs repetition, and a small file does not hold enough repetition.",
+   "text": "The second number is what gets sent over the network when compression is on. Note the compression ratio: a page holding full Arabic content (1381 bytes) reaches 754, meaning roughly half the size. And a small JavaScript file (166 bytes), compression saves almost nothing on it, because compression needs repetition, and a small file does not hold enough repetition.",
+   "i": 151
+  },
+  {
+   "kind": "p",
+   "html": "And a practical lesson from these numbers: a small size does not always benefit from compression, and a large size benefits a lot. That is why in real projects the numbers are in kilobytes: a 200 kilobyte file reaches 60 to 70, and an HTML page holding real content reaches half its size. And what decides the page's speed is not the size alone, it is the round trip count and their order, as the next section shows.",
+   "text": "And a practical lesson from these numbers: a small size does not always benefit from compression, and a large size benefits a lot. That is why in real projects the numbers are in kilobytes: a 200 kilobyte file reaches 60 to 70, and an HTML page holding real content reaches half its size. And what decides the page's speed is not the size alone, it is the round trip count and their order, as the next section shows.",
+   "i": 152
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you split the components: the one displaying data stays a server component, and the one holding interaction becomes a small client component, and you make the shared values arrive ready.",
+     "the bundle holds the interactive components only, and the console has no hydration warning."
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it to separate the components and show you the bundle size before and after, and you ask it to run the page and read the console and say whether there is a warning.",
+     "you open the console yourself on the final page, and compare the bundle size with the number it gave."
+    ],
+    [
+     "the agent's mistake here",
+     "it puts \"use client\" on every file “so it works”, so everything goes back to the browser, or it uses Date.now() in the render so a hydration warning appears and it ignores it.",
+     "the check: the count of files holding the client directive, and the bundle size, and the console warnings."
+    ]
+   ],
+   "i": 153
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open the page in the browser and read the console: any warning holding “hydration” or “did not match” must be fixed before handoff.",
+    "Look at the JavaScript transferred in the Network panel: if the page holds no interaction and carries 200 kilobytes, there are components being sent for no reason.",
+    "Any date or number on the page: generated once on the server, and sent as ready text."
+   ],
+   "i": 154
+  },
+  {
+   "kind": "p",
+   "html": "Source: React's documentation for server components and hydration (react.dev, read 26 December 2026) · the measurements from the experiment page in Chrome 159.0.8154.58 · the warning text in the example is from hand-written code simulating the same case, and not from a ready library.",
+   "text": "Source: React's documentation for server components and hydration (react.dev, read 26 December 2026) · the measurements from the experiment page in Chrome 159.0.8154.58 · the warning text in the example is from hand-written code simulating the same case, and not from a ready library.",
+   "i": 155
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 156
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The table that settles the choice",
+   "id": "h157",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "Before you ask “what is the newest way”, ask three questions: is the content the same for everyone? Must it update in the same second? Do you need it to appear in search? The answers define the pattern, and the choice is not taste.",
+   "text": "Before you ask “what is the newest way”, ask three questions: is the content the same for everyone? Must it update in the same second? Do you need it to appear in search? The answers define the pattern, and the choice is not taste.",
+   "i": 158
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The kind of page",
+    "The pattern",
+    "Why"
+   ],
+   "rows": [
+    [
+     "an article, a product page, an informational page",
+     "prebuilt or static",
+     "the content is the same for everyone, and it updates at intervals, and it is the fastest and cheapest thing"
+    ],
+    [
+     "a page displaying live data (prices, stock)",
+     "generated on the server",
+     "every visitor must see the current number, and the data is inside the HTML"
+    ],
+    [
+     "a long page waiting for slow data",
+     "generated and streamed",
+     "the ready part arrives immediately, and the rest continues without stopping the page"
+    ],
+    [
+     "a dashboard behind a sign-in",
+     "rendering in the browser",
+     "no search needs it, and interaction is the base, and the data belongs to the user"
+    ],
+    [
+     "a page holding one small interactive part",
+     "server + a client component",
+     "the whole page is ready from the server, and the interactive part alone gets sent"
+    ],
+    [
+     "content changing every minute for everyone",
+     "server + a short cache",
+     "the static file will not keep up, and the cache reduces the work on the server"
+    ]
+   ],
+   "i": 159
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "One project holds more than one pattern",
+   "id": "h160",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "Most real projects are not one pattern. The home page may be static, and the product page generated, and the dashboard rendering in the browser, and all of them in the same project. The choice is page by page, and this table is an example of a medium project:",
+   "text": "Most real projects are not one pattern. The home page may be static, and the product page generated, and the dashboard rendering in the browser, and all of them in the same project. The choice is page by page, and this table is an example of a medium project:",
+   "i": 161
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The page",
+    "The pattern",
+    "The cache",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the home and the informational pages",
+     "static or prebuilt",
+     "long, with a hash in the file name",
+     "its content changes with a campaign or an ad, not with every visit"
+    ],
+    [
+     "the products list",
+     "prebuilt with a periodic rebuild",
+     "minutes",
+     "it updates at intervals, and the periodic build is enough"
+    ],
+    [
+     "a product page holding stock",
+     "generated on the server",
+     "seconds or none",
+     "the stock must be right, and the content must appear in search"
+    ],
+    [
+     "the basket and order tracking",
+     "rendering in the browser",
+     "forbidden",
+     "the user's own data, and the interaction is the page"
+    ],
+    [
+     "the dashboard",
+     "rendering in the browser",
+     "forbidden",
+     "behind a sign-in, and there is no need for search"
+    ],
+    [
+     "articles and the blog",
+     "prebuilt",
+     "long, with a rebuild on publish",
+     "faster and cheaper, and the update at publish is not live"
+    ]
+   ],
+   "i": 162
+  },
+  {
+   "kind": "p",
+   "html": "And in this project, the shared files (the font, the colours, the header) must stay one. What changes is the place of execution, not the appearance. And if you find yourself repeating the same component in two different patterns, that is not a fault: that is the right split, provided the component in the browser stays the smallest possible version.",
+   "text": "And in this project, the shared files (the font, the colours, the header) must stay one. What changes is the place of execution, not the appearance. And if you find yourself repeating the same component in two different patterns, that is not a fault: that is the right split, provided the component in the browser stays the smallest possible version.",
+   "i": 163
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The request you give the agent",
+   "id": "h164",
+   "i": 164
+  },
+  {
+   "kind": "p",
+   "html": "The agent will not ask you about the kind of execution if you do not say. A vague request produces a page that looks nice and whose kind you do not know. The formula that works with me is five sentences, and each sentence closes a door:",
+   "text": "The agent will not ask you about the kind of execution if you do not say. A vague request produces a page that looks nice and whose kind you do not know. The formula that works with me is five sentences, and each sentence closes a door:",
+   "i": 165
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "A ready request",
+   "html": "Make the products page in this pattern: [prebuilt / generated on the server / rendering in the browser]. The content must be present in the HTML that arrives from the server, not generated by JavaScript. The data comes from [the source] and updates [how often]. Do not put any key or database connection in any file sent to the browser. And when you are done, show me: the HTML transferred, the JavaScript size, and the curl result on the page.",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "The last sentence is the most important. Without it the agent hands you a page and says “done”, and you do not know whether the content is in the HTML or not. When you ask for the numbers explicitly, the handoff holds evidence, and if the evidence is not there, something is not done.",
+   "text": "The last sentence is the most important. Without it the agent hands you a page and says “done”, and you do not know whether the content is in the HTML or not. When you ask for the numbers explicitly, the handoff holds evidence, and if the evidence is not there, something is not done.",
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The check after handoff: five steps",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Look at the raw response.</b> <code>curl -s URL | head -40</code>: is the content written in the response, or is there an empty place? This is the first and fastest check, and it reveals 80% of pattern problems.",
+   "i": 169
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Read the headers.</b> <code>curl -sI URL</code>: is there <code>cache-control</code>? A page holding user data must be <code>no-store</code>, and a static page must carry <code>max-age</code>.",
+   "i": 170
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Count the round trips.</b> Open the Network panel and count the requests before the content appears. One or two is fine, three or more means you have a delay repeating for every visitor.",
+   "i": 171
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Turn JavaScript off.</b> From the browser's settings, turn JavaScript off and open the page. If the content disappeared, that content is not documented and will not appear in search.",
+   "i": 172
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Open the console.</b> Any hydration warning, failed request, or error preventing the render must be fixed before handoff, not after it.",
+   "i": 173
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The page is slow: where do you start",
+   "id": "h174",
+   "i": 174
+  },
+  {
+   "kind": "p",
+   "html": "If you have a slow page and do not know the cause, this order reaches the responsible pattern in six steps, and every step has a command:",
+   "text": "If you have a slow page and do not know the cause, this order reaches the responsible pattern in six steps, and every step has a command:",
+   "i": 175
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Look at the raw response.</b> Is the content present in the HTML or not? If it is not present, the problem is in the pattern, not the server.",
+   "i": 176
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Count the requests before the content.</b> One or two is fine. Three or more: you have an extra round trip you pay on every visit.",
+   "i": 177
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Look at the JavaScript size.</b> If it is much larger than the HTML, there are components being sent that are not needed.",
+   "i": 178
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Check the cache.</b> <code>curl -sI</code>: if there is no <code>cache-control</code>, every visit starts from scratch.",
+   "i": 179
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Measure on a slow network.</b> Fast network numbers hide the delay, and that is what hits the user on mobile.",
+   "i": 180
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Compare with a static version of the same content.</b> If the static one is much faster, the difference is round trips, not code.",
+   "i": 181
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The shared code: what can run in both places",
+   "id": "h182",
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "There is code that can run on the server and in the browser as it is, and other code that cannot. The difference is not in the language, the difference is in the things the code touches:",
+   "text": "There is code that can run on the server and in the browser as it is, and other code that cannot. The difference is not in the language, the difference is in the things the code touches:",
+   "i": 183
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of code",
+    "The server",
+    "The browser",
+    "The note"
+   ],
+   "rows": [
+    [
+     "calculation and text formatting",
+     "works",
+     "works",
+     "the purest kind to share: inputs and outputs only"
+    ],
+    [
+     "reading files or a database",
+     "works",
+     "does not work",
+     "it needs modules not present in the browser"
+    ],
+    [
+     "touching the screen or events",
+     "does not work",
+     "works",
+     "document is not present on the server"
+    ],
+    [
+     "reading keys",
+     "works",
+     "danger",
+     "if it gets into the bundle, the key has become known"
+    ],
+    [
+     "dates and times",
+     "works",
+     "works",
+     "but it gets generated in one place and sent ready, otherwise it differs"
+    ]
+   ],
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "And in the experiment in the chapter, the cards are written twice: once in ssr/page.js and once in csr/app.js. That is a deliberate repetition for illustration, and in a real project it becomes a fault: any edit to the card's shape must be made in two places, and one of them gets forgotten. The right answer is one function in a shared file, and what differs is the place it runs, not the code itself.",
+   "text": "And in the experiment in the chapter, the cards are written twice: once in ssr/page.js and once in csr/app.js. That is a deliberate repetition for illustration, and in a real project it becomes a fault: any edit to the card's shape must be made in two places, and one of them gets forgotten. The right answer is one function in a shared file, and what differs is the place it runs, not the code itself.",
+   "i": 185
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Worked exercises",
+   "id": "h186",
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 1: an article page read by 40 thousand visitors a day, and the content updates once a week. What is the pattern? The answer: prebuilt. The visitor does not need the newest version in the second, and building once a week costs minutes, and the server sends ready files. If you chose SSR you would make the server build the same page 40 thousand times a day for no reason.",
+   "text": "Exercise 1: an article page read by 40 thousand visitors a day, and the content updates once a week. What is the pattern? The answer: prebuilt. The visitor does not need the newest version in the second, and building once a week costs minutes, and the server sends ready files. If you chose SSR you would make the server build the same page 40 thousand times a day for no reason.",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 2: a stock page showing “the last 3 units” that updates every minute, and the visitor opens it to know whether to order or not. The answer: generated on the server with a one minute cache. The data must be in the HTML so the visitor sees it quickly, and a one minute cache reduces the work from every visitor to once a minute.",
+   "text": "Exercise 2: a stock page showing “the last 3 units” that updates every minute, and the visitor opens it to know whether to order or not. The answer: generated on the server with a one minute cache. The data must be in the HTML so the visitor sees it quickly, and a one minute cache reduces the work from every visitor to once a minute.",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 3: a page holding a large data table, and the visitor filters and sorts in it. The answer: the page generated on the server with an initial table, and the filtering and sorting in a client component. That way the visitor saw data on the first round trip, and the interaction worked after hydration. If you made it fully CSR, they would see emptiness while waiting for the data.",
+   "text": "Exercise 3: a page holding a large data table, and the visitor filters and sorts in it. The answer: the page generated on the server with an initial table, and the filtering and sorting in a client component. That way the visitor saw data on the first round trip, and the interaction worked after hydration. If you made it fully CSR, they would see emptiness while waiting for the data.",
+   "i": 189
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you decide the pattern before the first file, and write the decision in one place (a decisions file or the project's description) so anyone can build on it.",
+     "the decision is written, with a reason, and with a number confirming it."
+    ],
+    [
+     "with an agent in 2026",
+     "you use the five-sentence request formula, and ask for the numbers in the handoff itself, and make the decision part of the files.",
+     "the handoff holds numbers, and you counted them yourself."
+    ],
+    [
+     "the agent's mistake here",
+     "it picks the pattern it can write fastest, or mixes two for no reason, or says “SSR is better” without looking at the page's kind.",
+     "the check: ask it why this pattern, and compare the answer with the page's kind in the decision table."
+    ]
+   ],
+   "i": 190
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write in the first line of the project's description: the page's kind, the pattern, and the reason. That prevents any agent from choosing in your place.",
+    "Make the handoff hold three numbers: the HTML size, the JavaScript size, and the curl result.",
+    "Check with five steps before you say done, not after the client says."
+   ],
+   "i": 191
+  },
+  {
+   "kind": "p",
+   "html": "Source: the decision table is built on the numbers measured in 11.5, and on the recommendations in the Next.js and React documentation about choosing server components (read 26 December 2026).",
+   "text": "Source: the decision table is built on the numbers measured in 11.5, and on the recommendations in the Next.js and React documentation about choosing server components (read 26 December 2026).",
+   "i": 192
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 193
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The cache: who stores what, and when",
+   "id": "h194",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "The cache is not one thing, there are three places that store: the browser at the visitor, and the CDN standing in front of your server, and the server itself if it holds an inner cache. Each of them takes its decision from the same headers you send. And if the header is wrong, all three store wrong.",
+   "text": "The cache is not one thing, there are three places that store: the browser at the visitor, and the CDN standing in front of your server, and the server itself if it holds an inner cache. Each of them takes its decision from the same headers you send. And if the header is wrong, all three store wrong.",
+   "i": 195
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Real headers from running sites",
+   "id": "h196",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "This check was done on 26 December 2026 on three sites. Every line is an actual header from the server's response:",
+   "text": "This check was done on 26 December 2026 on three sites. Every line is an actual header from the server's response:",
+   "i": 197
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The site",
+    "The important headers",
+    "What they say"
+   ],
+   "rows": [
+    [
+     "developer.mozilla.org",
+     "cache-control: public, max-age=3600 age: 3298 x-cache: MISS, HIT",
+     "the copy is stored for an hour, and this response is 3298 seconds old, and the first request was MISS and the second HIT from the cache"
+    ],
+    [
+     "vercel.com",
+     "cache-control: public, max-age=0, must-revalidate age: 26044 x-vercel-cache: HIT",
+     "the copy is in the edge cache, and is 26044 seconds old, and the browser must ask before using it"
+    ],
+    [
+     "www.cloudflare.com",
+     "cache-control: no-store cf-ray: a6fc1f4d79af7526-SEA server-timing: earlyhints",
+     "no storing at all, and the response came from the Seattle edge, and it carries an Early Hints indicator"
+    ]
+   ],
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "The difference between the three is not arbitrary: a documentation page changing every hour stores for an hour. A marketing page wants to stay in the edge as long as possible and verifies before use. And a page holding content that changes per visitor is not stored at all. All three are right, because each of them chose according to its kind of content.",
+   "text": "The difference between the three is not arbitrary: a documentation page changing every hour stores for an hour. A marketing page wants to stay in the edge as long as possible and verifies before use. And a page holding content that changes per visitor is not stored at all. All three are right, because each of them chose according to its kind of content.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The cache with each pattern",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The pattern",
+    "The suitable header",
+    "What happens if you get it wrong"
+   ],
+   "rows": [
+    [
+     "static / prebuilt",
+     "public, max-age=31536000, immutable on files whose name carries a hash",
+     "if you put the fixed name with a long max-age, the edit never reaches people"
+    ],
+    [
+     "generated on the server",
+     "no-store or private, max-age=0",
+     "if you make it public, one visitor's data appears to another visitor from the cache"
+    ],
+    [
+     "live shared data",
+     "public, s-maxage=60, stale-while-revalidate=30",
+     "with no cache, the server builds the same page for every visitor"
+    ],
+    [
+     "rendering in the browser",
+     "the page itself no-store, and the JavaScript files with a name carrying a hash",
+     "if the page gets stored, the visitor sees an old copy of the application"
+    ]
+   ],
+   "i": 201
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Environment variables: what arrives, and what stays",
+   "id": "h202",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "An environment variable is a value placed on the server at runtime, not in the code. The idea is that the code is one across all environments, and the value is what differs. The check I did in 11.1 tells the painful truth: process.env is not present in the browser at all.",
+   "text": "An environment variable is a value placed on the server at runtime, not in the code. The idea is that the code is one across all environments, and the value is what differs. The check I did in 11.1 tells the painful truth: process.env is not present in the browser at all.",
+   "i": 203
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The variable",
+    "Its place",
+    "How it reaches the code"
+   ],
+   "rows": [
+    [
+     "a payment or database key",
+     "the server only",
+     "it is read in the server code, and if it is put in the browser code it comes out undefined or leaks"
+    ],
+    [
+     "a public API link",
+     "both",
+     "a public value, holding no secret, and it gets set at build time or sent with the page"
+    ],
+    [
+     "the environment's name (development / production)",
+     "the server and the build",
+     "it is set at runtime, and reaches the client as a readable value only"
+    ],
+    [
+     "a public analytics key",
+     "the browser",
+     "designed to be visible, and it is put in the page openly"
+    ]
+   ],
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "And the dividing line is one: if the value gives you authority (to write, to charge, to read people's data), its place is the server. And if the value gives you a public identity (an analytics id, a public link), it can be visible. Anything between the two, ask: if the visitor saw it, what could they do?",
+   "text": "And the dividing line is one: if the value gives you authority (to write, to charge, to read people's data), its place is the server. And if the value gives you a public identity (an analytics id, a public link), it can be visible. Anything between the two, ask: if the visitor saw it, what could they do?",
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "From a local file to a setting on the server",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "In development you put the values in a file called .env, and in production you put them in the hosting's settings. The code is one, and the value is what differs. And the most famous failure is not that the value is wrong, it is that it is not there at all:",
+   "text": "In development you put the values in a file called .env, and in production you put them in the hosting's settings. The code is one, and the value is what differs. And the most famous failure is not that the value is wrong, it is that it is not there at all:",
+   "i": 207
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# .env (local, and not put in Git)\nSHOP_SECRET=sk_test_local\nPORT=8011\n\n# on the server: the same names, different values, put in the hosting's settings",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "If the code reads a value that is not there, the result is undefined, and the server carries on working as if there is no problem. The result is that the error shows in a completely different place: the request fails, or the prices get calculated wrong, or the key gets sent empty. That is why the first line of any respectable project checks the required values and stops the run if one is missing.",
+   "text": "If the code reads a value that is not there, the result is undefined, and the server carries on working as if there is no problem. The result is that the error shows in a completely different place: the request fails, or the prices get calculated wrong, or the key gets sent empty. That is why the first line of any respectable project checks the required values and stops the run if one is missing.",
+   "i": 209
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A sign you have a settings problem",
+   "html": "If you see undefined in the logs instead of a value, or requests returning 401 without you knowing why, or a page that works on your machine and does not work after deploy, the first diagnosis is the values, not the code. The check: print the names of the required variables (not their values) at the first run, and compare them between the two environments.",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "And there is a detail that differs between the two environments: in development you can restart the server whenever a value changes, and in production the value is read at the runtime of the container or the process. If you change a value in the settings without running a new deploy, the server may stay running with the old value. And when you hunt the cause of an outage after a settings change, this is the first possibility.",
+   "text": "And there is a detail that differs between the two environments: in development you can restart the server whenever a value changes, and in production the value is read at the runtime of the container or the process. If you change a value in the settings without running a new deploy, the server may stay running with the old value. And when you hunt the cause of an outage after a settings change, this is the first possibility.",
+   "i": 211
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The faults table",
+   "id": "h212",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "The faults that repeat in projects deploying for the first time, and the check that identifies them in one line:",
+   "text": "The faults that repeat in projects deploying for the first time, and the check that identifies them in one line:",
+   "i": 213
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The likely cause",
+    "The check"
+   ],
+   "rows": [
+    [
+     "it works on my machine and does not work on the server",
+     "a file path, or a case-sensitive state, or an absolute path that is not there",
+     "run the production version on your machine, and look at the server's log, not the browser"
+    ],
+    [
+     "the page opens empty and the HTML holds content",
+     "a JavaScript error during hydration stopped the render",
+     "open the console, and look at the first error before anything else"
+    ],
+    [
+     "the content does not appear in Google search",
+     "the content is generated in the browser only",
+     "curl -s URL | grep -c \"a piece of your content\""
+    ],
+    [
+     "an edit does not reach people",
+     "a long cache on a fixed file name, or a CDN still holding an old copy",
+     "curl -sI URL | grep -i age and look at the age"
+    ],
+    [
+     "user data appeared to someone else",
+     "a personal page with a public header that got stored at an intermediary",
+     "check cache-control on every page behind a sign-in"
+    ],
+    [
+     "a hydration warning in the console",
+     "a date or number generated twice with two different results",
+     "compare the server's text with the browser's text for the same element"
+    ],
+    [
+     "the server bill grows with traffic",
+     "a static page being generated with every request",
+     "two requests in a row: if the hash differs, it is generated every time"
+    ],
+    [
+     "the page is slow on mobile only",
+     "extra round trips, or large files not compressed",
+     "count the requests in the Network panel on a slow network"
+    ]
+   ],
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The cache experiment in the browser: 38 against 431",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The clearest proof of the cache's power came by accident. In the first measurement, the second attempt for every pattern came out very fast: 38 milliseconds instead of 431, and 25 instead of 431, and 30 instead of 1256. The difference is not that the code became faster in a second, the difference is that the browser did not fetch anything from the network at all: the files were in the cache from the first attempt.",
+   "text": "The clearest proof of the cache's power came by accident. In the first measurement, the second attempt for every pattern came out very fast: 38 milliseconds instead of 431, and 25 instead of 431, and 30 instead of 1256. The difference is not that the code became faster in a second, the difference is that the browser did not fetch anything from the network at all: the files were in the cache from the first attempt.",
+   "i": 216
+  },
+  {
+   "kind": "p",
+   "html": "When I turned the cache off and repeated the measurement, the real numbers came back and held at 431 and 1256. The lesson is double: the cache saves the whole round trip (and that is what makes the second visitor much faster), and measuring without turning the cache off lies to you.",
+   "text": "When I turned the cache off and repeated the measurement, the real numbers came back and held at 431 and 1256. The lesson is double: the cache saves the whole round trip (and that is what makes the second visitor much faster), and measuring without turning the cache off lies to you.",
+   "i": 217
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The first visit",
+    "A second visit with cache",
+    "The difference"
+   ],
+   "rows": [
+    [
+     "a static page",
+     "433 ms",
+     "38 ms",
+     "91% faster, and the reason is zero network round trips"
+    ],
+    [
+     "a page generated on the server",
+     "431 ms",
+     "30 ms",
+     "the files got stored despite no-store on the page itself"
+    ],
+    [
+     "a page rendering in the browser",
+     "1256 ms",
+     "63 ms",
+     "the cache covers the worst pattern, and that is not a performance measurement"
+    ]
+   ],
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "And the second row holds a detail worth pausing on: the page itself was no-store, and it still appeared at 30 milliseconds. The reason is that the accompanying files (the JavaScript and the styling) got stored, and the page was fetched from the network in a single round trip. The cache works file by file, not page by page.",
+   "text": "And the second row holds a detail worth pausing on: the page itself was no-store, and it still appeared at 30 milliseconds. The reason is that the accompanying files (the JavaScript and the styling) got stored, and the page was fetched from the network in a single round trip. The cache works file by file, not page by page.",
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The edge: a third place of execution",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "There is a third place other than your machine and your server: edge servers. These are servers present in many cities, standing in front of your origin server. They can serve stored files, and they have come to run small code as well. The real headers you saw above show they are actually at work: x-cache: MISS, HIT means the first request passed to the edge and fetched from the origin, and the second was served from a copy stored there.",
+   "text": "There is a third place other than your machine and your server: edge servers. These are servers present in many cities, standing in front of your origin server. They can serve stored files, and they have come to run small code as well. The real headers you saw above show they are actually at work: x-cache: MISS, HIT means the first request passed to the edge and fetched from the origin, and the second was served from a copy stored there.",
+   "i": 221
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The place",
+    "What it runs",
+    "Near whom",
+    "The price"
+   ],
+   "rows": [
+    [
+     "the visitor's device",
+     "JavaScript, styling, drawing",
+     "the user themselves",
+     "limited by their device's power and network"
+    ],
+    [
+     "the edge (CDN)",
+     "stored files, and small code for verification",
+     "the visitor's city",
+     "limited memory, and it needs version management"
+    ],
+    [
+     "the origin server",
+     "data and secrets and logic",
+     "the data centre",
+     "further from the visitor and more expensive"
+    ]
+   ],
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "And the rule for choosing between them is one: code needing your data and secrets belongs at the origin. Code serving a file or turning a request around belongs at the edge. Code touching the screen belongs in the browser. Any code put in the wrong place either slows down, or makes a mistake, or sends something that should not be sent.",
+   "text": "And the rule for choosing between them is one: code needing your data and secrets belongs at the origin. Code serving a file or turning a request around belongs at the edge. Code touching the screen belongs in the browser. Any code put in the wrong place either slows down, or makes a mistake, or sends something that should not be sent.",
+   "i": 223
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "For every kind of page you have, write the intended header in one table, and review it before every deploy.",
+    "Run this check on any new page: curl -sI URL and curl -s URL | head -40.",
+    "If the page holds user data, search the cache headers for the word public and forbid it."
+   ],
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "Source: MDN's documentation for Cache-Control and Age and stale-while-revalidate · the MDN, Vercel and Cloudflare headers read with curl -sI on 26 December 2026 · Next.js's documentation for choosing the headers.",
+   "text": "Source: MDN's documentation for Cache-Control and Age and stale-while-revalidate · the MDN, Vercel and Cloudflare headers read with curl -sI on 26 December 2026 · Next.js's documentation for choosing the headers.",
+   "i": 225
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "The rule",
+    "What it solves",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "the place defines the capability",
+     "it prevents secrets leaking",
+     "does this code need process or window?"
+    ],
+    [
+     "2",
+     "round trips cost more than bytes",
+     "it explains the 800 millisecond difference",
+     "how many trips before the content appears?"
+    ],
+    [
+     "3",
+     "the content must be in the HTML",
+     "search, and a visitor on a slow network",
+     "does curl hold a piece of your content?"
+    ],
+    [
+     "4",
+     "the first paint is not proof",
+     "it prevents a false feeling of speed",
+     "when did the first product actually appear?"
+    ],
+    [
+     "5",
+     "static is cheaper and faster",
+     "it prevents a server working for no reason",
+     "is the content the same for everyone?"
+    ],
+    [
+     "6",
+     "the cache is decided by the header",
+     "it prevents one visitor's data showing to another",
+     "is the personal page no-store?"
+    ],
+    [
+     "7",
+     "the secret belongs on the server",
+     "it prevents keys leaking",
+     "did the grep on the bundle come out zero?"
+    ],
+    [
+     "8",
+     "a server component when there is no interaction",
+     "it saves JavaScript and a round trip",
+     "what does this component do when the user touches it?"
+    ],
+    [
+     "9",
+     "hydration needs a match",
+     "it prevents a full redraw",
+     "is there a hydration warning in the console?"
+    ],
+    [
+     "10",
+     "the decision is written before the code",
+     "it prevents the agent choosing in your place",
+     "is the pattern written in the project's description?"
+    ]
+   ],
+   "i": 226
+  },
+  {
+   "kind": "summary",
+   "num": "11",
+   "items": [],
+   "i": 227
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h228",
+   "i": 228
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Three times and three places: build, request, browser",
+    "The round trips are what delay the content, not the size",
+    "The cache is a header, and the secret belongs on the server"
+   ],
+   "i": 229
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h230",
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "SSG · SSR · CSR · streaming · hydration · server component · bundle · cache-control",
+   "text": "SSG · SSR · CSR · streaming · hydration · server component · bundle · cache-control",
+   "i": 231
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h232",
+   "i": 232
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the fastest way to know the content is in the HTML? curl and searching for a piece of it in the response",
+    "Why is a page holding user data not stored? Because the shared cache would show it to another visitor"
+   ],
+   "i": 233
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h234",
+   "i": 234
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "The meaning in a line"
+   ],
+   "rows": [
+    [
+     "وقت البناء",
+     "build time",
+     "the moment the files get prepared before deploy"
+    ],
+    [
+     "وقت الطلب",
+     "request time",
+     "the moment the server receives a visitor's request"
+    ],
+    [
+     "وقت التشغيل",
+     "runtime",
+     "the moment the code actually runs"
+    ],
+    [
+     "الثابت",
+     "static",
+     "ready files sent as they are"
+    ],
+    [
+     "المبني مقدم",
+     "SSG",
+     "pages generated once at build time and becoming files"
+    ],
+    [
+     "المتولد على السيرفر",
+     "SSR",
+     "a page calculated with every request"
+    ],
+    [
+     "الرسم في المتصفح",
+     "CSR",
+     "the server sends a structure, and the browser builds the content"
+    ],
+    [
+     "التدفق",
+     "streaming",
+     "you send the ready part and continue with the rest"
+    ],
+    [
+     "التوصيل",
+     "hydration",
+     "connecting ready HTML to code running in the browser"
+    ],
+    [
+     "مكون سيرفر",
+     "server component",
+     "a component running on the server and not sent to the browser"
+    ],
+    [
+     "مكون عميل",
+     "client component",
+     "a component whose code reaches the browser to interact"
+    ],
+    [
+     "الحزمة",
+     "bundle",
+     "the final file that reaches the browser"
+    ],
+    [
+     "هيدر الكاش",
+     "cache-control",
+     "the storing instructions for the browser and the intermediary"
+    ],
+    [
+     "حافة الشبكة",
+     "edge / CDN",
+     "servers near the visitor storing copies"
+    ],
+    [
+     "متغير بيئة",
+     "environment variable",
+     "a value placed on the server rather than in the code"
+    ],
+    [
+     "زمن أول بايت",
+     "TTFB",
+     "the time until the first byte arrives from the server"
+    ]
+   ],
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Eight mistakes that repeat",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "“SSR is faster” as a rule. The numbers say the four ways that send content in the HTML are in the same region. The difference is in updating and cost, not in speed.",
+    "Measuring the load time instead of the time the content appears. The page looks “fast” while it is still empty.",
+    "The content in the browser only. The page works on your machine, is not present in search, and is empty for anyone on a slow network.",
+    "A key in a file that gets sent. The most dangerous mistake and the easiest to find: grep on the bundle.",
+    "A personal page with a public cache. One visitor's data appears to another, and the problem is not in the code.",
+    "A date or number generated in both places. A hydration warning, and a full redraw.",
+    "“use client” on every file. Everything goes back to the browser, and the bundle grows for no reason.",
+    "Choosing the pattern after the code. The hardest thing to fix, because the change touches all the files."
+   ],
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between build time and request time? The build once before deploy, and the request once per visitor. The first costs your machine, and the second your server.",
+    "Why do two requests to an SSR page produce a different hash? Because the page is calculated with every request, so any time value differs.",
+    "What makes a CSR page appear empty in curl? The content is generated by JavaScript after the request, and curl takes the initial response only.",
+    "Why does the browser component paint at 436 ms and the product is not there until 1246? Because that paint is the structure, and the content needs two extra round trips.",
+    "What is the most dangerous thing in caching a page holding user data? That an intermediary stores it and shows it to another visitor.",
+    "When do you use streaming? When part of the content is ready quickly and another part is waiting for slow data."
+   ],
+   "i": 239
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises for home",
+   "id": "h240",
+   "i": 240
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take a page of yours and print its response with curl. Is the content in it? Write a report of three lines: the current pattern, the evidence, and the intended pattern.",
+    "Measure the time until the first important element appears, on a slow network, and compare it with a static page of the same content.",
+    "Make a cache table for every page in your project: the kind, the current header, the right header, and the difference.",
+    "Check your bundle for any key, and write the count of results before the fix and after it."
+   ],
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The short answer"
+   ],
+   "rows": [
+    [
+     "What is the difference between SSR and SSG?",
+     "both send ready HTML; the difference is that SSG is generated at build time and SSR with every request"
+    ],
+    [
+     "When do you choose CSR?",
+     "when the content belongs to the user and interaction is the base, and it does not need search"
+    ],
+    [
+     "What is hydration?",
+     "connecting ready HTML to code in the browser so it becomes interactive"
+    ],
+    [
+     "Why does a hydration mismatch happen?",
+     "because the server and the browser drew the same element with two different values"
+    ],
+    [
+     "What is the benefit of streaming?",
+     "it lets the first part of the content arrive before the rest finishes calculating"
+    ],
+    [
+     "Where do you put API keys?",
+     "in environment variables on the server, and they never enter the browser's bundle"
+    ],
+    [
+     "What is the difference between max-age and s-maxage?",
+     "the first is for the browser and the second for the intermediary and the CDN"
+    ],
+    [
+     "How do you confirm the content is documented?",
+     "curl the page and search for a piece of the content in the response"
+    ]
+   ],
+   "i": 243
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A seven-day plan on your own project",
+   "id": "h244",
+   "i": 244
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "The work",
+    "The evidence you come out with"
+   ],
+   "rows": [
+    [
+     "1",
+     "write a table: every page, its pattern and the reason",
+     "the decision table written in the project's description"
+    ],
+    [
+     "2",
+     "check every page's response with curl",
+     "a list of the pages whose content is not in the HTML"
+    ],
+    [
+     "3",
+     "measure the time until the first important element",
+     "a number for every page on a slow network"
+    ],
+    [
+     "4",
+     "review the cache headers for every kind of page",
+     "a cache table: the current and the intended"
+    ],
+    [
+     "5",
+     "check the bundle for keys",
+     "zero results, with the command"
+    ],
+    [
+     "6",
+     "read the console on your three most important pages",
+     "a list of warnings, and zero hydration warnings"
+    ],
+    [
+     "7",
+     "write a one-page decision page for the team",
+     "a written decision protecting the project from random change"
+    ]
+   ],
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix: the experiment page the numbers came from",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "The project the numbers in this chapter were run on is a small store: a header, three products, and a basket button. All the files are written in this appendix so you repeat the experiment yourself, and their total is 28 files, all HTML and CSS and JavaScript with no library.",
+   "text": "The project the numbers in this chapter were run on is a small store: a header, three products, and a basket button. All the files are written in this appendix so you repeat the experiment yourself, and their total is 28 files, all HTML and CSS and JavaScript with no library.",
+   "i": 247
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "demo11/\n  data.json            308 B    the three products\n  static/                       static: index.html + styles.css + app.js\n  ssr/                          generated: page.js + server.js + stream.js\n  ssg/                          prebuilt: build.js -> out/index.html\n  csr/                          rendering in the browser: index.html + app.js + data.json\n  sc/                           server component: index.html holding the content, zero JS\n  cc/                           browser component: index.html + card.js\n  hyd/                          the mismatch example: index.html + hydrate.js\n  measure11c.js                 the measurement: three attempts per pattern",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "And the commands that run the whole experiment:",
+   "text": "And the commands that run the whole experiment:",
+   "i": 249
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "node ssg/build.js\npython3 -m http.server 8010 -d static\nnode ssr/server.js 8011\npython3 -m http.server 8012 -d ssg/out\npython3 -m http.server 8013 -d csr\npython3 -m http.server 8014 -d sc\npython3 -m http.server 8015 -d cc\nnode measure11c.js",
+   "i": 250
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something important in the measurement",
+   "html": "You must turn the cache off in the browser before every attempt, otherwise the second attempt will read from the cache and produce numbers that are not real. In the measurement in the chapter, the second attempt without turning the cache off came out 38 milliseconds instead of 431, and that whole difference was cache.",
+   "i": 251
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's command dictionary",
+   "id": "h252",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "Every command in this chapter, with its meaning, and what it tells you. These commands work on any machine holding curl, and need no other tool:",
+   "text": "Every command in this chapter, with its meaning, and what it tells you. These commands work on any machine holding curl, and need no other tool:",
+   "i": 253
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it answers",
+    "The result that pleases you"
+   ],
+   "rows": [
+    [
+     "curl -s URL | head -40",
+     "is the content in the response?",
+     "a piece of your content visible in the first 40 lines"
+    ],
+    [
+     "curl -s URL | grep -c \"text\"",
+     "the number of times the text appears",
+     "a number larger than zero"
+    ],
+    [
+     "curl -sI URL",
+     "the response headers",
+     "cache-control and content-length present"
+    ],
+    [
+     "curl -sIL URL | grep -i age",
+     "the copy's age in the cache",
+     "a number saying the edge holds a stored copy"
+    ],
+    [
+     "curl -s URL | sha256sum",
+     "does the response change?",
+     "the same hash for static, and different for generated"
+    ],
+    [
+     "grep -r \"process.env\" dist/",
+     "is the secret in the bundle?",
+     "no results"
+    ],
+    [
+     "node -e \"console.log(typeof window)\"",
+     "which environment are you in?",
+     "undefined on the server"
+    ],
+    [
+     "curl -sL -w \"%{size_download} %{time_starttransfer}\" -o p.html URL",
+     "the size and the time to first byte",
+     "two numbers you can compare"
+    ]
+   ],
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five questions before any new project",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "p",
+   "html": "These questions get asked before the first line of code, and each of them closes a wrong door. If you do not answer them, the agent will answer in your place, and its answer will be the easiest thing to write rather than the right thing for your project:",
+   "text": "These questions get asked before the first line of code, and each of them closes a wrong door. If you do not answer them, the agent will answer in your place, and its answer will be the easiest thing to write rather than the right thing for your project:",
+   "i": 256
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "Why it matters"
+   ],
+   "rows": [
+    [
+     "1",
+     "is this content the same for everyone, or specific to each one?",
+     "if it is one for all, static or prebuilt is cheaper and faster, and the cache works with you"
+    ],
+    [
+     "2",
+     "must it update in the same second, or every hour?",
+     "live updating is what forces the server with every request"
+    ],
+    [
+     "3",
+     "does it need to appear in search or be shared on WhatsApp?",
+     "if yes, the content must be in the HTML, not generated in the browser"
+    ],
+    [
+     "4",
+     "is there a secret or user data?",
+     "if yes, that is the part that must run on the server only, regardless of the rest"
+    ],
+    [
+     "5",
+     "is it the first visitor or the ten thousandth?",
+     "the first is built for speed, and the ten thousandth impose a cache and a cost, and both get measured"
+    ]
+   ],
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The subject",
+    "Why it is outside the chapter",
+    "Where you find it"
+   ],
+   "rows": [
+    [
+     "deploying, containers and CI/CD",
+     "this chapter measures the difference between the patterns on one machine, and deploying is another subject",
+     "the environments and CI/CD chapter"
+    ],
+    [
+     "hosting and the cloud and the edge in detail",
+     "the real headers are here, but choosing a provider and its cost has a chapter",
+     "the hosting and CDN chapter"
+    ],
+    [
+     "databases and the API",
+     "the data in this chapter is a small file; a real database has whole chapters",
+     "the API and databases chapters"
+    ],
+    [
+     "measuring performance fully",
+     "the chapter measures the time the content appears; LCP, INP and CLS have a chapter",
+     "the performance in numbers chapter"
+    ]
+   ],
+   "i": 259
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h260",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "Where I used it",
+    "The link"
+   ],
+   "rows": [
+    [
+     "MDN · Cache-Control",
+     "the cache headers and the patterns table",
+     "developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control"
+    ],
+    [
+     "MDN · First Contentful Paint",
+     "measuring the first paint",
+     "developer.mozilla.org/en-US/docs/Glossary/First_contentful_paint"
+    ],
+    [
+     "MDN · window and document",
+     "the difference between the browser environment and the server",
+     "developer.mozilla.org/en-US/docs/Web/API/Window"
+    ],
+    [
+     "Node.js 22 docs · process.env",
+     "the environment variables",
+     "nodejs.org/api/process.html#processenv"
+    ],
+    [
+     "react.dev · Server Components",
+     "server components and hydration",
+     "react.dev/reference/rsc/server-components"
+    ],
+    [
+     "Next.js docs · Rendering",
+     "the decision table",
+     "nextjs.org/docs/app/building-your-application/rendering"
+    ],
+    [
+     "Chrome DevTools · Network throttling",
+     "controlling the network speed",
+     "developer.chrome.com/docs/devtools/network"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "What this chapter does not cover",
+   "html": "Deploying to real hosting, and containers, and the production pipeline (CI/CD) have chapters later. This chapter measures the difference between the patterns on one machine, and the absolute numbers on real hosting will differ, but the difference between one pattern and another stays because it is a difference of round trips, not of machine speed.",
+   "i": 262
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The question “where does the code run?” is not a technical question asked in an interview. It is the question that decides whether your page will appear in search, and will open quickly for someone on a weak network, and whether your keys stay secret. Its answer gets written before the first line of code, and its evidence is one command in the terminal.",
+   "i": 263
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}

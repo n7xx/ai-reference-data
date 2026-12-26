@@ -1,0 +1,298 @@
+{
+ "241": {
+  "items": [
+   "Take a page of yours and print its response with curl. Is the content in it? Write a report of three lines: the current pattern, the evidence, and the intended pattern.",
+   "Measure the time until the first important element appears, on a slow network, and compare it with a static page of the same content.",
+   "Make a cache table for every page in your project: the kind, the current header, the right header, and the difference.",
+   "Check your bundle for any key, and write the count of results before the fix and after it."
+  ]
+ },
+ "242": {
+  "text": "Interview questions"
+ },
+ "243": {
+  "head": [
+   "The question",
+   "The short answer"
+  ],
+  "rows": [
+   [
+    "What is the difference between SSR and SSG?",
+    "both send ready HTML; the difference is that SSG is generated at build time and SSR with every request"
+   ],
+   [
+    "When do you choose CSR?",
+    "when the content belongs to the user and interaction is the base, and it does not need search"
+   ],
+   [
+    "What is hydration?",
+    "connecting ready HTML to code in the browser so it becomes interactive"
+   ],
+   [
+    "Why does a hydration mismatch happen?",
+    "because the server and the browser drew the same element with two different values"
+   ],
+   [
+    "What is the benefit of streaming?",
+    "it lets the first part of the content arrive before the rest finishes calculating"
+   ],
+   [
+    "Where do you put API keys?",
+    "in environment variables on the server, and they never enter the browser's bundle"
+   ],
+   [
+    "What is the difference between max-age and s-maxage?",
+    "the first is for the browser and the second for the intermediary and the CDN"
+   ],
+   [
+    "How do you confirm the content is documented?",
+    "curl the page and search for a piece of the content in the response"
+   ]
+  ]
+ },
+ "244": {
+  "text": "A seven-day plan on your own project"
+ },
+ "245": {
+  "head": [
+   "The day",
+   "The work",
+   "The evidence you come out with"
+  ],
+  "rows": [
+   [
+    "1",
+    "write a table: every page, its pattern and the reason",
+    "the decision table written in the project's description"
+   ],
+   [
+    "2",
+    "check every page's response with curl",
+    "a list of the pages whose content is not in the HTML"
+   ],
+   [
+    "3",
+    "measure the time until the first important element",
+    "a number for every page on a slow network"
+   ],
+   [
+    "4",
+    "review the cache headers for every kind of page",
+    "a cache table: the current and the intended"
+   ],
+   [
+    "5",
+    "check the bundle for keys",
+    "zero results, with the command"
+   ],
+   [
+    "6",
+    "read the console on your three most important pages",
+    "a list of warnings, and zero hydration warnings"
+   ],
+   [
+    "7",
+    "write a one-page decision page for the team",
+    "a written decision protecting the project from random change"
+   ]
+  ]
+ },
+ "246": {
+  "text": "Appendix: the experiment page the numbers came from"
+ },
+ "247": {
+  "html": "The project the numbers in this chapter were run on is a small store: a header, three products, and a basket button. All the files are written in this appendix so you repeat the experiment yourself, and their total is 28 files, all HTML and CSS and JavaScript with no library."
+ },
+ "248": {
+  "text": "demo11/\n  data.json            308 B    the three products\n  static/                       static: index.html + styles.css + app.js\n  ssr/                          generated: page.js + server.js + stream.js\n  ssg/                          prebuilt: build.js -> out/index.html\n  csr/                          rendering in the browser: index.html + app.js + data.json\n  sc/                           server component: index.html holding the content, zero JS\n  cc/                           browser component: index.html + card.js\n  hyd/                          the mismatch example: index.html + hydrate.js\n  measure11c.js                 the measurement: three attempts per pattern"
+ },
+ "249": {
+  "html": "And the commands that run the whole experiment:"
+ },
+ "251": {
+  "title": "Something important in the measurement",
+  "html": "You must turn the cache off in the browser before every attempt, otherwise the second attempt will read from the cache and produce numbers that are not real. In the measurement in the chapter, the second attempt without turning the cache off came out 38 milliseconds instead of 431, and that whole difference was cache."
+ },
+ "252": {
+  "text": "The chapter's command dictionary"
+ },
+ "253": {
+  "html": "Every command in this chapter, with its meaning, and what it tells you. These commands work on any machine holding curl, and need no other tool:"
+ },
+ "254": {
+  "head": [
+   "The command",
+   "What it answers",
+   "The result that pleases you"
+  ],
+  "rows": [
+   [
+    "curl -s URL | head -40",
+    "is the content in the response?",
+    "a piece of your content visible in the first 40 lines"
+   ],
+   [
+    "curl -s URL | grep -c \"text\"",
+    "the number of times the text appears",
+    "a number larger than zero"
+   ],
+   [
+    "curl -sI URL",
+    "the response headers",
+    "cache-control and content-length present"
+   ],
+   [
+    "curl -sIL URL | grep -i age",
+    "the copy's age in the cache",
+    "a number saying the edge holds a stored copy"
+   ],
+   [
+    "curl -s URL | sha256sum",
+    "does the response change?",
+    "the same hash for static, and different for generated"
+   ],
+   [
+    "grep -r \"process.env\" dist/",
+    "is the secret in the bundle?",
+    "no results"
+   ],
+   [
+    "node -e \"console.log(typeof window)\"",
+    "which environment are you in?",
+    "undefined on the server"
+   ],
+   [
+    "curl -sL -w \"%{size_download} %{time_starttransfer}\" -o p.html URL",
+    "the size and the time to first byte",
+    "two numbers you can compare"
+   ]
+  ]
+ },
+ "255": {
+  "text": "Five questions before any new project"
+ },
+ "256": {
+  "html": "These questions get asked before the first line of code, and each of them closes a wrong door. If you do not answer them, the agent will answer in your place, and its answer will be the easiest thing to write rather than the right thing for your project:"
+ },
+ "257": {
+  "head": [
+   "#",
+   "The question",
+   "Why it matters"
+  ],
+  "rows": [
+   [
+    "1",
+    "is this content the same for everyone, or specific to each one?",
+    "if it is one for all, static or prebuilt is cheaper and faster, and the cache works with you"
+   ],
+   [
+    "2",
+    "must it update in the same second, or every hour?",
+    "live updating is what forces the server with every request"
+   ],
+   [
+    "3",
+    "does it need to appear in search or be shared on WhatsApp?",
+    "if yes, the content must be in the HTML, not generated in the browser"
+   ],
+   [
+    "4",
+    "is there a secret or user data?",
+    "if yes, that is the part that must run on the server only, regardless of the rest"
+   ],
+   [
+    "5",
+    "is it the first visitor or the ten thousandth?",
+    "the first is built for speed, and the ten thousandth impose a cache and a cost, and both get measured"
+   ]
+  ]
+ },
+ "258": {
+  "text": "What this chapter does not cover"
+ },
+ "259": {
+  "head": [
+   "The subject",
+   "Why it is outside the chapter",
+   "Where you find it"
+  ],
+  "rows": [
+   [
+    "deploying, containers and CI/CD",
+    "this chapter measures the difference between the patterns on one machine, and deploying is another subject",
+    "the environments and CI/CD chapter"
+   ],
+   [
+    "hosting and the cloud and the edge in detail",
+    "the real headers are here, but choosing a provider and its cost has a chapter",
+    "the hosting and CDN chapter"
+   ],
+   [
+    "databases and the API",
+    "the data in this chapter is a small file; a real database has whole chapters",
+    "the API and databases chapters"
+   ],
+   [
+    "measuring performance fully",
+    "the chapter measures the time the content appears; LCP, INP and CLS have a chapter",
+    "the performance in numbers chapter"
+   ]
+  ]
+ },
+ "260": {
+  "text": "The chapter's sources"
+ },
+ "261": {
+  "head": [
+   "The source",
+   "Where I used it",
+   "The link"
+  ],
+  "rows": [
+   [
+    "MDN · Cache-Control",
+    "the cache headers and the patterns table",
+    "developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control"
+   ],
+   [
+    "MDN · First Contentful Paint",
+    "measuring the first paint",
+    "developer.mozilla.org/en-US/docs/Glossary/First_contentful_paint"
+   ],
+   [
+    "MDN · window and document",
+    "the difference between the browser environment and the server",
+    "developer.mozilla.org/en-US/docs/Web/API/Window"
+   ],
+   [
+    "Node.js 22 docs · process.env",
+    "the environment variables",
+    "nodejs.org/api/process.html#processenv"
+   ],
+   [
+    "react.dev · Server Components",
+    "server components and hydration",
+    "react.dev/reference/rsc/server-components"
+   ],
+   [
+    "Next.js docs · Rendering",
+    "the decision table",
+    "nextjs.org/docs/app/building-your-application/rendering"
+   ],
+   [
+    "Chrome DevTools · Network throttling",
+    "controlling the network speed",
+    "developer.chrome.com/docs/devtools/network"
+   ]
+  ]
+ },
+ "262": {
+  "title": "What this chapter does not cover",
+  "html": "Deploying to real hosting, and containers, and the production pipeline (CI/CD) have chapters later. This chapter measures the difference between the patterns on one machine, and the absolute numbers on real hosting will differ, but the difference between one pattern and another stays because it is a difference of round trips, not of machine speed."
+ },
+ "263": {
+  "title": "The last line",
+  "html": "The question “where does the code run?” is not a technical question asked in an interview. It is the question that decides whether your page will appear in search, and will open quickly for someone on a weak network, and whether your keys stay secret. Its answer gets written before the first line of code, and its evidence is one command in the terminal."
+ }
+}
