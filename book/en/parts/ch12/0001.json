@@ -1,0 +1,144 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "A server is not a mysterious machine, it is a program. A program running on a device connected to the network, listening on a port, and any request reaching it goes through a function, and the function answers. This chapter takes that story apart, and builds it by hand twice: once in JavaScript on Node, and once in Python. Both running on the same machine, with the same load, and the numbers side by side."
+ },
+ "2": {
+  "html": "And then it goes into the question that gets asked a lot: which language is faster? The short answer is that the question itself is incomplete. What makes the difference is not the language, it is the way requests are handled: one process serving everyone, or a process per request, or parallel threads. This chapter measures that difference with one command: a request that spends 500 milliseconds calculating, and a second request arriving at the same moment, and how long does it take?"
+ },
+ "3": {
+  "html": "And at the end, the part that gets forgotten: the process falls over, the memory grows, and the logs are what tell you what happened. This chapter shows you how to read a log, measure memory, and understand why a server that works on your machine stops on the server."
+ },
+ "4": {
+  "title": "Two real servers",
+  "html": "One in Node and one in Python, the same routes and the same data, on the same machine, and the same load tool."
+ },
+ "5": {
+  "title": "The numbers are measured",
+  "html": "Requests a second, response time, memory, and start-up time. Every number from an actual run on 26 December 2026."
+ },
+ "6": {
+  "title": "Three layers",
+  "html": "“From zero” for building the server and understanding it, “at work” for requesting a server from an agent and checking it, “under the hood” for the faults, the memory and the security."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "If you have never written a server, read 12.1 and 12.2 in order and run the code on your machine: twenty lines and it opens in your browser. If you already work and you have a server that falls over, go to 12.6 and 12.7: the faults table and reading the logs. And if you are choosing a language for a new project, read 12.3 and 12.4 first: the numbers will change your mind about a lot of things."
+ },
+ "8": {
+  "text": "The chapter's map"
+ },
+ "9": {
+  "html": "Eight sections, and each comes out with something you run or measure."
+ },
+ "10": {
+  "head": [
+   "The section",
+   "The title",
+   "The layer",
+   "What you come out with"
+  ],
+  "rows": [
+   [
+    "12.1",
+    "the server: a program listening on a port",
+    "from zero",
+    "understanding the request and response cycle, the port, and the process"
+   ],
+   [
+    "12.2",
+    "your first server by hand",
+    "from zero",
+    "a server running in JavaScript and in Python, with real routes"
+   ],
+   [
+    "12.3",
+    "the languages: what actually makes the difference",
+    "from zero",
+    "a measured table between two environments, and a fair reading of it"
+   ],
+   [
+    "12.4",
+    "concurrency: an event loop or threads",
+    "from zero",
+    "measuring the block: 500 milliseconds stopping another request"
+   ],
+   [
+    "12.5",
+    "memory, logs and state",
+    "from zero",
+    "reading a process's memory, and a log saying what happened"
+   ],
+   [
+    "12.6",
+    "a server from an agent",
+    "at work",
+    "a written request, a check, and a faults table"
+   ],
+   [
+    "12.7",
+    "under the hood: the limits and the security",
+    "under the hood",
+    "the process's limits, the entry points, and the first protection"
+   ],
+   [
+    "12.8",
+    "the summary and the terms",
+    "—",
+    "rules and a quick reference"
+   ]
+  ]
+ },
+ "11": {
+  "title": "The rule of the whole chapter",
+  "html": "The server is a program, and every number about it is measured: requests a second, response time, memory, start-up time. What is not measured is not known, and what is not known gets put in production and falls over."
+ },
+ "12": {
+  "html": "First layer · from zero"
+ },
+ "13": {
+  "text": "The idea from zero: a window in the neighbourhood"
+ },
+ "14": {
+  "html": "Imagine a ticket window at a cinema. The window has a number (that is the port), and an employee stands in it (that is the program), and everyone comes and asks a question and leaves with an answer. The employee does not know who is coming, and does not need to: they take a question, give an answer, and serve the next one."
+ },
+ "15": {
+  "html": "A server is the same story. Your device has an address on the network (the IP), and the program tells the system “I am listening on port 3000”. From that moment, any request reaching that address on that port gets sent to the program. The program reads the request, prepares a response, sends the response, and either closes the connection or leaves it open."
+ },
+ "16": {
+  "text": "The term: the port"
+ },
+ "17": {
+  "html": "The port is a number from 0 to 65535 that distinguishes programs on the same device. One device can run a web server on 3000 and a database on 5432 at the same time, and the port is what tells them apart. Numbers under 1024 are reserved for system things, and that is why development starts from 3000 or 8000."
+ },
+ "18": {
+  "html": "And in production, a real server does not listen on 8000 for people: it listens on 443 (HTTPS) or 80 (HTTP), and in front of it there is something decrypting and distributing the requests. This chapter will have you listen on an ordinary port, and that is enough for understanding and experimenting."
+ },
+ "19": {
+  "text": "The request cycle in six steps"
+ },
+ "20": {
+  "html": "<b>The connection.</b> The browser opens a TCP connection with the address and the port. If no program is listening, the connection is refused straight away."
+ },
+ "21": {
+  "html": "<b>The request.</b> The browser sends the request line (the path and the method) and headers, and sometimes a body (like form data)."
+ },
+ "22": {
+  "html": "<b>Routing.</b> The program compares the path with the list of routes it holds: <code>/json</code> goes to one function, <code>/health</code> to another."
+ },
+ "23": {
+  "html": "<b>Execution.</b> The function reads what it needs: data, a file, another service. This is where the real work happens."
+ },
+ "24": {
+  "html": "<b>The response.</b> The program sends the status code and the headers and the body. If the response holds data, there must be a header saying its type."
+ },
+ "25": {
+  "html": "<b>Closing or keeping.</b> The connection gets closed, or stays open for other requests, and that is what saves time within one page."
+ },
+ "26": {
+  "title": "The server is not magic",
+  "html": "All the server does is receive text, turn it into inputs, run code, and return text. Any framework, any language, any library, all of them wrap around this story. Once you understand it, you can read any server whatever the language."
+ }
+}
