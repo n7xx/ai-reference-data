@@ -1,0 +1,514 @@
+{
+ "321": {
+  "text": "What this chapter does not cover"
+ },
+ "322": {
+  "title": "Visual identity design",
+  "html": "The chapter deals with an existing design. Choosing the colours and fonts and building the identity is another subject, and needs a designer rather than a developer."
+ },
+ "323": {
+  "title": "Performance in numbers",
+  "html": "There are references to the gain from transform and opacity, but measuring performance fully (LCP, INP and CLS) has a section of its own."
+ },
+ "324": {
+  "title": "Testing with a real screen reader",
+  "html": "The chapter measures the accessibility tree with a tool. The experience of a real screen reader (NVDA or VoiceOver) is a skill learned by practice, and has no substitute in large handoffs."
+ },
+ "325": {
+  "title": "Dark mode and theming",
+  "html": "It builds on the same design tokens, but its rules (contrast in both modes, images, shadows) are wider than the chapter's space."
+ },
+ "326": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for the page-building stages and the accessibility tree · the Unicode Bidirectional Algorithm specification (UAX #9) · the WCAG 2.2 standard (1.4.3 · 2.5.8 · 2.3.3) · Chrome DevTools' documentation for inspecting the accessibility tree · the measurements from the chapter's page, Chrome 159.0.8154.58."
+ },
+ "327": {
+  "head": [
+   "#",
+   "The rule",
+   "What it solves",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "appearance is measured, not felt",
+    "it turns “it looks ugly” into a number that gets fixed",
+    "what is the number that says the page is broken?"
+   ],
+   [
+    "2",
+    "structure before appearance",
+    "a page with no CSS must be readable",
+    "if you remove the styling, is the content understandable?"
+   ],
+   [
+    "3",
+    "start with mobile and add",
+    "it prevents the horizontal scroll",
+    "does scrollWidth equal clientWidth at 320?"
+   ],
+   [
+    "4",
+    "logical instead of physical",
+    "an Arabic page with no second file",
+    "are the two images in both directions mirrors?"
+   ],
+   [
+    "5",
+    "direction on the page, not on the component",
+    "it prevents the numbers scrambling inside Arabic",
+    "is there direction:ltr on an Arabic container?"
+   ],
+   [
+    "6",
+    "no spacing between Arabic letters",
+    "it brings back the word's joining",
+    "is letter-spacing normal?"
+   ],
+   [
+    "7",
+    "the line has breath",
+    "it makes the paragraph readable",
+    "is line-height 1.6 or more?"
+   ],
+   [
+    "8",
+    "the right element gives meaning for free",
+    "keyboard and screen reader",
+    "is every target reachable with Tab?"
+   ],
+   [
+    "9",
+    "contrast and size are numbers",
+    "it makes the page actually readable",
+    "is the contrast 4.5 : 1, and the target 24 pixels or more?"
+   ],
+   [
+    "10",
+    "motion is optional",
+    "it respects the device's settings",
+    "under reduce, is the motion none?"
+   ]
+  ]
+ },
+ "328": {
+  "num": "10"
+ },
+ "329": {
+  "text": "The three most important ideas"
+ },
+ "330": {
+  "items": [
+   "There are many CSS approaches, and consistency matters more than the choice",
+   "Responsiveness starts with mobile",
+   "Logical properties solve RTL with no duplication"
+  ]
+ },
+ "331": {
+  "text": "The chapter's terms"
+ },
+ "333": {
+  "text": "Test yourself"
+ },
+ "334": {
+  "items": [
+   "Why do we start with mobile? Because we add space rather than remove it",
+   "What is the first accessibility test? Tab from the top of the page to its end"
+  ]
+ },
+ "335": {
+  "text": "The chapter's terms"
+ },
+ "336": {
+  "head": [
+   "The term",
+   "In English",
+   "The meaning in a line"
+  ],
+  "rows": [
+   [
+    "صندوق العنصر",
+    "box model",
+    "four layers: content, padding, border, margin"
+   ],
+   [
+    "حساب الصندوق",
+    "box-sizing",
+    "whether the width includes the padding and borders or not"
+   ],
+   [
+    "منفذ العرض",
+    "viewport",
+    "the space the page is actually displayed in"
+   ],
+   [
+    "نقطة الانكسار",
+    "breakpoint",
+    "the width at which the shape changes"
+   ],
+   [
+    "الموبايل الأول",
+    "mobile-first",
+    "you write the smallest first and add for the large"
+   ],
+   [
+    "استعلام الوسائط",
+    "media query",
+    "a condition that applies when the device's properties match"
+   ],
+   [
+    "الصندوق المرن",
+    "flexbox",
+    "distributing elements in a line or a column"
+   ],
+   [
+    "الشبكة",
+    "grid",
+    "distributing in rows and columns with spacing"
+   ],
+   [
+    "الخصائص المنطقية",
+    "logical properties",
+    "spacings that follow the page's direction"
+   ],
+   [
+    "اتجاه الصفحة",
+    "dir",
+    "whether the page starts from the right or the left"
+   ],
+   [
+    "العزل الاتجاهي",
+    "bdi",
+    "a part read in its own direction without affecting the sentence"
+   ],
+   [
+    "خوارزمية الاتجاه",
+    "bidi · UAX #9",
+    "the rules for ordering runs of different directions"
+   ],
+   [
+    "ارتفاع السطر",
+    "line-height",
+    "the distance between one line and another"
+   ],
+   [
+    "المسافة بين الحروف",
+    "letter-spacing",
+    "extra space between letters, harmful to Arabic"
+   ],
+   [
+    "كسر الكلمة",
+    "overflow-wrap",
+    "allowing a word longer than the line to break"
+   ],
+   [
+    "إطار التركيز",
+    ":focus-visible",
+    "a visual marker on the element the keyboard is on"
+   ],
+   [
+    "شجرة الوصول",
+    "accessibility tree",
+    "the copy of the meaning the screen reader reads"
+   ],
+   [
+    "الاسم المفهوم",
+    "accessible name",
+    "the name the screen reader pronounces for the element"
+   ],
+   [
+    "نسبة التباين",
+    "contrast ratio",
+    "the brightness difference between the text and the background"
+   ],
+   [
+    "حجم الهدف",
+    "target size",
+    "the area of the element that gets pressed, in pixels"
+   ],
+   [
+    "تقليل الحركة",
+    "prefers-reduced-motion",
+    "a setting in the device telling the browser to reduce motion"
+   ],
+   [
+    "الرموز التصميمية",
+    "design tokens",
+    "the colours, spacings and font sizes in one place"
+   ]
+  ]
+ },
+ "337": {
+  "text": "Eight mistakes that repeat"
+ },
+ "338": {
+  "html": "These mistakes are not theoretical: every one of them happened on the chapter's page or on real pages of the same shape. Beside each mistake is the sign you know it by:"
+ },
+ "339": {
+  "head": [
+   "The mistake",
+   "The sign you know it by"
+  ],
+  "rows": [
+   [
+    "a fixed width for the page or the card",
+    "scrollWidth fixed however you change the size"
+   ],
+   [
+    "a gap with a 100% percentage",
+    "a horizontal scroll that grows with the column count"
+   ],
+   [
+    "physical properties in an Arabic project",
+    "an element staying in the same place in both directions"
+   ],
+   [
+    "direction:ltr on a component inside an Arabic page",
+    "numbers and Latin words jumping inside the sentence"
+   ],
+   [
+    "letter-spacing on an Arabic heading",
+    "the letters visibly separate at a small zoom"
+   ],
+   [
+    "a div shaped like a button",
+    "Tab skips it, or stops at body before it"
+   ],
+   [
+    "outline:none with no alternative",
+    "no visual marker at all while you navigate with the keyboard"
+   ],
+   [
+    "motion outside the prefers-reduced-motion condition",
+    "animationName is not none with the reduce setting"
+   ]
+  ]
+ },
+ "340": {
+  "text": "Test yourself"
+ },
+ "341": {
+  "html": "Ten questions, the answer after each question. Cover the answer and answer first."
+ },
+ "342": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "What is the difference between padding and margin?",
+    "padding is inside the box and takes its colour, and margin is outside and transparent"
+   ],
+   [
+    "Why is box-sizing:border-box the first line?",
+    "so the width includes the padding and borders, and there is no surprise overflow"
+   ],
+   [
+    "What happens with no viewport line?",
+    "the phone displays the page at a virtual width of 980 so it comes out shrunk"
+   ],
+   [
+    "How do you know there is a horizontal scroll?",
+    "scrollWidth is larger than clientWidth on the page's root"
+   ],
+   [
+    "How do you find the element responsible for the scroll?",
+    "a filter over all elements whose scrollWidth is larger than their box"
+   ],
+   [
+    "Why is gap better than margin in the grid?",
+    "it is counted once, and does not add empty space at the edges"
+   ],
+   [
+    "What is the first thing you do for Arabic?",
+    "lang and dir on the html tag"
+   ],
+   [
+    "When do you use margin-inline-start?",
+    "always instead of margin-left, so it follows the direction"
+   ],
+   [
+    "Why is letter-spacing banned in Arabic?",
+    "it cuts the joining of the letters so the word comes out pulled apart"
+   ],
+   [
+    "What is the difference between role=\"button\" and button?",
+    "the role changes the name in the accessibility tree only, and the button gives you the behaviour too"
+   ]
+  ]
+ },
+ "343": {
+  "text": "Exercises for home"
+ },
+ "344": {
+  "html": "These four have no answer, and each of them gets closed with a written number. Work on your own page, not on the chapter's page."
+ },
+ "345": {
+  "items": [
+   "A page holding 4 cards on desktop. You want 2 on tablet and 1 on mobile, without touching the HTML. Write the media query, and measure scrollWidth and clientWidth at 360, 768 and 1280.",
+   "A table holding 7 columns on a 360 pixel screen. Choose between a horizontal scroll, a card per row, and hiding columns, and write why you chose it, and do it, and measure.",
+   "A heading holding a long English word inside an Arabic sentence. You want it not to go outside the box and not to break in the wrong place. Use bdi and overflow-wrap, and prove it with the measurement.",
+   "Take a page from your real work, and check it with the seven checks, and write a report of one line per check: the command, the output, the verdict. That report is what gets sent to the client."
+  ]
+ },
+ "346": {
+  "text": "Interview questions"
+ },
+ "347": {
+  "html": "These questions get asked in real job interviews. What the interviewer is looking for is written beside it, not the ready answer."
+ },
+ "348": {
+  "head": [
+   "The question",
+   "What the interviewer is looking for"
+  ],
+  "rows": [
+   [
+    "How do you make an Arabic page work correctly with English?",
+    "do they know the logical properties and direction on the page, or do they say “I make an rtl file”"
+   ],
+   [
+    "How do you know the page is responsive?",
+    "do they have defined sizes and a number they measure, or “I try it on my phone”"
+   ],
+   [
+    "What happens when you put display:none?",
+    "do they know it removes the element from the layout and from the accessibility tree"
+   ],
+   [
+    "When do you use flex and when grid?",
+    "do they have a rule, or do they choose by taste"
+   ],
+   [
+    "How do you test accessibility quickly?",
+    "do they start with the keyboard and contrast, or with the automated tool only"
+   ],
+   [
+    "What is the most dangerous thing in interface motion?",
+    "do they know the reduced motion setting, and that animating styling properties costs"
+   ],
+   [
+    "How do you organise the project's colours and spacings?",
+    "are there design tokens, or hard numbers in every file"
+   ],
+   [
+    "Something looks right on your machine and wrong on the client's: what do you do?",
+    "do they ask about the device and browser and size, or say “it works on my machine”"
+   ]
+  ]
+ },
+ "349": {
+  "text": "A seven-day plan on your own page"
+ },
+ "350": {
+  "html": "This whole chapter stands on one thing: that you measure rather than assume. This plan takes half an hour a day on a page of your own, not on the chapter's page, and every day produces a number."
+ },
+ "351": {
+  "items": [
+   "day 1: open your page and measure scrollWidth and clientWidth at 360, 768 and 1280. Write the three numbers in one file.",
+   "day 2: fix the columns with a media query, and repeat the same measurement. The difference between the two readings is your real work.",
+   "day 3: walk through the page with Tab from its top to its end. Write every stop, and every element that gets pressed and the keyboard does not reach.",
+   "day 4: remove outline:none and put :focus-visible, and measure the outline on at least two elements.",
+   "day 5: calculate the contrast for every text on a coloured background, once by hand and once with the tool, and compare the two results.",
+   "day 6: open the page with the device on the reduce setting, and record the animation count. What is required is zero.",
+   "day 7: remove dir=\"rtl\" from the page, and see what stayed in its place. What stayed is what needs a logical property."
+  ]
+ },
+ "352": {
+  "html": "After this week you will have a habit rather than a lesson: any page you pass over gets weighed with the same seven, without opening the chapter again. And what stays with you is not the commands, what stays is that you do not hand over a page without a number."
+ },
+ "353": {
+  "html": "<b>Sources for this section:</b> there is no outside source here: the plan is built on the seven measurements in the chapter, and every step has a command from the commands tried in Chrome 159.0.8154.58 on 26 December 2026."
+ },
+ "354": {
+  "text": "Appendix: the experiment page the numbers came from"
+ },
+ "355": {
+  "html": "Every number in this chapter comes from one page, which I built in two versions: a first version holding the problems, and a fixed version holding the same content with the right styling. The page is not attached with the book, but it needs no more than ten minutes to build: the structure is below, and all you have to do is put the same classes in two versions and measure."
+ },
+ "357": {
+  "html": "And the difference between the two versions is not large: in the first version .grid{display:block} and .muted{color:#a9a1b3} and h1{letter-spacing:.6px} and .icon{margin-left:8px}, and in the fixed one .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px} and .muted{color:#6b6472} and the rest of the values normal and margin-inline-start. Put the two versions side by side, open the console, and start measuring."
+ },
+ "358": {
+  "title": "Why the page is not attached",
+  "html": "So that the book arrives on its own with no other files, and the numbers are written out fully in the chapter. The page exists so you repeat the experiment, not so you trust a number. And if you build a slightly different version, your numbers will differ, and the difference between the two versions is what stays right."
+ },
+ "359": {
+  "html": "<b>Sources for the appendix:</b> the structure from the experiment page the chapter was measured on (Chrome 159.0.8154.58, 26 December 2026) · the property names from MDN's documentation."
+ },
+ "360": {
+  "text": "The chapter's sources"
+ },
+ "361": {
+  "html": "What was actually read on 26 December 2026, with the original link."
+ },
+ "362": {
+  "head": [
+   "The source",
+   "The link",
+   "What it covers"
+  ],
+  "rows": [
+   [
+    "MDN · box-sizing",
+    "developer.mozilla.org/en-US/docs/Web/CSS/box-sizing",
+    "the box calculation (supported since July 2015)"
+   ],
+   [
+    "MDN · grid-template-columns",
+    "developer.mozilla.org/en-US/docs/Web/CSS/grid-template-columns",
+    "the grid's columns (since October 2017)"
+   ],
+   [
+    "MDN · margin-inline-start",
+    "developer.mozilla.org/en-US/docs/Web/CSS/margin-inline-start",
+    "the logical properties (since January 2020)"
+   ],
+   [
+    "MDN · &lt;bdi&gt;",
+    "developer.mozilla.org/en-US/docs/Web/HTML/Element/bdi",
+    "direction isolation (since January 2020)"
+   ],
+   [
+    "MDN · overflow-wrap",
+    "developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap",
+    "breaking long words (since October 2018)"
+   ],
+   [
+    "MDN · :focus-visible",
+    "developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible",
+    "the focus outline (since March 2022)"
+   ],
+   [
+    "MDN · prefers-reduced-motion",
+    "developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
+    "reducing motion (since January 2020)"
+   ],
+   [
+    "W3C · WCAG 2.2 · 1.4.3",
+    "w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+    "the contrast ratio 4.5 : 1 and 3 : 1"
+   ],
+   [
+    "W3C · WCAG 2.2 · 2.5.8",
+    "w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+    "the target size 24 × 24 pixels"
+   ],
+   [
+    "Unicode · UAX #9",
+    "unicode.org/reports/tr9/",
+    "the bidirectional algorithm (version 18.0)"
+   ],
+   [
+    "the chapter's measurements",
+    "an experiment page I built for the chapter",
+    "every number in the chapter, Chrome 159.0.8154.58"
+   ]
+  ]
+ },
+ "363": {
+  "title": "A last word",
+  "html": "A page that works for everyone is not harder than a page that works for you. The difference is that you measure rather than assume: the page's width, the direction, the joining of the letters, the keyboard, the contrast, and the motion. Six things, each with a command, and every command returns a number. The number is what lets you hand over with peace of mind."
+ }
+}
