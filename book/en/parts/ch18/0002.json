@@ -1,0 +1,473 @@
+{
+ "30": {
+  "kind": "h",
+  "level": 2,
+  "text": "The tools you will see, and where they sit",
+  "id": "h30"
+ },
+ "31": {
+  "kind": "table",
+  "head": [
+   "The tool",
+   "What it does",
+   "Where it appears in the chapter"
+  ],
+  "rows": [
+   [
+    "node and npm",
+    "running the app and installing its libraries",
+    "18.1 and 18.3"
+   ],
+   [
+    "git",
+    "the history, the hooks, and the gate",
+    "18.3 and 18.5"
+   ],
+   [
+    "curl",
+    "asking the service about its health and its version",
+    "18.3 and 18.6"
+   ],
+   [
+    "actionlint",
+    "linting the workflow file",
+    "18.3 and 18.6.6"
+   ],
+   [
+    "hadolint",
+    "linting the Dockerfile",
+    "18.3 and 18.4"
+   ],
+   [
+    "Docker (or an alternative)",
+    "pulling and running images",
+    "18.6"
+   ]
+  ]
+ },
+ "32": {
+  "kind": "p",
+  "html": "All these tools are free and open, and all of them run on one machine. No step in the chapter needs a paid account, or a server on the internet, or a card."
+ },
+ "33": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you will know by the end of the chapter",
+  "id": "h33"
+ },
+ "34": {
+  "kind": "p",
+  "html": "Six things you come out of the chapter with, and each one has evidence you see for yourself, not a promise."
+ },
+ "35": {
+  "kind": "table",
+  "head": [
+   "After this chapter you will be able to",
+   "The evidence you will see"
+  ],
+  "rows": [
+   [
+    "separate the app's settings from the code",
+    "one app coming up in three environments from one file"
+   ],
+   [
+    "make the app refuse to start incomplete",
+    "a message naming what is missing, and exit code 1"
+   ],
+   [
+    "build a pipeline that measures before it deploys",
+    "green stages with their times, and a red stage that stops the deploy"
+   ],
+   [
+    "deploy and roll back in a minute",
+    "/version returning the old version after the rollback"
+   ],
+   [
+    "deploy without cutting requests",
+    "300 requests with no failure during the deploy"
+   ],
+   [
+    "understand the image and the container by their numbers",
+    "layers, digests and sizes straight from the log"
+   ]
+  ]
+ },
+ "36": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "If you already have a project running",
+  "html": "Do not run all of 18.3 from the start. Begin at step 2 on your own project: run the app with no settings. If it comes up, then you have a default value that has to go. And if it refuses, you are ready for step 5 straight away, which is the pipeline."
+ },
+ "37": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five questions before any deploy",
+  "id": "h37"
+ },
+ "38": {
+  "kind": "p",
+  "html": "These questions are not formalities. Each one closes a door that the chapter will show you, and answering them takes a minute before the deploy and saves an hour after it."
+ },
+ "39": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "If the answer is “not sure”"
+  ],
+  "rows": [
+   [
+    "1",
+    "where does the app get its settings from?",
+    "do not deploy before you know, because the default is what will run"
+   ],
+   [
+    "2",
+    "who decides the work is ready?",
+    "if the answer is “you”, then there is no pipeline and no measurement"
+   ],
+   [
+    "3",
+    "how do you go back if the new one misbehaves?",
+    "if the answer is “we'll see”, then the rollback does not exist"
+   ],
+   [
+    "4",
+    "what changes on the server and not in the code?",
+    "if you do not know, that is what will break the first deploy"
+   ],
+   [
+    "5",
+    "where are the secrets, and who can see them?",
+    "if the answer is “in a file on the server”, that is a postponed leak"
+   ]
+  ]
+ },
+ "40": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Question 4 is the one that hurts",
+  "html": "Most “it works for me and not for you” cases are caused by something on your machine and not in the code: a node version, or a global library, or a variable in the shell. The container in 18.6 is the answer, but before it you have to know what that thing is, by name, and that is what these questions do."
+ },
+ "41": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "42": {
+  "kind": "p",
+  "html": "The first idea: the code is one in every environment. The exact same files are what run on your machine, on the test server, and in production. If you had to change a line to run it somewhere else, then you are not deploying the same thing you tested, and you are deploying something new nobody has seen."
+ },
+ "43": {
+  "kind": "p",
+  "html": "The second idea: anything that changes is read from outside. The database, the port, any key, and the log level are four things that differ in every environment. That is why they are read from environment variables at run time, not written in the code. The code says “give me DATABASE_URL”, and the environment says what its value is."
+ },
+ "44": {
+  "kind": "p",
+  "html": "The third idea: the output is fixed. When you build, you produce one thing called the artifact: a folder, a file or an image. That same artifact is what goes to staging, and it is what goes to production. You do not build again on the server, because the second build can come out different, and you will not know why."
+ },
+ "45": {
+  "kind": "p",
+  "html": "The fourth idea: the machine that runs it is not your machine. On the server there are none of the files on your desktop, none of the node version you have, and none of the variables in your terminal. Anything the app needed and found by accident on your machine disappears there. The container in 18.6 is the answer to that, but the idea itself has to be in your bones from the start."
+ },
+ "46": {
+  "kind": "figure",
+  "src": null,
+  "alt": "",
+  "caption": "A diagram. The order settings are read in the project we will build. The third line is the one that breaks working systems: a reasonable default value lets the app come up in production running on the development database, with no error message at all."
+ },
+ "47": {
+  "kind": "h",
+  "level": 2,
+  "text": "Checking before the run, not after it",
+  "id": "h47"
+ },
+ "48": {
+  "kind": "p",
+  "html": "The rule that protects everything that follows: the app checks its settings in the first two lines, and if something is missing it refuses to start and names what is missing. A server that comes up incomplete looks like it is working, and that is worse than a server that is down, because someone will depend on it."
+ },
+ "49": {
+  "kind": "code",
+  "lang": null,
+  "text": "const REQUIRED = ['APP_ENV', 'DATABASE_URL', 'PORT'];\nconst missing = REQUIRED.filter((k) => !env[k]);\nif (missing.length) {\n  console.error('config: missing ' + missing.join(', '));\n  process.exit(1);        // ← a clear stop beats a vague run\n}"
+ },
+ "50": {
+  "kind": "p",
+  "html": "Those four lines are the difference between “the site is down” and “the site has been running on the wrong database for three months”. The first shows in a second, and the second shows in the first invoice or the first wrong report."
+ },
+ "51": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "A practical rule",
+  "html": "Any value that differs between your machine and the server belongs in an environment variable. Any value that is part of the program's logic belongs in the code. If you are not sure, ask: “if I change this value, should the code change with it?” If the answer is no, it is a setting."
+ },
+ "52": {
+  "kind": "h",
+  "level": 2,
+  "text": "The three environments, and the difference that matters",
+  "id": "h52"
+ },
+ "53": {
+  "kind": "p",
+  "html": "Three environments cover 95% of real work. The difference between them is not in the code, it is in the settings and in who uses them."
+ },
+ "54": {
+  "kind": "table",
+  "head": [
+   "The environment",
+   "Who uses it",
+   "The database and secrets",
+   "When you break it"
+  ],
+  "rows": [
+   [
+    "development",
+    "you, on your machine",
+    "a local file, and fake secrets",
+    "no problem, you fix it and carry on"
+   ],
+   [
+    "staging",
+    "the team, and before every deploy",
+    "a copy of production, with test secrets",
+    "it stops the deploy, and nobody is upset"
+   ],
+   [
+    "production",
+    "people, and it is accountable",
+    "a real database, and real secrets",
+    "it reaches users, and you need a rollback"
+   ]
+  ]
+ },
+ "55": {
+  "kind": "p",
+  "html": "Note that all three run the exact same code. What changes: the APP_ENV value, the database, the port, and the secrets. And if you find yourself writing if (env === 'production') inside the business logic, you are probably solving a settings problem in the wrong place."
+ },
+ "56": {
+  "kind": "h",
+  "level": 2,
+  "text": "A variable or a secret?",
+  "id": "h56"
+ },
+ "57": {
+  "kind": "p",
+  "html": "Both are read the same way in the code, and the difference is in what is allowed to be seen."
+ },
+ "58": {
+  "kind": "table",
+  "head": [
+   "The type",
+   "Examples",
+   "Can it go in the code or the log?"
+  ],
+  "rows": [
+   [
+    "An ordinary variable",
+    "APP_ENV, PORT, LOG_LEVEL",
+    "yes, and it is useful to see it in the log"
+   ],
+   [
+    "A secret",
+    "a database key, an API token, a signing key",
+    "no. Not in the code, not in the log, and not in an error message"
+   ]
+  ]
+ },
+ "59": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The mistake that turns into a leak",
+  "html": "If a secret is written into the code once, then it is in the history forever, even if you remove it in the next commit. You will see that with your own eyes in step 4, and you will see the number that proves the secret is still there after the file disappeared."
+ },
+ "60": {
+  "kind": "h",
+  "level": 2,
+  "text": "The ten terms that repeat through the chapter",
+  "id": "h60"
+ },
+ "61": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "What it means in a line"
+  ],
+  "rows": [
+   [
+    "environment",
+    "the set of settings and services the app runs inside"
+   ],
+   [
+    "env var",
+    "a value that reaches the app from outside at run time"
+   ],
+   [
+    "secret",
+    "an environment variable that must never be seen in code or a log"
+   ],
+   [
+    "artifact",
+    "the one thing that travels from environment to environment"
+   ],
+   [
+    "pipeline",
+    "a chain of stages that runs on its own with every push"
+   ],
+   [
+    "stage",
+    "one step in the pipeline, with a pass or a fail"
+   ],
+   [
+    "runner",
+    "the machine or process that runs the stages"
+   ],
+   [
+    "image",
+    "a complete file system for the app, sealed and fixed"
+   ],
+   [
+    "container",
+    "a running image, isolated from the rest of the machine"
+   ],
+   [
+    "digest",
+    "the image's fingerprint: a number that names its content exactly, better than a moving name like latest"
+   ]
+  ]
+ },
+ "62": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to load the environment file without libraries",
+  "id": "h62"
+ },
+ "63": {
+  "kind": "p",
+  "html": "The .env file is not magic, it is a text file with KEY=value lines. And Node 22 can read it on its own with no library, which is useful in small projects and on servers that do not want extra dependencies."
+ },
+ "64": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ node --env-file=.env.staging -e \"console.log(process.env.APP_ENV, process.env.PORT)\"\nstaging 3601"
+ },
+ "65": {
+  "kind": "p",
+  "html": "That output is real: the file was read, and both values reached the process. The difference between the three ways is in this table, and each has its place."
+ },
+ "66": {
+  "kind": "table",
+  "head": [
+   "The way",
+   "When it works",
+   "What you have to know"
+  ],
+  "rows": [
+   [
+    "set -a; . .env; set +a",
+    "in the shell before the run",
+    "anything in the shell sees it, and it is useful in scripts"
+   ],
+   [
+    "node --env-file=.env",
+    "with the run command",
+    "built into Node 22, and adds no dependency"
+   ],
+   [
+    "a library like dotenv",
+    "inside the code",
+    "works on older node versions, and adds a dependency"
+   ]
+  ]
+ },
+ "67": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The order is not a detail",
+  "html": "If the same variable is in the environment and in the file, the environment wins with --env-file, and that is deliberate: the server imposes its values, and the file is for development. The opposite order would mean a file on the server could override production settings, and that is a door you do not want open."
+ },
+ "68": {
+  "kind": "h",
+  "level": 2,
+  "text": "Four values you will need in every project",
+  "id": "h68"
+ },
+ "69": {
+  "kind": "p",
+  "html": "Whatever the project, these four repeat. Learn them once, and every new project starts in the same shape."
+ },
+ "70": {
+  "kind": "table",
+  "head": [
+   "The variable",
+   "An example",
+   "What it controls"
+  ],
+  "rows": [
+   [
+    "APP_ENV",
+    "production",
+    "the app's behaviour: the log, errors, and default settings"
+   ],
+   [
+    "PORT",
+    "3602",
+    "the port the server listens on"
+   ],
+   [
+    "DATABASE_URL",
+    "postgres://prod-db:5432/catalog",
+    "where the data lives, and it is the first real secret in the project"
+   ],
+   [
+    "RELEASE",
+    "v4",
+    "the version number that comes back from /version"
+   ]
+  ]
+ },
+ "71": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> The Twelve-Factor App · <span class=\"ltr\" dir=\"ltr\">12factor.net/config</span> · Node.js docs · <span class=\"ltr\" dir=\"ltr\">nodejs.org/api/process.html#processenv</span> · and commands from a real project on 26 December 2026."
+ },
+ "72": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The hands-on example · steps 1 to 4"
+ },
+ "73": {
+  "kind": "p",
+  "html": "Step 1: run development with its settings. The .env.development file holds three values: the environment, the port, and the database. You load them into the shell with one command, and then node app.js comes up and prints a line with the environment and the database it read. /health answers with {\"ok\":true}, and that is what any pipeline or load balancer will ask after a deploy."
+ },
+ "74": {
+  "kind": "figure",
+  "src": "/chapters/ch18/c1.png",
+  "alt": "Running the app in development and shutting it down",
+  "caption": "Screenshot · 26 December 2026. From the top: node app.js comes up on 3600 in the development environment with the sqlite://./data/dev.db database, and /health answers that it is up. The last two lines: SIGTERM arrived, so the server let the in-flight requests finish and shut down cleanly in 3 milliseconds."
+ },
+ "75": {
+  "kind": "p",
+  "html": "Step 2: the same code with no settings. Here the difference shows between an app ready to deploy and an app that runs by accident. The four lines in config.js check the three variables, print a message naming what is missing, and exit with code 1. Code 1 is what tells the pipeline there is a problem; if it returned 0 the pipeline would think everything is fine."
+ },
+ "76": {
+  "kind": "figure",
+  "src": "/chapters/ch18/c2.png",
+  "alt": "The app refuses to start with no settings",
+  "caption": "Screenshot · 26 December 2026. With no variables at all: one message holding the three missing names, and exit code 1. Note that the app did not say “an error occurred”, it said exactly what is missing."
+ },
+ "77": {
+  "kind": "p",
+  "html": "Step 3: the trap. This line looks innocent: process.env.DATABASE_URL || 'sqlite://./data/dev.db'. It means “if there is no variable, use the default”. The problem is that it works in production the same way: the app comes up, /health answers ok, and it is running on the development database. No error, no log, and nobody finds out until the numbers differ."
+ },
+ "78": {
+  "kind": "figure",
+  "src": "/chapters/ch18/c3.png",
+  "alt": "The default value in production",
+  "caption": "Screenshot · 26 December 2026. Top: the variable names required in config.js. And in the middle: the same code in the production environment printing boot with db = sqlite://./data/dev.db, meaning it came up in production on the development database without a word of objection. The last line is the line responsible."
+ },
+ "79": {
+  "kind": "p",
+  "html": "Step 4: a secret removed from the file but left in the history. The secret was written into a file, committed, then removed and committed again. ls says the file is not there, and that is what makes people think the problem is over. But git log -S searches the content of the commits, not the current files, so it finds the secret in more than one commit. The last number is the count of lines holding the secret in the repository's whole history."
+ }
+}
