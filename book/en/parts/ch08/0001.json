@@ -1,0 +1,262 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "There is a sentence you hear a lot: “TypeScript prevents mistakes”. That sentence is half true. It prevents one kind of mistake: using a value in a way that does not match what you said it was. And it does not touch another kind at all: that the value itself is wrong, or that the order between two things is wrong, or that the data that arrived from a server does not look the way you expected."
+ },
+ "2": {
+  "html": "That is why this chapter is not “how to write types”. It is a chapter about price: a mistake caught while you write costs minutes, the one caught in review costs an hour, the one you catch in testing costs a day, and the one that reaches the customer costs trust. Types work in only the first two columns, and the rest of the work is on you."
+ },
+ "3": {
+  "html": "Every number in this chapter comes from a real run of tsc version 7.0.2, on 26 December 2026, on small files written the same day. All the files are in the appendix, and you can run them as they are."
+ },
+ "4": {
+  "title": "It stops the mistake early",
+  "html": "A mistake written today that would show up a month later shows up while you are writing, with a line and a number."
+ },
+ "5": {
+  "title": "It documents the shape",
+  "html": "A function that takes this and returns that is written in the code itself, and needs nobody to explain it in a message."
+ },
+ "6": {
+  "title": "It does not run at runtime",
+  "html": "Types are removed completely at build time. The file that reaches the browser holds not one letter of types."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "The chapter is split into three layers. The first layer (from zero) explains types from the first simple declaration up to a complete function, and every step comes with a real output from tsc. The second layer (at work) shows you the same work with an agent, the mistake it makes in each subject, and the check that catches it. The third layer (under the hood) explains how the compiler thinks, and what types are not able to catch at all."
+ },
+ "8": {
+  "text": "The chapter's map"
+ },
+ "9": {
+  "head": [
+   "The section",
+   "What it is about",
+   "What you will be able to do after it"
+  ],
+  "rows": [
+   [
+    "8.1",
+    "why types exist, and when a mistake costs",
+    "calculate the cost of the mistake before deciding to use TypeScript"
+   ],
+   [
+    "8.2",
+    "declaring a type: a shape, a union, and an optional",
+    "write a type for a product and a basket, and read an error message from tsc"
+   ],
+   [
+    "8.3",
+    "strict: the difference in numbers",
+    "know what you gained when you turned the strict mode on"
+   ],
+   [
+    "8.4",
+    "narrowing: unknown against any",
+    "choose the type that prevents the mistake instead of the one that hides it"
+   ],
+   [
+    "8.5",
+    "the boundaries: data coming from outside",
+    "check the data before it enters the code, and explain why types alone are not enough"
+   ],
+   [
+    "8.6",
+    "a complete basket function, step by step",
+    "turn existing JavaScript code into types without rewriting it"
+   ],
+   [
+    "8.7",
+    "the same work with an agent in 2026",
+    "write the request that produces useful types, not any on every line"
+   ],
+   [
+    "8.8",
+    "where the agent makes mistakes, and the check",
+    "catch work that “passes” while preventing not one mistake"
+   ]
+  ]
+ },
+ "10": {
+  "title": "The example we will work on",
+  "html": "A shopping basket function: it takes a list of products, returns the total, and applies a discount. Small on purpose, because the goal is not the program, the goal is for you to see what each type catches and what it lets through. The files: bad.ts, strict.ts, narrow.ts, validate.ts and agent8.ts, all in the appendix."
+ },
+ "11": {
+  "html": "First layer · from zero"
+ },
+ "12": {
+  "text": "8.1 Why types exist, and when a mistake costs"
+ },
+ "13": {
+  "html": "Take this file. Ordinary JavaScript, five lines, and it runs:"
+ },
+ "15": {
+  "html": "The second price is written as text between quotation marks. JavaScript will not complain. And here is the problem: sum starts at zero, and after the first addition it becomes 1450, and after the second addition it becomes \"1450320\". The total comes out as text, and nobody in the file said “wrong”. The appearance on screen may look normal, and the calculation after it breaks."
+ },
+ "16": {
+  "html": "The same file, if you write it in TypeScript, and the compiler refuses from the first line holding a problem:"
+ },
+ "18": {
+  "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. Three errors, and each one with a line and a number."
+ },
+ "19": {
+  "html": "The difference is not in speed, the difference is in the place: the mistake was named while I was writing, before I ran the page, and before I uploaded anything. And those three would have turned into three different problems at runtime: a wrong total, a crash on the next line, and an extra argument the code silently ignores."
+ },
+ "20": {
+  "text": "Three mistakes, and three places to find them"
+ },
+ "21": {
+  "head": [
+   "The mistake",
+   "Where it is caught in JS",
+   "Where it is caught in TS",
+   "The cost"
+  ],
+  "rows": [
+   [
+    "a price written as text",
+    "possibly never: the result is text and shows up wrong",
+    "while you are writing, line 5",
+    "minutes against a customer complaint"
+   ],
+   [
+    "a property that does not exist",
+    "at runtime, and the page falls over",
+    "while you are writing, line 18",
+    "minutes against a page that is down"
+   ],
+   [
+    "an extra argument to a function",
+    "possibly never: silently ignored",
+    "while you are writing, line 19",
+    "minutes against wrong logic nobody saw"
+   ]
+  ]
+ },
+ "22": {
+  "html": "<b>The definition that holds</b> TypeScript is JavaScript + a layer of types that is removed at build time. The file that runs in the browser is JavaScript, and the types are not in it. Meaning everything you get from types happens before runtime, and there is no runtime protection at all."
+ },
+ "23": {
+  "label": "Diagram 1 · where the code goes"
+ },
+ "24": {
+  "items": [
+   {
+    "n": "1",
+    "html": "<span><b>A .ts file</b> holding the code + the types. This is what you write</span>"
+   },
+   {
+    "n": "2",
+    "html": "<span><b>tsc</b> reads the file, matches the types, and produces errors if there is a conflict</span>"
+   },
+   {
+    "n": "3",
+    "html": "<span><b>A .js file</b> as the result: the same logic with no type in it</span>"
+   },
+   {
+    "n": "4",
+    "html": "<span><b>The browser</b> runs the JS like any JavaScript file, and knows nothing about types</span>"
+   }
+  ]
+ },
+ "25": {
+  "html": "Step 2 is the one that catches the mistake. Step 4 is where the user arrives, and it holds no protection."
+ },
+ "26": {
+  "text": "When types are worth it, and when they are not"
+ },
+ "27": {
+  "head": [
+   "The case",
+   "What types add",
+   "What it costs"
+  ],
+  "rows": [
+   [
+    "a 20-line script that runs once",
+    "weak protection, the code gets read once",
+    "more time than the benefit"
+   ],
+   [
+    "a page holding a form and calculations",
+    "it prevents text where a number goes, and missing fields",
+    "minutes of writing"
+   ],
+   [
+    "a project with three developers",
+    "the contract between files becomes written rather than agreed in conversation",
+    "initial setup, and after it saves reviews"
+   ],
+   [
+    "code that touches data from a server",
+    "only at the boundaries, and the rest needs an actual check",
+    "rely on it alone and it will deceive you"
+   ]
+  ]
+ },
+ "28": {
+  "items": [
+   "Before deciding, take a mistake that actually happened to you, and ask: would types have caught it? If the answer is no, types are not the answer.",
+   "If the answer is yes, start with the files that touch data: the boundaries are the most expensive place.",
+   "Run tsc --noEmit on your current project while you are still unconvinced. That error count is your starting line."
+  ]
+ },
+ "29": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Why TypeScript</span> (read 26 December 2026) · the three errors and the numbers from <code>tsc</code> 7.0.2, 26 December 2026."
+ },
+ "30": {
+  "text": "8.2 Declaring a type: a shape, a union, and an optional"
+ },
+ "31": {
+  "html": "A type is not “a word before the variable”. A type is a description of the value's shape: which fields it holds, what type each field is, and what may be missing. The shapes you will use in 95% of the work are four:"
+ },
+ "32": {
+  "head": [
+   "The shape",
+   "How it is written",
+   "What it says"
+  ],
+  "rows": [
+   [
+    "a primitive type",
+    "string · number · boolean",
+    "the value is of one type only"
+   ],
+   [
+    "an object shape",
+    "{ name: string; price: number }",
+    "these fields with these types"
+   ],
+   [
+    "a union",
+    "'new' | 'paid' | 'sent'",
+    "one of these values exactly"
+   ],
+   [
+    "an optional",
+    "tags?: string[]",
+    "this field may be absent"
+   ]
+  ]
+ },
+ "33": {
+  "text": "The shape we will work with"
+ },
+ "35": {
+  "html": "Three things in these lines differ from ordinary JavaScript. The first is that price is written number, so any text is refused. The second is that tags carries a question mark, so it is not required. The third is that status is confined to three values, so if you write 'shipped' you get an error while you are writing, not a week later when someone sees a strange state in the reports."
+ },
+ "36": {
+  "text": "The types are removed completely"
+ },
+ "37": {
+  "html": "This is the part that confuses people: the resulting file holds not one letter of types. The same file after the build:"
+ },
+ "39": {
+  "html": "A real output from <code>tsc --outDir out</code>, 26 December 2026. Note: <code>type Product</code> disappeared, and <code>as Product</code> disappeared, and the resulting file is 220 bytes."
+ },
+ "40": {
+  "html": "I tested this question directly: I searched the resulting file for interface or : number or as . The result was zero in every resulting file. Meaning types do not protect at runtime, do not add size, and do not stop anyone who has only the JS."
+ }
+}
