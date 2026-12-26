@@ -1,0 +1,3464 @@
+{
+ "number": 18,
+ "slug": "18",
+ "title_ar": "البيئـــات وCI/CD والحـــاويات",
+ "title_en": "Environments, CI/CD and Containers",
+ "running_head": "Chapter 18 · Environments, CI/CD and Containers",
+ "opener": {
+  "kicker": "التسليم · الحاجة اللي بتخلي الكود يوصل للناس",
+  "title": "البيئـــات وCI/CD والحـــاويات",
+  "lead": "الكود اللي شغال على جهازك مش نسخة شغالة. النسخة الشغالة هي اللي على سيرفر، بإعدادات الإنتاج، بعد ما عدت الاختبارات، وبتقدر ترجع منها في سطر واحد لو وقعت. الفصل ده بيبني الطريق ده كله: تلات بيئات، وبايبلاين بيجري لوحده مع كل رفع، ونشر بيرجع، وحاوية بتشيل التطبيق معاه بيئته. وكل خطوة ليها مخرج حقيقي في ترمينال."
+ },
+ "words": 7996,
+ "minutes": 42,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "You wrote the application, and it runs on your machine. A week later, someone else runs it on theirs and it fails. A month later, you forget how you ran it yourself. Two months later, you change a line and deploy, the site goes down, and nobody can get back to the version that was working. These are not code problems, they are path problems: how the code travels from your machine to the server, who does each step, and how you go back.",
+   "text": "You wrote the application, and it runs on your machine. A week later, someone else runs it on theirs and it fails. A month later, you forget how you ran it yourself. Two months later, you change a line and deploy, the site goes down, and nobody can get back to the version that was working. These are not code problems, they are path problems: how the code travels from your machine to the server, who does each step, and how you go back.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "The chapter splits the subject into three layers. In the first you build the path by hand: settings outside the code, three environments, a real pipeline on a real repository, and a deploy with a rollback. In the second you see how the agent writes the Dockerfile and the workflow in 2026, where it goes wrong, and how you verify before it deploys. In the third you open the lid: what is inside a container, how the layers get built, why “it works on my machine” is no excuse, and what happens in the second the server is shutting down.",
+   "text": "The chapter splits the subject into three layers. In the first you build the path by hand: settings outside the code, three environments, a real pipeline on a real repository, and a deploy with a rollback. In the second you see how the agent writes the Dockerfile and the workflow in 2026, where it goes wrong, and how you verify before it deploys. In the third you open the lid: what is inside a container, how the layers get built, why “it works on my machine” is no excuse, and what happens in the second the server is shutting down.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The shape is fixed",
+   "html": "Three layers in order: from zero, at work, under the lid. Every subject has a “by hand” line, an “with the agent” line, and a line for “where the agent goes wrong and how you check”.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The evidence is real",
+   "html": "Every command in the chapter was actually run on 26 December 2026: a pipeline on a real repository, a deploy to a local server, and a pull of an image from Docker Hub with its real numbers. The times are measured in milliseconds, and the screenshots come from a real terminal.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "No cloud",
+   "html": "Everything is on your machine: node, git and curl. The remote is a folder on the same machine, and the three environments are three ports on the same box. No account, no card.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If this is your first time deploying anything, read the whole first layer and run the steps in order, because each step depends on the one before it. If you are a working developer with a pipeline already, go to the third layer: it has layers and caching, why the image grows, and what happens at shutdown. And if you review agent work, the second layer is what protects you from a Dockerfile that builds and does not run.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "Six sections. The ones marked “from zero” you read in order; the ones marked “under the lid” you open when you need them.",
+   "text": "Six sections. The ones marked “from zero” you read in order; the ones marked “under the lid” you open when you need them.",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "What it answers",
+    "The layer"
+   ],
+   "rows": [
+    [
+     "18.1",
+     "Why do the settings have to live outside the code, and what makes the same file work in three environments?",
+     "From zero"
+    ],
+    [
+     "18.2",
+     "The three environments, the chapter's ten terms, and the difference between a variable and a secret.",
+     "From zero"
+    ],
+    [
+     "18.3",
+     "The hands-on example: nine steps from local settings to a deploy that rolls back, with evidence for each step.",
+     "From zero"
+    ],
+    [
+     "18.4",
+     "The same work in 2026 with the agent: the request, the check, the expected mistake, and the verification.",
+     "At work"
+    ],
+    [
+     "18.5",
+     "The review table, the gate before the deploy, and exercises with their answers.",
+     "At work"
+    ],
+    [
+     "18.6",
+     "Under the lid: what is inside a container, layers and caching, clean shutdown, and secrets in CI.",
+     "Under the lid"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Numbers from the example in the chapter",
+   "id": "h10",
+   "i": 10
+  },
+  {
+   "kind": "p",
+   "html": "These numbers were measured on the project you will build in section 18.3, and on real images from Docker Hub on the same day.",
+   "text": "These numbers were measured on the project you will build in section 18.3, and on real images from Docker Hub on the same day.",
+   "i": 11
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "602",
+     "l": "milliseconds from push to the last successful stage in the pipeline"
+    },
+    {
+     "v": "106",
+     "l": "milliseconds for the test stage, and 499 for the install"
+    },
+    {
+     "v": "3",
+     "l": "milliseconds for the server to shut down cleanly after SIGTERM"
+    },
+    {
+     "v": "389.8",
+     "l": "megabytes for the node:22 image, against 58.7 for node:22-alpine"
+    }
+   ],
+   "i": 12
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Before you start",
+   "html": "The example needs on your machine: node (the version it was measured on: 22.24.0), git, curl and bash. You do not need Docker, or a GitHub account, or internet, except in the container step that pulls an image from Docker Hub. The remote in the example is an empty folder called origin.git next to your project, and the pipeline is a hook on that repository, which is exactly what happens on GitHub Actions, except there someone else runs the hook.",
+   "i": 13
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you will do by hand, step by step",
+   "id": "h14",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "Section 18.3 has nine steps, and each step has an output you see with your own eyes before moving to the next. The time next to each step is the time it actually took me to run it on the same machine.",
+   "text": "Section 18.3 has nine steps, and each step has an output you see with your own eyes before moving to the next. The time next to each step is the time it actually took me to run it on the same machine.",
+   "i": 15
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The time",
+    "What you see at the end of it"
+   ],
+   "rows": [
+    [
+     "1",
+     "running development with its settings",
+     "3 ms to shut down",
+     "a line naming the environment and the database, and /health answering"
+    ],
+    [
+     "2",
+     "the same code with no settings",
+     "immediate",
+     "a missing-variable message naming it, and exit code 1"
+    ],
+    [
+     "3",
+     "the trap: a default value in production",
+     "immediate",
+     "the server comes up in production on the development database"
+    ],
+    [
+     "4",
+     "a secret removed from the file",
+     "immediate",
+     "the file is gone, and the secret is still in the history"
+    ],
+    [
+     "5",
+     "an ordinary push: the pipeline runs",
+     "602 ms",
+     "three green stages and their times"
+    ],
+    [
+     "6",
+     "a push with a broken test",
+     "575 ms",
+     "the second stage red, and the deploy stopped"
+    ],
+    [
+     "7",
+     "linting the workflow and the Dockerfile",
+     "a second",
+     "two errors in the workflow, and three notes on the Dockerfile"
+    ],
+    [
+     "8",
+     "a deploy, a backup and a rollback",
+     "400 ms for the rollback",
+     "/version returns the old version after the rollback"
+    ],
+    [
+     "9",
+     "the same app inside an image",
+     "2 seconds to start",
+     "“Cannot find module” inside the image, and it works on the machine"
+    ]
+   ],
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "This order is the order of real work: you run locally, you separate the settings, you let the push do the deploying, and you let the image carry its environment with it. If your time is tight, run only 2, 5 and 8, because they teach you the three that make the difference: how to fail early, how to deploy on your own, and how to go back.",
+   "text": "This order is the order of real work: you run locally, you separate the settings, you let the push do the deploying, and you let the image carry its environment with it. If your time is tight, run only 2, 5 and 8, because they teach you the three that make the difference: how to fail early, how to deploy on your own, and how to go back.",
+   "i": 17
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "CI/CD is not a tool, it is an agreement",
+   "html": "CI is the agreement that every push gets checked automatically, and CD is the agreement that the deploy happens without a hidden manual step. The tools vary: GitHub Actions, GitLab CI, Jenkins, or a server with a hook like the one in the example. The agreement is one, and the commands inside are similar. That is why this chapter builds the pipeline by hand first, and then shows you the same shape in a YAML file.",
+   "i": 18
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Six commands you will type every day",
+   "id": "h19",
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "You do not need to memorise a long list. These six cover most of the day, and the rest you look up when you need it.",
+   "text": "You do not need to memorise a long list. These six cover most of the day, and the rest you look up when you need it.",
+   "i": 20
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it says",
+    "When"
+   ],
+   "rows": [
+    [
+     "node app.js",
+     "run the app with the settings in the environment",
+     "before any edit"
+    ],
+    [
+     "npm test",
+     "the tests without a server",
+     "before every commit"
+    ],
+    [
+     "git push",
+     "push, and let the pipeline decide",
+     "whenever you finish something"
+    ],
+    [
+     "curl -s :port/health",
+     "did the server answer or not",
+     "after every deploy"
+    ],
+    [
+     "curl -s :port/version",
+     "which version is running right now",
+     "after the deploy and after a rollback"
+    ],
+    [
+     "./rollback.sh",
+     "go back to the version before",
+     "when the new one misbehaves"
+    ]
+   ],
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to know you are ready to start",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "This chapter needs no previous experience, but it needs three things on your machine. If all three are there, start straight from 18.1.",
+   "text": "This chapter needs no previous experience, but it needs three things on your machine. If all three are there, start straight from 18.1.",
+   "i": 23
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The command that confirms it",
+    "What you should see"
+   ],
+   "rows": [
+    [
+     "Node installed",
+     "node -v",
+     "a line with v22 or higher"
+    ],
+    [
+     "An empty folder for the project",
+     "mkdir catalog-api &amp;&amp; cd catalog-api",
+     "an empty folder with nothing in it"
+    ],
+    [
+     "A free port on the machine",
+     "curl -s localhost:3600/health",
+     "no answer, which means the port is free and ready"
+    ]
+   ],
+   "i": 24
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note on the numbers",
+   "html": "All the numbers in this chapter are from one machine, so take them as a comparison, not a promise: your install might take two seconds instead of half a second, and your image might be a little bigger. What matters is that you can measure them yourself, and that is what you will do in 18.6.",
+   "i": 25
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Who does what on this path",
+   "id": "h26",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "Most of the confusion happens because someone thinks they are responsible for a step that is not theirs. This table divides responsibility once, and after that any “who did this?” has an answer.",
+   "text": "Most of the confusion happens because someone thinks they are responsible for a step that is not theirs. This table divides responsibility once, and after that any “who did this?” has an answer.",
+   "i": 27
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Who",
+    "Responsible for",
+    "Not responsible for"
+   ],
+   "rows": [
+    [
+     "You",
+     "the code, the required settings, and the tests",
+     "that the server is up, or that the deploy happened"
+    ],
+    [
+     "The agent",
+     "writing the files, running the commands, and reading the log",
+     "the decision that this is ready for people"
+    ],
+    [
+     "The pipeline",
+     "that the work passes the check before it deploys",
+     "that the work was right in the first place"
+    ],
+    [
+     "The server",
+     "that the process came up and is serving",
+     "that the version running is the one you think it is"
+    ]
+   ],
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "The last box is the one that hurts: the server does what it was told, and does not ask whether that was what you meant. That is why every step in this chapter has evidence you read, not a “done” message you believe.",
+   "text": "The last box is the one that hurts: the server does what it was told, and does not ask whether that was what you meant. That is why every step in this chapter has evidence you read, not a “done” message you believe.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tools you will see, and where they sit",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The tool",
+    "What it does",
+    "Where it appears in the chapter"
+   ],
+   "rows": [
+    [
+     "node and npm",
+     "running the app and installing its libraries",
+     "18.1 and 18.3"
+    ],
+    [
+     "git",
+     "the history, the hooks, and the gate",
+     "18.3 and 18.5"
+    ],
+    [
+     "curl",
+     "asking the service about its health and its version",
+     "18.3 and 18.6"
+    ],
+    [
+     "actionlint",
+     "linting the workflow file",
+     "18.3 and 18.6.6"
+    ],
+    [
+     "hadolint",
+     "linting the Dockerfile",
+     "18.3 and 18.4"
+    ],
+    [
+     "Docker (or an alternative)",
+     "pulling and running images",
+     "18.6"
+    ]
+   ],
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "All these tools are free and open, and all of them run on one machine. No step in the chapter needs a paid account, or a server on the internet, or a card.",
+   "text": "All these tools are free and open, and all of them run on one machine. No step in the chapter needs a paid account, or a server on the internet, or a card.",
+   "i": 32
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you will know by the end of the chapter",
+   "id": "h33",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "Six things you come out of the chapter with, and each one has evidence you see for yourself, not a promise.",
+   "text": "Six things you come out of the chapter with, and each one has evidence you see for yourself, not a promise.",
+   "i": 34
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "After this chapter you will be able to",
+    "The evidence you will see"
+   ],
+   "rows": [
+    [
+     "separate the app's settings from the code",
+     "one app coming up in three environments from one file"
+    ],
+    [
+     "make the app refuse to start incomplete",
+     "a message naming what is missing, and exit code 1"
+    ],
+    [
+     "build a pipeline that measures before it deploys",
+     "green stages with their times, and a red stage that stops the deploy"
+    ],
+    [
+     "deploy and roll back in a minute",
+     "/version returning the old version after the rollback"
+    ],
+    [
+     "deploy without cutting requests",
+     "300 requests with no failure during the deploy"
+    ],
+    [
+     "understand the image and the container by their numbers",
+     "layers, digests and sizes straight from the log"
+    ]
+   ],
+   "i": 35
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "If you already have a project running",
+   "html": "Do not run all of 18.3 from the start. Begin at step 2 on your own project: run the app with no settings. If it comes up, then you have a default value that has to go. And if it refuses, you are ready for step 5 straight away, which is the pipeline.",
+   "i": 36
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five questions before any deploy",
+   "id": "h37",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "These questions are not formalities. Each one closes a door that the chapter will show you, and answering them takes a minute before the deploy and saves an hour after it.",
+   "text": "These questions are not formalities. Each one closes a door that the chapter will show you, and answering them takes a minute before the deploy and saves an hour after it.",
+   "i": 38
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "If the answer is “not sure”"
+   ],
+   "rows": [
+    [
+     "1",
+     "where does the app get its settings from?",
+     "do not deploy before you know, because the default is what will run"
+    ],
+    [
+     "2",
+     "who decides the work is ready?",
+     "if the answer is “you”, then there is no pipeline and no measurement"
+    ],
+    [
+     "3",
+     "how do you go back if the new one misbehaves?",
+     "if the answer is “we'll see”, then the rollback does not exist"
+    ],
+    [
+     "4",
+     "what changes on the server and not in the code?",
+     "if you do not know, that is what will break the first deploy"
+    ],
+    [
+     "5",
+     "where are the secrets, and who can see them?",
+     "if the answer is “in a file on the server”, that is a postponed leak"
+    ]
+   ],
+   "i": 39
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Question 4 is the one that hurts",
+   "html": "Most “it works for me and not for you” cases are caused by something on your machine and not in the code: a node version, or a global library, or a variable in the shell. The container in 18.6 is the answer, but before it you have to know what that thing is, by name, and that is what these questions do.",
+   "i": 40
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "The first idea: the code is one in every environment. The exact same files are what run on your machine, on the test server, and in production. If you had to change a line to run it somewhere else, then you are not deploying the same thing you tested, and you are deploying something new nobody has seen.",
+   "text": "The first idea: the code is one in every environment. The exact same files are what run on your machine, on the test server, and in production. If you had to change a line to run it somewhere else, then you are not deploying the same thing you tested, and you are deploying something new nobody has seen.",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "The second idea: anything that changes is read from outside. The database, the port, any key, and the log level are four things that differ in every environment. That is why they are read from environment variables at run time, not written in the code. The code says “give me DATABASE_URL”, and the environment says what its value is.",
+   "text": "The second idea: anything that changes is read from outside. The database, the port, any key, and the log level are four things that differ in every environment. That is why they are read from environment variables at run time, not written in the code. The code says “give me DATABASE_URL”, and the environment says what its value is.",
+   "i": 43
+  },
+  {
+   "kind": "p",
+   "html": "The third idea: the output is fixed. When you build, you produce one thing called the artifact: a folder, a file or an image. That same artifact is what goes to staging, and it is what goes to production. You do not build again on the server, because the second build can come out different, and you will not know why.",
+   "text": "The third idea: the output is fixed. When you build, you produce one thing called the artifact: a folder, a file or an image. That same artifact is what goes to staging, and it is what goes to production. You do not build again on the server, because the second build can come out different, and you will not know why.",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "The fourth idea: the machine that runs it is not your machine. On the server there are none of the files on your desktop, none of the node version you have, and none of the variables in your terminal. Anything the app needed and found by accident on your machine disappears there. The container in 18.6 is the answer to that, but the idea itself has to be in your bones from the start.",
+   "text": "The fourth idea: the machine that runs it is not your machine. On the server there are none of the files on your desktop, none of the node version you have, and none of the variables in your terminal. Anything the app needed and found by accident on your machine disappears there. The container in 18.6 is the answer to that, but the idea itself has to be in your bones from the start.",
+   "i": 45
+  },
+  {
+   "kind": "figure",
+   "src": null,
+   "alt": "",
+   "caption": "A diagram. The order settings are read in the project we will build. The third line is the one that breaks working systems: a reasonable default value lets the app come up in production running on the development database, with no error message at all.",
+   "i": 46
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Checking before the run, not after it",
+   "id": "h47",
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "The rule that protects everything that follows: the app checks its settings in the first two lines, and if something is missing it refuses to start and names what is missing. A server that comes up incomplete looks like it is working, and that is worse than a server that is down, because someone will depend on it.",
+   "text": "The rule that protects everything that follows: the app checks its settings in the first two lines, and if something is missing it refuses to start and names what is missing. A server that comes up incomplete looks like it is working, and that is worse than a server that is down, because someone will depend on it.",
+   "i": 48
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const REQUIRED = ['APP_ENV', 'DATABASE_URL', 'PORT'];\nconst missing = REQUIRED.filter((k) => !env[k]);\nif (missing.length) {\n  console.error('config: missing ' + missing.join(', '));\n  process.exit(1);        // ← a clear stop beats a vague run\n}",
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "Those four lines are the difference between “the site is down” and “the site has been running on the wrong database for three months”. The first shows in a second, and the second shows in the first invoice or the first wrong report.",
+   "text": "Those four lines are the difference between “the site is down” and “the site has been running on the wrong database for three months”. The first shows in a second, and the second shows in the first invoice or the first wrong report.",
+   "i": 50
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A practical rule",
+   "html": "Any value that differs between your machine and the server belongs in an environment variable. Any value that is part of the program's logic belongs in the code. If you are not sure, ask: “if I change this value, should the code change with it?” If the answer is no, it is a setting.",
+   "i": 51
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The three environments, and the difference that matters",
+   "id": "h52",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "Three environments cover 95% of real work. The difference between them is not in the code, it is in the settings and in who uses them.",
+   "text": "Three environments cover 95% of real work. The difference between them is not in the code, it is in the settings and in who uses them.",
+   "i": 53
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The environment",
+    "Who uses it",
+    "The database and secrets",
+    "When you break it"
+   ],
+   "rows": [
+    [
+     "development",
+     "you, on your machine",
+     "a local file, and fake secrets",
+     "no problem, you fix it and carry on"
+    ],
+    [
+     "staging",
+     "the team, and before every deploy",
+     "a copy of production, with test secrets",
+     "it stops the deploy, and nobody is upset"
+    ],
+    [
+     "production",
+     "people, and it is accountable",
+     "a real database, and real secrets",
+     "it reaches users, and you need a rollback"
+    ]
+   ],
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "Note that all three run the exact same code. What changes: the APP_ENV value, the database, the port, and the secrets. And if you find yourself writing if (env === 'production') inside the business logic, you are probably solving a settings problem in the wrong place.",
+   "text": "Note that all three run the exact same code. What changes: the APP_ENV value, the database, the port, and the secrets. And if you find yourself writing if (env === 'production') inside the business logic, you are probably solving a settings problem in the wrong place.",
+   "i": 55
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A variable or a secret?",
+   "id": "h56",
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "Both are read the same way in the code, and the difference is in what is allowed to be seen.",
+   "text": "Both are read the same way in the code, and the difference is in what is allowed to be seen.",
+   "i": 57
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The type",
+    "Examples",
+    "Can it go in the code or the log?"
+   ],
+   "rows": [
+    [
+     "An ordinary variable",
+     "APP_ENV, PORT, LOG_LEVEL",
+     "yes, and it is useful to see it in the log"
+    ],
+    [
+     "A secret",
+     "a database key, an API token, a signing key",
+     "no. Not in the code, not in the log, and not in an error message"
+    ]
+   ],
+   "i": 58
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that turns into a leak",
+   "html": "If a secret is written into the code once, then it is in the history forever, even if you remove it in the next commit. You will see that with your own eyes in step 4, and you will see the number that proves the secret is still there after the file disappeared.",
+   "i": 59
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The ten terms that repeat through the chapter",
+   "id": "h60",
+   "i": 60
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means in a line"
+   ],
+   "rows": [
+    [
+     "environment",
+     "the set of settings and services the app runs inside"
+    ],
+    [
+     "env var",
+     "a value that reaches the app from outside at run time"
+    ],
+    [
+     "secret",
+     "an environment variable that must never be seen in code or a log"
+    ],
+    [
+     "artifact",
+     "the one thing that travels from environment to environment"
+    ],
+    [
+     "pipeline",
+     "a chain of stages that runs on its own with every push"
+    ],
+    [
+     "stage",
+     "one step in the pipeline, with a pass or a fail"
+    ],
+    [
+     "runner",
+     "the machine or process that runs the stages"
+    ],
+    [
+     "image",
+     "a complete file system for the app, sealed and fixed"
+    ],
+    [
+     "container",
+     "a running image, isolated from the rest of the machine"
+    ],
+    [
+     "digest",
+     "the image's fingerprint: a number that names its content exactly, better than a moving name like latest"
+    ]
+   ],
+   "i": 61
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to load the environment file without libraries",
+   "id": "h62",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "The .env file is not magic, it is a text file with KEY=value lines. And Node 22 can read it on its own with no library, which is useful in small projects and on servers that do not want extra dependencies.",
+   "text": "The .env file is not magic, it is a text file with KEY=value lines. And Node 22 can read it on its own with no library, which is useful in small projects and on servers that do not want extra dependencies.",
+   "i": 63
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node --env-file=.env.staging -e \"console.log(process.env.APP_ENV, process.env.PORT)\"\nstaging 3601",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "That output is real: the file was read, and both values reached the process. The difference between the three ways is in this table, and each has its place.",
+   "text": "That output is real: the file was read, and both values reached the process. The difference between the three ways is in this table, and each has its place.",
+   "i": 65
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "When it works",
+    "What you have to know"
+   ],
+   "rows": [
+    [
+     "set -a; . .env; set +a",
+     "in the shell before the run",
+     "anything in the shell sees it, and it is useful in scripts"
+    ],
+    [
+     "node --env-file=.env",
+     "with the run command",
+     "built into Node 22, and adds no dependency"
+    ],
+    [
+     "a library like dotenv",
+     "inside the code",
+     "works on older node versions, and adds a dependency"
+    ]
+   ],
+   "i": 66
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The order is not a detail",
+   "html": "If the same variable is in the environment and in the file, the environment wins with --env-file, and that is deliberate: the server imposes its values, and the file is for development. The opposite order would mean a file on the server could override production settings, and that is a door you do not want open.",
+   "i": 67
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four values you will need in every project",
+   "id": "h68",
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "Whatever the project, these four repeat. Learn them once, and every new project starts in the same shape.",
+   "text": "Whatever the project, these four repeat. Learn them once, and every new project starts in the same shape.",
+   "i": 69
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The variable",
+    "An example",
+    "What it controls"
+   ],
+   "rows": [
+    [
+     "APP_ENV",
+     "production",
+     "the app's behaviour: the log, errors, and default settings"
+    ],
+    [
+     "PORT",
+     "3602",
+     "the port the server listens on"
+    ],
+    [
+     "DATABASE_URL",
+     "postgres://prod-db:5432/catalog",
+     "where the data lives, and it is the first real secret in the project"
+    ],
+    [
+     "RELEASE",
+     "v4",
+     "the version number that comes back from /version"
+    ]
+   ],
+   "i": 70
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> The Twelve-Factor App · <span class=\"ltr\" dir=\"ltr\">12factor.net/config</span> · Node.js docs · <span class=\"ltr\" dir=\"ltr\">nodejs.org/api/process.html#processenv</span> · and commands from a real project on 26 December 2026.",
+   "i": 71
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The hands-on example · steps 1 to 4",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "Step 1: run development with its settings. The .env.development file holds three values: the environment, the port, and the database. You load them into the shell with one command, and then node app.js comes up and prints a line with the environment and the database it read. /health answers with {\"ok\":true}, and that is what any pipeline or load balancer will ask after a deploy.",
+   "text": "Step 1: run development with its settings. The .env.development file holds three values: the environment, the port, and the database. You load them into the shell with one command, and then node app.js comes up and prints a line with the environment and the database it read. /health answers with {\"ok\":true}, and that is what any pipeline or load balancer will ask after a deploy.",
+   "i": 73
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c1.png",
+   "alt": "Running the app in development and shutting it down",
+   "caption": "Screenshot · 26 December 2026. From the top: node app.js comes up on 3600 in the development environment with the sqlite://./data/dev.db database, and /health answers that it is up. The last two lines: SIGTERM arrived, so the server let the in-flight requests finish and shut down cleanly in 3 milliseconds.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "Step 2: the same code with no settings. Here the difference shows between an app ready to deploy and an app that runs by accident. The four lines in config.js check the three variables, print a message naming what is missing, and exit with code 1. Code 1 is what tells the pipeline there is a problem; if it returned 0 the pipeline would think everything is fine.",
+   "text": "Step 2: the same code with no settings. Here the difference shows between an app ready to deploy and an app that runs by accident. The four lines in config.js check the three variables, print a message naming what is missing, and exit with code 1. Code 1 is what tells the pipeline there is a problem; if it returned 0 the pipeline would think everything is fine.",
+   "i": 75
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c2.png",
+   "alt": "The app refuses to start with no settings",
+   "caption": "Screenshot · 26 December 2026. With no variables at all: one message holding the three missing names, and exit code 1. Note that the app did not say “an error occurred”, it said exactly what is missing.",
+   "i": 76
+  },
+  {
+   "kind": "p",
+   "html": "Step 3: the trap. This line looks innocent: process.env.DATABASE_URL || 'sqlite://./data/dev.db'. It means “if there is no variable, use the default”. The problem is that it works in production the same way: the app comes up, /health answers ok, and it is running on the development database. No error, no log, and nobody finds out until the numbers differ.",
+   "text": "Step 3: the trap. This line looks innocent: process.env.DATABASE_URL || 'sqlite://./data/dev.db'. It means “if there is no variable, use the default”. The problem is that it works in production the same way: the app comes up, /health answers ok, and it is running on the development database. No error, no log, and nobody finds out until the numbers differ.",
+   "i": 77
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c3.png",
+   "alt": "The default value in production",
+   "caption": "Screenshot · 26 December 2026. Top: the variable names required in config.js. And in the middle: the same code in the production environment printing boot with db = sqlite://./data/dev.db, meaning it came up in production on the development database without a word of objection. The last line is the line responsible.",
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "Step 4: a secret removed from the file but left in the history. The secret was written into a file, committed, then removed and committed again. ls says the file is not there, and that is what makes people think the problem is over. But git log -S searches the content of the commits, not the current files, so it finds the secret in more than one commit. The last number is the count of lines holding the secret in the repository's whole history.",
+   "text": "Step 4: a secret removed from the file but left in the history. The secret was written into a file, committed, then removed and committed again. ls says the file is not there, and that is what makes people think the problem is over. But git log -S searches the content of the commits, not the current files, so it finds the secret in more than one commit. The last number is the count of lines holding the secret in the repository's whole history.",
+   "i": 79
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c4.png",
+   "alt": "The secret is still in the Git history",
+   "caption": "Screenshot · 26 December 2026. ls confirms the secret file is not in the folder, git log -S returns the commits holding the secret, and git log -p | grep -c counts 4 lines holding the secret in the history. Erasing it from the file is not erasing it from the history.",
+   "i": 80
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "If that secret was real",
+   "html": "The right step is not “delete the file”, it is “treat the secret as burned and replace it”. Anyone holding a copy of the repository holds the secret forever, even after the deletion. The order: 1) revoke the key at its provider, 2) make a new key, 3) put it in the environment, not the file, 4) clean it from the history if the repository is private and needs it, and that is a separate procedure, not a substitute for rotating.",
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What gets saved in Git and what does not",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "This table is the difference between a clean repository and one holding secrets and libraries. The rule: what you build from gets saved, and what is generated by the build or differs between environments does not.",
+   "text": "This table is the difference between a clean repository and one holding secrets and libraries. The rule: what you build from gets saved, and what is generated by the build or differs between environments does not.",
+   "i": 83
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "In Git?",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "app.js, src/",
+     "yes",
+     "the code itself"
+    ],
+    [
+     "package.json, package-lock.json",
+     "yes",
+     "so the install produces the same versions on any machine"
+    ],
+    [
+     "node_modules/",
+     "no",
+     "it is built from the lock, it is large, and it differs between systems"
+    ],
+    [
+     ".env.development",
+     "sometimes",
+     "if it holds fake secrets only, and there is no need"
+    ],
+    [
+     ".env.production",
+     "never",
+     "that is a real secret, and its place is the secret store or the environment"
+    ],
+    [
+     "releases/, app.log",
+     "no",
+     "run outputs, not source"
+    ]
+   ],
+   "i": 84
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The times of steps 1 to 4",
+   "id": "h85",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "These numbers were measured on the same machine, and they are all under a second, which is deliberate: steps that fail early have to be cheap so you repeat them without thinking.",
+   "text": "These numbers were measured on the same machine, and they are all under a second, which is deliberate: steps that fail early have to be cheap so you repeat them without thinking.",
+   "i": 86
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The time",
+    "The evidence that proves it worked"
+   ],
+   "rows": [
+    [
+     "1",
+     "running with settings",
+     "3 ms to shut down",
+     "the settings line, and /health answering"
+    ],
+    [
+     "2",
+     "with no settings",
+     "immediate",
+     "a message holding the three names, and code 1"
+    ],
+    [
+     "3",
+     "the trap in production",
+     "immediate",
+     "a line saying it came up on the development database"
+    ],
+    [
+     "4",
+     "the secret in the history",
+     "immediate",
+     "4 lines holding the secret after the file was erased"
+    ]
+   ],
+   "i": 87
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five settings that get forgotten, and the problem each one makes",
+   "id": "h88",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "The four values in the project are not everything. These five get forgotten more than the rest, and each has a completely different symptom at incident time.",
+   "text": "The four values in the project are not everything. These five get forgotten more than the rest, and each has a completely different symptom at incident time.",
+   "i": 89
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The setting",
+    "When it is missing",
+    "The right value"
+   ],
+   "rows": [
+    [
+     "LOG_LEVEL",
+     "a log full of detail in production, or completely silent",
+     "info in production, debug in development"
+    ],
+    [
+     "TZ",
+     "times in the log that are wrong by hours",
+     "UTC on the server, converted at display"
+    ],
+    [
+     "NODE_ENV",
+     "libraries running in development mode, and lower performance",
+     "production in production only"
+    ],
+    [
+     "PORT",
+     "the server comes up on a port the gateway is not forwarding to",
+     "from the environment always, and no default in production"
+    ],
+    [
+     "TRUST_PROXY",
+     "every request looks like it comes from the same IP, and rate limiting misfires",
+     "1 behind a single gateway"
+    ]
+   ],
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "These five are not theory: each one produces a different symptom, and all of them are solved by the same thing: a settings list written in one place, and a review before the deploy.",
+   "text": "These five are not theory: each one produces a different symptom, and all of them are solved by the same thing: a settings list written in one place, and a review before the deploy.",
+   "i": 91
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Node.js docs · <span class=\"ltr\" dir=\"ltr\">nodejs.org/api/process.html</span> · Git docs · <span class=\"ltr\" dir=\"ltr\">git-scm.com/docs/git-log</span> · and output from a real project on 26 December 2026.",
+   "i": 92
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The hands-on example · steps 5 to 9",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "Step 5: an ordinary push, and the pipeline runs on its own. The remote here is a repository in an empty folder, and it has a post-receive hook that runs with every push. The hook does what GitHub Actions does: it prepares a copy of the code in the work folder, then walks the stages in order: install, test, build. If a stage fails, the one after it does not run. The numbers on the right are each stage's time.",
+   "text": "Step 5: an ordinary push, and the pipeline runs on its own. The remote here is a repository in an empty folder, and it has a post-receive hook that runs with every push. The hook does what GitHub Actions does: it prepares a copy of the code in the work folder, then walks the stages in order: install, test, build. If a stage fails, the one after it does not run. The numbers on the right are each stage's time.",
+   "i": 94
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c5.png",
+   "alt": "A push and the pipeline running",
+   "caption": "Screenshot · 26 December 2026. One git push, and then three green stages: install 499 ms, test 106 ms, build 18 ms. The last two lines are the push itself: 4c02755..c9a4299. From the first command to the last stage: 602 ms.",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "Step 6: a push with a broken test. The test was edited on purpose to fail. The hook runs the install, reaches the second stage, fails, and writes “deploy blocked”. The important thing here: the push itself succeeded. The code went into the repository, but the deploy did not happen. That is deliberate behaviour in most systems: the push records the work, and the pipeline prevents that work reaching people while it is broken.",
+   "text": "Step 6: a push with a broken test. The test was edited on purpose to fail. The hook runs the install, reaches the second stage, fails, and writes “deploy blocked”. The important thing here: the push itself succeeded. The code went into the repository, but the deploy did not happen. That is deliberate behaviour in most systems: the push records the work, and the pipeline prevents that work reaching people while it is broken.",
+   "i": 96
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c6.png",
+   "alt": "A failing test stopping the deploy",
+   "caption": "Screenshot · 26 December 2026. The install passed in 470 ms, the test failed in 105, and nothing else ran: pipeline stopped at test: deploy blocked. And under it the push itself succeeded: c9a4299..8c67dd4. Both of those are right together, and that is what confuses beginners.",
+   "i": 97
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Why that is not a contradiction",
+   "html": "The push says “take this work into the history”. The pipeline says “this work is not fit for people”. If the push itself were refused on any failure, you would lose the work, and you would have to break it off onto another branch to save it. Separating the two is what lets you fix things calmly.",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "Step 7: lint before you deploy. These tools read the files before anything runs, and tell you the mistake that would cost you time on the server. actionlint read the workflow file and found two old versions of ready-made actions, and that is not cosmetic: the old action is refused on a 2026 platform. And hadolint read the Dockerfile and found three things, the most important being ADD instead of COPY and the latest tag.",
+   "text": "Step 7: lint before you deploy. These tools read the files before anything runs, and tell you the mistake that would cost you time on the server. actionlint read the workflow file and found two old versions of ready-made actions, and that is not cosmetic: the old action is refused on a 2026 platform. And hadolint read the Dockerfile and found three things, the most important being ADD instead of COPY and the latest tag.",
+   "i": 99
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c8.png",
+   "alt": "Linting the workflow and the Dockerfile",
+   "caption": "Screenshot · 26 December 2026. Top: actionlint saying actions/checkout@v3 and actions/upload-artifact@v2 are far too old for a 2026 platform. And in the middle: hadolint on the old Dockerfile with three notes (DL3007, DL3020, DL3025), and under it on the fixed copy: no notes at all.",
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "Step 8: a deploy, a backup and a rollback. Every deploy goes into a folder named after its version, and current is a symlink pointing at the running version. The deploy does a clean install, flips the link, stops the old process, starts the new one, and asks /health until it answers. The rollback is the same steps on the version before, and takes one command.",
+   "text": "Step 8: a deploy, a backup and a rollback. Every deploy goes into a folder named after its version, and current is a symlink pointing at the running version. The deploy does a clean install, flips the link, stops the old process, starts the new one, and asks /health until it answers. The rollback is the same steps on the version before, and takes one command.",
+   "i": 101
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step in the deploy",
+    "The evidence",
+    "If it fails"
+   ],
+   "rows": [
+    [
+     "a clean install in the version folder",
+     "npm ci returns 0",
+     "the deploy stops before touching what is running"
+    ],
+    [
+     "flipping current",
+     "readlink -f current",
+     "the old version is still running, and nothing is harmed"
+    ],
+    [
+     "starting the process",
+     "app.pid is written",
+     "go back to the old link in one line"
+    ],
+    [
+     "the health check",
+     "/health answers 200",
+     "the deploy fails loudly, not silently"
+    ]
+   ],
+   "i": 102
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c7.png",
+   "alt": "A deploy and a rollback",
+   "caption": "Screenshot · 26 December 2026. ./deploy.sh v3 deployed the new version, and /version returned {\"version\":\"v3\"}. Then ./rollback.sh went back to the version before, and /version returned {\"version\":\"v2\"}. The version that came back is the same one that was running, not a new build.",
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "Step 9: the same app inside an image. The image holds a complete file system: node, alpine, and the system libraries. When I ran the app inside the official node image, the code found itself in an environment without the node_modules on your machine, so it failed quickly and with a clear message. On your machine the same line works, because the library is there. That is exactly what “it works on my machine” means.",
+   "text": "Step 9: the same app inside an image. The image holds a complete file system: node, alpine, and the system libraries. When I ran the app inside the official node image, the code found itself in an environment without the node_modules on your machine, so it failed quickly and with a clear message. On your machine the same line works, because the library is there. That is exactly what “it works on my machine” means.",
+   "i": 104
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch18/c9.png",
+   "alt": "The same app inside an image",
+   "caption": "Screenshot · 26 December 2026. On the machine: express found on host. Inside a node:22-alpine image with the same code and no libraries: Error: Cannot find module 'express'. A container does not carry your libraries with it, the container is the environment you build yourself.",
+   "i": 105
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The container tool in this chapter",
+   "html": "The last screenshot was made with a tool called udocker, which pulls the same images from the same registry (Docker Hub) and runs them without a Docker service running on the machine. The command on a machine with Docker is docker run with exactly the same meaning, and the difference is that docker needs higher privileges. The numbers and digests in 18.6 are taken from the registry itself, so they are the same either way.",
+   "i": 106
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "If you see this",
+    "What it means",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "current points at an old version",
+     "the last deploy did not finish",
+     "read the deploy log, and do not fix it by hand before you know the cause"
+    ],
+    [
+     "/version returns dev",
+     "the running process is not from a version folder",
+     "kill it and start from current"
+    ],
+    [
+     "two folders with the same name",
+     "a deploy ran twice at the same moment",
+     "block two parallel deploys with a lock, or let only the pipeline deploy"
+    ],
+    [
+     "app.log is empty",
+     "the process is writing somewhere else",
+     "unify where the log goes, or you will not be able to read an incident"
+    ]
+   ],
+   "i": 107
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the deploy folder looks like after a week",
+   "id": "h108",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "This way keeps every version there under its name, and makes the rollback a single link flip. After a few weeks the folder looks like this, and that is normal and deliberate.",
+   "text": "This way keeps every version there under its name, and makes the rollback a single link flip. After a few weeks the folder looks like this, and that is normal and deliberate.",
+   "i": 109
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "releases/\n  v1/  v2/  v3/  v4/\ncurrent -> releases/v4        (a symlink, flipped in one line)\napp.log                        (the log of the running process)\napp.pid                        (the process id, so we can stop it fast)",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "Cleaning happens by deleting old versions after a while, not during a deploy. If you delete the second-to-last version “to tidy up”, you will find yourself with no rollback at the first incident, and that is the worst moment to discover the rollback is not there.",
+   "text": "Cleaning happens by deleting old versions after a while, not during a deploy. If you delete the second-to-last version “to tidy up”, you will find yourself with no rollback at the first incident, and that is the worst moment to discover the rollback is not there.",
+   "i": 111
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The smoke test after the deploy",
+   "id": "h112",
+   "i": 112
+  },
+  {
+   "kind": "p",
+   "html": "The deploy script confirms the process came up. But “came up” does not mean “serving”. A smoke test confirms the one thing the user cares about: the service answers, says it is well, and says it with the right version.",
+   "text": "The deploy script confirms the process came up. But “came up” does not mean “serving”. A smoke test confirms the one thing the user cares about: the service answers, says it is well, and says it with the right version.",
+   "i": 113
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "#!/usr/bin/env bash\nset -u\nPORT=\"$1\"; WANT=\"$2\"; fail=0\ncode=$(curl -s -o /dev/null -w '%{http_code}' \"http://127.0.0.1:$PORT/health\")\n[ \"$code\" = \"200\" ] && echo \"  ok   health = 200\" || { echo \"  FAIL health = $code\"; fail=1; }\ncurl -s \"http://127.0.0.1:$PORT/version\" | grep -q \"\\\"version\\\":\\\"$WANT\\\"\" && echo \"  ok   version = $WANT\" || { echo \"  FAIL version\"; fail=1; }\n[ \"$fail\" = 0 ] && { echo \"smoke: pass\"; exit 0; } || { echo \"smoke: fail\"; exit 1; }",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "I ran it after deploying v4, and then after rolling back to v3. The two outputs are copied exactly as they were:",
+   "text": "I ran it after deploying v4, and then after rolling back to v3. The two outputs are copied exactly as they were:",
+   "i": 115
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ ./smoke.sh 3602 v4\n  ok   health = 200\n  ok   version = v4\nsmoke: pass\n$ ./rollback.sh\n{\"version\":\"v3\",\"env\":\"production\"}\n$ ./smoke.sh 3602 v3\n  ok   health = 200\n  ok   version = v3\nsmoke: pass",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "The second line is what catches the most famous mistake: the deploy that says “done” while the server is still running the old version. Without that line, you believe the script, and the script lies.",
+   "text": "The second line is what catches the most famous mistake: the deploy that says “done” while the server is still running the old version. Without that line, you believe the script, and the script lies.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A clean install: why npm ci and not npm install",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "The difference is not in the speed, it is in what happens to the libraries. I measured both on the same project on 26 December 2026:",
+   "text": "The difference is not in the speed, it is in what happens to the libraries. I measured both on the same project on 26 December 2026:",
+   "i": 119
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "The time",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "npm install, the first time",
+     "431 ms",
+     "reads the lock, and allows small updates if it finds any"
+    ],
+    [
+     "npm install with node_modules present",
+     "298 ms",
+     "edits what is there, and can leave something old behind"
+    ],
+    [
+     "npm ci",
+     "432 to 436 ms",
+     "deletes node_modules and builds from the lock exactly"
+    ]
+   ],
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "The difference is 130 ms on a small project, and that is not what should concern you. What should is that npm ci deletes and rebuilds, so there is no way an old library is left over from a previous run. In a pipeline that is the difference between a build that depends on what came before it and a build that depends on the lock alone. Both produced 67 folders at 4.3 megabytes, because the project is small; on a large project the time difference favours ci as well.",
+   "text": "The difference is 130 ms on a small project, and that is not what should concern you. What should is that npm ci deletes and rebuilds, so there is no way an old library is left over from a previous run. In a pipeline that is the difference between a build that depends on what came before it and a build that depends on the lock alone. Both produced 67 folders at 4.3 megabytes, because the project is small; on a large project the time difference favours ci as well.",
+   "i": 121
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The times of the nine steps",
+   "id": "h122",
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "This is the table you will measure against later. If a step of yours took ten times as long, something is wrong with the environment, not the code.",
+   "text": "This is the table you will measure against later. If a step of yours took ten times as long, something is wrong with the environment, not the code.",
+   "i": 123
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The measured time",
+    "What it confirms"
+   ],
+   "rows": [
+    [
+     "1",
+     "running with settings",
+     "3 ms to shut down",
+     "the settings reached the app"
+    ],
+    [
+     "2",
+     "with no settings",
+     "immediate, code 1",
+     "failing early works"
+    ],
+    [
+     "3",
+     "the trap",
+     "immediate",
+     "the default value is a danger"
+    ],
+    [
+     "4",
+     "the secret in the history",
+     "immediate",
+     "erasing the file is not enough"
+    ],
+    [
+     "5",
+     "a push and the pipeline",
+     "602 ms in total",
+     "three green stages"
+    ],
+    [
+     "6",
+     "a broken test",
+     "575 ms up to the failure",
+     "the deploy stopped, and the push succeeded"
+    ],
+    [
+     "7",
+     "lint",
+     "a second for both",
+     "two workflow errors, and three in the Dockerfile"
+    ],
+    [
+     "8",
+     "deploy and rollback",
+     "400 ms for the rollback",
+     "/version returns the old one"
+    ],
+    [
+     "9",
+     "inside an image",
+     "2 seconds to start",
+     "a clear failure with no libraries"
+    ]
+   ],
+   "i": 124
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What all of this keeps",
+   "id": "h125",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "After you finish the nine steps, you have four different things on the machine, and each has its role. Mixing them up is the cause of most deploy confusion.",
+   "text": "After you finish the nine steps, you have four different things on the machine, and each has its role. Mixing them up is the cause of most deploy confusion.",
+   "i": 126
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Where it lives",
+    "When it changes"
+   ],
+   "rows": [
+    [
+     "the code",
+     "the Git repository",
+     "with every commit"
+    ],
+    [
+     "the artifact",
+     "the releases/&lt;version&gt; folder",
+     "with every deploy"
+    ],
+    [
+     "the settings and secrets",
+     "the run environment, or a secret store",
+     "when the environment differs, not with the code"
+    ],
+    [
+     "the state",
+     "the database and the files",
+     "with use, and it does not come back with a rollback"
+    ]
+   ],
+   "i": 127
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What the rollback does not bring back",
+   "html": "When you go back to the old version, the code goes back, but the database does not. If the new version wrote rows in a new shape, the old version will find data it does not understand. That is why any change to the shape of the data is done in two steps: first the new thing is added and both run, then the old thing is removed after you are sure. A fast rollback works with code, and needs a plan with data.",
+   "i": 128
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A checklist after every green pipeline",
+   "id": "h129",
+   "i": 129
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "The command or the evidence"
+   ],
+   "rows": [
+    [
+     "1",
+     "did all the stages run, and was any stage skipped?",
+     "the pipeline log, and the stage count"
+    ],
+    [
+     "2",
+     "did the deploy actually happen, or did the pipeline stop at the build?",
+     "curl -s :port/version"
+    ],
+    [
+     "3",
+     "is the running version the one in the log?",
+     "the version number in the response"
+    ],
+    [
+     "4",
+     "the health check after the deploy, not before it?",
+     "curl -s :port/health"
+    ],
+    [
+     "5",
+     "is the rollback tried, or only written on paper?",
+     "./rollback.sh once"
+    ]
+   ],
+   "i": 130
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Git docs · <span class=\"ltr\" dir=\"ltr\">git-scm.com/docs/githooks</span> · GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions</span> · actionlint · <span class=\"ltr\" dir=\"ltr\">github.com/rhysd/actionlint</span> · hadolint · <span class=\"ltr\" dir=\"ltr\">github.com/hadolint/hadolint</span> · and output from a real project on 26 December 2026.",
+   "i": 131
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · At work",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.4.1 The agent writes a Dockerfile",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "The request you make: “write a Dockerfile for Node 22 that builds this app, runs as a user and not root, has a healthcheck, and does not build files it does not need”. The specific request is what produces a limited Dockerfile.",
+   "text": "The request you make: “write a Dockerfile for Node 22 that builds this app, runs as a user and not root, has a healthcheck, and does not build files it does not need”. The specific request is what produces a limited Dockerfile.",
+   "i": 134
+  },
+  {
+   "kind": "p",
+   "html": "What the agent does: it picks a base image, orders the COPY and RUN lines, adds USER and HEALTHCHECK, and tries to shrink the size.",
+   "text": "What the agent does: it picks a base image, orders the COPY and RUN lines, adds USER and HEALTHCHECK, and tries to shrink the size.",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: it leaves FROM node:latest, writes ADD . . instead of COPY, and puts ENV DATABASE_URL=... inside the Dockerfile, which is the worst mistake on the list because the secret enters an image layer and stays there. And it leaves the app running as root, because that is the default in most images.",
+   "text": "The expected mistake: it leaves FROM node:latest, writes ADD . . instead of COPY, and puts ENV DATABASE_URL=... inside the Dockerfile, which is the worst mistake on the list because the secret enters an image layer and stays there. And it leaves the app running as root, because that is the default in most images.",
+   "i": 136
+  },
+  {
+   "kind": "p",
+   "html": "The check in a minute: hadolint Dockerfile must print zero notes, and then grep -n \"ENV\\|ARG\" Dockerfile must show no secret value. If there is a latest, reject it straight away.",
+   "text": "The check in a minute: hadolint Dockerfile must print zero notes, and then grep -n \"ENV\\|ARG\" Dockerfile must show no secret value. If there is a latest, reject it straight away.",
+   "i": 137
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.4.2 The agent writes the workflow",
+   "id": "h138",
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "The request: “write a GitHub Actions workflow: clean install, test, build, and deploy only after the test, and do not run on anything but main”.",
+   "text": "The request: “write a GitHub Actions workflow: clean install, test, build, and deploy only after the test, and do not run on anything but main”.",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "What the agent does: it writes a YAML file with jobs and steps, adds caching, and uses ready-made actions for checkout and setup.",
+   "text": "What the agent does: it writes a YAML file with jobs and steps, adds caching, and uses ready-made actions for checkout and setup.",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: it writes old action versions like actions/checkout@v3, it lets deploy run without needs: test so it deploys even when the test failed, it puts secrets in run: as text instead of ${{ secrets.* }}, and it runs the workflow on every branch.",
+   "text": "The expected mistake: it writes old action versions like actions/checkout@v3, it lets deploy run without needs: test so it deploys even when the test failed, it puts secrets in run: as text instead of ${{ secrets.* }}, and it runs the workflow on every branch.",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "The check in a minute: actionlint .github/workflows/ci.yml, and then open the file and look for three things: needs: on the deploy job, branches: [main], and every secret written as ${{ secrets.NAME }}.",
+   "text": "The check in a minute: actionlint .github/workflows/ci.yml, and then open the file and look for three things: needs: on the deploy job, branches: [main], and every secret written as ${{ secrets.NAME }}.",
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.4.3 The agent fixes a red pipeline",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "The request: “the pipeline failed at the test stage, read the log and fix the cause, and do not edit the test so it passes”.",
+   "text": "The request: “the pipeline failed at the test stage, read the log and fix the cause, and do not edit the test so it passes”.",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "What the agent does: it reads the end of the log, tries to reproduce the failure locally, and fixes the code or the test.",
+   "text": "What the agent does: it reads the end of the log, tries to reproduce the failure locally, and fixes the code or the test.",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake, and the most famous one in this work: it edits the test instead of fixing the code. Or it skips the failing test, or adds continue-on-error so the pipeline goes green. All of it makes the indicator green while the mistake is still there.",
+   "text": "The expected mistake, and the most famous one in this work: it edits the test instead of fixing the code. Or it skips the failing test, or adds continue-on-error so the pipeline goes green. All of it makes the indicator green while the mistake is still there.",
+   "i": 146
+  },
+  {
+   "kind": "p",
+   "html": "The check in a minute: git diff on the files that changed. If test.js or the pipeline settings were edited, ask why before anything else. A real failure gets fixed in the code, not in the measurement.",
+   "text": "The check in a minute: git diff on the files that changed. If test.js or the pipeline settings were edited, ask why before anything else. A real failure gets fixed in the code, not in the measurement.",
+   "i": 147
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.4.4 The agent deploys and rolls back",
+   "id": "h148",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The request: “deploy the new version, confirm /version returns it and /health answers. If anything is wrong, roll back in the same minute”.",
+   "text": "The request: “deploy the new version, confirm /version returns it and /health answers. If anything is wrong, roll back in the same minute”.",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "What the agent does: it runs the deploy script, reads the answer from the server, and decides whether to continue or roll back.",
+   "text": "What the agent does: it runs the deploy script, reads the answer from the server, and decides whether to continue or roll back.",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: it says “deployed” because the command returned 0, without asking the server. Or it rolls back without confirming the old version came up, leaving the service down while feeling reassured. Or it deletes the old version “to tidy up”.",
+   "text": "The expected mistake: it says “deployed” because the command returned 0, without asking the server. Or it rolls back without confirming the old version came up, leaving the service down while feeling reassured. Or it deletes the old version “to tidy up”.",
+   "i": 151
+  },
+  {
+   "kind": "p",
+   "html": "The check in a minute: ask for the output of curl -s :port/version after the deploy and after the rollback. The number must change in the first and come back in the second. If there are no two numbers, there was no deploy.",
+   "text": "The check in a minute: ask for the output of curl -s :port/version after the deploy and after the rollback. The number must change in the first and come back in the second. If there are no two numbers, there was no deploy.",
+   "i": 152
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.4.5 The agent picks the base image",
+   "id": "h153",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "The request: “pick a base image for this app, say why, and the numbers come from the registry, not from memory”.",
+   "text": "The request: “pick a base image for this app, say why, and the numbers come from the registry, not from memory”.",
+   "i": 154
+  },
+  {
+   "kind": "p",
+   "html": "What the agent does: it thinks about compatibility before size: alpine uses musl, not glibc, and there are prebuilt libraries that fail on it. The careful agent says that, and the hurried one picks the smallest and nothing else.",
+   "text": "What the agent does: it thinks about compatibility before size: alpine uses musl, not glibc, and there are prebuilt libraries that fail on it. The careful agent says that, and the hurried one picks the smallest and nothing else.",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: it picks alpine for a project with a library that needs build tools, then starts adding apk add until the image is bigger than slim, or it picks the full node:22 “for safety” at 389.8 megabytes, holding tools it does not need at run time.",
+   "text": "The expected mistake: it picks alpine for a project with a library that needs build tools, then starts adding apk add until the image is bigger than slim, or it picks the full node:22 “for safety” at 389.8 megabytes, holding tools it does not need at run time.",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "The check in a minute: the real numbers from the registry on 26 December 2026: node:22 is 389.8 megabytes, node:22-slim 76.3, node:22-alpine 58.7, node:22.11-alpine 51.7. The decision: start from the smallest that actually runs, test your libraries on it, and if you need build tools use a two-stage build instead of growing the runtime image.",
+   "text": "The check in a minute: the real numbers from the registry on 26 December 2026: node:22 is 389.8 megabytes, node:22-slim 76.3, node:22-alpine 58.7, node:22.11-alpine 51.7. The decision: start from the smallest that actually runs, test your libraries on it, and if you need build tools use a two-stage build instead of growing the runtime image.",
+   "i": 157
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The commit message in this work",
+   "id": "h158",
+   "i": 158
+  },
+  {
+   "kind": "p",
+   "html": "Commits in infrastructure get read months later, during an incident, and the person looking for the cause at that moment is not you. A weak message turns the incident into an hour instead of ten minutes.",
+   "text": "Commits in infrastructure get read months later, during an incident, and the person looking for the cause at that moment is not you. A weak message turns the incident into an hour instead of ten minutes.",
+   "i": 159
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A weak message",
+    "A message that works"
+   ],
+   "rows": [
+    [
+     "fix ci",
+     "ci: pin actions/checkout to v4 and gate deploy on test"
+    ],
+    [
+     "docker stuff",
+     "docker: copy lockfile first so npm ci hits the layer cache"
+    ],
+    [
+     "update config",
+     "config: read DATABASE_URL from env, drop the sqlite default"
+    ],
+    [
+     "rollback",
+     "deploy: roll back v3 to v2 after /health stopped answering"
+    ]
+   ],
+   "i": 160
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten review questions, each with a command",
+   "id": "h161",
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "This is the table that protects you when the agent says “done”. Every question has an answer you check with a command or a file, not with an opinion.",
+   "text": "This is the table that protects you when the agent says “done”. Every question has an answer you check with a command or a file, not with an opinion.",
+   "i": 162
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "The command or the evidence"
+   ],
+   "rows": [
+    [
+     "1",
+     "is any secret written in the code or the Dockerfile?",
+     "grep -rn \"KEY\\|TOKEN\\|PASSWORD\" --include=*.js --include=Dockerfile ."
+    ],
+    [
+     "2",
+     "is the base image pinned to a version, or latest?",
+     "grep \"^FROM\" Dockerfile"
+    ],
+    [
+     "3",
+     "does the app run as root inside the image?",
+     "grep \"^USER\" Dockerfile"
+    ],
+    [
+     "4",
+     "does the deploy wait on the test?",
+     "grep -A2 \"deploy:\" .github/workflows/*.yml"
+    ],
+    [
+     "5",
+     "does the workflow run on the right branches?",
+     "grep -A3 \"on:\" .github/workflows/*.yml"
+    ],
+    [
+     "6",
+     "is there a default value that gets into production?",
+     "grep -rn \"||\" src/"
+    ],
+    [
+     "7",
+     "were the tests edited in the same commit?",
+     "git show --stat HEAD"
+    ],
+    [
+     "8",
+     "is the version on the server the one in the log?",
+     "curl -s :port/version"
+    ],
+    [
+     "9",
+     "is the rollback actually tried?",
+     "./rollback.sh then curl /version"
+    ],
+    [
+     "10",
+     "does the container shut down cleanly on SIGTERM?",
+     "a log showing draining then closed cleanly"
+    ]
+   ],
+   "i": 163
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Human review against agent review",
+   "id": "h164",
+   "i": 164
+  },
+  {
+   "kind": "p",
+   "html": "Both read the same diff, but each sees something different. That difference is not a flaw, it is why both are needed.",
+   "text": "Both read the same diff, but each sees something different. That difference is not a flaw, it is why both are needed.",
+   "i": 165
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The dimension",
+    "What people notice",
+    "What the agent notices"
+   ],
+   "rows": [
+    [
+     "secrets",
+     "a strange value in a settings file",
+     "a known key pattern like AKIA or sk-"
+    ],
+    [
+     "permissions",
+     "“why does this need access to that database?”",
+     "a user inside the image, and USER missing"
+    ],
+    [
+     "intent",
+     "does this change solve the original problem?",
+     "does this change match the request?"
+    ],
+    [
+     "impact",
+     "will this break something else today?",
+     "does this match the lint rules and the schema?"
+    ]
+   ],
+   "i": 166
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to answer the agent in this work",
+   "html": "Do not rely on “review your work”. Say: “show me hadolint on the Dockerfile, actionlint on the workflow, the output of curl -s :port/version before and after the deploy, and git show --stat for the commit”. Four outputs close the door on most of the expected mistakes in this section.",
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The things the agent will not do on its own",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "There is work in a pipeline that is no use to hand to the agent, and the moment you leave it to it, it fails silently. These four specifically.",
+   "text": "There is work in a pipeline that is no use to hand to the agent, and the moment you leave it to it, it fails silently. These four specifically.",
+   "i": 169
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Why",
+    "How you confirm"
+   ],
+   "rows": [
+    [
+     "the registry key",
+     "it does not go into any file",
+     "in the platform's settings, and a grep over the diff"
+    ],
+    [
+     "the image name and tag",
+     "the default tag is latest",
+     "the tag = the version number in the workflow"
+    ],
+    [
+     "the resource limits",
+     "the container takes everything available",
+     "docker run --memory and --cpus"
+    ],
+    [
+     "who can deploy",
+     "anyone with write access",
+     "a protected branch and an approval before the merge"
+    ]
+   ],
+   "i": 170
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> hadolint rules · <span class=\"ltr\" dir=\"ltr\">github.com/hadolint/hadolint#rules</span> · actionlint · <span class=\"ltr\" dir=\"ltr\">github.com/rhysd/actionlint</span> · GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions/using-workflows</span> · and examples from a real project on 26 December 2026.",
+   "i": 171
+  },
+  {
+   "kind": "p",
+   "html": "18.5 · The template, the gate and the exercises",
+   "text": "18.5 · The template, the gate and the exercises",
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request template that produces clean work",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "The agent writes better when the request names the constraints, not when it describes the result. This template is four lines, and each line closes a door you saw in 18.4.",
+   "text": "The agent writes better when the request names the constraints, not when it describes the result. This template is four lines, and each line closes a door you saw in 18.4.",
+   "i": 174
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Write a Dockerfile for Node 22 serving this project:\n- the base image pinned to a version, latest is banned\n- a clean install from package-lock, and layers ordered so the code can change without the install rerunning\n- run as a user, not root, with a HEALTHCHECK on /health\n- no secret or settings value inside the file; all of it from the environment\n- when you are done: print the hadolint output, and it has to be empty",
+   "i": 175
+  },
+  {
+   "kind": "p",
+   "html": "The last line is the important one: you are not asking for a file, you are asking for a file with evidence that it is clean. An agent that knows there is a measurement at the end behaves differently from one that hands over and walks away.",
+   "text": "The last line is the important one: you are not asking for a file, you are asking for a file with evidence that it is clean. An agent that knows there is a measurement at the end behaves differently from one that hands over and walks away.",
+   "i": 176
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A gate before the push: the hook that blocks a secret",
+   "id": "h177",
+   "i": 177
+  },
+  {
+   "kind": "p",
+   "html": "This gate runs on your machine before the push, so it stops the secret going out at all. The file is called pre-push, it lives in .git-hooks/, and you tell Git to read from there with git config core.hooksPath .git-hooks.",
+   "text": "This gate runs on your machine before the push, so it stops the secret going out at all. The file is called pre-push, it lives in .git-hooks/, and you tell Git to read from there with git config core.hooksPath .git-hooks.",
+   "i": 178
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "#!/usr/bin/env bash\nset -u\nPATTERNS='AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9_-]{20,}'\nFAIL=0\nwhile read -r local_ref local_sha remote_ref remote_sha; do\n  [ \"$local_sha\" = \"0000000000000000000000000000000000000000\" ] && continue\n  for f in $(git diff-tree --no-commit-id --name-only -r \"$local_sha\"); do\n    if git show \"$local_sha:$f\" 2>/dev/null | grep -Eq \"$PATTERNS\"; then\n      echo \"pre-push: secret in $f (commit ${local_sha:0:7})\"; FAIL=1\n    fi\n  done\ndone\nif [ \"$FAIL\" = 1 ]; then echo \"pre-push: push rejected\"; exit 1; fi\necho \"pre-push: clean\"",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "I tried it with a key shaped like a real one in a file, and the push was actually refused. This output is copied exactly as it was:",
+   "text": "I tried it with a key shaped like a real one in a file, and the push was actually refused. This output is copied exactly as it was:",
+   "i": 180
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git push origin main\npre-push: secret in .env.leak4 (commit 861ca21)\npre-push: push rejected\nerror: failed to push some refs to '/downloads/book/demo18/origin.git'\n$ echo $?\n1",
+   "i": 181
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The limits of the gate",
+   "html": "This gate only finds known patterns. If the secret is plain text that does not look like a key, it will pass it. That is why the gate is a help, not a substitute for never writing secrets into files in the first place. And one more thing: git push --no-verify steps over it, so do not put all your trust in it alone.",
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercise 1: the app comes up in production on the development database",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "p",
+   "html": "The task: you have the line process.env.DATABASE_URL || 'sqlite://./data/dev.db'. Fix it so production does not come up without it, without breaking development.",
+   "text": "The task: you have the line process.env.DATABASE_URL || 'sqlite://./data/dev.db'. Fix it so production does not come up without it, without breaking development.",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "The answer: separate the default from production. In development the default is acceptable because it saves time, and in production it is banned.",
+   "text": "The answer: separate the default from production. In development the default is acceptable because it saves time, and in production it is banned.",
+   "i": 185
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function dbUrl(env = process.env) {\n  if (env.DATABASE_URL) return env.DATABASE_URL;\n  if (env.APP_ENV === 'production') {\n    throw new Error('config: DATABASE_URL is required in production');\n  }\n  return 'sqlite://./data/dev.db';   // development only\n}",
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "How you confirm: APP_ENV=production node trap.js must throw, and node trap.js must print the development path. If both did not happen, the answer is incomplete.",
+   "text": "How you confirm: APP_ENV=production node trap.js must throw, and node trap.js must print the development path. If both did not happen, the answer is incomplete.",
+   "i": 187
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercise 2: the pipeline deploys before it tests",
+   "id": "h188",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "The task: the workflow has test and deploy, and the deploy happens even when the test fails. Fix it.",
+   "text": "The task: the workflow has test and deploy, and the deploy happens even when the test fails. Fix it.",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the deploy job has to depend on the test, needs a named environment, and the secrets come from the secrets store.",
+   "text": "The answer: the deploy job has to depend on the test, needs a named environment, and the secrets come from the secrets store.",
+   "i": 190
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "  deploy:\n    needs: test                      # ← no deploy before a passing test\n    runs-on: ubuntu-24.04\n    environment: production          # ← an approval gate if you need one\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./deploy.sh ${{ github.sha }}\n        env:\n          DATABASE_URL: ${{ secrets.DATABASE_URL }}",
+   "i": 191
+  },
+  {
+   "kind": "p",
+   "html": "How you confirm: actionlint must pass, and then make a commit that breaks the test and push. The deploy must not run at all, and there must be no new version on the server.",
+   "text": "How you confirm: actionlint must pass, and then make a commit that breaks the test and push. The deploy must not run at all, and there must be no new version on the server.",
+   "i": 192
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercise 3: the rollback brings the code back and not the service",
+   "id": "h193",
+   "i": 193
+  },
+  {
+   "kind": "p",
+   "html": "The task: after a rollback, the server went back to an old version but /health does not answer. Explain the cause and fix it.",
+   "text": "The task: after a rollback, the server went back to an old version but /health does not answer. Explain the cause and fix it.",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "The likely cause: the rollback flips the symlink and starts the process, but the old process is still holding the port, so the new one fails with EADDRINUSE and the script carries on without asking. The answer is that the deploy and the rollback confirm health, and if there is no answer they fail and say so.",
+   "text": "The likely cause: the rollback flips the symlink and starts the process, but the old process is still holding the port, so the new one fails with EADDRINUSE and the script carries on without asking. The answer is that the deploy and the rollback confirm health, and if there is no answer they fail and say so.",
+   "i": 195
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "for i in $(seq 1 40); do\n  curl -sf \"http://127.0.0.1:${PORT}/health\" >/dev/null 2>&1 && { echo \"up\"; exit 0; }\n  sleep 0.1\ndone\necho \"health check never answered\" >&2; exit 1",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "How you confirm: try a rollback while the port is held by another process. The script must fail with a non-zero code, and must not say “done”.",
+   "text": "How you confirm: try a rollback while the port is held by another process. The script must fail with a non-zero code, and must not say “done”.",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to answer the agent in this work",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Instead of saying",
+    "Say"
+   ],
+   "rows": [
+    [
+     "review your work",
+     "show me the hadolint and actionlint output, and they have to be empty"
+    ],
+    [
+     "make sure the deploy works",
+     "show me curl -s :port/version before and after, and the number has to change"
+    ],
+    [
+     "fix the pipeline",
+     "the failure is at stage such and such, and the cause is in this log. Fix the code, and do not edit the test"
+    ],
+    [
+     "do not leak secrets",
+     "look for any key pattern in the diff, and show me the file and the line"
+    ]
+   ],
+   "i": 199
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Git docs · <span class=\"ltr\" dir=\"ltr\">git-scm.com/docs/githooks</span> · GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions/using-workflows</span> · and output from a real hook on 26 December 2026.",
+   "i": 200
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 201
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.1 An image is layers, and a container is a process",
+   "id": "h202",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "An image is not one file. It is a list of layers, each a compressed tar file, plus a small settings file holding the command that runs, the folder, the variables and the user. A container is that image while it is running, with a writable layer on top of everything, and isolated from the machine.",
+   "text": "An image is not one file. It is a list of layers, each a compressed tar file, plus a small settings file holding the command that runs, the folder, the variables and the user. A container is that image while it is running, with a writable layer on top of everything, and isolated from the machine.",
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "The isolation is not magic: the Linux kernel gives you namespaces that let the process see its own network and its own processes, and cgroups that account for its CPU and memory. That is why a container is lighter than a virtual machine: there is no second kernel, there is an isolated process on the same kernel.",
+   "text": "The isolation is not magic: the Linux kernel gives you namespaces that let the process see its own network and its own processes, and cgroups that account for its CPU and memory. That is why a container is lighter than a virtual machine: there is no second kernel, there is an isolated process on the same kernel.",
+   "i": 204
+  },
+  {
+   "kind": "figure",
+   "src": null,
+   "alt": "",
+   "caption": "A diagram. The make-up of the node:22-alpine image with its real numbers from the registry: four layers, the biggest being the node layer itself (53.8 megabytes), and the alpine base layer only 3.5 megabytes. The layer that writes are counted on at run time is the one erased when the container is removed.",
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "These layers are not detail for the curious. Every line in the Dockerfile makes a layer, and a layer is stored and shipped on its own. When the layers are ordered right, a change in the code ships a small layer, and the install that did not change is not shipped again.",
+   "text": "These layers are not detail for the curious. Every line in the Dockerfile makes a layer, and a layer is stored and shipped on its own. When the layers are ordered right, a change in the code ships a small layer, and the install that did not change is not shipped again.",
+   "i": 206
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A real comparison of four base images",
+   "id": "h207",
+   "i": 207
+  },
+  {
+   "kind": "p",
+   "html": "These numbers are pulled from registry-1.docker.io directly, the sum of the layer sizes plus the settings file, for the amd64 architecture, on 26 December 2026. The digest is how you know you are running exactly the same image.",
+   "text": "These numbers are pulled from registry-1.docker.io directly, the sum of the layer sizes plus the settings file, for the amd64 architecture, on 26 December 2026. The digest is how you know you are running exactly the same image.",
+   "i": 208
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The image",
+    "The size",
+    "The layers",
+    "The digest (first 19 characters)"
+   ],
+   "rows": [
+    [
+     "alpine:3.20",
+     "3.5 MB",
+     "1",
+     "sha256:c64c687cbea93001"
+    ],
+    [
+     "node:22.11-alpine",
+     "51.7 MB",
+     "4",
+     "sha256:acfe48528d337d95"
+    ],
+    [
+     "node:22-alpine",
+     "58.7 MB",
+     "4",
+     "sha256:b68355f52e69a140"
+    ],
+    [
+     "node:22-slim",
+     "76.3 MB",
+     "5",
+     "sha256:3f85f6ebae342080"
+    ],
+    [
+     "node:22",
+     "389.8 MB",
+     "8",
+     "sha256:43ec2f95b8038531"
+    ]
+   ],
+   "i": 209
+  },
+  {
+   "kind": "p",
+   "html": "The difference between node:22 and node:22-alpine is 331 megabytes, and that is not a small number: every deploy ships that difference over the network, every server keeps it, and every pull takes time. The big image is not “safer”, it just holds extra tools the app does not need at run time.",
+   "text": "The difference between node:22 and node:22-alpine is 331 megabytes, and that is not a small number: every deploy ships that difference over the network, every server keeps it, and every pull takes time. The big image is not “safer”, it just holds extra tools the app does not need at run time.",
+   "i": 210
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A tag is not a digest",
+   "html": "node:22-alpine is a tag that moves: today 58.7 megabytes, and a month from now it could be 62 with a new node release. If you want exactly the same thing a year later, write the digest: node@sha256:b68355f5…. The tag is for reading, and the digest is for pinning.",
+   "i": 211
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How long a container takes to come up, and why that number matters",
+   "id": "h212",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "Start-up time is not a performance detail, it is what sets the health check's duration and the wait during a deploy. I measured both on the same machine, three times each:",
+   "text": "Start-up time is not a performance detail, it is what sets the health check's duration and the wait during a deploy. I measured both on the same machine, three times each:",
+   "i": 213
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The time",
+    "What is measured"
+   ],
+   "rows": [
+    [
+     "an ordinary node process",
+     "100 to 111 ms",
+     "from the run command to the first answer from /health"
+    ],
+    [
+     "a node container from an image",
+     "1,956 to 1,984 ms",
+     "from the run command to the command exiting inside the container"
+    ]
+   ],
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "The second number is not Docker's own: the running in this chapter is done with a tool that uses a path translation layer, so it adds about two fixed seconds. On real Docker the number is lower, but the idea that matters to you is one: a container takes longer than an ordinary process, so any health check that waits one second only will fail on the first container, and it will say “the deploy failed” when the service was about to come up.",
+   "text": "The second number is not Docker's own: the running in this chapter is done with a tool that uses a path translation layer, so it adds about two fixed seconds. On real Docker the number is lower, but the idea that matters to you is one: a container takes longer than an ordinary process, so any health check that waits one second only will fail on the first container, and it will say “the deploy failed” when the service was about to come up.",
+   "i": 215
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The waiting rule",
+   "html": "Make the health check's wait 60 attempts at 100 ms, and that is what the chapter's scripts use. If your container is slow, increase the count and not the time between attempts, so you catch the first moment it is ready.",
+   "i": 216
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.2 Why the order of the layers changes the time",
+   "id": "h217",
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "Every COPY or RUN line makes a layer, and the build reuses an old layer if its inputs did not change. That is why the wrong order costs you minutes with every small edit.",
+   "text": "Every COPY or RUN line makes a layer, and the build reuses an old layer if its inputs did not change. That is why the wrong order costs you minutes with every small edit.",
+   "i": 218
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The order",
+    "When you change a line in app.js"
+   ],
+   "rows": [
+    [
+     "COPY . . then RUN npm ci",
+     "the layer holding the code changed, so the install reruns from scratch"
+    ],
+    [
+     "COPY package*.json then npm ci then COPY app.js",
+     "the install comes from the cache, and the new layer is the code only"
+    ]
+   ],
+   "i": 219
+  },
+  {
+   "kind": "p",
+   "html": "That difference is not theory: the install in this chapter's project takes half a second, but in a project with many libraries it reaches minutes. And the cache does not depend on the order alone, it depends on the files that entered the layer: any change in package-lock.json invalidates the install cache, and that is right, because the libraries themselves changed.",
+   "text": "That difference is not theory: the install in this chapter's project takes half a second, but in a project with many libraries it reaches minutes. And the cache does not depend on the order alone, it depends on the files that entered the layer: any change in package-lock.json invalidates the install cache, and that is right, because the libraries themselves changed.",
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.3 Why it works on my machine and not on yours",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "On your machine, node -e \"require('express')\" succeeds because node_modules is in the folder. Inside the image, the same code fails, because the image has none of your libraries: it has a clean file system, the node version inside it, and nothing more. That is not a flaw, it is the benefit: the image carries the environment you specified, not the environment you happen to live in.",
+   "text": "On your machine, node -e \"require('express')\" succeeds because node_modules is in the folder. Inside the image, the same code fails, because the image has none of your libraries: it has a clean file system, the node version inside it, and nothing more. That is not a flaw, it is the benefit: the image carries the environment you specified, not the environment you happen to live in.",
+   "i": 222
+  },
+  {
+   "kind": "figure",
+   "src": null,
+   "alt": "",
+   "caption": "A diagram. Real output from 26 December 2026: the node version inside the image, the alpine version, the account the container runs as (root), and the clear failure when the libraries are missing. Note that the same node version does not mean the same environment.",
+   "i": 223
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The takeaway you use",
+   "html": "If the app needs something, it has to be inside the image explicitly: libraries in node_modules, or system tools in RUN. Anything you found by accident on your machine is not in the image, and the first deploy will expose it.",
+   "i": 224
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Docker docs · <span class=\"ltr\" dir=\"ltr\">docs.docker.com/get-started/docker-concepts/</span> · the OCI image spec · <span class=\"ltr\" dir=\"ltr\">github.com/opencontainers/image-spec</span> · the Docker Hub registry · <span class=\"ltr\" dir=\"ltr\">registry-1.docker.io</span> · and numbers pulled on 26 December 2026.",
+   "i": 225
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.4 Secrets in CI: the place they leak from most",
+   "id": "h226",
+   "i": 226
+  },
+  {
+   "kind": "p",
+   "html": "The pipeline sees the code, sees the secrets, and prints a log. Those three together produce a leak nobody intended. The secret comes in as an environment variable, the app prints its settings into the log on error, and that is it: the secret is now in a place kept for everyone.",
+   "text": "The pipeline sees the code, sees the secrets, and prints a log. Those three together produce a leak nobody intended. The secret comes in as an environment variable, the app prints its settings into the log on error, and that is it: the secret is now in a place kept for everyone.",
+   "i": 227
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The result",
+    "The right way"
+   ],
+   "rows": [
+    [
+     "the secret written in run:",
+     "it shows in the log, and in the workflow's history",
+     "${{ secrets.NAME }}"
+    ],
+    [
+     "echo $DATABASE_URL to debug",
+     "the secret in a log kept forever",
+     "print the first 4 characters only, or print “set”"
+    ],
+    [
+     "a secret in ENV inside the Dockerfile",
+     "it enters a layer, and docker history shows it",
+     "a run-time variable, not a build-time one"
+    ],
+    [
+     "a secret in ARG used in RUN",
+     "it stays in the layer as well",
+     "if you must, erase it on the same line"
+    ],
+    [
+     "one secret for all environments",
+     "a staging leak leaks production",
+     "a secret per environment, and a key that gets rotated"
+    ]
+   ],
+   "i": 228
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The log rule",
+   "html": "Anything you print in the pipeline, consider published. If you need to confirm a variable is there, print its length or its first 4 characters. That proves it exists, and does not put it in an archive.",
+   "i": 229
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.5 The second the server is shutting down",
+   "id": "h230",
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "When you deploy a new version, the old version has to go. If it is removed by force (SIGKILL), any in-flight request is cut, and any write in the middle of it is lost. That is why the server has to receive SIGTERM, let the in-flight requests finish, and then close.",
+   "text": "When you deploy a new version, the old version has to go. If it is removed by force (SIGKILL), any in-flight request is cut, and any write in the middle of it is lost. That is why the server has to receive SIGTERM, let the in-flight requests finish, and then close.",
+   "i": 231
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "process.on('SIGTERM', () => {\n  console.log('SIGTERM: draining');\n  server.close(() => { console.log('closed cleanly'); process.exit(0); });\n});",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "In this project, the time from the signal arriving to the close was 3 milliseconds, and the log printed both lines in order. The number is small because there were no in-flight requests at that moment, and that is normal: the number that matters is the number under load, and that is what sets the wait you give the server before it kills the process.",
+   "text": "In this project, the time from the signal arriving to the close was 3 milliseconds, and the log printed both lines in order. The number is small because there were no in-flight requests at that moment, and that is normal: the number that matters is the number under load, and that is what sets the wait you give the server before it kills the process.",
+   "i": 233
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "What happens",
+    "What you should do"
+   ],
+   "rows": [
+    [
+     "SIGTERM with requests in flight",
+     "the requests finish, and new ones stop",
+     "a grace of 10 to 30 seconds before SIGKILL"
+    ],
+    [
+     "SIGKILL straight away",
+     "the requests are cut, and writes are lost",
+     "do not use it except in an emergency"
+    ],
+    [
+     "no signal handler",
+     "the process dies at once, and the system restarts it",
+     "write the handler, and test it"
+    ],
+    [
+     "a handler that leaves connections open",
+     "the process does not close, and the port stays held",
+     "close the server, then exit"
+    ]
+   ],
+   "i": 234
+  },
+  {
+   "kind": "p",
+   "html": "The same idea in the deploy: the script stops the old one, waits a little, starts the new one, and asks /health. If you ask before you start, or start before you close, you will find the port held and the service down.",
+   "text": "The same idea in the deploy: the script stops the old one, waits a little, starts the new one, and asks /health. If you ask before you start, or start before you close, you will find the port held and the service down.",
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.6 The pipeline as code: the file that describes the work",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "Every system reads one file describing the stages. The shapes differ, and the idea is one: on says when, jobs says what, steps says how, and needs says the order.",
+   "text": "Every system reads one file describing the stages. The shapes differ, and the idea is one: on says when, jobs says what, steps says how, and needs says the order.",
+   "i": 237
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "name: ci\non:\n  push:\n    branches: [main]          # ← not on every branch\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22.11.0, cache: npm }\n      - run: npm ci           # ← clean, from the lock\n      - run: npm test\n  deploy:\n    needs: test               # ← no deploy before a passing test\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./deploy.sh ${{ github.sha }}\n        env: { DATABASE_URL: \"${{ secrets.DATABASE_URL }}\" }",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "This file passed actionlint with no notes, and the file in step 7 had two real errors. The difference between them is not the shape, it is that the actions are on working versions, the deploy is tied to the test, and the secrets come from the secrets store.",
+   "text": "This file passed actionlint with no notes, and the file in step 7 had two real errors. The difference between them is not the shape, it is that the actions are on working versions, the deploy is tied to the test, and the secrets come from the secrets store.",
+   "i": 239
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Test the file before you push it",
+   "html": "actionlint reads the file and prints the errors in a second, with no platform and no account needed. That is the cheapest test in the whole chapter, and the one people skip most.",
+   "i": 240
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.5.1 The deploy that cuts 35 requests out of 300",
+   "id": "h241",
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "“Deploying without downtime” stays a claim until you measure it. I measured the ordinary deploy from 18.3: 300 requests to /version during the deploy, one request every 10 ms, and the result across three runs in a row:",
+   "text": "“Deploying without downtime” stays a claim until you measure it. I measured the ordinary deploy from 18.3: 300 requests to /version during the deploy, one request every 10 ms, and the result across three runs in a row:",
+   "i": 242
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The run",
+    "Requests that succeeded",
+    "Requests that failed",
+    "The failure code"
+   ],
+   "rows": [
+    [
+     "ordinary deploy 1",
+     "265",
+     "35",
+     "000 (connection refused)"
+    ],
+    [
+     "ordinary deploy 2",
+     "265",
+     "35",
+     "000"
+    ],
+    [
+     "ordinary deploy 3",
+     "265",
+     "35",
+     "000"
+    ]
+   ],
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "The number is the same across all three, and that is not luck: the script stops the old process, waits 400 ms, starts the new one, and waits for /health. In that window nothing is holding the port, so any request is refused. 35 requests in a three-second deploy, which means 12% of users at that moment saw an error.",
+   "text": "The number is the same across all three, and that is not luck: the script stops the old process, waits 400 ms, starts the new one, and waits for /health. In that window nothing is holding the port, so any request is refused. 35 requests in a three-second deploy, which means 12% of users at that moment saw an error.",
+   "i": 244
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to make it zero: two copies and a gateway",
+   "id": "h245",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "The answer is not to deploy faster, it is not to remove the old version until the new one is actually answering. The method is called blue/green: two copies on two ports, and a small gateway on the public port that forwards to the running one.",
+   "text": "The answer is not to deploy faster, it is not to remove the old version until the new one is actually answering. The method is called blue/green: two copies on two ports, and a small gateway on the public port that forwards to the running one.",
+   "i": 246
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// proxy.js — the gateway: reads the live port from a file and forwards to it\nconst target = Number(fs.readFileSync('/downloads/book/demo18/proj/current-port', 'utf8').trim());\nconst up = http.request({ host: '127.0.0.1', port: target, path: req.url, method: req.method }, (r) => {\n  res.writeHead(r.statusCode, r.headers); r.pipe(res);\n});",
+   "i": 247
+  },
+  {
+   "kind": "p",
+   "html": "And the deploy script's order changes: start the new one on the free port, wait for /health to answer, write the new port into the file, and only then stop the old one.",
+   "text": "And the deploy script's order changes: start the new one on the free port, wait for /health to answer, write the new port into the file, and only then stop the old one.",
+   "i": 248
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CUR=$(cat current-port); NEWPORT=$([ \"$CUR\" = \"3604\" ] && echo 3605 || echo 3604)\nPORT=$NEWPORT RELEASE=$V node releases/$V/app.js &\nfor i in $(seq 1 60); do curl -sf \"http://127.0.0.1:$NEWPORT/health\" >/dev/null && break; sleep 0.1; done\ncurl -sf \"http://127.0.0.1:$NEWPORT/health\" || { echo \"new release failed health\"; exit 1; }\necho \"$NEWPORT\" > current-port                 # ← the switch in one line\nkill \"$(cat pid-$CUR)\" 2>/dev/null || true      # ← the old one stops after the switch",
+   "i": 249
+  },
+  {
+   "kind": "p",
+   "html": "The same load, the same machine, the same 300 requests, and the difference in the result:",
+   "text": "The same load, the same machine, the same 300 requests, and the difference in the result:",
+   "i": 250
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ ./downtime.sh v8\nswitched to v8 on port 3605 (old 3604 stopped)\nrequests ok=300 failed=0\n$ curl -s localhost:3602/version\n{\"version\":\"v8\",\"env\":\"production\"}",
+   "i": 251
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "The failures",
+    "The price"
+   ],
+   "rows": [
+    [
+     "stop then start",
+     "35 out of 300",
+     "the simplest thing, and it cuts users off"
+    ],
+    [
+     "two copies and a gateway",
+     "0 out of 300",
+     "double the memory during the deploy, and a gateway that has to be up"
+    ],
+    [
+     "containers and an orchestrator",
+     "0",
+     "more tools, and more setup"
+    ]
+   ],
+   "i": 252
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What that number does not say",
+   "html": "Zero here means no request was refused, not that no user noticed anything. Requests already running on the old version at the switch finish on it, so if the two versions disagree about the shape of the data, you get old and new answers in the same minute. That is why changes that alter the shape of the data are done in stages, not in one deploy.",
+   "i": 253
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions/security-guides/using-secrets-in-github-actions</span> · Node.js docs · <span class=\"ltr\" dir=\"ltr\">nodejs.org/api/http.html</span> · Docker docs · <span class=\"ltr\" dir=\"ltr\">docs.docker.com/reference/dockerfile/</span> · and a real log on 26 December 2026.",
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.7 Test the image before you ship it",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "p",
+   "html": "An image you build and do not try is a promise. These four tests take a minute, and prevent the four most common deploy problems.",
+   "text": "An image you build and do not try is a promise. These four tests take a minute, and prevent the four most common deploy problems.",
+   "i": 256
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The test",
+    "The command",
+    "What you accept"
+   ],
+   "rows": [
+    [
+     "it comes up at all",
+     "docker run --rm IMG node -v",
+     "a line with a node version, and exit code 0"
+    ],
+    [
+     "it runs as non-root",
+     "docker run --rm IMG id -u",
+     "a number other than 0"
+    ],
+    [
+     "it fails early",
+     "docker run --rm IMG node app.js with no variables",
+     "a message naming what is missing, and code 1"
+    ],
+    [
+     "it closes cleanly",
+     "docker stop IMG and read the log",
+     "draining then closed cleanly"
+    ]
+   ],
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "The third test is what exposes the trap from 18.3: an image that comes up with no settings is an image that will come up in production on the wrong database. If the app refuses to start, that is a pass, not a failure.",
+   "text": "The third test is what exposes the trap from 18.3: an image that comes up with no settings is an image that will come up in production on the wrong database. If the app refuses to start, that is a pass, not a failure.",
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "18.6.8 The symptoms table: the image that will not run",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "This is the table you come back to at incident time. Start from the symptom, read the cause, and try the command.",
+   "text": "This is the table you come back to at incident time. Start from the symptom, read the cause, and try the command.",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The likely cause",
+    "The check"
+   ],
+   "rows": [
+    [
+     "Cannot find module",
+     "a library that is not inside the image",
+     "docker run --rm IMG ls node_modules | head"
+    ],
+    [
+     "the container comes up and closes at once",
+     "the app is throwing a settings error",
+     "docker logs CONTAINER"
+    ],
+    [
+     "EADDRINUSE",
+     "an old copy still holding the port",
+     "ss -ltnp | grep PORT"
+    ],
+    [
+     "files disappear after a restart",
+     "writing into the container layer instead of a volume",
+     "docker inspect -f '{{.Mounts}}' CONTAINER"
+    ],
+    [
+     "the image is oddly large",
+     "COPY . . bringing node_modules and .git with it",
+     "docker history IMG"
+    ],
+    [
+     "it works on your machine and not in CI",
+     "a node or system version difference",
+     "node -v on both"
+    ],
+    [
+     "the build is slow with every edit",
+     "the layer order is wrong",
+     "look at the layer that reruns in the build output"
+    ],
+    [
+     "a secret is visible to the team",
+     "a secret in ARG or ENV",
+     "docker history --no-trunc IMG | grep -i key"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The handoff checklist",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "Before you say “done” on any work involving a deploy, these twelve have to be yes. Any “no” is work that is not finished, not a note.",
+   "text": "Before you say “done” on any work involving a deploy, these twelve have to be yes. Any “no” is work that is not finished, not a note.",
+   "i": 263
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The item",
+    "The evidence"
+   ],
+   "rows": [
+    [
+     "1",
+     "no secret in the code or the Dockerfile",
+     "a grep over the patterns"
+    ],
+    [
+     "2",
+     "all settings from the environment, and no dangerous default",
+     "grep -rn \"||\" src/"
+    ],
+    [
+     "3",
+     "the app refuses to start incomplete",
+     "exit code 1 and a message naming them"
+    ],
+    [
+     "4",
+     "the image pinned to a version, not latest",
+     "grep ^FROM Dockerfile"
+    ],
+    [
+     "5",
+     "the image runs as non-root",
+     "id -u inside the container"
+    ],
+    [
+     "6",
+     "the layers ordered: libraries before the code",
+     "the Dockerfile"
+    ],
+    [
+     "7",
+     "the pipeline runs on the right branch",
+     "on: push: branches"
+    ],
+    [
+     "8",
+     "the deploy waits on the test",
+     "needs: test"
+    ],
+    [
+     "9",
+     "the secrets come from the secrets store",
+     "no value written in the file"
+    ],
+    [
+     "10",
+     "lint clean on both",
+     "actionlint and hadolint"
+    ],
+    [
+     "11",
+     "the deploy confirms /health and /version",
+     "the curl output"
+    ],
+    [
+     "12",
+     "the rollback tried at least once",
+     "./rollback.sh"
+    ]
+   ],
+   "i": 264
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The map you hang on the wall",
+   "id": "h265",
+   "i": 265
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The command that answers it"
+   ],
+   "rows": [
+    [
+     "what does the app see?",
+     "env | grep -E \"APP_|DATABASE|PORT\""
+    ],
+    [
+     "what is in the image?",
+     "docker history IMG"
+    ],
+    [
+     "which account does the container run as?",
+     "docker run --rm IMG id -u"
+    ],
+    [
+     "what version is running?",
+     "curl -s :port/version"
+    ],
+    [
+     "what did the pipeline do?",
+     "the log of the last run, the stages and their times"
+    ],
+    [
+     "what would a rollback go back to?",
+     "ls -1dt releases/*/ | sed -n 2p"
+    ]
+   ],
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "An exercise under the lid",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "p",
+   "html": "The task: you have a node:22 image at 389.8 megabytes, and your app's image built on it at 410 megabytes. Get the size under 100 megabytes without changing the code, and explain every step with evidence.",
+   "text": "The task: you have a node:22 image at 389.8 megabytes, and your app's image built on it at 410 megabytes. Get the size under 100 megabytes without changing the code, and explain every step with evidence.",
+   "i": 268
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The evidence"
+   ],
+   "rows": [
+    [
+     "1",
+     "swap the base image for node:22-alpine",
+     "the size from the registry: 58.7 instead of 389.8"
+    ],
+    [
+     "2",
+     "install production only: npm ci --omit=dev",
+     "no development libraries inside the image"
+    ],
+    [
+     "3",
+     "keep node_modules and .git out",
+     ".dockerignore, and docker history"
+    ],
+    [
+     "4",
+     "clear the npm cache on the same line as the install",
+     "one layer, not two"
+    ]
+   ],
+   "i": 269
+  },
+  {
+   "kind": "p",
+   "html": "The expected result: an image around 65 to 75 megabytes: 58.7 for the base, and about 4 to 5 for the app and its libraries. If it is still over 100, something is being copied that you do not need; look at docker history and read the big layer.",
+   "text": "The expected result: an image around 65 to 75 megabytes: 58.7 for the base, and about 4 to 5 for the app and its libraries. If it is still over 100, something is being copied that you do not need; look at docker history and read the big layer.",
+   "i": 270
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Docker docs · <span class=\"ltr\" dir=\"ltr\">docs.docker.com/reference/cli/docker/image/history/</span> · Docker docs · <span class=\"ltr\" dir=\"ltr\">docs.docker.com/build/building/best-practices/</span> · and numbers pulled from the registry on 26 December 2026.",
+   "i": 271
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "The Twelve-Factor App, 12factor.net/config",
+     "settings outside the code, and the build and the artifact (18.1, 18.2)"
+    ],
+    [
+     "Node.js docs, nodejs.org/api/process.html",
+     "process.env, exit codes, and signals (18.1, 18.6.5)"
+    ],
+    [
+     "Node.js docs · http, nodejs.org/api/http.html",
+     "server.close and clean shutdown (18.6.5)"
+    ],
+    [
+     "Git docs · githooks, git-scm.com/docs/githooks",
+     "post-receive, pre-push and the gate (18.3, 18.5)"
+    ],
+    [
+     "Git docs · git-log, git-scm.com/docs/git-log",
+     "searching the history with -S (18.3)"
+    ],
+    [
+     "GitHub Actions docs, docs.github.com/actions",
+     "the workflow, the secrets, and the run conditions (18.4, 18.6.6)"
+    ],
+    [
+     "actionlint, github.com/rhysd/actionlint",
+     "linting workflow files (18.3, 18.5)"
+    ],
+    [
+     "hadolint, github.com/hadolint/hadolint",
+     "linting the Dockerfile and the DL rules (18.3, 18.4)"
+    ],
+    [
+     "Docker docs · build best practices, docs.docker.com/build/building/best-practices/",
+     "layer order, caching and size (18.6.2, 18.6.7)"
+    ],
+    [
+     "The OCI image spec, github.com/opencontainers/image-spec",
+     "how an image is made: layers, settings and digest (18.6.1)"
+    ]
+   ],
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Things left out of this chapter on purpose",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Kubernetes",
+   "html": "Spreading containers over more than one server is a whole subject on its own. This chapter gets you to one container running correctly, and that is the foundation any orchestrator builds on.",
+   "i": 274
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "TLS certificates and domains",
+   "html": "Connecting a domain and an HTTPS certificate need a real domain and a server on the internet. The example here is on your machine on a local port, and the concepts are the same.",
+   "i": 275
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Monitoring and alerts",
+   "html": "A metrics dashboard and round-the-clock alerts are another thing. What is in this chapter is the minimum that tells you whether the service is up: /health and /version.",
+   "i": 276
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms that have to stay with you",
+   "id": "h277",
+   "i": 277
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "One line"
+   ],
+   "rows": [
+    [
+     "environment",
+     "the settings and services the app runs inside"
+    ],
+    [
+     "env var",
+     "a value that arrives from outside at run time"
+    ],
+    [
+     "secret",
+     "a variable that must never be seen in code or a log"
+    ],
+    [
+     "artifact",
+     "the build output that travels from environment to environment"
+    ],
+    [
+     "pipeline",
+     "a chain of stages that runs on its own with every push"
+    ],
+    [
+     "stage / job",
+     "a step or a job, with a pass or a fail"
+    ],
+    [
+     "runner",
+     "the machine that runs the stages"
+    ],
+    [
+     "image",
+     "a complete, sealed file system for the app"
+    ],
+    [
+     "container",
+     "a running, isolated image"
+    ],
+    [
+     "digest",
+     "the image's fingerprint, more precise than the tag"
+    ],
+    [
+     "layer",
+     "every line in the Dockerfile makes one"
+    ],
+    [
+     "rollback",
+     "going back to a version that was running before"
+    ]
+   ],
+   "i": 278
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h279",
+   "i": 279
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "1",
+     "why are the settings not in the code?",
+     "so the same file runs in three environments without an edit"
+    ],
+    [
+     "2",
+     "what is the danger of a variable's default value?",
+     "it lets production come up wrong with no message at all"
+    ],
+    [
+     "3",
+     "you deleted the secret file, so that's it?",
+     "no, the secret is still in the history, and the answer is rotating the key"
+    ],
+    [
+     "4",
+     "the push succeeded and the pipeline failed, what happened?",
+     "the code went in, and the deploy was blocked"
+    ],
+    [
+     "5",
+     "why is the deploy tied to needs: test?",
+     "so no version reaches people before it passes the test"
+    ],
+    [
+     "6",
+     "what is the difference between the tag and the digest?",
+     "the tag moves, and the digest points at fixed content"
+    ],
+    [
+     "7",
+     "why does the layer order matter?",
+     "because the cache counts the layer whose inputs did not change"
+    ],
+    [
+     "8",
+     "does the rollback bring the database back too?",
+     "no, it brings the code back only"
+    ],
+    [
+     "9",
+     "why SIGTERM and not SIGKILL?",
+     "so the in-flight requests finish before the close"
+    ],
+    [
+     "10",
+     "the cheapest test for the workflow?",
+     "actionlint before the push"
+    ]
+   ],
+   "i": 280
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions that actually get asked",
+   "id": "h281",
+   "i": 281
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What they are after"
+   ],
+   "rows": [
+    [
+     "what is the difference between an image and a container?",
+     "an image is fixed files, and a container is a running process on top of them with a writable layer"
+    ],
+    [
+     "how do you stop a secret from leaking?",
+     "a secret store, run-time variables, a gate before the push, and rotating the key if it leaked"
+    ],
+    [
+     "how do you go back to an old version in a minute?",
+     "a folder per version, a symlink, and a health check after the rollback"
+    ],
+    [
+     "why is this image big, and how do you shrink it?",
+     "a smaller base image, a production-only install, and a .dockerignore"
+    ],
+    [
+     "how do you make sure a deploy does not cut requests?",
+     "a clean shutdown with a grace period, and a health check before the traffic is switched"
+    ]
+   ],
+   "i": 282
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A first week at work",
+   "id": "h283",
+   "i": 283
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "1",
+     "read the project's environment files, and learn what each variable affects"
+    ],
+    [
+     "2",
+     "run the pipeline locally if you can, and read the log stage by stage"
+    ],
+    [
+     "3",
+     "read the Dockerfile line by line, and tie each line to a layer"
+    ],
+    [
+     "4",
+     "do a rollback in staging, and watch the difference in /version"
+    ],
+    [
+     "5",
+     "run both linters on the project, and write down the notes that exist"
+    ]
+   ],
+   "i": 284
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten commands you will need",
+   "id": "h285",
+   "i": 285
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "node app.js",
+     "run with the current settings"
+    ],
+    [
+     "npm ci",
+     "a clean install from the lock"
+    ],
+    [
+     "npm test",
+     "the tests"
+    ],
+    [
+     "git push",
+     "push and let the pipeline decide"
+    ],
+    [
+     "curl -s :port/health",
+     "did the service answer or not"
+    ],
+    [
+     "curl -s :port/version",
+     "which version is running"
+    ],
+    [
+     "./deploy.sh v4",
+     "deploy a new version"
+    ],
+    [
+     "./rollback.sh",
+     "go back to the version before"
+    ],
+    [
+     "actionlint · hadolint",
+     "lint before the push"
+    ],
+    [
+     "docker history IMG",
+     "what the image was built from"
+    ]
+   ],
+   "i": 286
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five mistakes that repeat in the first month",
+   "id": "h287",
+   "i": 287
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "What follows it",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "deploying by hand from your machine",
+     "what is on the server is not what is in the log",
+     "deploy from the pipeline only"
+    ],
+    [
+     "a default value for every variable",
+     "production comes up on development settings",
+     "refuse to start incomplete"
+    ],
+    [
+     "one secret for staging and production",
+     "one leak leaks both",
+     "a secret per environment, and a key that gets rotated"
+    ],
+    [
+     "no tried rollback",
+     "at incident time you learn to roll back for the first time",
+     "a rollback once a week in staging"
+    ],
+    [
+     "latest on the base image",
+     "the same name gives different content a month later",
+     "a pinned version or a digest"
+    ]
+   ],
+   "i": 288
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's summary",
+   "id": "h289",
+   "i": 289
+  },
+  {
+   "kind": "p",
+   "html": "What separates a project that reaches people from one that runs on its owner's machine is not the tools, it is the path: settings outside the code, one build that travels, a pipeline that measures, a deploy that rolls back, and an image that carries its environment with it. Each of those has an output you see, and if you have not seen it, it does not exist.",
+   "text": "What separates a project that reaches people from one that runs on its owner's machine is not the tools, it is the path: settings outside the code, one build that travels, a pipeline that measures, a deploy that rolls back, and an image that carries its environment with it. Each of those has an output you see, and if you have not seen it, it does not exist.",
+   "i": 290
+  },
+  {
+   "kind": "p",
+   "html": "And if you forget everything in the chapter, remember three: the app has to refuse to start incomplete, a push is not a deploy, and a rollback that has not been tried is not a rollback.",
+   "text": "And if you forget everything in the chapter, remember three: the app has to refuse to start incomplete, a push is not a deploy, and a rollback that has not been tried is not a rollback.",
+   "i": 291
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Chapter sources:</b> 12factor.net · Node.js docs · Git docs · GitHub Actions docs · actionlint · hadolint · Docker docs · the OCI image spec · and numbers and output from a real project on 26 December 2026.",
+   "i": 292
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "If your project has no pipeline yet, start here",
+   "id": "h293",
+   "i": 293
+  },
+  {
+   "kind": "p",
+   "html": "What follows is an order of execution, not advice. Each step works on its own, and you can hand it to the team before doing the next one.",
+   "text": "What follows is an order of execution, not advice. Each step works on its own, and you can hand it to the team before doing the next one.",
+   "i": 294
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Move the settings out of the code. A .env.example file holds the variable names only, and the app refuses to start if one is missing. The check: run the app with no variable, and it must fail with a message naming it.",
+    "Put in one real test. Not full coverage; a test that fails when the code breaks, and passes when it comes back. The check: break a line yourself and watch the pipeline stop.",
+    "Make the deploy one file. deploy.sh copies into the version folder, flips the link, and asks /health. The check: run it twice in a row, and the second must succeed too.",
+    "Write the rollback before you need it. rollback.sh goes back to the version before in one command. The check: deploy a version, roll back, and read /version.",
+    "Close the door on secrets. A key once recorded in the history stays in it. The check: git log -p | grep -c on the key pattern, and the number must be zero."
+   ],
+   "i": 295
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "This order is not optional",
+   "html": "The fourth step only works if the third exists, and the third needs the first. Whoever starts with containers before moving the settings spends two weeks and comes back to the same point.",
+   "i": 296
+  },
+  {
+   "kind": "summary",
+   "num": "18",
+   "items": [],
+   "i": 297
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h298",
+   "i": 298
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "settings outside the code, and the app refusing to start incomplete",
+    "a push is not a deploy: the pipeline decides",
+    "the rollback and the health check are part of the deploy, not an emergency plan"
+   ],
+   "i": 299
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h300",
+   "i": 300
+  },
+  {
+   "kind": "p",
+   "html": "env · secret · artifact · pipeline · stage · image · container · digest · layer · rollback",
+   "text": "env · secret · artifact · pipeline · stage · image · container · digest · layer · rollback",
+   "i": 301
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h302",
+   "i": 302
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between a push and a deploy? The push records the work, and the deploy delivers it to people after it passes the pipeline",
+    "How do you go back in a minute? ./rollback.sh then curl -s :port/version to confirm"
+   ],
+   "i": 303
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
