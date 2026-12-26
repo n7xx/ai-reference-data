@@ -1,0 +1,143 @@
+{
+ "273": {
+  "html": "The browser does not draw the page in one go. It goes through stages, and each stage takes a small part of a second:"
+ },
+ "274": {
+  "label": "Diagram · the stages of building a page",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Parsing</b>HTML becomes a tree of elements (DOM), and CSS becomes rules",
+    "text": "1 · Parsing HTML becomes a tree of elements (DOM), and CSS becomes rules"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Computation</b>every element takes its final values: colour, size, spacing",
+    "text": "2 · Computation every element takes its final values: colour, size, spacing"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Layout</b>every box takes an actual place and size",
+    "text": "3 · Layout every box takes an actual place and size"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 · Painting</b>every box gets drawn in layers",
+    "text": "4 · Painting every box gets drawn in layers"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>5 · Composition</b>the layers get combined into one image",
+    "text": "5 · Composition the layers get combined into one image"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>6 · The accessibility tree</b>the meaning's copy for the screen reader",
+    "text": "6 · The accessibility tree the meaning's copy for the screen reader"
+   },
+   {
+    "k": "dnote",
+    "html": "Stage 3 is the expensive one. Any change in an element's place or size redoes it. Any change in colour or shadow only redoes the painting. And that is why motion on <code>transform</code> is cheap: it happens after stage 3.",
+    "text": "Stage 3 is the expensive one. Any change in an element's place or size redoes it. Any change in colour or shadow only redoes the painting. And that is why motion on transform is cheap: it happens after stage 3."
+   }
+  ]
+ },
+ "275": {
+  "html": "And the numbers on the chapter's page: 38 elements in the first version and 42 in the fixed one, one stylesheet, measuring the dimensions of all the cards at once took 3 milliseconds, and taking a screenshot of the page took 182 milliseconds and 339428 bytes. The full load of the local page: 64 milliseconds in the first and 37 in the fixed, and the difference is not in the code: the first was laying out a width of 1100 on a 390 screen."
+ },
+ "277": {
+  "text": "Two things people always fall into"
+ },
+ "278": {
+  "html": "The first: display:none removes the element from the layout entirely, so it takes no space, and does not reach the screen reader. visibility:hidden hides it but leaves its place. If you want to hide something visually and leave it for the reader, neither is right: use a class built on clip or position:absolute with a width of 1 pixel."
+ },
+ "279": {
+  "html": "The second: every change in an element affects what is around it. An element going outside its box stretches the page, and a stretched page makes everything move. That is why the first thing you check when the appearance breaks is “who is wider than its box”, not “whose colour is wrong”."
+ },
+ "280": {
+  "text": "Why some edits get expensive: synchronous layout"
+ },
+ "281": {
+  "html": "The third stage (layout) is the most expensive stage, and it runs when the browser needs to know a size or a place. The problem happens when the code asks for the size after every edit: the browser is forced to redo the layout from the start on every loop, instead of gathering the edits and doing them once. The name: forced synchronous layout."
+ },
+ "282": {
+  "html": "I tried it on a page holding 2000 elements, with the same element added in both cases, and the difference only in the method:"
+ },
+ "284": {
+  "head": [
+   "The method",
+   "The measured time",
+   "The result"
+  ],
+  "rows": [
+   [
+    "A · reading after every add",
+    "411 · 454 · 431 milliseconds",
+    "three runs, the same order"
+   ],
+   [
+    "B · reading once",
+    "10.8 · 11 · 10.8 milliseconds",
+    "about 40 times faster"
+   ]
+  ]
+ },
+ "285": {
+  "html": "The same element count, and the same final shape, and the difference is 400 milliseconds. These numbers were measured on the machine I built the chapter on, and the absolute values differ from machine to machine, but the ratio stays. The rule: read the sizes once, then adjust, then read again. And do not read offsetHeight or getBoundingClientRect inside a loop that edits."
+ },
+ "286": {
+  "title": "The same problem in libraries",
+  "html": "Any library that animates elements and calculates their sizes on every frame falls into the same trap. If the motion stutters on a weak phone, the first thing to ask about: who is reading the size on every frame?"
+ },
+ "287": {
+  "text": "Why Arabic flips: the direction algorithm"
+ },
+ "288": {
+  "html": "The browser uses a standard algorithm (the Unicode Bidirectional Algorithm) that splits the text into runs, and each run takes its direction from the kind of its letters: Arabic = right to left, Latin = left to right, numbers = weak, taking the direction of what surrounds them. The page's base direction is what decides where the line starts, and the runs get ordered inside it."
+ },
+ "289": {
+  "html": "And that is why a sentence holding Arabic and numbers changes when you put it in a container with another direction: it is not the words that changed, it is the order between the runs that changed. And the cure is not “reverse the text”, the cure is that you set the base direction right and isolate the runs that have another direction with bdi or dir."
+ },
+ "290": {
+  "title": "A danger sign in the code",
+  "html": "Any file holding direction:ltr on a container with Arabic text in it, or unicode-bidi:bidi-override, or a library that adds those two, is a place where the text falls apart. Search for direction across the whole project before handoff."
+ },
+ "291": {
+  "text": "The accessibility tree: what the screen reader sees"
+ },
+ "292": {
+  "html": "This tree is built from the HTML and from ARIA, and not from the CSS. An element that looks like a button through CSS and is not a button appears in the tree with its real kind, unless you put a role yourself. And the difference between the two versions was clear in the measurement: the first version holds 3 elements with role=\"button\" and 0 real button, and the fixed version the opposite. The first one's accessibility tree says “button” about them, but the keyboard does not reach them, because the behaviour is not there."
+ },
+ "293": {
+  "text": "// the elements' count and kind\ndocument.querySelectorAll('[role=button]').length  // 3 before · 0 after\ndocument.querySelectorAll('button').length          // 0 before · 3 after"
+ },
+ "294": {
+  "html": "And the headings too: a div shaped like a heading appears as “text”, and an h2 appears as “heading”. That difference is what lets someone with a screen reader jump between the page's sections instead of hearing all of it."
+ },
+ "295": {
+  "text": "The faults table: the symptom, the command, the cause"
+ },
+ "296": {
+  "html": "Every row here is a symptom you see with your eyes, and the command that tells you the cause in one line, and the real cause in the last column:"
+ }
+}
