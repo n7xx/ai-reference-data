@@ -1,0 +1,185 @@
+{
+ "166": {
+  "html": "The task: from this output, how many certificates are in the chain? who is the root? and what does Verify return code: 0 mean?"
+ },
+ "168": {
+  "html": "The answer: four certificates: the site's certificate, two intermediate certificates, and a root certificate. The root is AAA Certificate Services from Comodo CA Limited. And Verify return code: 0 means the chain was built successfully up to a root present in the machine's list."
+ },
+ "169": {
+  "html": "The reason: every s: line is a certificate, and every i: line is the authority that signed it. The chain is read from the bottom up: the root signed the second intermediate, the second intermediate signed the first, and the first signed the site's certificate. If any link is missing, the chain breaks, and the machine refuses even when the site's own certificate is sound."
+ },
+ "170": {
+  "html": "<b>Sources for this section:</b> all outputs are real, from a Linux machine on 26 December 2026, 03:05–06 Cairo time · RFC 9846 (July 2026) · RFC 5280 (May 2008) · RFC 6797 (November 2012)."
+ },
+ "171": {
+  "html": "Third layer · under the hood"
+ },
+ "172": {
+  "text": "The difference in the numbers"
+ },
+ "173": {
+  "html": "The same site, the same machine, three measurements per version, and the difference in the security time:"
+ },
+ "175": {
+  "html": "The average difference is about 7 milliseconds in this measurement. The number is not large, and the reason is that the distance is short and the connection fast. The real difference shows on slow networks and over long distances, because 1.3 saves one whole round trip of the handshake."
+ },
+ "176": {
+  "text": "What was removed"
+ },
+ "177": {
+  "head": [
+   "The thing",
+   "In 1.2",
+   "In 1.3"
+  ],
+  "rows": [
+   [
+    "the certificate",
+    "travels in the open at the start of the conversation",
+    "encrypted from the first message"
+   ],
+   [
+    "the number of round trips",
+    "two before any data",
+    "one"
+   ],
+   [
+    "reconnecting",
+    "a full or near-full handshake",
+    "a short handshake that can send data from the first message"
+   ],
+   [
+    "old algorithms",
+    "present, and blocked by configuration",
+    "removed from the protocol itself"
+   ]
+  ]
+ },
+ "178": {
+  "html": "The last line is the most important for security: in 1.2 the weak algorithms are present and blocking happens by configuration. Change a server's configuration, or run an old library, and the weak algorithm comes back. In 1.3 those things are not in the protocol, so no configuration brings them back."
+ },
+ "179": {
+  "text": "Old versions in reality"
+ },
+ "180": {
+  "html": "This command tries to make a handshake with different versions. The result differs by machine and by server:"
+ },
+ "182": {
+  "html": "The message no protocols available comes from the machine itself, not from the server: the openssl 3.0.2 library does not allow the two old versions at all. So this measurement shows you that a modern client refuses the old version before asking. And the server at the same time accepted 1.2 and 1.3, which is a common setting in 2026: 1.2 for compatibility, and 1.3 for the majority."
+ },
+ "183": {
+  "title": "Something that stops sites",
+  "html": "When a site shuts off 1.0 and 1.1, some old devices and internal tools stop. The fix is not to bring the old version back, the fix is to find out from the logs who still uses it, fix them, and then shut it off. Shutting it off without measuring looks like the site went down for a slice of people."
+ },
+ "184": {
+  "text": "The spine · versions"
+ },
+ "185": {
+  "items": [
+   {
+    "id": "r206",
+    "html": "<b>1 · By hand</b>Measure the security time with both versions on the same site, and compare. Then try a handshake with <code>tls1</code> and <code>tls1_1</code> and see where the message comes from."
+   },
+   {
+    "id": "r207",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Measure the handshake time with both versions, tell me the difference, and where the message came from when the old version failed.” That is a measurement made with two commands."
+   },
+   {
+    "id": "r208",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent sees <code>no protocols available</code> and says “the server does not support the old version”, when the message came from the machine. Another mistake: it says “1.3 speeds up the site”, when the difference is in connection time only, and not in the response time itself. <b>Check:</b> ask: is the message from the client or the server? and the difference is in which number exactly?"
+   }
+  ]
+ },
+ "186": {
+  "html": "And in this story there is a third party that gets forgotten: the client. The list it sends is not fixed, it is the result of a setting on the machine. If the machine's setting removed a version, or removed a cipher type, the server cannot use it even when it supports it. Which is why the failure comes from the client's side in many cases, while the message looks like it came from the server."
+ },
+ "187": {
+  "html": "And in 1.3 there is a feature with a price you should know: a returning connection uses a short handshake and can send data from the first message. The feature saves a round trip, and the price is that the first data can repeat if the network retransmits, because the two sides did not agree up front. Which is why requests that change something should not travel in that part of the connection, and what decides that is the server and application configuration, not the protocol alone."
+ },
+ "188": {
+  "html": "<b>Sources for this section:</b> RFC 9846 “TLS 1.3” (July 2026, replacing 8446) · RFC 5246 “TLS 1.2” · all measurements from a Linux machine on 26 December 2026, 03:05–06 Cairo time, with <span class=\"ltr\" dir=\"ltr\">openssl 3.0.2</span> and <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>."
+ },
+ "189": {
+  "html": "And before that idea spread, a numeric address meant one certificate. Any site wanting security needed its own numeric address, addresses became expensive, and security became a luxury. Two things changed that: SNI, which let the name be sent in the first handshake, and free certificates, which made the certificate itself cost nothing. The result is that sharing an address became the rule, not the exception."
+ },
+ "190": {
+  "text": "The experiment: one address, different certificates"
+ },
+ "191": {
+  "html": "The address 104.20.23.154 is a delivery network's address, and it serves thousands of sites. This command makes a handshake with the same address five times, and the only difference is the name sent in -servername:"
+ },
+ "193": {
+  "html": "The same address, the same port, and five different certificates. The server does not know where you are going from the address, it knows it from the name in SNI. And that is what allows thousands of sites on one numeric address, and what has kept IPv4 sufficient until now."
+ },
+ "194": {
+  "text": "When the name is not said"
+ },
+ "195": {
+  "html": "If the name is not in the handshake, the server does not know which certificate to send. The result is not a wrong certificate, the result is a failure in the handshake itself:"
+ },
+ "197": {
+  "html": "The message SSL alert number 40 means the server refused to continue, and it is not at fault: there is no default certificate for all the sites it holds. And that is what happens when an old tool, or a script connecting by IP directly without a name, tries to make a secure connection. The fix in both cases is the same: write the name, not the address."
+ },
+ "198": {
+  "text": "The name travels in the open"
+ },
+ "199": {
+  "html": "The name in SNI is sent before they agree on encryption keys, so it is not encrypted. That means any device along the way can know which site you are visiting, even when the content itself is unreadable. And that matters in security accounting: encryption protects the content, it does not protect the name."
+ },
+ "200": {
+  "html": "And there is an attempt to solve that point called ECH, which makes the name itself encrypted, and needs cooperation between the server, the browser and DNS. What matters for you at work now is knowing the rule: HTTPS hides what you say, not who you are talking to."
+ },
+ "201": {
+  "text": "What it changes at work"
+ },
+ "202": {
+  "head": [
+   "The situation",
+   "What happens, and what you do"
+  ],
+  "rows": [
+   [
+    "a site on shared hosting",
+    "the server picks the certificate by name, so every site needs its own. One certificate does not cover sites that are not yours"
+   ],
+   [
+    "connecting to the numeric address",
+    "it fails or takes a default certificate. Use the name always, even in tests"
+   ],
+   [
+    "old internal tools",
+    "they may not send the name, and the connection fails at shared servers. Updating them is the fix"
+   ],
+   [
+    "a new name under the same domain",
+    "if the certificate is wildcard, the new name is covered. If not, it needs a certificate or an extra name"
+   ],
+   [
+    "a service hosting clients' sites",
+    "every client needs its own certificate or one covering its domain, and sharing the address is not a problem"
+   ]
+  ]
+ },
+ "203": {
+  "text": "The spine · SNI"
+ },
+ "204": {
+  "items": [
+   {
+    "id": "r227",
+    "html": "<b>1 · By hand</b>Make a handshake with the same address using different names, and compare <code>subject</code>. Then do it without <code>-servername</code> and read the message."
+   },
+   {
+    "id": "r228",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me which certificate comes back for this name on this address, and whether the name in SNI matches it.” That is a question answered from the handshake."
+   },
+   {
+    "id": "r229",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the site is on a dedicated server” because it saw one address, when one address can serve thousands of sites. Another mistake: it reads a failed connection without a name as a fault in the site. <b>Check:</b> try two names on the same address, and compare the two certificates."
+   }
+  ]
+ },
+ "205": {
+  "html": "<b>Sources for this section:</b> RFC 6066 for the <span class=\"ltr\" dir=\"ltr\">server_name</span> section in the TLS extensions · RFC 9846 (July 2026) for the order of the handshake · all handshakes from a Linux machine to the address <span class=\"ltr\" dir=\"ltr\">104.20.23.154</span> on 26 December 2026, 03:09 Cairo time."
+ }
+}
