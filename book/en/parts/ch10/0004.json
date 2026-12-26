@@ -1,0 +1,136 @@
+{
+ "81": {
+  "html": "And if you have a table that is wide by nature, do not try to shrink it until it becomes unreadable. Put it in a container with an inner scroll, and keep the page itself sound:"
+ },
+ "83": {
+  "html": "The scroll gets confined to the table, and the page stays exactly 390."
+ },
+ "84": {
+  "title": "Why 320 and 360, not only 390",
+  "html": "Because the cheapest phone is the one that breaks the most pages. If the page's width holds at 320, it holds at the rest. Try at the narrowest size you have, not the newest."
+ },
+ "85": {
+  "items": [
+   "Put the viewport line before any CSS. If you forget it, every measurement after it is wrong.",
+   "Start with mobile: write the shape with no conditions, and then add min-width.",
+   "Measure at 320, 390, 768 and 1280, and record scrollWidth and clientWidth at every size.",
+   "If there is a horizontal scroll, hunt for the element wider than the screen: an image with a fixed width, a table, or a long word. The command is in 10.8."
+  ]
+ },
+ "86": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for <code>viewport</code>, <code>@media</code> and <code>min-width</code> (read 26 December 2026) · the WCAG 2.2 standard, success criterion 2.5.8 on target size (w3.org/WAI) · the measurements from the experiment page, Chrome 159.0.8154.58."
+ },
+ "87": {
+  "html": "First layer · from zero"
+ },
+ "88": {
+  "text": "The idea from zero: the upside-down book"
+ },
+ "89": {
+  "html": "If someone handed you an Arabic book and you opened it from the wrong cover, you would read the last page first and understand nothing, even though every word is sound. A page made in the wrong direction is the same story: the words are there, but the reader comes in through the wrong door. You do not need a translation or a second copy of the book, you need to open it the right way."
+ },
+ "90": {
+  "html": "On the web, direction is defined by two things: dir, which tells the browser where the page starts, and lang, which tells it what the language is (and that is what makes a screen reader pronounce correctly, the browser choose a suitable font, and search engines understand the page). Both are written on the html tag once:"
+ },
+ "92": {
+  "html": "One line, and the most important line on an Arabic page. Without it the browser assumes English."
+ },
+ "93": {
+  "text": "The term: logical properties"
+ },
+ "94": {
+  "html": "Instead of saying “a space from the left”, you say “a space from the start of the line”. In Arabic the line's start is on the right, and in English on the left, and the browser is what translates it. The name in CSS: margin-inline-start instead of margin-left, and padding-inline-end instead of padding-right, and inset-inline-start instead of left. The word inline means the direction of writing on the line, and block means the direction of the lines (top to bottom in Arabic and English, and right to left in Japanese and traditional Chinese)."
+ },
+ "95": {
+  "head": [
+   "The old property",
+   "The logical one",
+   "When it flips"
+  ],
+  "rows": [
+   [
+    "margin-left / margin-right",
+    "margin-inline-start / margin-inline-end",
+    "with the page's direction"
+   ],
+   [
+    "padding-left / padding-right",
+    "padding-inline-start / padding-inline-end",
+    "with the page's direction"
+   ],
+   [
+    "left / right",
+    "inset-inline-start / inset-inline-end",
+    "with the page's direction"
+   ],
+   [
+    "text-align:left",
+    "text-align:start",
+    "with the page's direction"
+   ],
+   [
+    "border-left",
+    "border-inline-start",
+    "with the page's direction"
+   ],
+   [
+    "margin-top / margin-bottom",
+    "margin-block-start / margin-block-end",
+    "with the direction of the lines (not with Arabic)"
+   ]
+  ]
+ },
+ "96": {
+  "html": "The logical property is supported in all the main browsers since January 2020, meaning there is no technical reason to use the old ones."
+ },
+ "97": {
+  "text": "The spine of this subject"
+ },
+ "98": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "dir and lang on the page, and every spacing and border with logical properties, and the icon at the line's start with gap rather than float.",
+    "the icon on the right of the text in Arabic, and on its left in English, with the same CSS file."
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it explicitly to use logical properties, give it an example from your code, and ask it to measure the icon's position.",
+    "a comparison of marginLeft and marginRight on the element, and the icon's position against the text."
+   ],
+   [
+    "the agent's mistake here",
+    "it writes margin-left, float:left and text-align:left, or makes a separate rtl.css file reversing everything.",
+    "the check: open the page with dir=ltr and rtl and screenshot both. If the two are not mirror-identical, there are physical properties."
+   ]
+  ]
+ },
+ "99": {
+  "text": "Step 6: the same page, two directions"
+ },
+ "100": {
+  "html": "The first page used physical properties: the icon with float:left and margin-left:8px, and the text inside the card with text-align:left. The command that measured it produced:"
+ },
+ "102": {
+  "html": "And the result is that the icon sat on the left, meaning at the end of the line for an Arabic reader, and the text itself was pulled left so it ended up stuck on the wrong side. The fixed page used gap between the icon and the button, the text became text-align:start, and the inner spacings became padding-inline. The same page, two directions, with no extra line of CSS:"
+ },
+ "103": {
+  "alt": "The icon and button row on an RTL page",
+  "caption": "Screenshot 26 December 2026 — at 800 pixels and RTL direction: the icon on the right of the text, because it is the first element on the line and the line's start in Arabic is on the right."
+ },
+ "104": {
+  "alt": "The same page with the same CSS file in LTR direction",
+  "caption": "Screenshot 26 December 2026 — the same file and the same CSS, but dir=ltr: the icon moved to the left of the text on its own. Its position measurement changed from 755 to 29 pixels, and the text from 419 to 29, with no edit to the styling."
+ },
+ "105": {
+  "html": "And if you want to prove no physical properties remain, there is one quick test: open the page in both directions and screenshot. If the two images are complete mirrors of each other, the styling is logical. If something sits in the same place in both, there is a hidden physical property."
+ },
+ "106": {
+  "text": "Step 7: numbers and Latin words inside an Arabic sentence"
+ }
+}
