@@ -1,0 +1,321 @@
+{
+ "59": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the <code>dig</code> output for example.com, github.com and vercel.com, 26 December 2026 · the DNS record type documentation in RFC 1035 and RFC 3596 · the explanation of TTL in public DNS providers' documentation · the note in RFC 1912 about not putting a CNAME on a name that has other records."
+ },
+ "60": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "61": {
+  "kind": "h",
+  "level": 2,
+  "text": "What actually happens when you open a site",
+  "id": "h61"
+ },
+ "62": {
+  "kind": "p",
+  "html": "When the browser asks for a page, it opens a line to a number, sends text saying “I want this path”, and then waits for an answer. The other side has to have a program awake, waiting on a particular port, that knows how to read the request and answer. If that program is closed, or the machine is asleep, or the port is closed, the answer will not be a page, it will be an error."
+ },
+ "63": {
+  "kind": "p",
+  "html": "To see the real shape of the answer, these are the headers of a server running on my machine, serving a simple site:"
+ },
+ "64": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS http://127.0.0.1:8123/healthz\n{\"status\":\"ok\",\"release\":\"unknown\",\"uptime_s\":1}\n$ curl -sS -D - -o /dev/null http://127.0.0.1:8123/\nHTTP/1.1 200 OK\nX-Release: unknown\nX-Resp-Ms: 1.95\nETag: \"fccafb33f4c61d37\"\nContent-Type: text/html; charset=utf-8\nCache-Control: public, max-age=60, must-revalidate\nContent-Length: 1049\nDate: Sat, 26 Dec 2026 01:21:48 GMT\nConnection: keep-alive\nKeep-Alive: timeout=5"
+ },
+ "65": {
+  "kind": "codecap",
+  "html": "A complete HTTP answer from a local server. Note the lines: the status code, the version name, the fingerprint, the cache policy, the size, and the date."
+ },
+ "66": {
+  "kind": "p",
+  "html": "Every line in this answer has a job. X-Release is a line I made so I know the running version without opening the page. ETag is the content's fingerprint, and it lets the browser ask “has it changed?” instead of downloading again. Cache-Control tells the browser and the intermediaries to keep the answer for 60 seconds. Content-Length is the size of the answer in bytes."
+ },
+ "67": {
+  "kind": "h",
+  "level": 2,
+  "text": "Compression: the first free improvement",
+  "id": "h67"
+ },
+ "68": {
+  "kind": "p",
+  "html": "Text content gets compressed before it is sent, and the browser unpacks it in an instant. The real number from the same page:"
+ },
+ "69": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -H \"Accept-Encoding: gzip\" -o /dev/null -w \"%{size_download} %{time_total}\" http://127.0.0.1:8123/\n  gzip_bytes=581  total=0.003121s\n$ curl -H \"Accept-Encoding: identity\" -o /dev/null -w \"%{size_download} %{time_total}\" http://127.0.0.1:8123/\n  plain_bytes=1065  total=0.001988s\n$ wc -c < site/releases/v1/index.html\n  1065\n  saving = 45.4%"
+ },
+ "70": {
+  "kind": "codecap",
+  "html": "The page is 1,065 bytes, and arrived at 581 bytes compressed, which is 45.4% less. Note that the actual time is very close in both cases, because the machine is local and the network is not involved."
+ },
+ "71": {
+  "kind": "p",
+  "html": "That is not a big improvement on a small page, but on a 300-kilobyte page the story is completely different: the saving becomes a hundred kilobytes or more, and that is real time on a mobile network. The important thing is that compression is set at the server or on the platform, not in the code, and that checking it is one line: Content-Encoding: gzip in the answer."
+ },
+ "72": {
+  "kind": "h",
+  "level": 2,
+  "text": "And the cache: the answer that does not come down again",
+  "id": "h72"
+ },
+ "73": {
+  "kind": "p",
+  "html": "The fingerprint in ETag opens a door called “validation”. The browser sends the fingerprint it has, and if the server finds the same content it answers with code 304 and no bytes at all. The real number:"
+ },
+ "74": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -o /dev/null -w \"%{http_code} %{size_download}\" http://127.0.0.1:8123/\n  code=200 bytes=1065\netag=\"e4635402d009bffa\"\n$ curl -H \"If-None-Match: <etag>\" -o /dev/null -w \"%{http_code} %{size_download}\" http://127.0.0.1:8123/\n  code=304 bytes=0"
+ },
+ "75": {
+  "kind": "codecap",
+  "html": "The first request 1,065 bytes. The second request with the same fingerprint returned 304 and zero bytes. That is the cheapest answer that can reach you."
+ },
+ "76": {
+  "kind": "h",
+  "level": 2,
+  "text": "The kinds of hosting, honestly",
+  "id": "h76"
+ },
+ "77": {
+  "kind": "table",
+  "head": [
+   "The kind",
+   "You are responsible for",
+   "It suits",
+   "The real risk"
+  ],
+  "rows": [
+   [
+    "A full server (VPS)",
+    "everything: the system, the updates, the security, the backups",
+    "work that needs full control, or a database on the same machine",
+    "if you sleep and nobody applies updates, the server gets broken into"
+   ],
+   [
+    "A managed platform",
+    "the code and the settings only",
+    "ordinary sites and APIs",
+    "plan limits, and the cost as it grows"
+   ],
+   [
+    "Static hosting",
+    "HTML files only",
+    "a brochure site, a blog, a landing page",
+    "there is no server, so any logic needs another service"
+   ],
+   [
+    "Cloud functions",
+    "small functions",
+    "events and occasional jobs",
+    "time limits, and the cold start being slow"
+   ]
+  ]
+ },
+ "78": {
+  "kind": "p",
+  "html": "This table is not a ranking. There are projects where a full server is right, and projects where it is completely wrong. The question that settles it: who is going to wake up at 3 in the morning if the machine falls over? If the answer is “me”, then you need to know that this is part of the work, not something that happens on its own."
+ },
+ "79": {
+  "kind": "p",
+  "html": "And there is a third question that gets forgotten at choosing time and hurts two years later: if you wanted to move, what goes with you? The code and the files move from anywhere, and the database comes out as a file from any decent platform. What does not move easily is the domain if it is registered at the same platform, the email on it, and the DNS if the platform manages it on its own. The rule: register the domain at an independent registrar, and keep the DNS at a provider you can leave in half an hour."
+ },
+ "80": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "81": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r91",
+    "html": "<b>By hand</b> you choose the kind, read the plan's limits yourself from the pricing page, and write in a file: where the machine is, the port, who applies the updates, and where the backup goes. Four lines, and they prevent most of the surprises."
+   },
+   {
+    "id": "r92",
+    "html": "<b>With the agent in 2026</b> the agent is excellent at setup: it writes the server file, configures the program, runs the check, and prepares the deploy script. And it can compare hosting plans if you give it your limits (budget, visitor count, whether you need a database)."
+   },
+   {
+    "id": "r93",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent picks the plan that resembles the many examples in its data, not the one that suits you. And it says “this plan is enough” without computing. The check before the client: open the pricing page yourself and read the numeric limits (traffic, requests, project count, backups), and work out your expected usage with your own numbers. Also: if the plan is free, read its terms for commercial use yourself, because that differs from platform to platform and it changes."
+   }
+  ]
+ },
+ "82": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something I confirmed on the page",
+  "html": "The limits of Vercel's free plan are written on their documentation page, including: 100 GB of data transfer, one million CDN requests, 100 deployments a day, and 200 projects. And the page says that when most limits are exceeded, the answer is to wait 30 days, not to pay more. That number (100 deployments a day) is a real limit that stops work, and not a detail."
+ },
+ "83": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl -D -</code> and <code>-w</code> from a local server on my machine, 26 December 2026 · the Hobby plan documentation at vercel.com/docs/plans/hobby (read on 26 December 2026) · the <code>ETag</code> and <code>304</code> documentation in RFC 9110 (HTTP Semantics) · the description of content compression in RFC 9110, the Content-Encoding section."
+ },
+ "84": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "85": {
+  "kind": "h",
+  "level": 2,
+  "text": "Before we start: the shape we work in",
+  "id": "h85"
+ },
+ "86": {
+  "kind": "p",
+  "html": "There are two ways to publish. The first is to copy the files over the old files in the same place. The second is to put each version in its own folder, and point one pointer at the version you want running. The second is what makes the rollback possible in a second, and that is why it is the one we use:"
+ },
+ "87": {
+  "kind": "diagram",
+  "label": "A diagram · the shape of the deploy folders",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>releases/v1</b> the first version, complete",
+    "text": "releases/v1 the first version, complete"
+   },
+   {
+    "k": "arrow",
+    "html": "|",
+    "text": "|"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>releases/v2</b> the second version, complete",
+    "text": "releases/v2 the second version, complete"
+   },
+   {
+    "k": "arrow",
+    "html": "|",
+    "text": "|"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>current ←</b> one pointer saying: run this version",
+    "text": "current ← one pointer saying: run this version"
+   },
+   {
+    "k": "dnote",
+    "html": "Every version is complete and independent. The switch happens in one step, and there is no moment where the site is half old and half new.",
+    "text": "Every version is complete and independent. The switch happens in one step, and there is no moment where the site is half old and half new."
+   }
+  ]
+ },
+ "88": {
+  "kind": "p",
+  "html": "The project we are publishing: a bakery page, with an address, three products, and a line at the end saying the version number. Two files: index.html and style.css. No database, and nothing complicated, so the focus stays on the publishing itself."
+ },
+ "89": {
+  "kind": "h",
+  "level": 2,
+  "text": "The steps, with real times",
+  "id": "h89"
+ },
+ "90": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Preparing the version folder and copying the files</b> — the folder is made with the version's name, and the files are copied into it. The site is still serving the old version, and that is deliberate: preparing must not touch what is running."
+ },
+ "91": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Switching the pointer</b> — one command points <code>current</code> at the new version. That moment is the real publish, and it takes no time."
+ },
+ "92": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The health check</b> — a request to <code>/healthz</code> confirming the program answers with code 200. If it does not answer, the deploy failed even if the files are there."
+ },
+ "93": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Checking the headers</b> — the status code, the size, the fingerprint, and the version. The files can be there and the answer wrong."
+ },
+ "94": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Opening the page in a real browser</b> — the step nobody does, and the one that exposes the problems the commands cannot see."
+ },
+ "95": {
+  "kind": "h",
+  "level": 3,
+  "text": "Steps 1, 2 and 3: the numbers",
+  "id": "h95"
+ },
+ "96": {
+  "kind": "code",
+  "lang": null,
+  "text": "deploy step            time\n-----------------------------\n1 prepare_release   180 ms\n2 switch_symlink    2 ms\n3 health_check      8 ms   http_code=200\n4 first_byte        0.002538s (localhost)\n-----------------------------\nserver_side_total   190 ms\n\npage:   data-build=\"v1\"\nheader: X-Release: v1"
+ },
+ "97": {
+  "kind": "codecap",
+  "html": "Every step with its time in milliseconds. Copying the files 180 ms, switching the pointer 2 ms, the health check 8 ms. The total on the server 190 ms."
+ },
+ "98": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4: what the headers say",
+  "id": "h98"
+ },
+ "99": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v1\"\n$ curl -sSI http://127.0.0.1:8123/ | grep -i x-release\nX-Release: v1"
+ },
+ "100": {
+  "kind": "codecap",
+  "html": "After the deploy, the page says data-build=v1, and the header says X-Release: v1. Both match, and that is what we want."
+ },
+ "101": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 5: the page in the browser",
+  "id": "h101"
+ },
+ "102": {
+  "kind": "p",
+  "html": "The files are there, the answer is 200, and the header is right. So the work is done? No, because everything so far is about the files, and nobody has seen the page. This is the page actually in a real browser:"
+ },
+ "103": {
+  "kind": "figure",
+  "src": "/chapters/ch19/v1.png",
+  "alt": "",
+  "caption": "Screenshot — 26 December 2026, 01:21 UTC. The first version of the site on a local server. The last line on the page says “version 1”, and that is what we check after every deploy."
+ },
+ "104": {
+  "kind": "p",
+  "html": "This screenshot is the only evidence that convinces. The commands say “the answer is 200”, and the picture says “the text is visible, the font is readable, and nothing is broken”. The two are not substitutes for each other."
+ },
+ "105": {
+  "kind": "p",
+  "html": "Note the proportion in these numbers. All the real work was in copying the files (180 ms). The switch itself is 2 ms. That means the deploy is not slow because the switch is slow, it is slow if the copying is slow, and the copying improves by having fewer files or preparing them off the server."
+ },
+ "106": {
+  "kind": "h",
+  "level": 2,
+  "text": "We publish a second version, and see the difference",
+  "id": "h106"
+ },
+ "107": {
+  "kind": "p",
+  "html": "The second version has a real change: a new price bar, and the price of the loaf changed. Publishing it with the same script:"
+ },
+ "108": {
+  "kind": "code",
+  "lang": null,
+  "text": "OK ver=v2 copy_ms=122 switch_ms=5 health_ms=7 total_ms=134 health=200 prev=v1"
+ },
+ "109": {
+  "kind": "codecap",
+  "html": "Copy 122 ms, switch 5 ms, check 7 ms. The total 134 milliseconds. The line also says the previous version was v1, and that is what the automatic rollback uses."
+ }
+}
