@@ -1,0 +1,370 @@
+{
+ "180": {
+  "kind": "p",
+  "html": "I tried it with a key shaped like a real one in a file, and the push was actually refused. This output is copied exactly as it was:"
+ },
+ "181": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git push origin main\npre-push: secret in .env.leak4 (commit 861ca21)\npre-push: push rejected\nerror: failed to push some refs to '/downloads/book/demo18/origin.git'\n$ echo $?\n1"
+ },
+ "182": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The limits of the gate",
+  "html": "This gate only finds known patterns. If the secret is plain text that does not look like a key, it will pass it. That is why the gate is a help, not a substitute for never writing secrets into files in the first place. And one more thing: git push --no-verify steps over it, so do not put all your trust in it alone."
+ },
+ "183": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercise 1: the app comes up in production on the development database",
+  "id": "h183"
+ },
+ "184": {
+  "kind": "p",
+  "html": "The task: you have the line process.env.DATABASE_URL || 'sqlite://./data/dev.db'. Fix it so production does not come up without it, without breaking development."
+ },
+ "185": {
+  "kind": "p",
+  "html": "The answer: separate the default from production. In development the default is acceptable because it saves time, and in production it is banned."
+ },
+ "186": {
+  "kind": "code",
+  "lang": null,
+  "text": "function dbUrl(env = process.env) {\n  if (env.DATABASE_URL) return env.DATABASE_URL;\n  if (env.APP_ENV === 'production') {\n    throw new Error('config: DATABASE_URL is required in production');\n  }\n  return 'sqlite://./data/dev.db';   // development only\n}"
+ },
+ "187": {
+  "kind": "p",
+  "html": "How you confirm: APP_ENV=production node trap.js must throw, and node trap.js must print the development path. If both did not happen, the answer is incomplete."
+ },
+ "188": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercise 2: the pipeline deploys before it tests",
+  "id": "h188"
+ },
+ "189": {
+  "kind": "p",
+  "html": "The task: the workflow has test and deploy, and the deploy happens even when the test fails. Fix it."
+ },
+ "190": {
+  "kind": "p",
+  "html": "The answer: the deploy job has to depend on the test, needs a named environment, and the secrets come from the secrets store."
+ },
+ "191": {
+  "kind": "code",
+  "lang": null,
+  "text": "  deploy:\n    needs: test                      # ← no deploy before a passing test\n    runs-on: ubuntu-24.04\n    environment: production          # ← an approval gate if you need one\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./deploy.sh ${{ github.sha }}\n        env:\n          DATABASE_URL: ${{ secrets.DATABASE_URL }}"
+ },
+ "192": {
+  "kind": "p",
+  "html": "How you confirm: actionlint must pass, and then make a commit that breaks the test and push. The deploy must not run at all, and there must be no new version on the server."
+ },
+ "193": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercise 3: the rollback brings the code back and not the service",
+  "id": "h193"
+ },
+ "194": {
+  "kind": "p",
+  "html": "The task: after a rollback, the server went back to an old version but /health does not answer. Explain the cause and fix it."
+ },
+ "195": {
+  "kind": "p",
+  "html": "The likely cause: the rollback flips the symlink and starts the process, but the old process is still holding the port, so the new one fails with EADDRINUSE and the script carries on without asking. The answer is that the deploy and the rollback confirm health, and if there is no answer they fail and say so."
+ },
+ "196": {
+  "kind": "code",
+  "lang": null,
+  "text": "for i in $(seq 1 40); do\n  curl -sf \"http://127.0.0.1:${PORT}/health\" >/dev/null 2>&1 && { echo \"up\"; exit 0; }\n  sleep 0.1\ndone\necho \"health check never answered\" >&2; exit 1"
+ },
+ "197": {
+  "kind": "p",
+  "html": "How you confirm: try a rollback while the port is held by another process. The script must fail with a non-zero code, and must not say “done”."
+ },
+ "198": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to answer the agent in this work",
+  "id": "h198"
+ },
+ "199": {
+  "kind": "table",
+  "head": [
+   "Instead of saying",
+   "Say"
+  ],
+  "rows": [
+   [
+    "review your work",
+    "show me the hadolint and actionlint output, and they have to be empty"
+   ],
+   [
+    "make sure the deploy works",
+    "show me curl -s :port/version before and after, and the number has to change"
+   ],
+   [
+    "fix the pipeline",
+    "the failure is at stage such and such, and the cause is in this log. Fix the code, and do not edit the test"
+   ],
+   [
+    "do not leak secrets",
+    "look for any key pattern in the diff, and show me the file and the line"
+   ]
+  ]
+ },
+ "200": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Git docs · <span class=\"ltr\" dir=\"ltr\">git-scm.com/docs/githooks</span> · GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions/using-workflows</span> · and output from a real hook on 26 December 2026."
+ },
+ "201": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "202": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.6.1 An image is layers, and a container is a process",
+  "id": "h202"
+ },
+ "203": {
+  "kind": "p",
+  "html": "An image is not one file. It is a list of layers, each a compressed tar file, plus a small settings file holding the command that runs, the folder, the variables and the user. A container is that image while it is running, with a writable layer on top of everything, and isolated from the machine."
+ },
+ "204": {
+  "kind": "p",
+  "html": "The isolation is not magic: the Linux kernel gives you namespaces that let the process see its own network and its own processes, and cgroups that account for its CPU and memory. That is why a container is lighter than a virtual machine: there is no second kernel, there is an isolated process on the same kernel."
+ },
+ "205": {
+  "kind": "figure",
+  "src": null,
+  "alt": "",
+  "caption": "A diagram. The make-up of the node:22-alpine image with its real numbers from the registry: four layers, the biggest being the node layer itself (53.8 megabytes), and the alpine base layer only 3.5 megabytes. The layer that writes are counted on at run time is the one erased when the container is removed."
+ },
+ "206": {
+  "kind": "p",
+  "html": "These layers are not detail for the curious. Every line in the Dockerfile makes a layer, and a layer is stored and shipped on its own. When the layers are ordered right, a change in the code ships a small layer, and the install that did not change is not shipped again."
+ },
+ "207": {
+  "kind": "h",
+  "level": 2,
+  "text": "A real comparison of four base images",
+  "id": "h207"
+ },
+ "208": {
+  "kind": "p",
+  "html": "These numbers are pulled from registry-1.docker.io directly, the sum of the layer sizes plus the settings file, for the amd64 architecture, on 26 December 2026. The digest is how you know you are running exactly the same image."
+ },
+ "209": {
+  "kind": "table",
+  "head": [
+   "The image",
+   "The size",
+   "The layers",
+   "The digest (first 19 characters)"
+  ],
+  "rows": [
+   [
+    "alpine:3.20",
+    "3.5 MB",
+    "1",
+    "sha256:c64c687cbea93001"
+   ],
+   [
+    "node:22.11-alpine",
+    "51.7 MB",
+    "4",
+    "sha256:acfe48528d337d95"
+   ],
+   [
+    "node:22-alpine",
+    "58.7 MB",
+    "4",
+    "sha256:b68355f52e69a140"
+   ],
+   [
+    "node:22-slim",
+    "76.3 MB",
+    "5",
+    "sha256:3f85f6ebae342080"
+   ],
+   [
+    "node:22",
+    "389.8 MB",
+    "8",
+    "sha256:43ec2f95b8038531"
+   ]
+  ]
+ },
+ "210": {
+  "kind": "p",
+  "html": "The difference between node:22 and node:22-alpine is 331 megabytes, and that is not a small number: every deploy ships that difference over the network, every server keeps it, and every pull takes time. The big image is not “safer”, it just holds extra tools the app does not need at run time."
+ },
+ "211": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A tag is not a digest",
+  "html": "node:22-alpine is a tag that moves: today 58.7 megabytes, and a month from now it could be 62 with a new node release. If you want exactly the same thing a year later, write the digest: node@sha256:b68355f5…. The tag is for reading, and the digest is for pinning."
+ },
+ "212": {
+  "kind": "h",
+  "level": 2,
+  "text": "How long a container takes to come up, and why that number matters",
+  "id": "h212"
+ },
+ "213": {
+  "kind": "p",
+  "html": "Start-up time is not a performance detail, it is what sets the health check's duration and the wait during a deploy. I measured both on the same machine, three times each:"
+ },
+ "214": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The time",
+   "What is measured"
+  ],
+  "rows": [
+   [
+    "an ordinary node process",
+    "100 to 111 ms",
+    "from the run command to the first answer from /health"
+   ],
+   [
+    "a node container from an image",
+    "1,956 to 1,984 ms",
+    "from the run command to the command exiting inside the container"
+   ]
+  ]
+ },
+ "215": {
+  "kind": "p",
+  "html": "The second number is not Docker's own: the running in this chapter is done with a tool that uses a path translation layer, so it adds about two fixed seconds. On real Docker the number is lower, but the idea that matters to you is one: a container takes longer than an ordinary process, so any health check that waits one second only will fail on the first container, and it will say “the deploy failed” when the service was about to come up."
+ },
+ "216": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The waiting rule",
+  "html": "Make the health check's wait 60 attempts at 100 ms, and that is what the chapter's scripts use. If your container is slow, increase the count and not the time between attempts, so you catch the first moment it is ready."
+ },
+ "217": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.6.2 Why the order of the layers changes the time",
+  "id": "h217"
+ },
+ "218": {
+  "kind": "p",
+  "html": "Every COPY or RUN line makes a layer, and the build reuses an old layer if its inputs did not change. That is why the wrong order costs you minutes with every small edit."
+ },
+ "219": {
+  "kind": "table",
+  "head": [
+   "The order",
+   "When you change a line in app.js"
+  ],
+  "rows": [
+   [
+    "COPY . . then RUN npm ci",
+    "the layer holding the code changed, so the install reruns from scratch"
+   ],
+   [
+    "COPY package*.json then npm ci then COPY app.js",
+    "the install comes from the cache, and the new layer is the code only"
+   ]
+  ]
+ },
+ "220": {
+  "kind": "p",
+  "html": "That difference is not theory: the install in this chapter's project takes half a second, but in a project with many libraries it reaches minutes. And the cache does not depend on the order alone, it depends on the files that entered the layer: any change in package-lock.json invalidates the install cache, and that is right, because the libraries themselves changed."
+ },
+ "221": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.6.3 Why it works on my machine and not on yours",
+  "id": "h221"
+ },
+ "222": {
+  "kind": "p",
+  "html": "On your machine, node -e \"require('express')\" succeeds because node_modules is in the folder. Inside the image, the same code fails, because the image has none of your libraries: it has a clean file system, the node version inside it, and nothing more. That is not a flaw, it is the benefit: the image carries the environment you specified, not the environment you happen to live in."
+ },
+ "223": {
+  "kind": "figure",
+  "src": null,
+  "alt": "",
+  "caption": "A diagram. Real output from 26 December 2026: the node version inside the image, the alpine version, the account the container runs as (root), and the clear failure when the libraries are missing. Note that the same node version does not mean the same environment."
+ },
+ "224": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The takeaway you use",
+  "html": "If the app needs something, it has to be inside the image explicitly: libraries in node_modules, or system tools in RUN. Anything you found by accident on your machine is not in the image, and the first deploy will expose it."
+ },
+ "225": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Docker docs · <span class=\"ltr\" dir=\"ltr\">docs.docker.com/get-started/docker-concepts/</span> · the OCI image spec · <span class=\"ltr\" dir=\"ltr\">github.com/opencontainers/image-spec</span> · the Docker Hub registry · <span class=\"ltr\" dir=\"ltr\">registry-1.docker.io</span> · and numbers pulled on 26 December 2026."
+ },
+ "226": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.6.4 Secrets in CI: the place they leak from most",
+  "id": "h226"
+ },
+ "227": {
+  "kind": "p",
+  "html": "The pipeline sees the code, sees the secrets, and prints a log. Those three together produce a leak nobody intended. The secret comes in as an environment variable, the app prints its settings into the log on error, and that is it: the secret is now in a place kept for everyone."
+ },
+ "228": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "The result",
+   "The right way"
+  ],
+  "rows": [
+   [
+    "the secret written in run:",
+    "it shows in the log, and in the workflow's history",
+    "${{ secrets.NAME }}"
+   ],
+   [
+    "echo $DATABASE_URL to debug",
+    "the secret in a log kept forever",
+    "print the first 4 characters only, or print “set”"
+   ],
+   [
+    "a secret in ENV inside the Dockerfile",
+    "it enters a layer, and docker history shows it",
+    "a run-time variable, not a build-time one"
+   ],
+   [
+    "a secret in ARG used in RUN",
+    "it stays in the layer as well",
+    "if you must, erase it on the same line"
+   ],
+   [
+    "one secret for all environments",
+    "a staging leak leaks production",
+    "a secret per environment, and a key that gets rotated"
+   ]
+  ]
+ },
+ "229": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The log rule",
+  "html": "Anything you print in the pipeline, consider published. If you need to confirm a variable is there, print its length or its first 4 characters. That proves it exists, and does not put it in an archive."
+ },
+ "230": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.6.5 The second the server is shutting down",
+  "id": "h230"
+ },
+ "231": {
+  "kind": "p",
+  "html": "When you deploy a new version, the old version has to go. If it is removed by force (SIGKILL), any in-flight request is cut, and any write in the middle of it is lost. That is why the server has to receive SIGTERM, let the in-flight requests finish, and then close."
+ }
+}
