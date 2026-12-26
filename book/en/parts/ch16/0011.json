@@ -1,0 +1,426 @@
+{
+ "295": {
+  "title": "Pre-compressing at build time",
+  "html": "Static files get compressed once at build time and stored compressed, instead of being compressed with every request. That solves the same 14 millisecond problem from 16.3, but at the build's level not the server's."
+ },
+ "296": {
+  "text": "The chapter's terms"
+ },
+ "297": {
+  "head": [
+   "The term",
+   "In English",
+   "What it means in a line"
+  ],
+  "rows": [
+   [
+    "كاش",
+    "Cache",
+    "a copy of the answer kept, delivered without computing"
+   ],
+   [
+    "مفتاح الكاش",
+    "Cache key",
+    "the thing the cache looks up by: the route and the host and Vary"
+   ],
+   [
+    "طزاجة",
+    "Freshness",
+    "the copy is still valid to deliver without asking the server"
+   ],
+   [
+    "إبطال",
+    "Invalidation",
+    "deleting the copy when the data changes, before the TTL runs out"
+   ],
+   [
+    "بصمة",
+    "ETag",
+    "a short number representing the response's content, compared in the conditional request"
+   ],
+   [
+    "طلب شرطي",
+    "Conditional request",
+    "a request saying “I have this copy”, and its response may be 304"
+   ],
+   [
+    "طابور",
+    "Queue",
+    "a list of work waiting, stored so it stays after the restart"
+   ],
+   [
+    "عامل",
+    "Worker",
+    "a program taking from the queue and executing, separate from the server"
+   ],
+   [
+    "فاصل متصاعد",
+    "Backoff",
+    "the interval between attempts doubles, and stops at a limit"
+   ],
+   [
+    "عشوائية",
+    "Jitter",
+    "a random number on the interval, so the attempts spread out"
+   ],
+   [
+    "رسائل ميتة",
+    "Dead letter",
+    "the work that failed the maximum, put aside until someone looks at it"
+   ],
+   [
+    "مفتاح العملية",
+    "Idempotency key",
+    "a unique number for the operation, preventing it executing twice"
+   ],
+   [
+    "بث من السيرفر",
+    "SSE",
+    "a one-way channel over HTTP, the server sends and the page listens"
+   ],
+   [
+    "حد الطلب",
+    "Payload limit",
+    "the maximum size the server is allowed to receive, applied while you read"
+   ]
+  ]
+ },
+ "298": {
+  "text": "Test yourself"
+ },
+ "299": {
+  "html": "Six questions. Answer first, and then look at the answer. The one you get wrong, the section next to it explains it."
+ },
+ "300": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "1. What is the difference between no-cache and no-store?",
+    "no-cache: it gets stored but confirmed before every use. no-store: it does not get stored at all. (16.6.1)"
+   ],
+   [
+    "2. Why does a cache key without the user leak data?",
+    "because the cache returns the first copy it found for this key, so a user sees another user's copy. (16.6.2)"
+   ],
+   [
+    "3. Why is POST not like PUT in retrying?",
+    "because PUT executed twice gives one result, and POST may make two operations. (16.6.4)"
+   ],
+   [
+    "4. What is the most dangerous mistake in file upload?",
+    "trusting the Content-Type or the extension, and the file getting stored in the site's folder and displayed from the same domain. (16.6.5)"
+   ],
+   [
+    "5. Why does SSE need a heartbeat?",
+    "because the middleboxes cut the silent connection, and the page stays waiting without knowing. (16.6.6)"
+   ],
+   [
+    "6. What is the first number you look at if the cache makes no difference?",
+    "the headers' size and the request count: the conditional request 345 bytes, and the full one 5764 bytes. (16.6.7)"
+   ]
+  ]
+ },
+ "301": {
+  "text": "Interview questions, with short answers"
+ },
+ "302": {
+  "head": [
+   "The question",
+   "The answer that makes the difference"
+  ],
+  "rows": [
+   [
+    "how do you make a page fast without adding a server?",
+    "a correct cache: a fingerprint from the content, and a short cache on HTML, and a long cache on files whose name holds a fingerprint, and invalidation on write."
+   ],
+   [
+    "how do you guarantee the background work is not executed twice?",
+    "an operation key recorded before the execution, and the repeated request returns the recorded result. The test: send the same request twice and count the results."
+   ],
+   [
+    "work failing continuously, what do you do?",
+    "a growing interval with randomness, and a maximum on the attempts, and a final state with an alert, and reviewing the error itself not retrying more."
+   ],
+   [
+    "how do you secure file upload?",
+    "a size limit in the reading path, and a type from the bytes, and a name generated in the server, and storage outside the site, and serving as a download from a separate domain."
+   ],
+   [
+    "a live stream or a poll?",
+    "if the update goes from the server to the page only, SSE is simpler and cheaper. If both send, WebSocket. If it is not urgent, a poll every 10 seconds is enough."
+   ]
+  ]
+ },
+ "303": {
+  "text": "A first-week plan, if you will do this thing in a real project"
+ },
+ "304": {
+  "head": [
+   "The day",
+   "What you do",
+   "Evidence that it is done"
+  ],
+  "rows": [
+   [
+    "1",
+    "write the routes table: what gets read, and what gets changed, and who sees it",
+    "a written table, with a suggested cache policy next to every route"
+   ],
+   [
+    "2",
+    "the cache on one route with the fingerprint and the invalidation",
+    "MISS then HIT then 304 with zero bytes"
+   ],
+   [
+    "3",
+    "the routes holding user data: private and Vary",
+    "two requests with two users, and two different bodies"
+   ],
+   [
+    "4",
+    "the queue on a disk, with the state and the attempts",
+    "kill -9 and the work continues"
+   ],
+   [
+    "5",
+    "the retry with a growing interval, and a dead state with an alert",
+    "a final state after 3 attempts, and a line in the log"
+   ],
+   [
+    "6",
+    "the upload: a limit, and a type, and a name, and a storage place",
+    "413 and 415 in the test, and the file served as a download"
+   ],
+   [
+    "7",
+    "the stream or the poll, by what was decided on the first day, and the complete tests",
+    "test16.sh all PASS, and the handoff list item by item"
+   ]
+  ]
+ },
+ "305": {
+  "html": "And this plan is not mandatory in order. If your project has a cache already, start from the third day, and go back to the first when you find a route delivering user data without Vary. The order here is built on risk, and the days adding protection deserve to come before the days adding speed."
+ },
+ "306": {
+  "text": "Common mistakes, and their cure in one line"
+ },
+ "307": {
+  "head": [
+   "The mistake",
+   "The cure"
+  ],
+  "rows": [
+   [
+    "a cache with the route's key only on user data",
+    "add the thing that makes the difference to the key, with private"
+   ],
+   [
+    "a year of max-age on HTML pages",
+    "minutes for the HTML, and a year for files whose name holds a fingerprint"
+   ],
+   [
+    "the fingerprint from Date.now()",
+    "the fingerprint from the response's content, otherwise no 304 ever"
+   ],
+   [
+    "a queue in an array in memory",
+    "store it on a disk or in a table, otherwise the restart loses the work"
+   ],
+   [
+    "a retry with no limit",
+    "a maximum, and a final state, and an alert for someone to look"
+   ],
+   [
+    "trusting the file's extension",
+    "read the first bytes, and generate the name in the server"
+   ]
+  ]
+ },
+ "308": {
+  "text": "Ten commands you come back to in any review"
+ },
+ "309": {
+  "html": "Every command here was run in this chapter on the example, and every one answers one question. Take them with you to the first review of any cache or queue."
+ },
+ "310": {
+  "head": [
+   "The command",
+   "What it proves"
+  ],
+  "rows": [
+   [
+    "curl -s -D- /product/1 | grep -i x-cache",
+    "is the cache serving from a copy or computing (HIT/MISS)"
+   ],
+   [
+    "curl -s -o /dev/null -w '%{size_download}' -H \"If-None-Match: $ET\" /product/1",
+    "the conditional request downloads zero bytes"
+   ],
+   [
+    "curl -s -o /dev/null -w '%{size_request} %{size_header}' /product/1",
+    "the headers' size, and that is the base of the cost calculation"
+   ],
+   [
+    "curl -s -H 'X-User: a' /cart and -H 'X-User: b' /cart",
+    "that every user sees their own data"
+   ],
+   [
+    "curl -s -X POST /admin/price -d '{\"price\":699}' and then a request",
+    "the invalidation works after the write"
+   ],
+   [
+    "curl -s -X POST /order and then curl -s /job/$ID",
+    "the work's state changes to done"
+   ],
+   [
+    "curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @big.bin /upload/big.bin",
+    "the size limit is applied (413)"
+   ],
+   [
+    "curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @x.png /upload/x.png",
+    "the real type gets checked (415)"
+   ],
+   [
+    "curl -sI /files/name | grep -i 'content-'",
+    "the file is served as a download with a safe type"
+   ],
+   [
+    "curl -sN --max-time 3 /events",
+    "the stream holds retry and real events"
+   ]
+  ]
+ },
+ "311": {
+  "text": "If you take one thing from the chapter"
+ },
+ "312": {
+  "html": "Take this: speed is not a thing added at the end, it is a decision taken on every route separately. The same server that answered in 22 milliseconds answered in 0.8 milliseconds, not because it is faster, because the second time it did not do the work. And the same server that answered in 340 milliseconds answered in 1 millisecond, not because the operation became faster, because it became happening in another place. And the same server accepting any file leaks data and turns into a breaking door, not because it changed, because someone opened the route no one remembered."
+ },
+ "313": {
+  "html": "And if you will do one thing tomorrow morning: open your cache, and request the same route with different users, and look at the two bodies. If they are one, then you have work, and this work's line is exactly in 16.6.2, and before you sleep tonight you can close it."
+ },
+ "314": {
+  "html": "And the last thing, and it is what separates a calm team from a team putting out fires: every number in this chapter could have been an opinion. “The cache is faster” is an opinion, “the cache saved 21 milliseconds on the second request” is a number. The first gets argued about, and the second gets measured and fixed. Make it a habit to measure before you improve, because improving without measuring adds complexity and removes something you are not sure was the problem."
+ },
+ "315": {
+  "text": "Frequent questions"
+ },
+ "316": {
+  "html": "These questions repeat in the first review of any cache or queue code, and every one has a short answer tied to a section in the chapter."
+ },
+ "317": {
+  "head": [
+   "The question",
+   "The short answer"
+  ],
+  "rows": [
+   [
+    "why do I not cache everything and be done?",
+    "because any old copy on user data or a price is a mistake reaching people, and a cache not measured becomes a postponed fault. (16.2)"
+   ],
+   [
+    "how do I know the cache is leaking?",
+    "two requests with different users on the same route. If the two bodies are one, it is leaking. (16.6.2)"
+   ],
+   [
+    "is the queue in memory not faster?",
+    "it is faster indeed, and it loses the work with the first restart or deploy. (16.6.4)"
+   ],
+   [
+    "why does the background work execute twice?",
+    "because the retry after a timeout does not know whether the operation happened or not. The answer is an operation key. (16.6.4)"
+   ],
+   [
+    "how do I make the upload safe without a library?",
+    "a size limit while you read, and a type from the bytes, and a name from the server, and serving as a download. (16.6.5)"
+   ],
+   [
+    "SSE or WebSocket?",
+    "if the new thing goes from the server to the page only, SSE is simpler and cheaper. If both send, WebSocket. (16.6.6)"
+   ]
+  ]
+ },
+ "318": {
+  "html": "And there is a question that repeats more than all of these: “do we need all this from the first day?” The answer is no. The cache is the first thing that deserves it, because it is the cheapest improvement and the least code. After it the file upload, because any open upload route is a danger. The queue and the stream come when you have work taking time or users asking a lot. This order makes you add the thing that solves a problem that exists, not the thing that shows in an article."
+ },
+ "319": {
+  "html": "And another question that repeats: “how do I test that the cache works right while I am not seeing the server?” The answer is that you do not test it by looking. The server writes its decision in a header, and the test compares the header with the expected. All the tests in this chapter do one thing: they take a response, and compare it with a number. No test says “the response's shape is nice”."
+ },
+ "320": {
+  "title": "The last thing before you close the chapter",
+  "html": "If you will remember one line from this chapter, let it be: the work that does not happen is the fastest work. The cache prevents the computing, and the conditional request prevents the download, and the queue prevents the waiting, and the stream prevents the question. The four prevent work, and every one has its place, and every one has a known mistake making it do the opposite."
+ },
+ "321": {
+  "html": "And if you would like to test yourself after a week, go back to the faults table in 16.6.9, and cover the “first command” column with your hand, and try to write it from your head. The one you can write without looking, that is what will stay with you in the first real problem."
+ },
+ "322": {
+  "text": "A quick check before you hand this work over"
+ },
+ "323": {
+  "html": "This whole chapter is settings that get forgotten after a week. This table reads in five minutes, and saves you a call with a client asking why the page opens slowly for them only."
+ },
+ "324": {
+  "head": [
+   "The thing",
+   "How you confirm it in a minute"
+  ],
+  "rows": [
+   [
+    "the cache headers on the response",
+    "curl -sI on the link, and read Cache-Control and ETag"
+   ],
+   [
+    "the responses that must not be cached",
+    "Vary is there if the response differs by Accept or the language"
+   ],
+   [
+    "the uploaded files",
+    "upload a file with a wrong extension, and it must be refused before storage"
+   ],
+   [
+    "the real time",
+    "close the tab, and see the connection count returning to zero"
+   ],
+   [
+    "the retry",
+    "the client does backoff with jitter, and the server sends Retry-After"
+   ]
+  ]
+ },
+ "325": {
+  "num": "16",
+  "items": []
+ },
+ "326": {
+  "text": "The three most important ideas"
+ },
+ "327": {
+  "items": [
+   "The cache saves the computing, and the queue saves the waiting",
+   "the cache key must hold everything that makes a difference in the response",
+   "background work needs a state, and a retry, and an operation key"
+  ]
+ },
+ "328": {
+  "text": "The chapter's terms"
+ },
+ "329": {
+  "html": "cache key · ETag · TTL · queue · worker · backoff · idempotency · SSE",
+  "text": "cache key · ETag · TTL · queue · worker · backoff · idempotency · SSE"
+ },
+ "330": {
+  "text": "Test yourself"
+ },
+ "331": {
+  "items": [
+   "What makes the difference between HIT and MISS? the presence of a valid copy for the same key",
+   "When do you use a queue instead of a cache? when the work changes something, not only reads"
+  ]
+ },
+ "332": {
+  "html": "<b>The chapter's sources:</b> RFC 9111 · RFC 9110 · MDN HTTP caching and Cache-Control and Vary and ETag and Using server-sent events · OWASP File Upload Cheat Sheet · AWS Exponential Backoff and Jitter · PortSwigger Practical Web Cache Poisoning · and measurements and commands from a local server on 26 December 2026."
+ }
+}
