@@ -1,0 +1,365 @@
+{
+ "211": {
+  "html": "And there is a detail that differs between the two environments: in development you can restart the server whenever a value changes, and in production the value is read at the runtime of the container or the process. If you change a value in the settings without running a new deploy, the server may stay running with the old value. And when you hunt the cause of an outage after a settings change, this is the first possibility."
+ },
+ "212": {
+  "text": "The faults table"
+ },
+ "213": {
+  "html": "The faults that repeat in projects deploying for the first time, and the check that identifies them in one line:"
+ },
+ "214": {
+  "head": [
+   "The symptom",
+   "The likely cause",
+   "The check"
+  ],
+  "rows": [
+   [
+    "it works on my machine and does not work on the server",
+    "a file path, or a case-sensitive state, or an absolute path that is not there",
+    "run the production version on your machine, and look at the server's log, not the browser"
+   ],
+   [
+    "the page opens empty and the HTML holds content",
+    "a JavaScript error during hydration stopped the render",
+    "open the console, and look at the first error before anything else"
+   ],
+   [
+    "the content does not appear in Google search",
+    "the content is generated in the browser only",
+    "curl -s URL | grep -c \"a piece of your content\""
+   ],
+   [
+    "an edit does not reach people",
+    "a long cache on a fixed file name, or a CDN still holding an old copy",
+    "curl -sI URL | grep -i age and look at the age"
+   ],
+   [
+    "user data appeared to someone else",
+    "a personal page with a public header that got stored at an intermediary",
+    "check cache-control on every page behind a sign-in"
+   ],
+   [
+    "a hydration warning in the console",
+    "a date or number generated twice with two different results",
+    "compare the server's text with the browser's text for the same element"
+   ],
+   [
+    "the server bill grows with traffic",
+    "a static page being generated with every request",
+    "two requests in a row: if the hash differs, it is generated every time"
+   ],
+   [
+    "the page is slow on mobile only",
+    "extra round trips, or large files not compressed",
+    "count the requests in the Network panel on a slow network"
+   ]
+  ]
+ },
+ "215": {
+  "text": "The cache experiment in the browser: 38 against 431"
+ },
+ "216": {
+  "html": "The clearest proof of the cache's power came by accident. In the first measurement, the second attempt for every pattern came out very fast: 38 milliseconds instead of 431, and 25 instead of 431, and 30 instead of 1256. The difference is not that the code became faster in a second, the difference is that the browser did not fetch anything from the network at all: the files were in the cache from the first attempt."
+ },
+ "217": {
+  "html": "When I turned the cache off and repeated the measurement, the real numbers came back and held at 431 and 1256. The lesson is double: the cache saves the whole round trip (and that is what makes the second visitor much faster), and measuring without turning the cache off lies to you."
+ },
+ "218": {
+  "head": [
+   "The case",
+   "The first visit",
+   "A second visit with cache",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "a static page",
+    "433 ms",
+    "38 ms",
+    "91% faster, and the reason is zero network round trips"
+   ],
+   [
+    "a page generated on the server",
+    "431 ms",
+    "30 ms",
+    "the files got stored despite no-store on the page itself"
+   ],
+   [
+    "a page rendering in the browser",
+    "1256 ms",
+    "63 ms",
+    "the cache covers the worst pattern, and that is not a performance measurement"
+   ]
+  ]
+ },
+ "219": {
+  "html": "And the second row holds a detail worth pausing on: the page itself was no-store, and it still appeared at 30 milliseconds. The reason is that the accompanying files (the JavaScript and the styling) got stored, and the page was fetched from the network in a single round trip. The cache works file by file, not page by page."
+ },
+ "220": {
+  "text": "The edge: a third place of execution"
+ },
+ "221": {
+  "html": "There is a third place other than your machine and your server: edge servers. These are servers present in many cities, standing in front of your origin server. They can serve stored files, and they have come to run small code as well. The real headers you saw above show they are actually at work: x-cache: MISS, HIT means the first request passed to the edge and fetched from the origin, and the second was served from a copy stored there."
+ },
+ "222": {
+  "head": [
+   "The place",
+   "What it runs",
+   "Near whom",
+   "The price"
+  ],
+  "rows": [
+   [
+    "the visitor's device",
+    "JavaScript, styling, drawing",
+    "the user themselves",
+    "limited by their device's power and network"
+   ],
+   [
+    "the edge (CDN)",
+    "stored files, and small code for verification",
+    "the visitor's city",
+    "limited memory, and it needs version management"
+   ],
+   [
+    "the origin server",
+    "data and secrets and logic",
+    "the data centre",
+    "further from the visitor and more expensive"
+   ]
+  ]
+ },
+ "223": {
+  "html": "And the rule for choosing between them is one: code needing your data and secrets belongs at the origin. Code serving a file or turning a request around belongs at the edge. Code touching the screen belongs in the browser. Any code put in the wrong place either slows down, or makes a mistake, or sends something that should not be sent."
+ },
+ "224": {
+  "items": [
+   "For every kind of page you have, write the intended header in one table, and review it before every deploy.",
+   "Run this check on any new page: curl -sI URL and curl -s URL | head -40.",
+   "If the page holds user data, search the cache headers for the word public and forbid it."
+  ]
+ },
+ "225": {
+  "html": "Source: MDN's documentation for Cache-Control and Age and stale-while-revalidate · the MDN, Vercel and Cloudflare headers read with curl -sI on 26 December 2026 · Next.js's documentation for choosing the headers."
+ },
+ "226": {
+  "head": [
+   "#",
+   "The rule",
+   "What it solves",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "the place defines the capability",
+    "it prevents secrets leaking",
+    "does this code need process or window?"
+   ],
+   [
+    "2",
+    "round trips cost more than bytes",
+    "it explains the 800 millisecond difference",
+    "how many trips before the content appears?"
+   ],
+   [
+    "3",
+    "the content must be in the HTML",
+    "search, and a visitor on a slow network",
+    "does curl hold a piece of your content?"
+   ],
+   [
+    "4",
+    "the first paint is not proof",
+    "it prevents a false feeling of speed",
+    "when did the first product actually appear?"
+   ],
+   [
+    "5",
+    "static is cheaper and faster",
+    "it prevents a server working for no reason",
+    "is the content the same for everyone?"
+   ],
+   [
+    "6",
+    "the cache is decided by the header",
+    "it prevents one visitor's data showing to another",
+    "is the personal page no-store?"
+   ],
+   [
+    "7",
+    "the secret belongs on the server",
+    "it prevents keys leaking",
+    "did the grep on the bundle come out zero?"
+   ],
+   [
+    "8",
+    "a server component when there is no interaction",
+    "it saves JavaScript and a round trip",
+    "what does this component do when the user touches it?"
+   ],
+   [
+    "9",
+    "hydration needs a match",
+    "it prevents a full redraw",
+    "is there a hydration warning in the console?"
+   ],
+   [
+    "10",
+    "the decision is written before the code",
+    "it prevents the agent choosing in your place",
+    "is the pattern written in the project's description?"
+   ]
+  ]
+ },
+ "227": {
+  "num": "11"
+ },
+ "228": {
+  "text": "The three most important ideas"
+ },
+ "229": {
+  "items": [
+   "Three times and three places: build, request, browser",
+   "The round trips are what delay the content, not the size",
+   "The cache is a header, and the secret belongs on the server"
+  ]
+ },
+ "230": {
+  "text": "The chapter's terms"
+ },
+ "232": {
+  "text": "Test yourself"
+ },
+ "233": {
+  "items": [
+   "What is the fastest way to know the content is in the HTML? curl and searching for a piece of it in the response",
+   "Why is a page holding user data not stored? Because the shared cache would show it to another visitor"
+  ]
+ },
+ "234": {
+  "text": "The chapter's terms"
+ },
+ "235": {
+  "head": [
+   "The term",
+   "In English",
+   "The meaning in a line"
+  ],
+  "rows": [
+   [
+    "وقت البناء",
+    "build time",
+    "the moment the files get prepared before deploy"
+   ],
+   [
+    "وقت الطلب",
+    "request time",
+    "the moment the server receives a visitor's request"
+   ],
+   [
+    "وقت التشغيل",
+    "runtime",
+    "the moment the code actually runs"
+   ],
+   [
+    "الثابت",
+    "static",
+    "ready files sent as they are"
+   ],
+   [
+    "المبني مقدم",
+    "SSG",
+    "pages generated once at build time and becoming files"
+   ],
+   [
+    "المتولد على السيرفر",
+    "SSR",
+    "a page calculated with every request"
+   ],
+   [
+    "الرسم في المتصفح",
+    "CSR",
+    "the server sends a structure, and the browser builds the content"
+   ],
+   [
+    "التدفق",
+    "streaming",
+    "you send the ready part and continue with the rest"
+   ],
+   [
+    "التوصيل",
+    "hydration",
+    "connecting ready HTML to code running in the browser"
+   ],
+   [
+    "مكون سيرفر",
+    "server component",
+    "a component running on the server and not sent to the browser"
+   ],
+   [
+    "مكون عميل",
+    "client component",
+    "a component whose code reaches the browser to interact"
+   ],
+   [
+    "الحزمة",
+    "bundle",
+    "the final file that reaches the browser"
+   ],
+   [
+    "هيدر الكاش",
+    "cache-control",
+    "the storing instructions for the browser and the intermediary"
+   ],
+   [
+    "حافة الشبكة",
+    "edge / CDN",
+    "servers near the visitor storing copies"
+   ],
+   [
+    "متغير بيئة",
+    "environment variable",
+    "a value placed on the server rather than in the code"
+   ],
+   [
+    "زمن أول بايت",
+    "TTFB",
+    "the time until the first byte arrives from the server"
+   ]
+  ]
+ },
+ "236": {
+  "text": "Eight mistakes that repeat"
+ },
+ "237": {
+  "items": [
+   "“SSR is faster” as a rule. The numbers say the four ways that send content in the HTML are in the same region. The difference is in updating and cost, not in speed.",
+   "Measuring the load time instead of the time the content appears. The page looks “fast” while it is still empty.",
+   "The content in the browser only. The page works on your machine, is not present in search, and is empty for anyone on a slow network.",
+   "A key in a file that gets sent. The most dangerous mistake and the easiest to find: grep on the bundle.",
+   "A personal page with a public cache. One visitor's data appears to another, and the problem is not in the code.",
+   "A date or number generated in both places. A hydration warning, and a full redraw.",
+   "“use client” on every file. Everything goes back to the browser, and the bundle grows for no reason.",
+   "Choosing the pattern after the code. The hardest thing to fix, because the change touches all the files."
+  ]
+ },
+ "238": {
+  "text": "Test yourself"
+ },
+ "239": {
+  "items": [
+   "What is the difference between build time and request time? The build once before deploy, and the request once per visitor. The first costs your machine, and the second your server.",
+   "Why do two requests to an SSR page produce a different hash? Because the page is calculated with every request, so any time value differs.",
+   "What makes a CSR page appear empty in curl? The content is generated by JavaScript after the request, and curl takes the initial response only.",
+   "Why does the browser component paint at 436 ms and the product is not there until 1246? Because that paint is the structure, and the content needs two extra round trips.",
+   "What is the most dangerous thing in caching a page holding user data? That an intermediary stores it and shows it to another visitor.",
+   "When do you use streaming? When part of the content is ready quickly and another part is waiting for slow data."
+  ]
+ },
+ "240": {
+  "text": "Exercises for home"
+ }
+}
