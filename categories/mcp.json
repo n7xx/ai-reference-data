@@ -89,6 +89,872 @@
     "lastRelease": "",
     "popularity": "معيار متبنى من أغلب الأدوات الكبيرة"
    }
+  },
+  {
+   "id": "mcp-filesystem",
+   "name": "Filesystem MCP Server",
+   "nameAr": "Filesystem MCP",
+   "category": "mcp",
+   "vendor": "Model Context Protocol (reference server)",
+   "logoDomain": "modelcontextprotocol.io",
+   "links": {
+    "site": "https://modelcontextprotocol.io",
+    "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+    "github": "https://github.com/modelcontextprotocol/servers"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Free and open source, runs locally on Node with no account and no API key. GitHub reports the repo license as 'Other', so check the license of the specific server you ship."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "سيرفر مرجعي من فريق MCP نفسه، بيدي الـ agent قراءة وكتابة في الفولدرات اللي انت بتحددها في الأمر وبس.",
+    "why": "بيخلصك من حكاية انك تنسخ كود في الشات. الـ agent بيفتح ملفاتك الحقيقية، يبحث في المشروع، يعدل، وينقل ملفات، كله من غير ما انت تلمس حاجة.",
+    "install": [
+     "Claude Code: claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem ~/projects",
+     "Cursor: في .cursor/mcp.json ضيف تحت mcpServers مفتاح filesystem بـ command: npx و args: [\"-y\",\"@modelcontextprotocol/server-filesystem\",\"~/projects\"]",
+     "Codex: codex mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem ~/projects"
+    ],
+    "firstRun": [
+     "اسأله: اقرا الفولدر اللي اديتك عليه وقولي أهم الملفات، وقولي انت قادر تكتب في ايه.",
+     "claude mcp get filesystem بيوريك السيرفر متوصل ولا لأ والأمر اللي اتشغل."
+    ],
+    "tips": [
+     "ممكن تديله أكتر من فولدر في نفس الأمر، وكل واحد بيبقى root مسموح لوحده. مشروع + فولدر notes مثلا.",
+     "ادي السيرفر أضيق فولدر بيعمل الشغل، مش الـ home كله. الفولدر الواسع بيخليه يلف على حاجات ملهاش لازمة وبيستهلك context."
+    ],
+    "prompts": [
+     {
+      "title": "خريطة مشروع مش متعرف عليه",
+      "body": "اقرا الملفات اللي في الفولدر اللي اديتك عليه واكتبلي خريطة في صفحة واحدة: نقاط الدخول، فين الإعدادات، وأنهي فولدرات مولدة تلقائي. متعدلش أي حاجة دلوقتي."
+     },
+     {
+      "title": "rename مع preview",
+      "body": "كل import لـ ./utils/helpers المفروض يبقى ./lib/helpers. اعرضلي الملفات والـ diff بالظبط، استنى موافقتي، وبعدين نفذ وقولي نتيجة الـ type check."
+     }
+    ],
+    "gotchas": [
+     "أي حاجة بره الـ roots مش مقروءة خالص، مش read-only: حتى symlink طالع بره الشجرة بيفشل.",
+     "مسح الملفات بيعدي على خطوة تأكيد في الـ client. لو الـ client عندك بيوافق على الأدوات أوتوماتيك، المسح هيحصل من غير ما حد يسألك.",
+     "Roots (الطريقة القديمة لتحديد الفولدرات وقت التشغيل) اتشالت من البروتوكول 2026-07-28، فاكتب المسارات في الأمر نفسه."
+    ]
+   },
+   "en": {
+    "what": "The official reference server that gives an agent read and write access to the folders you name on its command line, and nothing else.",
+    "why": "It ends the copy-paste loop. The agent opens your real files, searches the tree, edits in place and moves files, so you stop pasting code into chat.",
+    "install": [
+     "Claude Code: claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem ~/projects",
+     "Cursor: in .cursor/mcp.json add a filesystem entry under mcpServers with command npx and args [\"-y\",\"@modelcontextprotocol/server-filesystem\",\"~/projects\"]",
+     "Codex: codex mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem ~/projects"
+    ],
+    "firstRun": [
+     "Ask: list the files in the root I gave you, then tell me which ones you can write to.",
+     "claude mcp get filesystem shows whether the server connected and the exact command it launched."
+    ],
+    "tips": [
+     "Pass several folders in one command; each becomes its own allowed root, so you can give it the repo plus a separate notes folder.",
+     "Give it the narrowest folder that does the job. A whole home directory makes it walk files it never needs and burns context."
+    ],
+    "prompts": [
+     {
+      "title": "Map an unfamiliar repo",
+      "body": "Read the files under the folder I gave you and write a one-page map: entry points, where config lives, which folders are generated. Do not change anything yet."
+     },
+     {
+      "title": "Bulk rename with a preview",
+      "body": "Every import of ./utils/helpers should point to ./lib/helpers. List the files and the exact diff, wait for my ok, then apply it and show me the type check output."
+     }
+    ],
+    "gotchas": [
+     "Anything outside the roots is invisible, not just read-only: ../ tricks and symlinks that leave the tree fail too.",
+     "Deleting files goes through a confirmation step in the client. If your client auto-approves tools, deletes happen with no prompt.",
+     "Roots, the older runtime way of setting allowed folders, is deprecated as of protocol 2026-07-28. Put the paths on the command line."
+    ]
+   },
+   "alternatives": [
+    "mcp-github"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/modelcontextprotocol/servers",
+    "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/filesystem/README.md",
+    "https://docs.claude.com/en/docs/claude-code/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-github",
+   "name": "GitHub MCP Server",
+   "nameAr": "GitHub MCP",
+   "category": "mcp",
+   "vendor": "GitHub",
+   "logoDomain": "github.com",
+   "links": {
+    "site": "https://github.com/github/github-mcp-server",
+    "docs": "",
+    "github": "https://github.com/github/github-mcp-server"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Free server. Hosted endpoint needs a GitHub account and OAuth; local Docker route needs a PAT. Nothing to pay GitHub."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "سيرفر GitHub الرسمي. بيربط الـ agent بالـ repos والـ issues والـ PRs والـ Actions، ويقدر يقرا الكود ويعدل ويكتب تعليق ويراجع.",
+    "why": "أغلب شغل الديفلوبر حوالين GitHub. بدل ما تفتح المتصفح وتنسخ اسم الـ issue، الـ agent يقرا الـ thread والـ diff ويقترح تعليق أو يصلح الـ CI.",
+    "install": [
+     "Claude Code (Docker + PAT): claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_PAT -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server",
+     "Remote (أسهل، OAuth من غير token): ضيف endpoint https://api.githubcopilot.com/mcp/ كـ http server في الـ client اللي بيدعم OAuth.",
+     "Cursor: نفس الـ JSON في .cursor/mcp.json تحت mcpServers، إما url للـ remote أو command: docker مع args و env.",
+     "Codex: codex mcp add github --url https://api.githubcopilot.com/mcp/ وبعدها codex mcp login github"
+    ],
+    "firstRun": [
+     "اسأله: اعرضلي آخر ٥ PRs مفتوحة على الريبو ده وقولي أنهي واحد مستني review.",
+     "لو استخدمت Docker: خلي الـ Docker Desktop شغال قبل ما تفتح الـ client، وإلا السيرفر مش هيقوم."
+    ],
+    "tips": [
+     "قلل الـ toolsets: --toolsets repos,issues,pull_requests بيشيل أدوات الـ Actions والـ security من الـ context. الأدوات الكتير بتخلي الـ agent يختار غلط وبتاكل توكنز.",
+     "لو عايزه يقرا بس، شغل read-only mode بدل ما تديله PAT بصلاحية write. ده بيخلي الـ agent يقترح بدل ما يعدل بنفسه."
+    ],
+    "prompts": [
+     {
+      "title": "تجهيز review",
+      "body": "اقرا الـ diff بتاع PR #412 وقارنه بالـ issue اللي هو بيقفل. قولي إيه اللي ناقص، واكتب تعليق review قصير بالـ blockers بس."
+     },
+     {
+      "title": "تشخيص CI واقف",
+      "body": "الـ workflow الأخير على main فشل. افتح الـ logs، حدد الملف والسطر، واقترح patch صغير. متعملش commit قبل ما أقولك."
+     }
+    ],
+    "gotchas": [
+     "الـ default toolsets كتير. من غير --toolsets هتلاقي عشرات الأدوات محملة في كل محادثة، وده أغلى وأبطأ مما تتوقع.",
+     "OAuth route بيحفظ الـ token في الذاكرة بس، فكل restart بيطلب تسجيل دخول تاني. لو ده بيضايقك استخدم PAT.",
+     "الـ PAT لازم يكون fine-grained ومحدد بالريبوهات اللي انت محتاجها، مش classic token على كل الأكونت.",
+     "Docker route محتاج --rm -i و Docker شغال، وعلى Windows لازم Docker Desktop مفتوح."
+    ]
+   },
+   "en": {
+    "what": "GitHub's own MCP server. It connects the agent to repos, issues, PRs, Actions and code search, and can read, comment, review and edit.",
+    "why": "Most of your day is already in GitHub. Instead of opening a browser and copying an issue title, the agent reads the thread and the diff, then proposes a comment or fixes the CI.",
+    "install": [
+     "Claude Code with Docker and a PAT: claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_PAT -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server",
+     "Remote, no token to manage: add https://api.githubcopilot.com/mcp/ as an http server in a client that supports OAuth.",
+     "Cursor: same JSON in .cursor/mcp.json under mcpServers, either a url for the remote or command docker with args and env.",
+     "Codex: codex mcp add github --url https://api.githubcopilot.com/mcp/ then codex mcp login github"
+    ],
+    "firstRun": [
+     "Ask: show the five newest open PRs on this repo and tell me which one is waiting on review.",
+     "On the Docker route, start Docker Desktop before the client, or the server never comes up."
+    ],
+    "tips": [
+     "Trim the toolsets. --toolsets repos,issues,pull_requests drops the Actions and security tools from context; too many tools makes the agent pick the wrong one and costs tokens on every turn.",
+     "For read-only work, run it in read-only mode instead of handing over a write PAT. The agent proposes changes instead of making them."
+    ],
+    "prompts": [
+     {
+      "title": "Review prep",
+      "body": "Read the diff in PR #412 and compare it against the issue it claims to close. Tell me what is missing, then write a short review comment covering only the blockers."
+     },
+     {
+      "title": "Diagnose a red CI run",
+      "body": "The last workflow on main failed. Open the logs, point at the file and line, and propose a minimal patch. Do not commit until I say so."
+     }
+    ],
+    "gotchas": [
+     "The default toolsets are broad. Without --toolsets you get dozens of tools loaded in every conversation, which is slower and more expensive than it looks.",
+     "The OAuth route keeps the token in memory only, so every restart asks you to sign in again. Use a PAT if that annoys you.",
+     "Use a fine-grained PAT limited to the repos you need, not a classic token with access to every repo on the account.",
+     "The Docker route needs -i and --rm with Docker running; on Windows that means Docker Desktop open."
+    ]
+   },
+   "alternatives": [
+    "mcp-filesystem"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/github/github-mcp-server",
+    "https://raw.githubusercontent.com/github/github-mcp-server/main/README.md",
+    "https://docs.claude.com/en/docs/claude-code/mcp",
+    "https://developers.openai.com/codex/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-playwright",
+   "name": "Playwright MCP",
+   "nameAr": "Playwright MCP",
+   "category": "mcp",
+   "vendor": "Microsoft",
+   "logoDomain": "playwright.dev",
+   "links": {
+    "site": "https://playwright.dev",
+    "docs": "https://github.com/microsoft/playwright-mcp",
+    "github": "https://github.com/microsoft/playwright-mcp"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Free and open source, runs on Node with your own browser. No key."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "سيرفر بيخلي الـ agent يسوق متصفح حقيقي: يفتح صفحات، يدوس، يكتب في الفورم، يقرا الـ accessibility tree بدل الصور.",
+    "why": "أي حاجة على الويب من غير API: تجربة UI، فورم، تسجيل دخول، فحص إن الـ deploy شغال. الـ agent بيشوف الصفحة زي ما المستخدم بيشوفها.",
+    "install": [
+     "Claude Code: claude mcp add playwright npx @playwright/mcp@latest",
+     "Cursor: Settings -> MCP -> Add new MCP Server، النوع command والأمر npx @playwright/mcp@latest",
+     "Codex: codex mcp add playwright npx \"@playwright/mcp@latest\""
+    ],
+    "firstRun": [
+     "اسأله: افتح http://localhost:3000 وادخل على صفحة التسجيل، وقولي فيه أنهي validation errors بتظهر لو بعتت الفورم فاضي.",
+     "أول تشغيل بياخد وقت لأنه بينزل المتصفح. لو شغال على سيرفر من غير شاشة استخدم --headless."
+    ],
+    "tips": [
+     "--isolated بيخلي كل session في بروفايل في الذاكرة، فمفيش cookies ولا login قديم بيلخبطك. استخدمه في التيستات.",
+     "من غير --isolated البروفايل بيتحفظ على الديسك، يعني تسجيل الدخول بيفضل موجود. ده مريح للشغل اليومي ومش مريح لو بتشغله على سيرفر مشترك."
+    ],
+    "prompts": [
+     {
+      "title": "تيست سريع للفورم",
+      "body": "افتح /signup، جرب تسجل بإيميل غلط وبعدين بإيميل صح. قولي الرسائل اللي ظهرت بالظبط، وخد screenshot لكل حالة."
+     },
+     {
+      "title": "إثبات إن الـ deploy اتظبط",
+      "body": "افتح https://staging.example.com، تأكد إن الهيدر الجديد ظاهر وإن مفيش console errors، وقولي الـ status code للـ main bundle."
+     }
+    ],
+    "gotchas": [
+     "الـ accessibility snapshot لصفحة كبيرة بياخد آلاف التوكنز. صفحة فيها جدول ضخم ممكن تاكل المحادثة كلها في خطوتين.",
+     "البروفايل الافتراضي persistent. لو دخلت على أكونتك الشخصي، الـ agent بيفضل داخل عليه في الجلسات الجاية.",
+     "الـ README نفسه بيقول إن الـ coding agents بتفضل CLI + skills على MCP لأنه أوفر في التوكنز، فاستخدم MCP لما تحتاج حالة مستمرة وصفحات بتتغير.",
+     "الـ idle timeout بيقفل المتصفح بعد ساعة في وضع headless، فأول أداة بعد كده بتعيد الفتح وتفقد الحالة."
+    ]
+   },
+   "en": {
+    "what": "An MCP server that lets the agent drive a real browser: open pages, click, type into forms, and read the page as an accessibility tree instead of screenshots.",
+    "why": "Anything on the web without an API: testing a UI, filling a form, checking a login flow, proving a deploy is live. The agent sees the page roughly the way a user does.",
+    "install": [
+     "Claude Code: claude mcp add playwright npx @playwright/mcp@latest",
+     "Cursor: Settings -> MCP -> Add new MCP Server, type command, command npx @playwright/mcp@latest",
+     "Codex: codex mcp add playwright npx \"@playwright/mcp@latest\""
+    ],
+    "firstRun": [
+     "Ask: open http://localhost:3000, go to the signup page, and tell me which validation errors appear when I submit the form empty.",
+     "The first run is slow because it fetches a browser. On a headless machine add --headless."
+    ],
+    "tips": [
+     "--isolated keeps the browser profile in memory, so no old cookies or logins leak into a test run. Use it for anything repeatable.",
+     "Without --isolated the profile persists on disk, so logins survive restarts. Convenient for daily use, bad on a shared box."
+    ],
+    "prompts": [
+     {
+      "title": "Smoke-test a form",
+      "body": "Open /signup, submit once with a malformed email and once with a valid one. Quote the exact messages that appeared and take a screenshot of each state."
+     },
+     {
+      "title": "Prove a deploy landed",
+      "body": "Open https://staging.example.com, confirm the new header renders and there are no console errors, and tell me the status code of the main bundle."
+     }
+    ],
+    "gotchas": [
+     "The accessibility snapshot of a big page is thousands of tokens. A page with a large table can eat the whole conversation in two steps.",
+     "The default profile is persistent. Once you sign in to a personal account, the agent stays signed in on later runs.",
+     "The project's own README now recommends its CLI plus skills over MCP for coding agents, because CLI calls are far cheaper in tokens. Use MCP when you need a persistent browser session.",
+     "Headless browsers hit an idle timeout (one hour by default) and close, so the next tool call relaunches and loses state."
+    ]
+   },
+   "alternatives": [
+    "mcp-chrome-devtools"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/microsoft/playwright-mcp",
+    "https://raw.githubusercontent.com/microsoft/playwright-mcp/main/README.md",
+    "https://docs.claude.com/en/docs/claude-code/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-postgres",
+   "name": "Postgres MCP Pro",
+   "nameAr": "Postgres MCP Pro",
+   "category": "mcp",
+   "vendor": "Crystal DBA",
+   "logoDomain": "postgresql.org",
+   "links": {
+    "site": "https://github.com/crystaldba/postgres-mcp",
+    "docs": "https://github.com/crystaldba/postgres-mcp",
+    "github": "https://github.com/crystaldba/postgres-mcp"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT, free. You pay only your own database hosting. Runs locally over stdio or as a local HTTP server."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "سيرفر Postgres بيدي الـ agent يشوف الـ schema، ينفذ SQL، يقرا explain plans، ويقترح indexes. ده الـ fork اللي الناس بتستخدمه بعد ما سيرفر Postgres القديم في repos المرجعية اتأرشف.",
+    "why": "أغلب الباجز في الـ backend بتبان في الداتا. بدل ما تكتب query وتجربها في psql وتنسخ النتيجة، الـ agent بيشوف الجداول ويجرب ويقرا الخطة.",
+    "install": [
+     "الأسهل (Python + uv): uvx postgres-mcp --access-mode=restricted ومعاه env DATABASE_URI=postgresql://user:pass@localhost:5432/db",
+     "Docker: docker run -p 127.0.0.1:8000:8000 -e DATABASE_URI=postgresql://... crystaldba/postgres-mcp --access-mode=restricted --transport=sse",
+     "Claude Code: claude mcp add postgres -e DATABASE_URI=postgresql://user:pass@localhost:5432/db -- uvx postgres-mcp --access-mode=restricted"
+    ],
+    "firstRun": [
+     "اسأله: اعرضلي الجداول اللي فيها أكتر من ١٠ آلاف row وقولي أنهي جدول شكله مش متظبط في الـ indexes.",
+     "لو الأداة اشتغلت وطلعلك schema، يبقى الاتصال سليم. لو رجع permission denied يبقى المستخدم مش شايف الـ tables."
+    ],
+    "tips": [
+     "شغل restricted mode افتراضيا. ده بيقفل الكتابة والـ DDL ويخليك تقدر تسيبه على database فيه داتا حقيقية.",
+     "ادي السيرفر user مخصص read-only في Postgres. حتى مع restricted mode، الصلاحيات في الداتا نفسها هي آخر خط دفاع."
+    ],
+    "prompts": [
+     {
+      "title": "بطء في query",
+      "body": "الـ endpoint /orders بقى بطيء. اعرض الـ query اللي بيتنفذ، واقرا الـ explain analyze، وقولي أنهي index هيفرق وأكتر حاجة بتاكل وقت."
+     },
+     {
+      "title": "تنضيف schema",
+      "body": "لف على الجداول وقولي أنهي columns ملهاش أي استخدام في الـ queries، وأنهي indexes مش بتتقرا. متعملش أي تغيير، اقتراح بس."
+     }
+    ],
+    "gotchas": [
+     "unrestricted mode بيسمح بـ INSERT و UPDATE و DROP. لو شغلته على database إنتاج، الـ agent ممكن يمسح حاجة بجد.",
+     "الـ DATABASE_URI فيه الباسورد. حطه في env مش في args، وخلي بالك إن ملف الإعدادات بيتقرا على الديسك.",
+     "سيرفر Postgres اللي في modelcontextprotocol/servers اتأرشف. لو لقيته في بلوج قديم، ده مش ده.",
+     "الـ SSE transport بيخلي السيرفر يفتح port. خليه على 127.0.0.1 ومتفتحوش على الشبكة."
+    ]
+   },
+   "en": {
+    "what": "A Postgres MCP server that lets the agent read your schema, run SQL, look at explain plans and propose indexes. This is the fork people moved to after the old Postgres server in the reference repo was archived.",
+    "why": "Most backend bugs show up in the data. Instead of writing a query, running it in psql and pasting the result, the agent sees the tables, runs the query and reads the plan.",
+    "install": [
+     "Easiest, with Python and uv: uvx postgres-mcp --access-mode=restricted with env DATABASE_URI=postgresql://user:pass@localhost:5432/db",
+     "Docker: docker run -p 127.0.0.1:8000:8000 -e DATABASE_URI=postgresql://... crystaldba/postgres-mcp --access-mode=restricted --transport=sse",
+     "Claude Code: claude mcp add postgres -e DATABASE_URI=postgresql://user:pass@localhost:5432/db -- uvx postgres-mcp --access-mode=restricted"
+    ],
+    "firstRun": [
+     "Ask: list the tables with more than 10k rows and tell me which one looks badly indexed.",
+     "If the schema comes back, the connection works. A permission error means the role cannot see those tables."
+    ],
+    "tips": [
+     "Run restricted mode by default. It blocks writes and DDL, which is what makes it safe to point at a database that holds real data.",
+     "Still give it a read-only Postgres role. Even in restricted mode, the grants in the database are your last line of defence."
+    ],
+    "prompts": [
+     {
+      "title": "Find the slow query",
+      "body": "The /orders endpoint got slow. Show me the query it runs, read the explain analyze output, and tell me which index would change the plan and where the time actually goes."
+     },
+     {
+      "title": "Schema cleanup review",
+      "body": "Walk the tables and tell me which columns no query touches and which indexes are never read. Propose only, change nothing."
+     }
+    ],
+    "gotchas": [
+     "Unrestricted mode allows INSERT, UPDATE and DROP. Pointed at production, the agent can genuinely delete data.",
+     "The DATABASE_URI contains the password. Put it in env rather than args, and remember the config file sits in plain text on disk.",
+     "The Postgres server that shipped in modelcontextprotocol/servers is archived. Old blog posts still point at it.",
+     "The SSE transport opens a port. Keep it bound to 127.0.0.1 rather than the network."
+    ]
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/crystaldba/postgres-mcp",
+    "https://raw.githubusercontent.com/crystaldba/postgres-mcp/main/README.md",
+    "https://docs.claude.com/en/docs/claude-code/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-figma",
+   "name": "Figma MCP Server",
+   "nameAr": "Figma MCP",
+   "category": "mcp",
+   "vendor": "Figma",
+   "logoDomain": "figma.com",
+   "links": {
+    "site": "https://www.figma.com",
+    "docs": "https://developers.figma.com/docs/figma-mcp-server/",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 16,
+    "note": "Free Figma plan can read and generate code from files. Writing back to the canvas needs a Full seat at $16/mo on Professional; the desktop server needs a Dev ($12) or Full seat on a paid plan."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "سيرفر Figma الرسمي، remote على mcp.figma.com. بيدي الـ agent يقرا الـ design والـ variables ويستخرج كود، وكمان يكتب على الـ canvas نفسه (frames، components، auto layout).",
+    "why": "لما التصميم بيتغير كل يوم، الكود بيتأخر. ده بيخلي الـ agent يقرا الـ frame بنفسه بدل ما حد يوصفلك الألوان والمسافات في الشات.",
+    "install": [
+     "Claude Code: claude mcp add --transport http figma https://mcp.figma.com/mcp",
+     "Codex: codex mcp add figma --url https://mcp.figma.com/mcp وبعدها codex mcp login figma",
+     "Cursor: في .cursor/mcp.json ضيف entry بـ url: https://mcp.figma.com/mcp"
+    ],
+    "firstRun": [
+     "اسأله: افتح الـ frame اللي اسمه Checkout / Mobile وطلع الـ tokens (ألوان، مسافات، خطوط) اللي مستخدمة فيه.",
+     "لو طلب منك تسجيل دخول، كمل الـ OAuth في المتصفح مرة واحدة وبعدها بيفضل محفوظ."
+    ],
+    "tips": [
+     "نزل skills بتاعة Figma مع السيرفر لو الـ client بيدعمها. الكتابة على الـ canvas بتفشل أقل بكتير لما الـ agent بيمشي على الـ workflow اللي فيه.",
+     "لو عايز كود بس من غير ما حد يعدل التصميم، متديش حد Full seat. القراءة شغالة على أي خطة."
+    ],
+    "prompts": [
+     {
+      "title": "من تصميم لكومبوننت",
+      "body": "اقرا الـ frame بتاع الكارد ده واعملي React component بنفس الـ spacing والـ colors، مستخدم الـ tokens الموجودة في المشروع مش hardcoded values."
+     },
+     {
+      "title": "تدقيق تصميم مقابل الكود",
+      "body": "قارن الـ frame بتاع الـ settings page بالصفحة اللي في الكود. اعمللي لستة الفروق: padding، font size، states ناقصة."
+     }
+    ],
+    "gotchas": [
+     "الكتابة على الـ canvas (write to canvas) محتاجة Full seat. على خطة Free الـ agent بيقرا ويستخرج كود بس.",
+     "الـ desktop server القديم محتاج Figma desktop شغال ومقعد مدفوع، ومش متاح على Figma for Government غير هو.",
+     "السيرفر remote، يعني التصميم بيتقرا على سيرفرات Figma. لو الشغل تحت NDA اقرا شروط الـ plan قبل ما توصله.",
+     "الـ rate limits بتتحسب على الخطة والمقعد، فمشروع فيه frames كتير بيتحسب أسرع مما تتوقع."
+    ]
+   },
+   "en": {
+    "what": "Figma's official remote MCP server at mcp.figma.com. It lets the agent read designs and variables and produce code, and on paid seats write native content back to the canvas.",
+    "why": "When the design moves daily the code lags. This lets the agent read the frame itself instead of someone describing colours and spacing to you in chat.",
+    "install": [
+     "Claude Code: claude mcp add --transport http figma https://mcp.figma.com/mcp",
+     "Codex: codex mcp add figma --url https://mcp.figma.com/mcp then codex mcp login figma",
+     "Cursor: add an entry with url https://mcp.figma.com/mcp in .cursor/mcp.json"
+    ],
+    "firstRun": [
+     "Ask: open the frame named Checkout / Mobile and pull the tokens it uses: colours, spacing, type.",
+     "If it asks you to sign in, finish the OAuth in the browser once and it stays."
+    ],
+    "tips": [
+     "Install Figma's skills alongside the server when your client supports skills. Writing to the canvas fails far less when the agent follows that workflow.",
+     "If you only need code out of the design, nobody needs a Full seat. Reading works on any plan."
+    ],
+    "prompts": [
+     {
+      "title": "Design to component",
+      "body": "Read the card frame and build a React component with the same spacing and colours, using the project's existing tokens rather than hardcoded values."
+     },
+     {
+      "title": "Design vs code audit",
+      "body": "Compare the settings page frame with the page as built. Give me the list of differences: padding, font sizes, missing states."
+     }
+    ],
+    "gotchas": [
+     "Writing to the canvas requires a Full seat. On the Free plan the agent reads and generates code only.",
+     "The older desktop server needs the Figma desktop app running and a paid seat, and it is the only option on Figma for Government.",
+     "This is a remote server, so your design is read on Figma's side. If the work is under NDA, check the plan terms first.",
+     "Rate limits follow your plan and seat, and a file with many frames burns through them faster than you expect."
+    ]
+   },
+   "alternatives": [],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://developers.figma.com/docs/figma-mcp-server/",
+    "https://www.figma.com/pricing/",
+    "https://docs.claude.com/en/docs/claude-code/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-notion",
+   "name": "Notion MCP",
+   "nameAr": "Notion MCP",
+   "category": "mcp",
+   "vendor": "Notion",
+   "logoDomain": "notion.com",
+   "links": {
+    "site": "https://www.notion.com",
+    "docs": "https://developers.notion.com/docs/mcp",
+    "github": "https://github.com/makenotion/notion-mcp-server"
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 10,
+    "note": "The MCP server is free and works on the Free plan ($0). Notion Plus is $10/seat/mo if you need the bigger workspace limits. No separate MCP charge."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "سيرفر Notion الرسمي، بقى hosted على mcp.notion.com. الـ agent بيبحث في الـ workspace، يقرا الصفحات، ويعمل صفحات ويكتب فيها Markdown.",
+    "why": "الـ specs والـ notes والـ decisions كلها في Notion. بدل ما تفتح وتنسخ، الـ agent يجيب اللي محتاجه ويكتب الـ update في مكانه.",
+    "install": [
+     "Claude Code: claude mcp add --transport http notion https://mcp.notion.com/mcp",
+     "Codex: codex mcp add notion --url https://mcp.notion.com/mcp وبعدها codex mcp login notion",
+     "Cursor: entry بـ url: https://mcp.notion.com/mcp في .cursor/mcp.json"
+    ],
+    "firstRun": [
+     "اسأله: دور في الـ workspace على أي صفحة فيها كلمة roadmap وقولي آخر تحديث فيها كان امتى.",
+     "أول مرة هيطلب OAuth وتختار الصفحات اللي الـ integration يشوفها. لو نسيت صفحة، مش هتظهرله."
+    ],
+    "tips": [
+     "الـ remote server بيرجع Markdown بدل block JSON، وده بيوفر توكنز كتير. متستخدمش السيرفر المحلي القديم إلا لو محتاج تشغيل على شبكة مقفولة.",
+     "خليه يكتب في صفحة واحدة مخصصة للـ agent بدل ما يعدل صفحات الفريق، وانت انقل اللي يعجبك."
+    ],
+    "prompts": [
+     {
+      "title": "تلخيص قبل اجتماع",
+      "body": "افتح صفحة المشروع، واعملي ملخص في ٨ سطور: القرارات اللي اتاخدت، اللي لسه مفتوح، ومين مسؤول عن إيه."
+     },
+     {
+      "title": "تحويل notes لـ spec",
+      "body": "خد صفحة الـ meeting notes دي وحولها لـ spec: هدف، scope، حالات edge، ومهام. اكتبها كصفحة جديدة تحت Projects ومتعدلش الأصلية."
+     }
+    ],
+    "gotchas": [
+     "السيرفر المحلي (makenotion/notion-mcp-server) بقى مش مدعوم رسميا وممكن يتقفل، فمتксلهوش في setup جديد.",
+     "الـ integration بيشوف بس الصفحات اللي انت شاركها معاه. الصفحة اللي مش متشاركة بترجع فاضية وده مش bug.",
+     "الـ API بقى على 2025-09-03 وفيه data sources، فالأدوات القديمة بتاعة databases اتغيرت أسماؤها.",
+     "الكتابة في صفحات حقيقية خطر: لو الـ client بيوافق على الأدوات أوتوماتيك، ممكن يمسح محتوى من غير سؤال."
+    ]
+   },
+   "en": {
+    "what": "Notion's official MCP server, now hosted at mcp.notion.com. The agent searches the workspace, reads pages and writes pages as Markdown.",
+    "why": "Specs, notes and decisions already live in Notion. Instead of opening tabs and copying, the agent pulls what it needs and writes the update back where it belongs.",
+    "install": [
+     "Claude Code: claude mcp add --transport http notion https://mcp.notion.com/mcp",
+     "Codex: codex mcp add notion --url https://mcp.notion.com/mcp then codex mcp login notion",
+     "Cursor: an entry with url https://mcp.notion.com/mcp in .cursor/mcp.json"
+    ],
+    "firstRun": [
+     "Ask: search the workspace for any page mentioning the roadmap and tell me when it was last edited.",
+     "The first run asks for OAuth and which pages the integration may see. A page you skip will not show up later."
+    ],
+    "tips": [
+     "The hosted server returns Markdown instead of block JSON, which saves a lot of tokens. Only fall back to the old local server if you must run inside a closed network.",
+     "Point it at one page owned by the agent and copy out what you like, instead of letting it edit team pages directly."
+    ],
+    "prompts": [
+     {
+      "title": "Pre-meeting summary",
+      "body": "Open the project page and give me eight lines: decisions made, what is still open, and who owns what."
+     },
+     {
+      "title": "Notes to spec",
+      "body": "Take this meeting notes page and turn it into a spec: goal, scope, edge cases, tasks. Write it as a new page under Projects and leave the original untouched."
+     }
+    ],
+    "gotchas": [
+     "The local server (makenotion/notion-mcp-server) is no longer actively supported and may be sunset, so do not build new setups on it.",
+     "The integration only sees pages shared with it. An unshared page comes back empty, which is not a bug.",
+     "The API moved to 2025-09-03 with data sources as the main abstraction, so the old database tool names changed.",
+     "Writing into real pages is risky: if your client auto-approves tools, it can wipe content with no prompt."
+    ]
+   },
+   "alternatives": [
+    "mcp-slack"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://developers.notion.com/docs/mcp",
+    "https://raw.githubusercontent.com/makenotion/notion-mcp-server/main/README.md",
+    "https://www.notion.com/pricing",
+    "https://docs.claude.com/en/docs/claude-code/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-slack",
+   "name": "Slack MCP Server",
+   "nameAr": "Slack MCP",
+   "category": "mcp",
+   "vendor": "Slack (Salesforce)",
+   "logoDomain": "slack.com",
+   "links": {
+    "site": "https://slack.com",
+    "docs": "https://docs.slack.dev/ai/slack-mcp-server/",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "No charge for the MCP server itself. It runs on your existing Slack plan; the Free plan works, paid plans add history and app limits."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "سيرفر Slack الرسمي على mcp.slack.com. الـ agent بيبحث في القنوات والـ DMs، يقرا threads، يبعت ويجدول رسائل، ويشتغل على الـ canvases والـ lists.",
+    "why": "قرارات الشغل بتتاخد في Slack وبتضيع. بدل ما تقرا ٣ قنوات قبل ما ترد، الـ agent يجيب الـ thread وياخد منه السياق.",
+    "install": [
+     "Claude Code: claude mcp add --transport http slack https://mcp.slack.com/mcp",
+     "Codex: codex mcp add slack --url https://mcp.slack.com/mcp وبعدها codex mcp login slack",
+     "لو الـ workspace بيطلب موافقة admin على التطبيقات، لازم الأدمن يوافق على الـ app قبل ما الـ OAuth يخلص"
+    ],
+    "firstRun": [
+     "اسأله: دور على آخر رسايل فيها كلمة incident في الأسبوع اللي فات وقولي أنهي قناة.",
+     "لو رجع فاضي، اتأكد إن الأكونت عضو في القنوات دي. السيرفر بيشوف اللي انت شايفه بس."
+    ],
+    "tips": [
+     "اسأله يجيب thread كامل بالـ replies بدل ما تسأله سؤال عام عن القناة. الـ threads هي اللي فيها القرارات.",
+     "خليه يجهز مسودة رسالة ويوريهالك، مش يبعتها. البعت باسمك بيبقى أغلى غلطة من أي باج."
+    ],
+    "prompts": [
+     {
+      "title": "تجميع قرار",
+      "body": "روح على #backend، افتح الـ thread بتاع الـ migration الأخير، واعملي ملخص: القرار، السبب، والتاريخ اللي اتفقوا عليه."
+     },
+     {
+      "title": "مسودة رد",
+      "body": "اقرا آخر ٢٠ رسالة في #support عن مشكلة الـ login، واكتب مسودة رد للعميل بلهجة الشركة. اعرضها عليا ومتبعتش."
+     }
+    ],
+    "gotchas": [
+     "السيرفر بيستخدم OAuth بتاع Slack، والـ workspace ممكن يطلب موافقة admin على الـ app. لو الأدمن رفض، مفيش حل من عندك.",
+     "البحث بيرجع اللي الأكونت بتاعك شايفه بس. قنوات مش عضو فيها أو private مش هتظهر.",
+     "أدوات Salesforce بتظهر بس لو الـ org متوصل فعليا بـ Slack.",
+     "البعت والتعديل بيحصلوا باسم المستخدم اللي عمل authorize، مش باسم bot، فالشغل هنا حقيقي ومش سهل يترجع."
+    ]
+   },
+   "en": {
+    "what": "Slack's official MCP server at mcp.slack.com. The agent searches channels and DMs, reads threads, sends and schedules messages, and works with canvases and lists.",
+    "why": "Decisions happen in Slack and get buried. Instead of reading three channels before replying, the agent pulls the thread and takes the context from it.",
+    "install": [
+     "Claude Code: claude mcp add --transport http slack https://mcp.slack.com/mcp",
+     "Codex: codex mcp add slack --url https://mcp.slack.com/mcp then codex mcp login slack",
+     "If the workspace requires app approval, an admin has to approve the app before the OAuth flow completes"
+    ],
+    "firstRun": [
+     "Ask: search the last week of messages for incident and tell me which channel they came from.",
+     "An empty result usually means the account is not in those channels. The server only sees what you see."
+    ],
+    "tips": [
+     "Ask for a full thread with replies rather than a general question about a channel. The decisions live in the threads.",
+     "Have it draft the message and show you, never send. Sending as you is a more expensive mistake than any bug."
+    ],
+    "prompts": [
+     {
+      "title": "Pull a decision together",
+      "body": "Go to #backend, open the thread about last week's migration, and summarise it: the decision, the reason, and the date people agreed on."
+     },
+     {
+      "title": "Draft a reply",
+      "body": "Read the last 20 messages in #support about the login problem and draft a customer reply in the company's tone. Show it to me, do not send."
+     }
+    ],
+    "gotchas": [
+     "It authenticates with Slack OAuth and the workspace can require admin approval for the app. If an admin says no, there is no workaround on your side.",
+     "Search returns only what your account can see. Channels you are not in, and private ones, never show up.",
+     "Salesforce tools appear only if the org is actually connected to Slack.",
+     "Sends and edits happen as the user who authorised, not as a bot, so actions here are real and hard to undo."
+    ]
+   },
+   "alternatives": [
+    "mcp-notion"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.slack.dev/ai/slack-mcp-server/",
+    "https://docs.claude.com/en/docs/claude-code/mcp",
+    "https://developers.openai.com/codex/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-chrome-devtools",
+   "name": "Chrome DevTools MCP",
+   "nameAr": "Chrome DevTools MCP",
+   "category": "mcp",
+   "vendor": "Google (Chrome DevTools)",
+   "logoDomain": "chrome.com",
+   "links": {
+    "site": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "docs": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "github": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Free, open source, runs on your own Chrome. No key."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "سيرفر من فريق Chrome DevTools بيخلي الـ agent يتحكم في Chrome حقيقي ويشوف اللي الـ DevTools بتشوفه: network requests، console errors، performance traces، screenshots.",
+    "why": "ده اللي بيخلي الـ agent يصلح مشكلة أداء بجد. بياخد trace ويقرا الـ long tasks، مش بس يقولك الصفحة شكلها بطيء.",
+    "install": [
+     "Claude Code: claude mcp add chrome-devtools npx chrome-devtools-mcp@latest",
+     "Cursor: Settings -> MCP -> Add new MCP Server، الأمر npx -y chrome-devtools-mcp@latest",
+     "Codex: codex mcp add chrome-devtools npx chrome-devtools-mcp@latest"
+    ],
+    "firstRun": [
+     "اسأله: خد performance trace لـ http://localhost:3000 وقولي أكبر ٣ حاجات بتاخد وقت في الـ main thread.",
+     "أول أداة بتحتاج متصفح بتفتح Chrome لوحده. الاتصال بالسيرفر لوحده مش بيفتح حاجة."
+    ],
+    "tips": [
+     "--slim بيشيل الأدوات اللي نادرا ما تستخدمها. لو الـ context عندك ضيق، ابدأ بيه.",
+     "الـ usage statistics بتتبعت لـ Google افتراضيا. ضيف --no-usage-statistics لو مش عايز."
+    ],
+    "prompts": [
+     {
+      "title": "تشخيص بطء صفحة",
+      "body": "خد trace لصفحة /dashboard وانت بتعمل scroll، وقولي أنهي function بتاخد أكتر من ٥٠ms وأكبر layout shift جه من إيه."
+     },
+     {
+      "title": "شبكة وكونسول",
+      "body": "افتح /checkout، اضغط submit، واعرضلي كل الـ requests اللي فشلت، الـ console errors، وأي 4xx/5xx مع الـ response body."
+     }
+    ],
+    "gotchas": [
+     "محتاج Node LTS و Chrome stable أو أحدث. على نسخة Chrome قديمة السيرفر بيفشل في القيام.",
+     "الـ usage statistics متشغلة by default وبتتبعت لـ Google، ومش بتتوقف لما توقف إعدادات Chrome.",
+     "السيرفر بيشوف كل حاجة في المتصفح اللي بيشغله: cookies، tokens، بيانات مفتوحة. متشغلوش على بروفايل فيه شغل حساس.",
+     "الـ traces بترجع بيانات كتير. trace واحد لصفحة تقيلة ممكن يملأ الـ context، فاطلب منه يلخص الرقم مش يطبع الـ trace كله."
+    ]
+   },
+   "en": {
+    "what": "Google's MCP server that lets the agent drive a real Chrome and see what DevTools sees: network requests, console errors, performance traces and screenshots.",
+    "why": "This is what lets an agent fix a performance problem for real. It records a trace and reads the long tasks instead of telling you the page feels slow.",
+    "install": [
+     "Claude Code: claude mcp add chrome-devtools npx chrome-devtools-mcp@latest",
+     "Cursor: Settings -> MCP -> Add new MCP Server, command npx -y chrome-devtools-mcp@latest",
+     "Codex: codex mcp add chrome-devtools npx chrome-devtools-mcp@latest"
+    ],
+    "firstRun": [
+     "Ask: record a performance trace of http://localhost:3000 and tell me the three biggest main-thread costs.",
+     "The first tool that needs a browser launches Chrome. Connecting to the server alone starts nothing."
+    ],
+    "tips": [
+     "--slim drops the tools you rarely use. On a tight context budget, start there.",
+     "Usage statistics go to Google by default. Add --no-usage-statistics if you do not want that."
+    ],
+    "prompts": [
+     {
+      "title": "Diagnose a slow page",
+      "body": "Record a trace of /dashboard while scrolling, then tell me which function passes 50ms and what caused the largest layout shift."
+     },
+     {
+      "title": "Network and console pass",
+      "body": "Open /checkout, submit the form, and show me every failed request, console error and 4xx/5xx with its response body."
+     }
+    ],
+    "gotchas": [
+     "Needs Node LTS and Chrome stable or newer. On an older Chrome the server fails to start.",
+     "Usage statistics are on by default and go to Google; turning off Chrome's own metrics does not turn this off.",
+     "The server sees everything in the browser it drives: cookies, tokens, logged-in data. Do not point it at a profile holding sensitive work.",
+     "Traces are large. One trace of a heavy page can fill the context, so ask for the summary numbers rather than the whole trace."
+    ]
+   },
+   "alternatives": [
+    "mcp-playwright"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "https://raw.githubusercontent.com/ChromeDevTools/chrome-devtools-mcp/main/README.md",
+    "https://docs.claude.com/en/docs/claude-code/mcp"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
   }
  ]
 }
