@@ -1,0 +1,199 @@
+{
+ "115": {
+  "html": "Note two things. The first: total_cents is stored in the order although it could be computed from the items. That is a deliberate storage: the total gets fixed at the time of purchase, and if the price changed later, the old order must stay at its price. The second: every reference has NOT NULL and REFERENCES, meaning there is no item without an order."
+ },
+ "116": {
+  "text": "The edit after the data grew"
+ },
+ "117": {
+  "html": "After a year, you want to add a shipped_at column. The addition itself is easy, but if the table holds a million rows, the edit may lock the table for minutes. The general rule: adding a nullable column is fast in most databases, and changing a column's type or adding a constraint on existing data is what hurts."
+ },
+ "118": {
+  "head": [
+   "The edit",
+   "The cost",
+   "The safe way"
+  ],
+  "rows": [
+   [
+    "adding a nullable column",
+    "cheap",
+    "add it, and fill it afterwards in batches"
+   ],
+   [
+    "adding NOT NULL to an existing column",
+    "expensive",
+    "fill the values, add the constraint in a second step"
+   ],
+   [
+    "changing a column's type",
+    "expensive",
+    "a new column, move, switch the read, remove the old one"
+   ],
+   [
+    "adding an index on a busy table",
+    "medium",
+    "do it at a quiet time, or in parallel if the database allows"
+   ],
+   [
+    "removing a column",
+    "cheap in appearance",
+    "confirm no code still reads it first"
+   ]
+  ]
+ },
+ "119": {
+  "html": "And the order that prevents the outage: add the new one, write to both, read from the new one, stop writing to the old one, remove the old one. Four deploys instead of one, and every deploy is reversible."
+ },
+ "120": {
+  "text": "The backup: the thing whose value you discover once"
+ },
+ "121": {
+  "html": "A backup that was not tried is not a backup, it is a file. I tried it once at work: I took a copy of a 7 megabyte database, opened it in another place, ran a query on it, and compared the row count. The whole operation is a minute, and what you gain is knowing the backup works before the day you need it."
+ },
+ "122": {
+  "text": "sqlite3 /tmp/shop14.db \".backup /tmp/shop14-backup.db\"\nsqlite3 /tmp/shop14-backup.db \"SELECT count(*) FROM orders;\"\n# 200000"
+ },
+ "123": {
+  "html": "And if the database is open and writing is running, .backup is the right command, not cp: it takes a consistent copy without closing the database."
+ },
+ "124": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the schema yourself, and decide the types and the constraints before the first row.",
+    "the schema is in a file in the repo, not in someone's memory"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the schema as numbered migrations, and ask for explicit constraints not comments.",
+    "you read the migration file before running it"
+   ],
+   [
+    "the agent's mistake here",
+    "it writes CREATE TABLE holding text for everything, with no constraints, and edits the table by hand in production.",
+    "the check: is there a constraint on the money and the status and the date? and is there a numbered migration?"
+   ]
+  ]
+ },
+ "125": {
+  "items": [
+   "Take the six type decisions from the table above, and write them in the schema file once.",
+   "Put a CHECK constraint on the status, and NOT NULL on every reference.",
+   "Take a backup, open it, and compare the row count. Before any edit to the table."
+  ]
+ },
+ "126": {
+  "html": "Source: SQLite's documentation for the types and the constraints and .backup · the backup command and the count from an actual run on 26 December 2026 on a 7.1 megabyte database."
+ },
+ "127": {
+  "text": "What the ORM actually does"
+ },
+ "128": {
+  "html": "You define the class, and the ORM builds the table and the queries. When you write Order.objects.filter(status='paid'), the layer turns it into SELECT * FROM orders WHERE status='paid'. The good part is that you do not write SQL, and the bad part is that you do not see it."
+ },
+ "129": {
+  "html": "And there is a very important advantage: protection from SQL injection. When you use parameters (? or %s), the database receives the value as data not as code text. If you built the query by joining texts, you open the door:"
+ },
+ "130": {
+  "text": "-- wrong: the text gets joined, and the value enters as if it were code\nq = \"SELECT * FROM customers WHERE name='\" + name + \"'\"\n\n-- right: the value is a parameter, not text\ndb.execute(\"SELECT * FROM customers WHERE name=?\", (name,))"
+ },
+ "131": {
+  "html": "If name comes from a form on the internet, someone can write ' OR '1'='1 in it and bring back all the rows. Parameters prevent this because the database treats the value as a value, not as part of the query."
+ },
+ "132": {
+  "text": "N+1 in the ORM: the same problem with another face"
+ },
+ "133": {
+  "html": "The ORM brings the relations on demand (lazy). Meaning order.customer does not get brought with the order, it gets brought when you ask for it. And if you wrote a loop over 20 orders and asked for the customer inside the loop, you are back to the 21-trips problem you saw in 14.4, but this time the code shows no query at all."
+ },
+ "134": {
+  "text": "# 21 queries: one for the orders and one for every customer\nfor o in Order.objects.all()[:20]:\n    print(o.customer.name)\n\n# one query: the join is requested explicitly\nfor o in Order.objects.select_related(\"customer\")[:20]:\n    print(o.customer.name)"
+ },
+ "135": {
+  "html": "The answer is usually named select_related or join or include depending on the ORM, and it means one thing: tell the layer to bring the relation with the first query. And when the relation is “many”, the answer is named prefetch, and it makes two queries instead of 21."
+ },
+ "136": {
+  "head": [
+   "The case",
+   "The query count",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "one order and its customer",
+    "1 + 1",
+    "select_related('customer')"
+   ],
+   [
+    "20 orders and their customers",
+    "21",
+    "select_related('customer') → 1"
+   ],
+   [
+    "20 orders and their items",
+    "21",
+    "prefetch_related('items') → 2"
+   ],
+   [
+    "reports with a gathering",
+    "many",
+    "one SQL query with GROUP BY"
+   ]
+  ]
+ },
+ "137": {
+  "text": "How you actually count the queries"
+ },
+ "138": {
+  "html": "All the ORMs have a way you see the generated queries with. In Django for example there is the query log, and in SQLAlchemy there is echo=True. The first thing you do in any performance problem: turn on the log, open one page, count the lines. The number you see is the truth, not the guess."
+ },
+ "139": {
+  "text": "Connection pooling (pool)"
+ },
+ "140": {
+  "html": "Opening a connection to a database is an expensive operation. If every request opens a connection and closes it, you pay the cost in every request. The pool keeps open connections and reuses them. The size is not “as large as possible”: many connections consume memory in the database, and the database has a limit. A sensible size starts small (5 to 20) and gets measured with the real load."
+ },
+ "141": {
+  "html": "And there is something that hurts later: if the code leaves connections open without returning them to the pool, the pool empties and the app stops. The sign: the requests stop suddenly after a while of running, and improve after a restart. That is a connection leak, and its place is that every connection gets returned in finally or a context manager."
+ },
+ "142": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you turn on the query log and count yourself for one page, and use parameters always.",
+    "the query count for a page is known and fixed however the rows grow"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask for an explicit select_related in the code, and ask for the shape of the generated query.",
+    "you turn on the log and count yourself"
+   ],
+   [
+    "the agent's mistake here",
+    "it uses lazy relations inside loops, and says “the ORM does that by itself”.",
+    "the check: count the lines in the log on large data"
+   ]
+  ]
+ },
+ "143": {
+  "items": [
+   "Turn on the query log, open one page, and count.",
+   "Any relation inside a loop: turn it into an explicit join.",
+   "Confirm every query uses parameters, with no joined text."
+  ]
+ },
+ "144": {
+  "html": "Source: Django's documentation for select_related and prefetch_related, and SQLAlchemy's documentation for the pool · the measurements from the same chapter's database, 26 December 2026."
+ }
+}
