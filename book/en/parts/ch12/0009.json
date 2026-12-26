@@ -1,0 +1,358 @@
+{
+ "237": {
+  "text": "A seven-day plan on your server"
+ },
+ "238": {
+  "head": [
+   "The day",
+   "The work",
+   "The evidence you produce"
+  ],
+  "rows": [
+   [
+    "1",
+    "write the route list and the expected status code for each one",
+    "a list written before the code"
+   ],
+   [
+    "2",
+    "check every route with curl and record the status code",
+    "a table of route and code"
+   ],
+   [
+    "3",
+    "add a request id and a line per request in the log",
+    "a log holding a line per request"
+   ],
+   [
+    "4",
+    "test the blocking: a slow route and a fast route",
+    "the wait number before and after"
+   ],
+   [
+    "5",
+    "measure the memory after five loads",
+    "an RSS number that is stable or rising"
+   ],
+   [
+    "6",
+    "define the four limits and try them",
+    "the answer code when the limit is crossed"
+   ],
+   [
+    "7",
+    "close the five entry points and add the five protections",
+    "a closed list and a general error message"
+   ]
+  ]
+ },
+ "239": {
+  "text": "Appendix: the experiment's commands"
+ },
+ "240": {
+  "html": "The two servers and the load tool in the folder demo12: a Node server and a Python server with the same routes, and a load tool that measures requests a second, the median and the slowest request."
+ },
+ "241": {
+  "text": "demo12/\n  node/server.js   routes: / and /json and /slow and /block and /mem\n  py/server.py     the same routes with Python threads\n  load.js          the load tool: request count and concurrency and time\n\nnode node/server.js 8020\npython3 py/server.py 8021\nnode load.js http://127.0.0.1:8020/json 500 20\nnode load.js http://127.0.0.1:8021/json 500 20\nnode load.js http://127.0.0.1:8020/slow 100 50\ncurl -s http://127.0.0.1:8020/mem"
+ },
+ "242": {
+  "title": "Something important in the measurement",
+  "html": "Always compare on the same machine and the same moment. If you measured Node while doing something else on the machine, and measured Python while it was free, the numbers will lie. And every time, record the request count and the concurrency next to the number, because a number without the measuring condition is not a number."
+ },
+ "243": {
+  "text": "The chapter's command dictionary"
+ },
+ "244": {
+  "html": "All the commands I used in the chapter, and what they mean, and what they produce:"
+ },
+ "245": {
+  "head": [
+   "The command",
+   "What it answers",
+   "The expected result"
+  ],
+  "rows": [
+   [
+    "node server.js 8020",
+    "running the server on a port",
+    "a line in the log saying it is listening"
+   ],
+   [
+    "curl -sv URL",
+    "the request and the response in detail",
+    "lines with &gt; and lines with &lt;"
+   ],
+   [
+    "curl -s -o /dev/null -w \"%{http_code}\" URL",
+    "the status code only",
+    "200 or 404 or 413"
+   ],
+   [
+    "curl -sI URL",
+    "the response headers",
+    "content-type and cache-control"
+   ],
+   [
+    "curl --path-as-is URL",
+    "testing the escape from the folder",
+    "403 if the protection is there"
+   ],
+   [
+    "curl -X POST -d 'x' URL",
+    "testing the request body",
+    "a response holding the byte count"
+   ],
+   [
+    "node load.js URL 500 20",
+    "a load: request count and concurrency",
+    "requests a second and the median"
+   ],
+   [
+    "ps -o rss= -p PID",
+    "the process's memory",
+    "a number in kilobytes"
+   ]
+  ]
+ },
+ "246": {
+  "text": "Five questions before you choose a language or a hosting"
+ },
+ "247": {
+  "head": [
+   "#",
+   "The question",
+   "Why it matters"
+  ],
+  "rows": [
+   [
+    "1",
+    "who on the team knows this language?",
+    "a fast language and a team that does not understand it slows the project rather than speeding it up"
+   ],
+   [
+    "2",
+    "are the libraries you need there and mature?",
+    "payment and authentication and email: if they are not there, you will write them yourself"
+   ],
+   [
+    "3",
+    "does the server stay running or stop with every request?",
+    "this is what defines whether you need restarts and monitoring or not"
+   ],
+   [
+    "4",
+    "what is the expected load, and what shape is the growth?",
+    "a server for ten users is not like a server for ten thousand, and the measurement is what says"
+   ],
+   [
+    "5",
+    "does the hosting allow what you need?",
+    "ports, background processes, files, execution time: all of them are limits that impose the code's shape"
+   ]
+  ]
+ },
+ "248": {
+  "text": "Questions that repeat about the port and the process"
+ },
+ "249": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "why does the server refuse to start and say the port is in use?",
+    "there is another process listening on the same port; close it or use another port"
+   ],
+   [
+    "how do I know who is listening on a port?",
+    "on Linux: ss -ltnp or lsof -i :PORT"
+   ],
+   [
+    "why does it work on 127.0.0.1 and not on the machine's address?",
+    "because it is bound to the local interface only; listen on 0.0.0.0 if you need others to reach it"
+   ],
+   [
+    "what is the difference between 404 and 403?",
+    "404 is not there, and 403 is there but you are not allowed"
+   ],
+   [
+    "why does the response come with no Content-Length?",
+    "because it is sent in parts; the size is not known in advance"
+   ],
+   [
+    "what is the first thing I do when the server falls?",
+    "read the last 50 lines in the log, and look at the last request before the fall"
+   ]
+  ]
+ },
+ "250": {
+  "text": "Solved exercises"
+ },
+ "251": {
+  "html": "Exercise 1: a server answering 200 on any route. What is the problem and how do you fix it? The answer: there is a general route catching everything, so the wrong routes look successful and the faults disappear. The fix is to order the routes with the most specific first, and put one fallback route at the end answering 404. And the check: curl on a route that does not exist, it must return 404."
+ },
+ "252": {
+  "html": "Exercise 2: a page taking 4 seconds under crowding, and the code holds a retry loop inside the route. What is the first thing you do? The answer: that loop blocks the whole loop, so all the requests wait with it. Move the retry out to a queue or to another process, and make the route answer quickly. And the check: measure a fast route at the same moment, and compare it with its time alone."
+ },
+ "253": {
+  "html": "Exercise 3: users getting thrown out of their accounts after every deploy. What is the reason? The answer: the sessions are in the process's memory, and they get erased with every restart. The fix is that the session gets stored in a store outside the process. And the check: sign in, and restart, and see whether the session stayed or not."
+ },
+ "254": {
+  "text": "Exercise 4: a full measurement"
+ },
+ "255": {
+  "html": "Exercise 4: you have a simple server, and you want to know whether it holds the expected traffic. Make the measuring plan in five steps, and write the result in a table. The answer: (1) choose three routes: one fast, and one with large data, and one with a wait. (2) Define the expected concurrency from the user count a second, not from a general number. (3) Run the same tool on the three, and every time record requests a second and the median and the slowest request. (4) Raise the concurrency to double, and see how the time rises: if the time rose by a larger ratio than the rise in load, then the server came close to its ceiling. (5) Repeat the measurement after any change in the code, and compare with the same numbers."
+ },
+ "256": {
+  "title": "The table that protects you",
+  "html": "If you recorded three numbers for every route every time, you have a performance history, not a moment's number. And when someone says “the site became slow”, you open the table and see when the time started rising and which route, instead of re-measuring from scratch and guessing."
+ },
+ "257": {
+  "text": "A tool for everything: a quick table"
+ },
+ "258": {
+  "html": "Now that you have finished the chapter, this is the table you come back to when you need something quickly: everything done in a server, and the tool that does it, and the command that confirms it."
+ },
+ "259": {
+  "head": [
+   "What you want to do",
+   "The tool",
+   "The command or the check"
+  ],
+  "rows": [
+   [
+    "know whether your server is listening",
+    "the log + ss",
+    "the start-up line, and ss -ltnp"
+   ],
+   [
+    "confirm a route's response",
+    "curl",
+    "-w \"%{http_code}\" and -D-"
+   ],
+   [
+    "measure a load",
+    "a simple load tool",
+    "the request count and the concurrency, and three numbers"
+   ],
+   [
+    "find blocking",
+    "a slow route + a fast route",
+    "compare the fast one's time alone and with the slow one"
+   ],
+   [
+    "see the memory",
+    "ps or memoryUsage",
+    "ps -o rss= -p PID"
+   ],
+   [
+    "read a log",
+    "tail and grep",
+    "tail -50 and grep \" 500 \""
+   ],
+   [
+    "test the limits",
+    "curl with a large body or quick requests",
+    "413 and 429"
+   ],
+   [
+    "confirm the graceful shutdown",
+    "a SIGTERM signal under load",
+    "no requests failed"
+   ]
+  ]
+ },
+ "260": {
+  "title": "This table is not a substitute for understanding",
+  "html": "Every row in it was built in the chapter on a measured experiment. When you need one of them in a real project, go back to the section that explained it, because the command alone without knowing the measuring condition produces an unhelpful number."
+ },
+ "261": {
+  "text": "The chapter's sources"
+ },
+ "262": {
+  "head": [
+   "The source",
+   "I used it in",
+   "The link"
+  ],
+  "rows": [
+   [
+    "Node.js 22 · http",
+    "building the server and the response routes",
+    "nodejs.org/api/http.html"
+   ],
+   [
+    "Node.js 22 · process",
+    "the port from the environment and the memory",
+    "nodejs.org/api/process.html"
+   ],
+   [
+    "Node.js · The Node.js Event Loop",
+    "blocking and the event loop",
+    "nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+   ],
+   [
+    "Python 3 · http.server",
+    "the Python server and the threads",
+    "docs.python.org/3/library/http.server.html"
+   ],
+   [
+    "RFC 9110 · HTTP Semantics",
+    "the status codes 404 and 413 and 429",
+    "rfc-editor.org/rfc/rfc9110"
+   ],
+   [
+    "MDN · Strict-Transport-Security",
+    "the first protection",
+    "developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+   ],
+   [
+    "OWASP · Input Validation Cheat Sheet",
+    "checking the inputs",
+    "cheatsheetseries.owasp.org"
+   ]
+  ]
+ },
+ "263": {
+  "text": "What this chapter does not cover"
+ },
+ "264": {
+  "head": [
+   "The topic",
+   "Why it is outside the chapter",
+   "Where you find it"
+  ],
+  "rows": [
+   [
+    "containers and deploy and CI/CD",
+    "this chapter builds the process and measures it, and the deploy and the production line have a chapter",
+    "the environments and containers chapter"
+   ],
+   [
+    "load balancing and a fleet of processes",
+    "the chapter explains one process; twenty processes with a balancer in front of them is another story",
+    "the hosting and CDN chapter"
+   ],
+   [
+    "databases and queries",
+    "the data here is in memory; the database and indexing and transactions have a full chapter",
+    "the databases chapter"
+   ],
+   [
+    "authentication and permissions",
+    "the protection here is basic (HTTPS and limits and checking the inputs), and full authentication is a chapter",
+    "the authentication and sessions chapter"
+   ],
+   [
+    "advanced security",
+    "the vulnerability classes and protecting against them need a chapter of their own",
+    "the security and OWASP chapter"
+   ]
+  ]
+ },
+ "265": {
+  "title": "The last line",
+  "html": "The server is not a black box. It is a program listening on a port, and every number about it is measured: requests a second, and response time, and memory, and start-up time. What you measure you can improve, and what is not measured falls in production and the client learns from it before you do."
+ }
+}
