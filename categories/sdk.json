@@ -1,0 +1,1117 @@
+{
+ "category": "sdk",
+ "entries": [
+  {
+   "id": "ai-sdk",
+   "name": "Vercel AI SDK",
+   "nameAr": "AI SDK من فيرسل",
+   "category": "sdk",
+   "vendor": "Vercel",
+   "logoDomain": "ai-sdk.dev",
+   "links": {
+    "site": "https://ai-sdk.dev",
+    "docs": "https://ai-sdk.dev/docs/introduction",
+    "github": "https://github.com/vercel/ai"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT library, free to use. You pay the model provider or Vercel AI Gateway per token; the Gateway gives one key across providers."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "مكتبة TypeScript بتوحد كل الموديلز (OpenAI وAnthropic وGoogle وxAI وغيرهم) في API واحد: نص، structured output، tools، streaming، وagents. ومعاها AI SDK UI بهوكس شات جاهزة لـ React وVue وSvelte، وHarnessAgent لتشغيل harness زي Claude Code وCodex.",
+    "why": "لو بتكتب Next.js أو Node، هي أنضف طريقة تخلي الكود ما يعتمدش على provider واحد. تبديل الموديل بيبقى سطر، والـ UI hooks بتوفر عليك بناء شات streaming من الأول.",
+    "install": [
+     "mkdir my-ai-app && cd my-ai-app && pnpm init",
+     "pnpm add ai zod dotenv",
+     "pnpm add -D @types/node tsx typescript",
+     "echo 'AI_GATEWAY_API_KEY=xxxxxxxxx' > .env"
+    ],
+    "firstRun": [
+     "// index.ts",
+     "import { generateText } from 'ai';",
+     "import 'dotenv/config';",
+     "",
+     "const { text } = await generateText({",
+     "  model: 'anthropic/claude-sonnet-5.5',",
+     "  prompt: 'اشرح الفرق بين REST وgRPC في 5 سطور',",
+     "});",
+     "",
+     "console.log(text);",
+     "// شغله: npx tsx index.ts"
+    ],
+    "tips": [
+     "استخدم Vercel AI Gateway بمفتاح واحد (AI_GATEWAY_API_KEY) بدل مفاتيح لكل provider، وتقدر تبدل الموديل من غير ما تغير كود.",
+     "zod موجود في التثبيت عن قصد: عرف به inputSchema للـ tools بدل JSON مكتوب بإيدك، وهتاخد validation وأنواع تلقائي."
+    ],
+    "prompts": [
+     {
+      "title": "إضافة endpoint شات",
+      "body": "ضيف في مشروع Next.js بتاعي route اسمه /api/chat بيستخدم streamText من ai SDK مع موديل anthropic/claude-sonnet-5.5، وابعت الرد كـ stream للـ client، وحط system prompt يخلي الردود قصيرة."
+     },
+     {
+      "title": "tool بيقرأ من API",
+      "body": "اعمل tool بـ ai SDK اسمه getRate بياخد currency: z.enum(['USD','EUR','EGP']) وبيرجع سعر الصرف، ووصله بـ generateText مع stopWhen عشان يقدر ينفذ خطوتين كحد أقصى."
+     }
+    ],
+    "gotchas": [
+     "لو نسيت AI_GATEWAY_API_KEY، أول request بيرجع 401 والرسالة مش واضحة إن السبب المفتاح.",
+     "AI SDK 6 فيه breaking changes من 5؛ اقرأ migration guide قبل الترقية في مشروع شغال.",
+     "الـ providers package منفصلة: لو هتستخدم provider object بدل string لازم تنزل الـ package بتاعته."
+    ]
+   },
+   "en": {
+    "what": "A TypeScript library that puts every model (OpenAI, Anthropic, Google, xAI and more) behind one API: text, structured output, tools, streaming and agents. It ships AI SDK UI hooks for React, Vue and Svelte, and HarnessAgent for running harnesses such as Claude Code and Codex.",
+    "why": "If you write Next.js or Node, it keeps your code from depending on one provider: switching models is one line, and the UI hooks save you from hand-rolling a streaming chat.",
+    "install": [
+     "mkdir my-ai-app && cd my-ai-app && pnpm init",
+     "pnpm add ai zod dotenv",
+     "pnpm add -D @types/node tsx typescript",
+     "echo 'AI_GATEWAY_API_KEY=xxxxxxxxx' > .env"
+    ],
+    "firstRun": [
+     "// index.ts",
+     "import { generateText } from 'ai';",
+     "import 'dotenv/config';",
+     "",
+     "const { text } = await generateText({",
+     "  model: 'anthropic/claude-sonnet-5.5',",
+     "  prompt: 'Explain REST vs gRPC in five lines',",
+     "});",
+     "",
+     "console.log(text);",
+     "// run: npx tsx index.ts"
+    ],
+    "tips": [
+     "Use Vercel AI Gateway with one key (AI_GATEWAY_API_KEY) instead of a key per provider, and swap models without code changes.",
+     "zod is in the install for a reason: declare tool inputSchema with it and you get validation and types for free."
+    ],
+    "prompts": [
+     {
+      "title": "Add a chat endpoint",
+      "body": "Add a Next.js route /api/chat that uses streamText from the AI SDK with anthropic/claude-sonnet-5.5, streams the reply to the client, and uses a system prompt that keeps answers short."
+     },
+     {
+      "title": "A tool that hits an API",
+      "body": "Write an AI SDK tool called getRate that takes currency: z.enum(['USD','EUR','EGP']) and returns the exchange rate, wire it into generateText, and use stopWhen so it can run at most two steps."
+     }
+    ],
+    "gotchas": [
+     "A missing AI_GATEWAY_API_KEY fails the first request with a 401 that does not mention the key.",
+     "AI SDK 6 breaks some 5.x APIs; read the migration guide before upgrading a live project.",
+     "Provider packages are separate: passing a provider object instead of a model string needs that provider installed."
+    ]
+   },
+   "alternatives": [
+    "mastra",
+    "openai-agents",
+    "langchain"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ai-sdk.dev",
+    "https://ai-sdk.dev/docs/introduction",
+    "https://ai-sdk.dev/docs/getting-started",
+    "https://ai-sdk.dev/docs/getting-started/nodejs",
+    "https://ai-sdk.dev/docs/migration-guides/migration-guide-6-0",
+    "https://github.com/vercel/ai"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "openai-agents",
+   "name": "OpenAI Agents SDK",
+   "nameAr": "OpenAI Agents SDK",
+   "category": "sdk",
+   "vendor": "OpenAI",
+   "logoDomain": "openai.com",
+   "links": {
+    "site": "https://openai.github.io/openai-agents-python",
+    "docs": "https://openai.github.io/openai-agents-python/quickstart/",
+    "github": "https://github.com/openai/openai-agents-python"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT SDK. You pay OpenAI API usage, or another provider you configure. Latest release on PyPI at time of writing: 0.30.0."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "SDK رسمي لبناء agents: Agent (اسم + تعليمات + tools)، وRunner بينفذ، مع handoffs بين agents، وguardrails، وsessions للذاكرة. بايثون، وفيه نسخة TypeScript بنفس المفاهيم.",
+    "why": "لو مشروعك كله على OpenAI ومحتاج agent loop جاهز بدل ما تكتبه بنفسك، الـ SDK بيغطي الأدوات والتسليم بين agents والـ tracing من غير frameworks كبيرة.",
+    "install": [
+     "python -m venv .venv",
+     "source .venv/bin/activate   # Windows: .venv\\Scripts\\activate",
+     "pip install openai-agents",
+     "export OPENAI_API_KEY=sk-...   # Windows PowerShell: $env:OPENAI_API_KEY=\"sk-...\""
+    ],
+    "firstRun": [
+     "import asyncio",
+     "from agents import Agent, Runner",
+     "",
+     "agent = Agent(",
+     "    name='History Tutor',",
+     "    instructions='You answer history questions clearly and concisely.',",
+     ")",
+     "",
+     "async def main():",
+     "    result = await Runner.run(agent, 'When did the Roman Empire fall?')",
+     "    print(result.final_output)",
+     "",
+     "if __name__ == '__main__':",
+     "    asyncio.run(main())"
+    ],
+    "tips": [
+     "اختار طريقة الهيستوري من الأول: to_input_list لو عايز تحكم كامل، session لو عايز الـ SDK يحفظ ويسترجع لوحده، وprevious_response_id لو عايز OpenAI تدير الحالة.",
+     "الأمثلة الرسمية النهاردة بتستورد tool من agents.decorators؛ لو مثال قديم بيقول @function_tool راجع نسختك قبل ما تنسخ."
+    ],
+    "prompts": [
+     {
+      "title": "agent بيدور في ملفات",
+      "body": "اعمل agent بياخد سؤال عن مستنداتي ويستخدم tool بيدور في مجلد ./docs ويرجع الملف والسطر، ولو مالقيش حاجة يقول مالقاش بدل ما يخمن."
+     },
+     {
+      "title": "تسليم بين agentين",
+      "body": "اعمل triage agent بيحول الأسئلة الفنية لـ technical agent والأسئلة المالية لـ billing agent باستخدام handoffs، وارجع رد واحد للمستخدم في الآخر."
+     }
+    ],
+    "gotchas": [
+     "الـ SDK بيستخدم Responses API افتراضيا، فلو رايح على provider تاني لازم تظبطه صراحة.",
+     "المفتاح اللي بتعمله export بيعيش في التيرمنال الحالي بس؛ لو قفلت التيرمنال هترجع 401 من غير سبب واضح.",
+     "الـ SDK لسه 0.x: الـ APIs بتتحرك بين النسخ، فثبت النسخة في requirements."
+    ]
+   },
+   "en": {
+    "what": "OpenAI's SDK for agents: an Agent (name, instructions, tools), a Runner that executes it, plus handoffs, guardrails and sessions for memory. Python, with a TypeScript version using the same concepts.",
+    "why": "If your stack is already OpenAI, this gives you the agent loop, tool calling and handoffs without a large framework to learn.",
+    "install": [
+     "python -m venv .venv",
+     "source .venv/bin/activate   # Windows: .venv\\Scripts\\activate",
+     "pip install openai-agents",
+     "export OPENAI_API_KEY=sk-...   # Windows PowerShell: $env:OPENAI_API_KEY=\"sk-...\""
+    ],
+    "firstRun": [
+     "import asyncio",
+     "from agents import Agent, Runner",
+     "",
+     "agent = Agent(",
+     "    name='History Tutor',",
+     "    instructions='You answer history questions clearly and concisely.',",
+     ")",
+     "",
+     "async def main():",
+     "    result = await Runner.run(agent, 'When did the Roman Empire fall?')",
+     "    print(result.final_output)",
+     "",
+     "if __name__ == '__main__':",
+     "    asyncio.run(main())"
+    ],
+    "tips": [
+     "Pick the history model early: to_input_list for full control, session to let the SDK save and load it, previous_response_id to let OpenAI manage state.",
+     "Current examples import tool from agents.decorators; older @function_tool examples are from an earlier release, so check your version."
+    ],
+    "prompts": [
+     {
+      "title": "Agent that searches files",
+      "body": "Build an agent that answers questions about my documents using a tool that searches ./docs and returns the file and line. If nothing matches, it should say so instead of guessing."
+     },
+     {
+      "title": "Two-agent handoff",
+      "body": "Build a triage agent that hands technical questions to a technical agent and billing questions to a billing agent using handoffs, then returns one reply to the user."
+     }
+    ],
+    "gotchas": [
+     "The SDK uses the Responses API by default, so another provider needs explicit configuration.",
+     "An exported key lives only in that shell; closing the terminal brings back a 401.",
+     "It is still 0.x, so APIs move between releases; pin the version in requirements."
+    ]
+   },
+   "alternatives": [
+    "claude-agent-sdk",
+    "langchain",
+    "pydantic-ai"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://openai.github.io/openai-agents-python",
+    "https://openai.github.io/openai-agents-python/quickstart/",
+    "https://github.com/openai/openai-agents-python",
+    "https://pypi.org/project/openai-agents/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "claude-agent-sdk",
+   "name": "Claude Agent SDK",
+   "nameAr": "Claude Agent SDK",
+   "category": "sdk",
+   "vendor": "Anthropic",
+   "logoDomain": "anthropic.com",
+   "links": {
+    "site": "https://code.claude.com/docs/en/agent-sdk/overview",
+    "docs": "https://code.claude.com/docs/en/agent-sdk/quickstart",
+    "github": "https://github.com/anthropics/claude-agent-sdk-python"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "SDK is free; you pay Anthropic API usage. Requires an Anthropic API key (claude.ai login is not licensed for third-party products)."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux"
+   ],
+   "ar": {
+    "what": "نفس الـ agent loop بتاع Claude Code كـ library: الـ agent بيقرأ الملفات، بيستخدم tools (Read, Glob, Bash, Edit)، وبيعدل، وإنت بتستقبل stream بالرسائل والنتيجة. بايثون وTypeScript.",
+    "why": "لو عايز agent بيشتغل على كود أو ملفات على الجهاز، مش مجرد شات. الـ tools جاهزة، فمش مضطر تكتب file handling ولا shell آمن بنفسك.",
+    "install": [
+     "npm install @anthropic-ai/claude-agent-sdk",
+     "npm install --save-dev tsx",
+     "# أو بايثون: pip install claude-agent-sdk",
+     "export ANTHROPIC_API_KEY=sk-ant-...   # الـ SDK مش بيقرأ .env لوحده"
+    ],
+    "firstRun": [
+     "import asyncio",
+     "from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, ResultMessage",
+     "",
+     "async def main():",
+     "    async for message in query(",
+     "        prompt='Review utils.py for bugs that would cause crashes. Fix any issues you find.',",
+     "        options=ClaudeAgentOptions(",
+     "            allowed_tools=['Read', 'Glob'],",
+     "            permission_mode='acceptEdits',",
+     "        ),",
+     "    ):",
+     "        if isinstance(message, AssistantMessage):",
+     "            for block in message.content:",
+     "                if hasattr(block, 'text'):",
+     "                    print(block.text)",
+     "        elif isinstance(message, ResultMessage):",
+     "            print(f'Done: {message.subtype}')",
+     "",
+     "asyncio.run(main())"
+    ],
+    "tips": [
+     "permission_mode='acceptEdits' مع allowed_tools بيخلي الـ agent يكمل لوحده؛ من غيرهم هيقف يستأذنك على كل تعديل.",
+     "الـ SDK مش بيقرأ .env: صدر ANTHROPIC_API_KEY في نفس التيرمنال، أو مرره في options."
+    ],
+    "prompts": [
+     {
+      "title": "إصلاح تلقائي لملفات",
+      "body": "شغل agent على مجلد src: يلاقي كل استخدام لـ console.log ويشيله، ويصلح أي import مش مستخدم، وبعدين اطبع ملخص بالتغييرات لكل ملف."
+     },
+     {
+      "title": "مراجعة PR محليا",
+      "body": "خد git diff الحالي وراجعه كأنك reviewer: اذكر الأخطاء المحتملة وترتيبها بالخطورة، ومتعدلش أي ملف."
+     }
+    ],
+    "gotchas": [
+     "ممنوع تقدم تسجيل دخول claude.ai أو rate limits بتاعته لمستخدمي منتجك من غير موافقة Anthropic؛ استخدم API key.",
+     "لو pip نزل source distribution بدل wheel (زي ARM64 على Windows) الـ Claude Code binary مش هيكون مرفق وهتحتاج تنزله لوحدك.",
+     "PowerShell بيمنع Activate.ps1؛ شغل Set-ExecutionPolicy -Scope Process RemoteSigned الأول."
+    ]
+   },
+   "en": {
+    "what": "Claude Code's agent loop as a library: the agent reads files, uses tools (Read, Glob, Bash, Edit), edits them, and streams messages and a final result back to you. Python and TypeScript.",
+    "why": "For agents that work on code or files on disk, not just chat. The tools ship with it, so you are not writing safe file and shell handling yourself.",
+    "install": [
+     "npm install @anthropic-ai/claude-agent-sdk",
+     "npm install --save-dev tsx",
+     "# or Python: pip install claude-agent-sdk",
+     "export ANTHROPIC_API_KEY=sk-ant-...   # the SDK does not load .env"
+    ],
+    "firstRun": [
+     "import asyncio",
+     "from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, ResultMessage",
+     "",
+     "async def main():",
+     "    async for message in query(",
+     "        prompt='Review utils.py for bugs that would cause crashes. Fix any issues you find.',",
+     "        options=ClaudeAgentOptions(",
+     "            allowed_tools=['Read', 'Glob'],",
+     "            permission_mode='acceptEdits',",
+     "        ),",
+     "    ):",
+     "        if isinstance(message, AssistantMessage):",
+     "            for block in message.content:",
+     "                if hasattr(block, 'text'):",
+     "                    print(block.text)",
+     "        elif isinstance(message, ResultMessage):",
+     "            print(f'Done: {message.subtype}')",
+     "",
+     "asyncio.run(main())"
+    ],
+    "tips": [
+     "permission_mode='acceptEdits' with allowed_tools lets the agent finish on its own; without them it stops to ask at every edit.",
+     "The SDK does not read .env, so export ANTHROPIC_API_KEY in the same shell or pass it in options."
+    ],
+    "prompts": [
+     {
+      "title": "Automated cleanup",
+      "body": "Run an agent over src: remove every console.log, fix unused imports, then print a per-file summary of what changed."
+     },
+     {
+      "title": "Local PR review",
+      "body": "Take the current git diff and review it as a reviewer: list likely bugs ordered by severity, and change no files."
+     }
+    ],
+    "gotchas": [
+     "Anthropic does not allow offering claude.ai login or its rate limits to your product's users without approval; use an API key.",
+     "If pip installs the source distribution instead of a platform wheel (ARM64 Windows, for example), no Claude Code binary is bundled and you install it separately.",
+     "PowerShell blocks Activate.ps1; run Set-ExecutionPolicy -Scope Process RemoteSigned first."
+    ]
+   },
+   "alternatives": [
+    "openai-agents",
+    "ai-sdk",
+    "google-adk"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://code.claude.com/docs/en/agent-sdk/overview",
+    "https://code.claude.com/docs/en/agent-sdk/quickstart",
+    "https://code.claude.com/docs/en/agent-sdk/python",
+    "https://github.com/anthropics/claude-agent-sdk-python"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "langchain",
+   "name": "LangChain + LangGraph",
+   "nameAr": "LangChain وLangGraph",
+   "category": "sdk",
+   "vendor": "LangChain",
+   "logoDomain": "langchain.com",
+   "links": {
+    "site": "https://www.langchain.com",
+    "docs": "https://docs.langchain.com/oss/python/langchain/quickstart",
+    "github": "https://github.com/langchain-ai/langchain"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT packages. LangSmith tracing has a free tier and paid plans; model calls are billed by your provider."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "LangChain v1 بيبني agents بـ create_agent على أي موديل، وLangGraph v1 هو الـ runtime اللي تحته: graph للحالة والتحكم في التدفق لما تحتاج loops أو branching. وLangSmith للـ tracing والتقييم.",
+    "why": "لو محتاج integrations كتير جاهزة (loaders وvector stores وretrievers)، أو تدفق معقد فيه حلقات ومراجعة بشرية. أكبر نظام بيئة موجود، وده بيوفر وقت في المشاريع المتشعبة.",
+    "install": [
+     "pip install -U langchain",
+     "export OPENAI_API_KEY=...   # أو GOOGLE_API_KEY / ANTHROPIC_API_KEY",
+     "export LANGSMITH_TRACING=true",
+     "export LANGSMITH_API_KEY=..."
+    ],
+    "firstRun": [
+     "from langchain.agents import create_agent",
+     "",
+     "def get_weather(city: str) -> str:",
+     "    \"\"\"Get weather for a given city.\"\"\"",
+     "    return f\"It's always sunny in {city}!\"",
+     "",
+     "agent = create_agent(",
+     "    model='openai:gpt-6.1-sol',",
+     "    tools=[get_weather],",
+     "    system_prompt='You are a helpful assistant',",
+     ")",
+     "",
+     "result = agent.invoke(",
+     "    {'messages': [{'role': 'user', 'content': \"What's the weather in San Francisco?\"}]}",
+     ")",
+     "print(result['messages'][-1].content_blocks)"
+    ],
+    "tips": [
+     "في v1 ابدأ بـ create_agent؛ السلاسل القديمة (LCEL chains) بقت مش الطريق الأساسي.",
+     "LANGSMITH_TRACING=true + LANGSMITH_API_KEY بيوريك كل خطوة وكل tool call من غير print statements."
+    ],
+    "prompts": [
+     {
+      "title": "agent بيدور في ويب",
+      "body": "اعمل agent بـ create_agent عنده tool للبحث في الويب وtool لحفظ ملاحظة في ملف، وخليه يجيب آخر أخبار موضوع معين ويلخصها في 5 نقاط."
+     },
+     {
+      "title": "graph بمراجعة بشرية",
+      "body": "اعمل LangGraph فيه ثلاث nodes: research وdraft وreview، مع interrupt قبل الـ review عشان أوافق أو أعدل، وبعدها يكمل للنشر."
+     }
+    ],
+    "gotchas": [
+     "v1 غير الـ namespaces وقلل محتوى الباكدج الأساسي؛ أمثلة 2024 مش هتشتغل زي ما هي، فيه migration guide.",
+     "LangGraph v1 مش متوافق 100% مع 0.x، ومعظم الشروحات على النت لسه على النسخة القديمة.",
+     "الـ abstractions بتبان سهلة وتخفي الـ prompt الحقيقي؛ لو الـ agent بيتصرف غلط، افتح الـ trace قبل ما تغير الكود."
+    ]
+   },
+   "en": {
+    "what": "LangChain v1 builds agents with create_agent over any model; LangGraph v1 is the runtime underneath, a graph for state and control flow when you need loops or branching. LangSmith adds tracing and evals.",
+    "why": "When you need the integration catalogue (loaders, vector stores, retrievers) or a flow with loops and human review. It is the biggest ecosystem, which saves time on sprawling projects.",
+    "install": [
+     "pip install -U langchain",
+     "export OPENAI_API_KEY=...   # or GOOGLE_API_KEY / ANTHROPIC_API_KEY",
+     "export LANGSMITH_TRACING=true",
+     "export LANGSMITH_API_KEY=..."
+    ],
+    "firstRun": [
+     "from langchain.agents import create_agent",
+     "",
+     "def get_weather(city: str) -> str:",
+     "    \"\"\"Get weather for a given city.\"\"\"",
+     "    return f\"It's always sunny in {city}!\"",
+     "",
+     "agent = create_agent(",
+     "    model='openai:gpt-6.1-sol',",
+     "    tools=[get_weather],",
+     "    system_prompt='You are a helpful assistant',",
+     ")",
+     "",
+     "result = agent.invoke(",
+     "    {'messages': [{'role': 'user', 'content': \"What's the weather in San Francisco?\"}]}",
+     ")",
+     "print(result['messages'][-1].content_blocks)"
+    ],
+    "tips": [
+     "In v1 start with create_agent; the old LCEL chains are no longer the main path.",
+     "LANGSMITH_TRACING=true with LANGSMITH_API_KEY shows every step and tool call without print statements."
+    ],
+    "prompts": [
+     {
+      "title": "Agent with web search",
+      "body": "Build a create_agent agent with a web search tool and a tool that saves a note to a file; have it pull the latest news on a topic and summarise it in five bullets."
+     },
+     {
+      "title": "Graph with human review",
+      "body": "Build a LangGraph with research, draft and review nodes and an interrupt before review so I can approve or edit, then continue to publish."
+     }
+    ],
+    "gotchas": [
+     "v1 changed namespaces and trimmed the core package, so 2024 examples do not run as-is; there is a migration guide.",
+     "LangGraph v1 is not a drop-in for 0.x, and most tutorials online still target the old release.",
+     "The abstractions hide the real prompt; when an agent misbehaves, read the trace before rewriting code."
+    ]
+   },
+   "alternatives": [
+    "mastra",
+    "openai-agents",
+    "pydantic-ai"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.langchain.com",
+    "https://docs.langchain.com",
+    "https://docs.langchain.com/oss/python/langchain/quickstart",
+    "https://docs.langchain.com/oss/python/releases/langchain-v1",
+    "https://docs.langchain.com/oss/python/releases/langgraph-v1",
+    "https://github.com/langchain-ai/langchain"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mastra",
+   "name": "Mastra",
+   "nameAr": "ماسترا",
+   "category": "sdk",
+   "vendor": "Mastra",
+   "logoDomain": "mastra.ai",
+   "links": {
+    "site": "https://mastra.ai",
+    "docs": "https://mastra.ai/docs",
+    "github": "https://github.com/mastra-ai/mastra"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Open-source TypeScript framework. Model calls billed by your provider, or by Mastra Gateway credits (prepaid; requests fail with 402 without balance)."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "فريمورك TypeScript للـ agents: memory وthreads، وtools بـ zod، وMCP، وworkflows، وobservability. مبني على Web APIs وبيشتغل مع AI SDK، وبيتنشر كـ server عادي.",
+    "why": "لو الفريق TypeScript وبيدور على حاجة أخف من LangChain وأقرب لـ production: memory وworkflows وevals في نفس الباكدج، مع دعم AI SDK 6.",
+    "install": [
+     "npm install @mastra/core@latest zod@latest typescript@latest @types/node@latest mastra@latest",
+     "# package.json لازم يكون فيه { \"type\": \"module\" }"
+    ],
+    "firstRun": [
+     "// src/mastra/agents/weather-agent.ts",
+     "import { Agent } from '@mastra/core/agent';",
+     "",
+     "export const weatherAgent = new Agent({",
+     "  id: 'weather-agent',",
+     "  name: 'Weather Agent',",
+     "  instructions: 'You are a helpful weather assistant.',",
+     "  model: 'openai/gpt-6.2-sol',",
+     "});",
+     "",
+     "// src/mastra/index.ts",
+     "import { Mastra } from '@mastra/core';",
+     "import { weatherAgent } from './agents/weather-agent.ts';",
+     "",
+     "export const mastra = new Mastra({ agents: { weatherAgent } });",
+     "",
+     "// run it",
+     "const agent = mastra.getAgentById('weather-agent');",
+     "const res = await agent.generate('Weather in Cairo?');",
+     "console.log(res.text);"
+    ],
+    "tips": [
+     "خلي model سترينج زي 'openai/gpt-6.2-sol' أو 'mastra/openai/...' — مش محتاج تعمل import لأي provider package.",
+     "لو مش عندك مفتاح provider، Mastra Gateway بمفتاح واحد؛ بس لازم تشحن رصيد الأول وإلا كل request بيرجع 402 insufficient_credit."
+    ],
+    "prompts": [
+     {
+      "title": "agent بذاكرة",
+      "body": "اعمل agent في Mastra بذاكرة مرتبطة بالـ thread، وtool بيحفظ ملاحظة، وخليه يفتكر اللي قلته في الرسالة اللي قبلها من غير ما أعيده."
+     },
+     {
+      "title": "workflow بخطوتين",
+      "body": "اعمل Mastra workflow: خطوة بتجيب بيانات من API، وخطوة بتلخصها، مع retry للخطوة الأولى، وارجع النتيجة النهائية كـ JSON."
+     }
+    ],
+    "gotchas": [
+     "التخزين الافتراضي in-memory: الداتا بتضيع مع كل restart لحد ما توصل storage adapter.",
+     "لو عرفت tool كـ plain object مش createTool()، مش هيتنفذ وبيعمل fail بصمت.",
+     "محتاج Node 22.18+ عشان تشغل TS مباشرة، ولازم تكتب امتداد الملفات في الـ imports المحلية."
+    ]
+   },
+   "en": {
+    "what": "A TypeScript agent framework: memory and threads, zod tools, MCP, workflows and observability. Built on Web APIs, works with the AI SDK, and deploys as an ordinary server.",
+    "why": "If your team is TypeScript and wants something lighter than LangChain but production-shaped: memory, workflows and evals in one place, with AI SDK 6 support.",
+    "install": [
+     "npm install @mastra/core@latest zod@latest typescript@latest @types/node@latest mastra@latest",
+     "# package.json needs { \"type\": \"module\" }"
+    ],
+    "firstRun": [
+     "// src/mastra/agents/weather-agent.ts",
+     "import { Agent } from '@mastra/core/agent';",
+     "",
+     "export const weatherAgent = new Agent({",
+     "  id: 'weather-agent',",
+     "  name: 'Weather Agent',",
+     "  instructions: 'You are a helpful weather assistant.',",
+     "  model: 'openai/gpt-6.2-sol',",
+     "});",
+     "",
+     "// src/mastra/index.ts",
+     "import { Mastra } from '@mastra/core';",
+     "import { weatherAgent } from './agents/weather-agent.ts';",
+     "",
+     "export const mastra = new Mastra({ agents: { weatherAgent } });",
+     "",
+     "// run it",
+     "const agent = mastra.getAgentById('weather-agent');",
+     "const res = await agent.generate('Weather in Cairo?');",
+     "console.log(res.text);"
+    ],
+    "tips": [
+     "Keep model a string like 'openai/gpt-6.2-sol' or 'mastra/openai/...'; you do not import a provider package.",
+     "Without a provider key, Mastra Gateway gives you one key, but add credit first or every request returns 402 insufficient_credit."
+    ],
+    "prompts": [
+     {
+      "title": "Agent with memory",
+      "body": "Build a Mastra agent with memory scoped to the thread and a tool that saves a note, and make it recall what I said two messages ago without repeating it."
+     },
+     {
+      "title": "Two-step workflow",
+      "body": "Build a Mastra workflow: one step fetches data from an API, one summarises it, with a retry on the first step, returning JSON."
+     }
+    ],
+    "gotchas": [
+     "Default storage is in-memory, so data is lost on restart until you add a storage adapter.",
+     "Tools defined as plain objects instead of createTool() silently fail to execute.",
+     "You need Node 22.18+ to run TypeScript directly, and local imports need file extensions."
+    ]
+   },
+   "alternatives": [
+    "ai-sdk",
+    "langchain",
+    "openai-agents"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://mastra.ai",
+    "https://mastra.ai/docs",
+    "https://mastra.ai/blog/announcing-mastra-1",
+    "https://github.com/mastra-ai/mastra"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "pydantic-ai",
+   "name": "Pydantic AI",
+   "nameAr": "Pydantic AI",
+   "category": "sdk",
+   "vendor": "Pydantic",
+   "logoDomain": "pydantic.dev",
+   "links": {
+    "site": "https://pydantic.dev/pydantic-ai",
+    "docs": "https://pydantic.dev/docs/ai/overview/",
+    "github": "https://github.com/pydantic/pydantic-ai"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT. Model calls billed by your provider. Pydantic Logfire (tracing) has a free tier; the AI Gateway is optional. Latest release at time of writing: 2.84.0."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "SDK بايثون typed: Agent بـ instructions وtools وoutput_type من Pydantic، وdependency injection عبر RunContext، وأي موديل بسطر. ومعاه Evals للتقييم وGraph للتحكم في التدفق وLogfire للـ tracing.",
+    "why": "لو الفريق بايثون بيحب الأنواع: الردود structured ومتحقق منها من غير parsing يدوي، والـ validation جزء من الـ SDK مش حاجة بتضيفها.",
+    "install": [
+     "pip install pydantic-ai   # Python 3.11+",
+     "# أو نسخة أخف: pip install pydantic-ai-slim"
+    ],
+    "firstRun": [
+     "from pydantic import BaseModel",
+     "from pydantic_ai import Agent",
+     "",
+     "class Ticket(BaseModel):",
+     "    title: str",
+     "    priority: int",
+     "",
+     "agent = Agent(",
+     "    'openai:gpt-6.1-sol',",
+     "    output_type=Ticket,",
+     "    instructions='Extract a support ticket from the message.',",
+     ")",
+     "",
+     "result = agent.run_sync('الموقع وقع من الصبح والعميل مستعجل')",
+     "print(result.output)   # Ticket(title=..., priority=...)"
+    ],
+    "tips": [
+     "حدد output_type بـ Pydantic model من الأول: الـ SDK بيتحقق من الرد ويعيد المحاولة لو مش مطابق، فبتوفر parsing وإعادة كتابة.",
+     "deps_type + RunContext بيديك dependency injection حقيقي (database session مثلا) بدل globals جوه الـ tools."
+    ],
+    "prompts": [
+     {
+      "title": "استخراج بيانات من نص",
+      "body": "اعمل agent بـ output_type فيه name وemail وcompany، ومرره على نص إيميل وأرجع البيانات، ولو الإيميل مش موجود ارجع None بدل قيمة مخترعة."
+     },
+     {
+      "title": "agent بصلاحيات",
+      "body": "اعمل agent عنده deps_type فيها user_id وrole، وtool بيرجع الطلبات، وخلي الـ tool يرفض لو الـ role مش admin."
+     }
+    ],
+    "gotchas": [
+     "محتاج Python 3.11+، وأقل من كده هيفشل التثبيت.",
+     "التثبيت الكامل بيجيب OpenAI وAnthropic وGoogle مع CLI وEvals؛ لو عايز حجم أقل استخدم pydantic-ai-slim مع الـ extras اللي محتاجها.",
+     "بيتحقق من TLS بـ trust store بتاع النظام مش certifi، فصور Docker الناقصة ca-certificates هتفشل في أول request."
+    ]
+   },
+   "en": {
+    "what": "A typed Python SDK: an Agent with instructions, tools and a Pydantic output_type, dependency injection through RunContext, and any model one string away. Evals, Graph and Logfire come alongside.",
+    "why": "For Python teams that like types: replies come back as validated models instead of hand-parsed dicts, and validation is part of the SDK.",
+    "install": [
+     "pip install pydantic-ai   # Python 3.11+",
+     "# or the lighter: pip install pydantic-ai-slim"
+    ],
+    "firstRun": [
+     "from pydantic import BaseModel",
+     "from pydantic_ai import Agent",
+     "",
+     "class Ticket(BaseModel):",
+     "    title: str",
+     "    priority: int",
+     "",
+     "agent = Agent(",
+     "    'openai:gpt-6.1-sol',",
+     "    output_type=Ticket,",
+     "    instructions='Extract a support ticket from the message.',",
+     ")",
+     "",
+     "result = agent.run_sync('The site has been down since morning and the client is chasing us')",
+     "print(result.output)   # Ticket(title=..., priority=...)"
+    ],
+    "tips": [
+     "Set output_type to a Pydantic model from the start: the SDK validates and retries on a mismatch, which removes hand-written parsing.",
+     "deps_type with RunContext gives you real dependency injection (a database session, for example) instead of globals inside tools."
+    ],
+    "prompts": [
+     {
+      "title": "Extract fields from text",
+      "body": "Build an agent whose output_type has name, email and company, run it over an email body, and return None for missing fields instead of inventing values."
+     },
+     {
+      "title": "Agent with permissions",
+      "body": "Build an agent with deps_type carrying user_id and role, plus a tool that returns orders, and make the tool refuse unless role is admin."
+     }
+    ],
+    "gotchas": [
+     "Requires Python 3.11+; older versions fail at install.",
+     "The full install pulls OpenAI, Anthropic and Google plus CLI and Evals; pydantic-ai-slim with extras is the smaller path.",
+     "TLS checks use the OS trust store rather than certifi, so slim Docker images without ca-certificates fail on the first request."
+    ]
+   },
+   "alternatives": [
+    "openai-agents",
+    "langchain",
+    "mastra"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://pydantic.dev/pydantic-ai",
+    "https://pydantic.dev/docs/ai/overview/",
+    "https://pydantic.dev/docs/ai/agents/",
+    "https://pydantic.dev/docs/ai/install/",
+    "https://github.com/pydantic/pydantic-ai/releases/",
+    "https://pypi.org/project/pydantic-ai/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mcp-sdk",
+   "name": "MCP SDK",
+   "nameAr": "MCP SDK",
+   "category": "sdk",
+   "vendor": "Model Context Protocol",
+   "logoDomain": "modelcontextprotocol.io",
+   "links": {
+    "site": "https://modelcontextprotocol.io",
+    "docs": "https://ts.sdk.modelcontextprotocol.io/v2/",
+    "github": "https://github.com/modelcontextprotocol/typescript-sdk"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "MIT SDKs for TypeScript and Python. Free; you host the server yourself. Implements the 2026-07-28 MCP spec (SDK v2)."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "SDK رسمي لبناء MCP servers وclients: بتعرف tools وresources وprompts كدوال، والـ SDK بيطلع JSON Schema ويتحقق من المدخلات، وبيتكلم stdio أو Streamable HTTP. الإصدار v2 بيطابق spec 2026-07-28.",
+    "why": "لو عايز أي client (Claude وCursor وVS Code وagents بتاعتك) يشوف أدواتك وداتاك بنفس الطريقة. بتكتب server مرة وتوصله بأي host.",
+    "install": [
+     "mkdir weather && cd weather",
+     "npm init -y && npm pkg set type=module",
+     "npm install @modelcontextprotocol/server zod tsx",
+     "# بايثون: pip install \"mcp[cli]\""
+    ],
+    "firstRun": [
+     "import { McpServer } from '@modelcontextprotocol/server';",
+     "import { serveStdio } from '@modelcontextprotocol/server/stdio';",
+     "import * as z from 'zod/v4';",
+     "",
+     "const server = new McpServer({ name: 'demo', version: '1.0.0' });",
+     "",
+     "server.registerTool(",
+     "  'add',",
+     "  {",
+     "    description: 'Add two numbers',",
+     "    inputSchema: z.object({ a: z.number(), b: z.number() }),",
+     "  },",
+     "  async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] })",
+     ");",
+     "",
+     "serveStdio(() => server);"
+    ],
+    "tips": [
+     "خلي inputSchema zod واحد بس: منه بيتولد JSON Schema اللي الموديل بيشوفه، والتحقق اللي بيحصل قبل الـ handler، وأنواع الـ handler.",
+     "type=module في package.json إجباري — الـ SDK بيشيب ES modules بس، والنسيان بيطلع أخطاء import غريبة."
+    ],
+    "prompts": [
+     {
+      "title": "server لملفات المشروع",
+      "body": "اعمل MCP server فيه tool اسمه search_repo بياخد query وبيدور في مجلد ./src ويرجع الملف ورقم السطر، وresource اسمه file://{path} بيرجع محتوى الملف."
+     },
+     {
+      "title": "client بيجرب السيرفر",
+      "body": "اكتب MCP client بيتصل بالسيرفر عبر stdio، بيعمل list_tools ويطبعها، وبعدين ينادي get-forecast لمدينة القاهرة ويطبع النتيجة."
+     }
+    ],
+    "gotchas": [
+     "v2 غير أسماء الباكدجات لـ @modelcontextprotocol/server و@modelcontextprotocol/client؛ أمثلة v1 اللي بتستخدم typescript-sdk مش هتشتغل زي ما هي.",
+     "استخدم z من 'zod/v4' زي الأمثلة؛ نسخة zod مختلفة بتكسر توليد الـ schema.",
+     "الـ stdio server بيكتب على stdout، فأي console.log هيكسر البروتوكول؛ استخدم stderr للوج."
+    ]
+   },
+   "en": {
+    "what": "Official SDKs for MCP servers and clients: tools, resources and prompts are plain functions, the SDK derives JSON Schema and validates arguments, and it speaks stdio or Streamable HTTP. v2 implements the 2026-07-28 spec.",
+    "why": "One server makes your tools and data visible to any MCP host (Claude, Cursor, VS Code, your own agents) without a bespoke integration each time.",
+    "install": [
+     "mkdir weather && cd weather",
+     "npm init -y && npm pkg set type=module",
+     "npm install @modelcontextprotocol/server zod tsx",
+     "# Python: pip install \"mcp[cli]\""
+    ],
+    "firstRun": [
+     "import { McpServer } from '@modelcontextprotocol/server';",
+     "import { serveStdio } from '@modelcontextprotocol/server/stdio';",
+     "import * as z from 'zod/v4';",
+     "",
+     "const server = new McpServer({ name: 'demo', version: '1.0.0' });",
+     "",
+     "server.registerTool(",
+     "  'add',",
+     "  {",
+     "    description: 'Add two numbers',",
+     "    inputSchema: z.object({ a: z.number(), b: z.number() }),",
+     "  },",
+     "  async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] })",
+     "});",
+     "",
+     "serveStdio(() => server);"
+    ],
+    "tips": [
+     "One zod inputSchema does three jobs: the JSON Schema the model sees, validation before your handler, and the handler's argument types.",
+     "type=module in package.json is mandatory; the SDK ships ESM only, and forgetting it produces confusing import errors."
+    ],
+    "prompts": [
+     {
+      "title": "Server for project files",
+      "body": "Build an MCP server with a tool search_repo(query) that greps ./src and returns file and line, plus a resource file://{path} that returns the file contents."
+     },
+     {
+      "title": "Client that tests the server",
+      "body": "Write an MCP client that connects over stdio, lists the tools, then calls get-forecast for Cairo and prints the result."
+     }
+    ],
+    "gotchas": [
+     "v2 renamed the packages to @modelcontextprotocol/server and @modelcontextprotocol/client; v1 examples using the old names do not run as-is.",
+     "Import z from 'zod/v4' as the examples do; a different zod version breaks schema generation.",
+     "A stdio server writes to stdout, so a stray console.log corrupts the protocol; log to stderr."
+    ]
+   },
+   "alternatives": [
+    "ai-sdk",
+    "mastra",
+    "openai-agents"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://modelcontextprotocol.io",
+    "https://ts.sdk.modelcontextprotocol.io/v2/",
+    "https://ts.sdk.modelcontextprotocol.io/v2/get-started/first-server",
+    "https://py.sdk.modelcontextprotocol.io/",
+    "https://github.com/modelcontextprotocol/typescript-sdk",
+    "https://github.com/modelcontextprotocol/python-sdk"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "google-adk",
+   "name": "Google ADK",
+   "nameAr": "Google ADK",
+   "category": "sdk",
+   "vendor": "Google",
+   "logoDomain": "adk.dev",
+   "links": {
+    "site": "https://adk.dev",
+    "docs": "https://adk.dev/get-started/python/",
+    "github": "https://github.com/google/adk-python"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Open-source (Apache 2.0). Model calls billed by Gemini API, Vertex AI, or another provider you configure."
+   },
+   "platforms": [
+    "mac",
+    "windows",
+    "linux",
+    "web"
+   ],
+   "ar": {
+    "what": "Agent Development Kit من جوجل، بـ Python وTypeScript وGo وJava وKotlin. الإصدار 2.0 ضاف workflows على شكل graph، وworkflows ديناميكية بالكود، وcoordinator agents مع subagents.",
+    "why": "لو مشروعك على Gemini أو Google Cloud، أو محتاج multi-agent منظم وتدفق متحكم فيه بدل agent واحد بيخبط. وتقدر تنقل نفس الأفكار بين خمس لغات.",
+    "install": [
+     "python3 -m venv .venv && source .venv/bin/activate",
+     "pip install google-adk",
+     "adk create my_agent"
+    ],
+    "firstRun": [
+     "# my_agent/agent.py",
+     "from google.adk.agents.llm_agent import Agent",
+     "",
+     "def get_current_time(city: str) -> dict:",
+     "    \"\"\"Returns the current time in a specified city.\"\"\"",
+     "    return {'status': 'success', 'city': city, 'time': '10:30 AM'}",
+     "",
+     "root_agent = Agent(",
+     "    model='gemini-flash-latest',",
+     "    name='root_agent',",
+     "    description='Tells the current time in a specified city.',",
+     "    instruction='You are a helpful assistant that tells the time.',",
+     "    tools=[get_current_time],",
+     ")"
+    ],
+    "tips": [
+     "adk create بيعمل لك agent.py و.env و__init__.py؛ عدل root_agent وبس، وADK هيلاقيه لوحده.",
+     "سمي الـ agent root_agent؛ ده الاسم اللي الـ runner بيدور عليه، ولو غيرته من غير ما تعرفه هتفشل أول تشغيل."
+    ],
+    "prompts": [
+     {
+      "title": "agent بيقارن أسعار",
+      "body": "اعمل ADK agent عنده tool بيجيب سعر منتج من API، وخليه يقارن سعرين ويرجع فرق السعر بالنسبة المئوية في جملة واحدة."
+     },
+     {
+      "title": "coordinator بثلاث agents",
+      "body": "اعمل coordinator agent ومعه subagents للبحث والكتابة والمراجعة، وخلي الـ coordinator يوزع المهمة ويرجع مسودة نهائية بعد مراجعة."
+     }
+    ],
+    "gotchas": [
+     "ADK 2.0 فيه breaking changes من 1.x؛ فيه migration guide لكل لغة قبل الترقية في مشروع شغال.",
+     "معظم الأمثلة على النت لسه 1.x وبتستورد LlmAgent؛ quickstart 2.0 بيستورد Agent من google.adk.agents.llm_agent.",
+     "الـ model الافتراضي gemini-flash-latest محتاج مفتاح Gemini أو مشروع Vertex، وإلا أول تشغيل بيرجع خطأ auth."
+    ]
+   },
+   "en": {
+    "what": "Google's Agent Development Kit for Python, TypeScript, Go, Java and Kotlin. Version 2.0 adds graph-based workflows, code-driven dynamic workflows, and coordinator agents with subagents.",
+    "why": "A fit for Gemini or Google Cloud projects, and for multi-agent systems that need structure instead of one agent improvising. The same ideas carry across five languages.",
+    "install": [
+     "python3 -m venv .venv && source .venv/bin/activate",
+     "pip install google-adk",
+     "adk create my_agent"
+    ],
+    "firstRun": [
+     "# my_agent/agent.py",
+     "from google.adk.agents.llm_agent import Agent",
+     "",
+     "def get_current_time(city: str) -> dict:",
+     "    \"\"\"Returns the current time in a specified city.\"\"\"",
+     "    return {'status': 'success', 'city': city, 'time': '10:30 AM'}",
+     "",
+     "root_agent = Agent(",
+     "    model='gemini-flash-latest',",
+     "    name='root_agent',",
+     "    description='Tells the current time in a specified city.',",
+     "    instruction='You are a helpful assistant that tells the time.',",
+     "    tools=[get_current_time],",
+     ")"
+    ],
+    "tips": [
+     "adk create writes agent.py, .env and __init__.py; edit root_agent and ADK finds it on its own.",
+     "Keep the name root_agent: the runner looks for it, and renaming it without registering the new name fails the first run."
+    ],
+    "prompts": [
+     {
+      "title": "Price comparison agent",
+      "body": "Build an ADK agent with a tool that fetches a product price from an API, and have it compare two prices and return the difference as a percentage in one sentence."
+     },
+     {
+      "title": "Coordinator with three agents",
+      "body": "Build a coordinator agent with research, writing and review subagents; have the coordinator route the task and return a final draft after review."
+     }
+    ],
+    "gotchas": [
+     "ADK 2.0 breaks 1.x; there is a migration guide per language before upgrading a live project.",
+     "Most examples online are still 1.x and import LlmAgent, while the 2.0 quickstart imports Agent from google.adk.agents.llm_agent.",
+     "The default gemini-flash-latest model needs a Gemini key or a Vertex project, or the first run fails on auth."
+    ]
+   },
+   "alternatives": [
+    "openai-agents",
+    "claude-agent-sdk",
+    "langchain"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://adk.dev",
+    "https://adk.dev/2.0/",
+    "https://adk.dev/get-started/python/",
+    "https://github.com/google/adk-python",
+    "https://docs.cloud.google.com/gemini/platform/build/adk"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  }
+ ]
+}
