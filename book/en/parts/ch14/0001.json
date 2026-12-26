@@ -1,0 +1,198 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "The database is not a black box, it is a file and a program reading from it. This chapter builds a real database, and measures on it the difference between a query taking 4 milliseconds and a query taking 0.01 milliseconds, and the difference between a thousand inserts taking 136 milliseconds and a thousand inserts taking one millisecond. These numbers are not small improvements, they are the difference between an app that holds and another that falls."
+ },
+ "2": {
+  "html": "And it covers the things that hurt after a year of work: a table with no index growing until the query slows, and a relation with no constraint leaving orphan data, and an open transaction locking the table on everyone, and a page making a hundred queries to show twenty rows."
+ },
+ "3": {
+  "html": "And at the end, the part that gets forgotten: backup and restore. A database with no backup is not a database, it is a time bomb. This chapter tells you how to test the restore, not only make a copy."
+ },
+ "4": {
+  "title": "A real database",
+  "html": "20 thousand customers and 200 thousand orders, on SQLite, and every query measured with its command and its result."
+ },
+ "5": {
+  "title": "The index in numbers",
+  "html": "The same query before and after the index, with the execution plan that says what the server is doing."
+ },
+ "6": {
+  "title": "Three layers",
+  "html": "“From scratch” for the tables and the relations, “at work” for the schema and the check, “under the hood” for the transactions and the backups and the faults."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "If it is your first time with a database, read 14.1 and 14.2 while writing with me: the tables are twenty lines. If you have a slow app, go to 14.3 and 14.4: the index and the queries are the cause of most slowness. And if you are preparing for production, read 14.5 and 14.6: the transactions and the backup."
+ },
+ "8": {
+  "text": "The chapter's map"
+ },
+ "9": {
+  "head": [
+   "The section",
+   "The title",
+   "The layer",
+   "What it comes out with"
+  ],
+  "rows": [
+   [
+    "14.1",
+    "Tables and types",
+    "from scratch",
+    "a table built with right types, and the money in whole numbers"
+   ],
+   [
+    "14.2",
+    "Relations and keys",
+    "from scratch",
+    "relations and rules that prevent orphan data"
+   ],
+   [
+    "14.3",
+    "Indexing",
+    "from scratch",
+    "a measured difference of 425 times, and an execution plan you can read"
+   ],
+   [
+    "14.4",
+    "The queries",
+    "from scratch",
+    "a join instead of twenty-one queries, and cursor pagination"
+   ],
+   [
+    "14.5",
+    "Transactions and the lock",
+    "from scratch",
+    "a measured difference of 142 times, and a lock that prevents the mistake"
+   ],
+   [
+    "14.6",
+    "Designing the table that lasts",
+    "at work",
+    "the type decisions, and a safe edit, and a tried backup"
+   ],
+   [
+    "14.7",
+    "The ORM and the hidden queries",
+    "at work",
+    "counting the queries, and an explicit join, and connection pooling"
+   ],
+   [
+    "14.8",
+    "Under the hood: the tree and the log",
+    "under the hood",
+    "why the index speeds things up, and what happens under crowding"
+   ],
+   [
+    "14.9",
+    "When the database grows",
+    "under the hood",
+    "ordering the answers from the cheapest to the dearest"
+   ],
+   [
+    "14.10",
+    "The chapter's lab",
+    "—",
+    "the same numbers on your machine"
+   ],
+   [
+    "14.11",
+    "A complete case: a small shop",
+    "—",
+    "the path from the request to the query"
+   ],
+   [
+    "14.12",
+    "Frequent questions",
+    "—",
+    "short decisions in two lines"
+   ],
+   [
+    "—",
+    "The summary and the terms and the exercises",
+    "—",
+    "a quick reference and a seven-day plan"
+   ]
+  ]
+ },
+ "10": {
+  "title": "The rule of the whole chapter",
+  "html": "The data stays, so every decision about it lives longer than the code. A table with no index slows after months, and a relation with no constraint leaves orphan data after a year, and an open transaction locks the table at the moment of crowding. These decisions get made once, and pay their price every day."
+ },
+ "11": {
+  "html": "The first layer · from scratch"
+ },
+ "12": {
+  "text": "The idea from scratch: a ledger"
+ },
+ "13": {
+  "html": "Imagine a ledger with a page for every kind: a page for the customers, and a page for the orders. Every line on the page is one thing, and every box is a property. This page is the table, and the line is the row, and the box is the column. The difference between the ledger and the database is that the database can find a line among a hundred thousand lines in fractions of a millisecond, if the page is set up right."
+ },
+ "14": {
+  "html": "And the ledger imposes something important: the “price” box must be numbers, and the “name” box cannot be empty. These constraints are not cosmetic, they are what stops wrong data from entering, and any wrong data that enters stays, because data does not erase itself."
+ },
+ "15": {
+  "text": "The types: the first decision that pays its price later"
+ },
+ "16": {
+  "head": [
+   "The type",
+   "When you use it",
+   "The common mistake"
+  ],
+  "rows": [
+   [
+    "a whole number (INTEGER)",
+    "ids, quantities, money in the smallest unit",
+    "using a decimal number for money"
+   ],
+   [
+    "text (TEXT)",
+    "names, email, description",
+    "storing a date as free text"
+   ],
+   [
+    "date and time",
+    "the events' times, always UTC",
+    "storing the local time without a zone"
+   ],
+   [
+    "boolean (BOOLEAN)",
+    "a yes or no state",
+    "using the text “yes” and “no”"
+   ],
+   [
+    "a reference (FOREIGN KEY)",
+    "tying a row to a row in another table",
+    "storing the name instead of the id"
+   ]
+  ]
+ },
+ "17": {
+  "text": "Money: in whole numbers"
+ },
+ "18": {
+  "html": "The most dangerous mistake in designing a table is storing money as decimal numbers. Decimal numbers on a computer are not exact: 0.1 + 0.2 does not equal 0.3 exactly in most languages. When you gather millions of operations, the differences accumulate and show up in the reports. The answer is simple: store the value in the smallest unit (a piastre or a cent) as a whole number, and turn it into display at the last moment."
+ },
+ "19": {
+  "text": "CREATE TABLE orders(\n  id           INTEGER PRIMARY KEY,\n  customer_id  INTEGER NOT NULL REFERENCES customers(id),\n  total_cents  INTEGER NOT NULL,          -- 1250 pounds = 125000\n  status       TEXT    NOT NULL,\n  created_at   TEXT    NOT NULL           -- ISO 8601, UTC\n);"
+ },
+ "20": {
+  "html": "This table is the same table in the database I built for the chapter. Note three things: total_cents is a whole number, and created_at is text in the ISO format in UTC time, and customer_id is a reference to the customers table not a name. These three are decisions that save problems later."
+ },
+ "21": {
+  "text": "The constraints: wrong data gets refused"
+ },
+ "22": {
+  "html": "A constraint is a condition in the table, and any attempt that violates it gets refused. I tried the three most famous on the database, and this is what came out:"
+ },
+ "23": {
+  "text": "IntegrityError: FOREIGN KEY constraint failed\nIntegrityError: UNIQUE constraint failed: customers.name\nIntegrityError: NOT NULL constraint failed: customers.name"
+ },
+ "24": {
+  "html": "The three refused the insert, and every one said the reason exactly. And that is the difference between a database that protects itself and a database that accepts anything and needs someone to clean it afterwards. These constraints get written once with the table, and protect the data from the first day."
+ }
+}
