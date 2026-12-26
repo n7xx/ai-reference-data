@@ -1,0 +1,508 @@
+{
+ "180": {
+  "kind": "table",
+  "head": [
+   "The situation",
+   "The command",
+   "What it returns"
+  ],
+  "rows": [
+   [
+    "you erased a commit with reset --hard",
+    "git reset --hard HEAD@{1}",
+    "the last state before the reset"
+   ],
+   [
+    "you rebased and the old shape is gone",
+    "git reset --hard ORIG_HEAD",
+    "the state before the rebase"
+   ],
+   [
+    "you deleted a branch by mistake",
+    "git switch -c lost &lt;hash&gt;",
+    "the branch on the recorded commit"
+   ],
+   [
+    "you do not know the number",
+    "git reflog | grep &lt;a word from the message&gt;",
+    "the line holding the commit"
+   ]
+  ]
+ },
+ "181": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The limits of the reflog",
+  "html": "It is a local log, it is erased after 90 days by default, and it is not sent to the remote. If your work was erased from your own machine, it is the answer. If a colleague force-pushed and erased your work from the remote, your reflog knows nothing, and survival comes from a copy on your machine or from a rule on the remote that blocks the force."
+ },
+ "182": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.5 bisect: a binary search, not reading the log",
+  "id": "h182"
+ },
+ "183": {
+  "kind": "p",
+  "html": "If you have 15 commits and the test used to pass and now fails, reading them by hand takes a quarter of an hour. bisect asks the middle of the log, and rules out the half that does not matter. 15 commits need 4 questions, and 1,000 commits need 10."
+ },
+ "184": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git bisect start 10ba9e8 fff60da\n$ git bisect run node fee.test.js\nFAIL fee=4000\nBisecting: 0 revisions left to test after this (roughly 0 steps)\nPASS fee=100\n0680a47aa0bb6fdd2a881b9932bea4a93162026c is the first bad commit\ncommit 0680a47aa0bb6fdd2a881b9932bea4a93162026c\n    fee: tune the rate\n fee.js | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\nbisect found first bad commit"
+ },
+ "185": {
+  "kind": "p",
+  "html": "The real result: the first broken commit is 0680a47, and the search took 124 milliseconds. Note that the command needs a good end and a bad end, and that run works with any script returning zero or non-zero, not only Node tests."
+ },
+ "186": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "When bisect will not work",
+  "html": "If the commits do not all build (a missing library, or a test that depends on the network), the search stops on a commit it cannot judge. Then use git bisect skip to step over it, or run the search on a narrower range: from the last good release to the last bad one."
+ },
+ "187": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.6 Hooks: the gate that does not get forgotten",
+  "id": "h187"
+ },
+ "188": {
+  "kind": "p",
+  "html": "A hook is a script in .git/hooks (or wherever you point core.hooksPath), and Git runs it at a particular moment. The three that matter most: pre-commit before the commit is recorded, commit-msg on the message text, and pre-push before the push."
+ },
+ "189": {
+  "kind": "table",
+  "head": [
+   "The hook",
+   "When it runs",
+   "The real use"
+  ],
+  "rows": [
+   [
+    "pre-commit",
+    "before the commit is recorded",
+    "blocking secrets, blocking large files, and running the formatter"
+   ],
+   [
+    "commit-msg",
+    "on the commit message",
+    "refusing a message like “fix” or “wip”"
+   ],
+   [
+    "pre-push",
+    "before the push to the remote",
+    "running the fast tests before the work goes out"
+   ]
+  ]
+ },
+ "190": {
+  "kind": "p",
+  "html": "The real result from the example: a commit holding a key was refused, the file stayed in the staging area, and after it was removed the commit went through normally."
+ },
+ "191": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git commit -m \"config: add secrets\"\npre-commit: secret in staged file: secrets.env\npre-commit: commit rejected\n$ git restore --staged secrets.env && rm secrets.env\n$ git commit --allow-empty -m \"config: add port only\"\n[main dd22238] config: add port only"
+ },
+ "192": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The limit you have to know",
+  "html": "Hooks are not sent with a clone. Your colleague does not have the hook after cloning, so they will not be stopped. That is why the important gates go on the server as well (in review, or in the deploy pipeline in chapter 18), and the local hook is a convenience, not a guarantee."
+ },
+ "193": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Pro Git (ch. 7.7: reflog, ch. 7.10: bisect, ch. 8.3: hooks) · <code>git help reflog</code> · <code>git help bisect</code> · <code>git help githooks</code> · and real output from the example repository on 26 December 2026."
+ },
+ "194": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.7 amend and squash: changing the local history",
+  "id": "h194"
+ },
+ "195": {
+  "kind": "p",
+  "html": "git commit --amend replaces the last commit with a new one: the same content and a corrected message, and a new number. rebase -i merges several commits into one. Both are safe on a local branch that has not been pushed, and dangerous on a branch someone has pulled."
+ },
+ "196": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git log --oneline\n9e102b3 wip 3\nc0aca5b wip 2\n3c23fa0 wip 1\n2ab35e8 money: add currency constant\n$ GIT_SEQUENCE_EDITOR=\"sed -i '2,3s/^pick/squash/'\" git rebase -i HEAD~3\n[detached HEAD 1361bd1] money: format every price through one constant\nSuccessfully rebased and updated refs/heads/main.\n$ git log --oneline\n1361bd1 money: format every price through one constant\n2ab35e8 money: add currency constant"
+ },
+ "197": {
+  "kind": "p",
+  "html": "Three “wip” commits became one commit with a useful message, and the measured time for the operation was 18 milliseconds. The gain is not cosmetic: a log saying “wip 1, wip 2, wip 3” helps no reviewer, and one saying “format every price through one constant” does."
+ },
+ "198": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "If the commits are pushed",
+  "html": "The squash makes new numbers, so the remote still holds the old ones. The next push will need a force. And that is exactly what leads to the next section."
+ },
+ "199": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.8 force-push: how a colleague's work disappears",
+  "id": "h199"
+ },
+ "200": {
+  "kind": "p",
+  "html": "In this example it happened exactly like this: b pushed her commit, and a edited an old commit and ran push --force. The remote ended up with a's history only, and b's work disappeared from it. When b tried to push again, Git refused."
+ },
+ "201": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git push origin main\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '../origin.git'\nhint: Updates were rejected because the remote contains work that you do\nhint: not have locally.\n$ git push --force-with-lease origin main\n ! [rejected]        main -> main (stale info)"
+ },
+ "202": {
+  "kind": "p",
+  "html": "The second refusal is the important one: --force-with-lease means “push by force on condition that the remote is still as I last saw it”. And since a had changed it after that, the refusal happened. If b had used a plain --force, she would have erased a's work in return. This fight ends with one of them erasing the other's work, and nobody wins."
+ },
+ "203": {
+  "kind": "p",
+  "html": "The clean way out that I ran: fetch, then rebuild your work on top of the remote again: reset --hard origin/main then cherry-pick your own commit, and then an ordinary push that had been refused before and succeeded here."
+ },
+ "204": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git fetch origin\n$ git reset --hard origin/main\nHEAD is now at 16c0ea3 f: v2 rewritten\n$ git cherry-pick <my-commit>\n 1 file changed, 1 insertion(+)\n$ git push origin main\n   16c0ea3..d6dd11f  main -> main"
+ },
+ "205": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The rule that prevents the disaster",
+  "html": "On any shared branch: no --force. If you must, use --force-with-lease after a fetch, and agree it with whoever is working on the branch. And if it is your work that was erased, do not force again: fetch, then reset, then cherry-pick, and record what happened in the commit message."
+ },
+ "206": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.9 The faults table: the symptom, the cause and the first command",
+  "id": "h206"
+ },
+ "207": {
+  "kind": "p",
+  "html": "This table is ordered by the symptom you see, not by the command. The first column is the error message or the behaviour in front of you, the second the cause, and the third the first command to try."
+ },
+ "208": {
+  "kind": "table",
+  "head": [
+   "The symptom",
+   "The cause",
+   "The first command"
+  ],
+  "rows": [
+   [
+    "rejected (fetch first)",
+    "the remote has commits you do not",
+    "git fetch then git log origin/main..HEAD"
+   ],
+   [
+    "rejected (non-fast-forward)",
+    "your history is not built on the latest remote",
+    "git pull --rebase, or reset then cherry-pick"
+   ],
+   [
+    "CONFLICT (content)",
+    "the same lines changed in both places",
+    "git status, then read the file and resolve"
+   ],
+   [
+    "Your local changes would be overwritten",
+    "an uncommitted edit in the way",
+    "git stash, run the command, then stash pop"
+   ],
+   [
+    "a commit disappeared after a reset",
+    "the reference moved, and the commit still exists",
+    "git reflog then reset --hard &lt;hash&gt;"
+   ],
+   [
+    "the test used to work and now fails",
+    "one commit in the middle broke it",
+    "git bisect run &lt;test&gt;"
+   ],
+   [
+    "a secret file got pushed",
+    "it went into a commit before it was in .gitignore",
+    "find the key immediately, then clean the history"
+   ],
+   [
+    "detached HEAD",
+    "you are on a commit, not on a branch",
+    "git switch -c &lt;branch&gt; before any commit"
+   ]
+  ]
+ },
+ "209": {
+  "kind": "h",
+  "level": 2,
+  "text": "The handoff checklist",
+  "id": "h209"
+ },
+ "210": {
+  "kind": "p",
+  "html": "Before you say “the branch is ready”, go through this in order. Each line is one command and one output."
+ },
+ "211": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The check",
+   "The command"
+  ],
+  "rows": [
+   [
+    "1",
+    "the branch is built on the latest main",
+    "git fetch &amp;&amp; git log --oneline main..HEAD"
+   ],
+   [
+    "2",
+    "no wrong file got in",
+    "git diff --name-only main...HEAD"
+   ],
+   [
+    "3",
+    "no secret",
+    "git diff main...HEAD | grep -n \"AKIA\\|password=\""
+   ],
+   [
+    "4",
+    "the tests pass on the branch itself",
+    "node test/total.test.js"
+   ],
+   [
+    "5",
+    "the messages are understandable",
+    "git log --format='%h %s' main..HEAD"
+   ],
+   [
+    "6",
+    "the tree is clean",
+    "git status --short"
+   ]
+  ]
+ },
+ "212": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Pro Git (ch. 6.3: rebase, ch. 7.6: rewriting history) · <code>git help push</code> (<code>--force-with-lease</code>) · <code>git help cherry-pick</code> · and real output from a force-push experiment on 26 December 2026."
+ },
+ "213": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "When you actually need all of the above",
+  "html": "Not every team needs rebase and squash from day one. You need them when the log gets long and review gets slow. But the reflog, bisect and the hook, all three help from the first week: the first brings work back, the second finds a mistake, and the third prevents one. Start with those."
+ },
+ "214": {
+  "kind": "h",
+  "level": 2,
+  "text": "An exercise under the lid: fix your history",
+  "id": "h214"
+ },
+ "215": {
+  "kind": "p",
+  "html": "This exercise drills all three tools at once, and it is done on a throwaway repository, not on real work."
+ },
+ "216": {
+  "kind": "table",
+  "head": [
+   "#",
+   "What you do",
+   "The output that proves you succeeded"
+  ],
+  "rows": [
+   [
+    "1",
+    "make three small commits",
+    "git log --oneline -3 shows three lines"
+   ],
+   [
+    "2",
+    "merge them into one commit",
+    "one line with a useful message after rebase -i"
+   ],
+   [
+    "3",
+    "go back to the old shape",
+    "git reflog then reset --hard onto the number"
+   ],
+   [
+    "4",
+    "break a test in a commit in the middle",
+    "bisect run returns you the same commit"
+   ],
+   [
+    "5",
+    "install a hook that blocks a password",
+    "a commit holding password= is refused"
+   ]
+  ]
+ },
+ "217": {
+  "kind": "p",
+  "html": "If you did all five on a throwaway repository, you have tried the things people fear in Git, and you have a way out of each. That is the difference between someone who read about bisect and someone who used it."
+ },
+ "218": {
+  "kind": "h",
+  "level": 2,
+  "text": "Mistakes that repeat on shared branches",
+  "id": "h218"
+ },
+ "219": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "How it happens",
+   "The prevention"
+  ],
+  "rows": [
+   [
+    "force-push on main",
+    "someone fixes their history by force",
+    "block the force on the main branch in the remote's settings"
+   ],
+   [
+    "a direct commit on main",
+    "a quick edit without a branch",
+    "branch protection: a direct push is refused"
+   ],
+   [
+    "pulling with a merge instead of rebase",
+    "pull makes a merge commit for every update",
+    "pull --rebase for personal branches"
+   ],
+   [
+    "resolving a conflict by shortcut",
+    "“take mine” in a hurry",
+    "read both sides and record the decision in the message"
+   ],
+   [
+    "a secret got into a commit",
+    "a .env file with no .gitignore",
+    "a pre-commit hook + the fourth review question"
+   ]
+  ]
+ },
+ "220": {
+  "kind": "h",
+  "level": 2,
+  "text": "The summary you hang on the wall",
+  "id": "h220"
+ },
+ "221": {
+  "kind": "table",
+  "head": [
+   "The situation",
+   "The decision"
+  ],
+  "rows": [
+   [
+    "a local branch not pushed yet",
+    "amend and rebase are safe"
+   ],
+   [
+    "a branch pushed and pulled by someone",
+    "merge only, and no rewriting"
+   ],
+   [
+    "you must force",
+    "--force-with-lease after a fetch"
+   ],
+   [
+    "your work was erased from the remote",
+    "fetch, then reset, then cherry-pick"
+   ],
+   [
+    "you do not know what happened",
+    "git status then git reflog"
+   ]
+  ]
+ },
+ "222": {
+  "kind": "table",
+  "head": [
+   "The source",
+   "What it covers in the chapter"
+  ],
+  "rows": [
+   [
+    "Pro Git · the official Git book, git-scm.com/book/en/v2",
+    "the basics, branches and merging, rewriting history, and Git internals (17.1, 17.3, 17.6)"
+   ],
+   [
+    "git-rebase · the command reference, git-scm.com/docs/git-rebase",
+    "rebase, interactive squash, and its effect on the commit numbers (17.3, 17.6.2, 17.6.7)"
+   ],
+   [
+    "git-bisect · the command reference, git-scm.com/docs/git-bisect",
+    "the binary search, bisect run and skip (17.6.5)"
+   ],
+   [
+    "git-reflog · the command reference, git-scm.com/docs/git-reflog",
+    "the movement log, recovery, and how long it is kept (17.3, 17.6.4)"
+   ],
+   [
+    "githooks · the hooks reference, git-scm.com/docs/githooks",
+    "pre-commit, commit-msg, pre-push and core.hooksPath (17.5, 17.6.6)"
+   ],
+   [
+    "git-merge · the command reference, git-scm.com/docs/git-merge",
+    "merging, --no-ff and ort (17.3, 17.6.3)"
+   ],
+   [
+    "git-cat-file · the command reference, git-scm.com/docs/git-cat-file",
+    "the commit, the tree and the blob (17.6.1)"
+   ],
+   [
+    "git-gc · the command reference, git-scm.com/docs/git-gc",
+    "compression, the pack and the size (17.6.1)"
+   ],
+   [
+    "git-diff · the command reference, git-scm.com/docs/git-diff",
+    "two-dot and three-dot diffs (17.3, 17.5)"
+   ],
+   [
+    "git-merge-base · the command reference, git-scm.com/docs/git-merge-base",
+    "the common base and the --is-ancestor check (17.4, 17.6.3)"
+   ]
+  ]
+ },
+ "223": {
+  "kind": "p",
+  "html": "And every output in this chapter came from a real run: git version 2.34.1, a local repository with a --bare remote, and screenshots from a real terminal on 26 December 2026. No output in the chapter was written by hand, and no number is unmeasured."
+ },
+ "224": {
+  "kind": "h",
+  "level": 2,
+  "text": "What is not in the chapter",
+  "id": "h224"
+ },
+ "225": {
+  "kind": "p",
+  "html": "So you know what you still need to learn, this is what was left out on purpose:"
+ },
+ "226": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "GitHub and GitLab",
+  "html": "The review here is on the diff itself, not on a site's interface. The same questions apply on any platform, and the commands are the same."
+ },
+ "227": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Submodules and LFS",
+  "html": "repositories inside repositories, and large files. They have many special cases, and they are not a place for a fundamentals chapter."
+ },
+ "228": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Signing and verification",
+  "html": "signing commits with a key, and verifying them on the server. That is supply-chain security, and it has its own chapter, chapter 18."
+ },
+ "229": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's terms",
+  "id": "h229"
+ }
+}

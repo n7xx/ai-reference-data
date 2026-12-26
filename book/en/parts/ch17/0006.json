@@ -1,0 +1,375 @@
+{
+ "230": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "In Arabic"
+  ],
+  "rows": [
+   [
+    "repository",
+    "the repository: the folder holding the project and the diary"
+   ],
+   [
+    "commit",
+    "a commit: a complete snapshot of the work at one moment, with a message and a time"
+   ],
+   [
+    "branch",
+    "a branch: a name standing on a commit, and moving"
+   ],
+   [
+    "merge",
+    "a merge: a commit with two parents joining two branches"
+   ],
+   [
+    "rebase",
+    "reordering: rewriting your commits on top of a new base"
+   ],
+   [
+    "conflict",
+    "a conflict: the same lines changed in both places"
+   ],
+   [
+    "reflog",
+    "the movement log: everything that happened to the references"
+   ],
+   [
+    "bisect",
+    "a binary search: it finds the commit that broke things"
+   ],
+   [
+    "hook",
+    "a hook: a script that runs at a particular moment"
+   ],
+   [
+    "force-push",
+    "a push by force: it erases the remote's history"
+   ]
+  ]
+ },
+ "231": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test yourself",
+  "id": "h231"
+ },
+ "232": {
+  "kind": "p",
+  "html": "Six questions. Answer first, and then look at the answer next to it."
+ },
+ "233": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "1. What is the difference between add and commit?",
+    "add chooses what goes in, and commit records that choice in the diary"
+   ],
+   [
+    "2. Why is rebase dangerous on a shared branch?",
+    "because it changes the commit numbers, so your colleague's copy becomes a different history"
+   ],
+   [
+    "3. How do you bring a commit back after reset --hard?",
+    "git reflog then git reset --hard &lt;hash&gt;"
+   ],
+   [
+    "4. When do you use --force-with-lease instead of --force?",
+    "when you must push by force on a branch someone else is watching, so it is refused if the remote changed"
+   ],
+   [
+    "5. What stops a secret from being committed?",
+    "a pre-commit hook returning a non-zero code, and the commit is refused"
+   ],
+   [
+    "6. How is a commit stored?",
+    "a text file holding a tree number, and the tree holds the blob numbers"
+   ]
+  ]
+ },
+ "234": {
+  "kind": "h",
+  "level": 2,
+  "text": "Questions that repeat in interviews",
+  "id": "h234"
+ },
+ "235": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The answer that makes the difference"
+  ],
+  "rows": [
+   [
+    "what is the difference between merge and rebase?",
+    "merge keeps the commit numbers and makes a merge commit, rebase rewrites them on a new base. Both give the same content, and a different history."
+   ],
+   [
+    "how do you find a commit that broke something?",
+    "bisect with a binary search over a good and a bad range, and the run command finds the first broken commit in logarithmic steps."
+   ],
+   [
+    "what is the difference between reset and revert?",
+    "reset moves the reference and erases from the local history, revert makes a new commit that cancels the old one, and that is the right one on a shared branch."
+   ],
+   [
+    "how do you protect the main branch?",
+    "rules on the server: no force, mandatory review, and tests that must pass before the merge. A local hook alone is not a guarantee."
+   ],
+   [
+    "what does detached HEAD mean?",
+    "that you are on a commit, not on a branch. Any commit you make will not be on a branch, so you need switch -c before you write."
+   ]
+  ]
+ },
+ "236": {
+  "kind": "h",
+  "level": 2,
+  "text": "A first week on a real project",
+  "id": "h236"
+ },
+ "237": {
+  "kind": "table",
+  "head": [
+   "#",
+   "When you do it",
+   "What"
+  ],
+  "rows": [
+   [
+    "1",
+    "the first day",
+    "clone, run the tests, make a throwaway branch and delete it"
+   ],
+   [
+    "2",
+    "the first day",
+    "read the last 20 commit messages, and see the shape the team writes in"
+   ],
+   [
+    "3",
+    "the first week",
+    "point core.hooksPath at the team's hooks, and run the hook wrong once to watch it refuse"
+   ],
+   [
+    "4",
+    "the first week",
+    "make a small branch, ask for review, and act on at least one note"
+   ],
+   [
+    "5",
+    "the first week",
+    "try the reflog on a throwaway repository: reset --hard and bring it back"
+   ],
+   [
+    "6",
+    "the first month",
+    "use bisect once on a real bug, and write down what happened"
+   ]
+  ]
+ },
+ "238": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten commands that cover most of the day",
+  "id": "h238"
+ },
+ "239": {
+  "kind": "table",
+  "head": [
+   "The command",
+   "What it says"
+  ],
+  "rows": [
+   [
+    "git status --short --branch",
+    "where you are, and what has changed"
+   ],
+   [
+    "git diff",
+    "what would be saved if you committed now"
+   ],
+   [
+    "git add -p",
+    "choose the lines that go in, not the whole file"
+   ],
+   [
+    "git commit -m \"...\"",
+    "record the change with a message saying why"
+   ],
+   [
+    "git log --oneline --graph -15",
+    "the shape of the history"
+   ],
+   [
+    "git diff --stat main...HEAD",
+    "the diff someone will review"
+   ],
+   [
+    "git switch -c fix/x",
+    "a new branch for the work"
+   ],
+   [
+    "git fetch &amp;&amp; git rebase origin/main",
+    "bring your branch up to date on the remote"
+   ],
+   [
+    "git reflog",
+    "bring back anything that was lost"
+   ],
+   [
+    "git bisect run ./test.sh",
+    "find the commit that broke things"
+   ]
+  ]
+ },
+ "240": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "If you remember one line",
+  "html": "Git does not save copies, it saves reasons. The commit whose message says “why” is the one that helps a year later, the branch whose name says its work is the one people recognise, and the review that reads the diff is the one that prevents the mistake. You will forget the commands, and you get them back with git help in a second. What does not come back is a work decision that was lost because someone picked a conflict side without reading the other."
+ },
+ "241": {
+  "kind": "p",
+  "html": "And if you want to test yourself a week later, go back to the faults table in 17.6.9, cover the “first command” column with your hand, and try to write it from memory. The one you can write without looking is the one that stays with you in the first real problem on a repository holding ten people's work."
+ },
+ "242": {
+  "kind": "h",
+  "level": 2,
+  "text": "Before you close the chapter",
+  "id": "h242"
+ },
+ "243": {
+  "kind": "p",
+  "html": "If you ran the nine steps by hand, you did something many developers avoid: you made a branch, reviewed a diff, resolved a conflict, tidied a history, merged, and recovered erased work. These things are not advanced, they are the daily work. What makes the difference is that you saw them once on a small repository, so you will not fear them on a big one."
+ },
+ "244": {
+  "kind": "p",
+  "html": "And if you still need reassurance: open a throwaway repository, run reset --hard over uncommitted work, and see that what was actually lost is what was not committed. That is not a flaw in Git, it is the design: Git protects what was recorded, and does not protect what is still in your hand. That is why small repeated commits are kinder than one big commit at the end of the day."
+ },
+ "245": {
+  "kind": "h",
+  "level": 2,
+  "text": "After the chapter: what to read next",
+  "id": "h245"
+ },
+ "246": {
+  "kind": "table",
+  "head": [
+   "The subject",
+   "Why now"
+  ],
+  "rows": [
+   [
+    "The deploy pipeline (chapter 18)",
+    "the gates in 17.6.6 grow there into a whole pipeline that runs tests and deploys"
+   ],
+   [
+    "Review on a platform",
+    "the same questions as 17.5, but in an interface with comments and an approval log"
+   ],
+   [
+    "Backups (chapter 20)",
+    "a repository is not a backup of the server, and the two complete each other"
+   ]
+  ]
+ },
+ "247": {
+  "kind": "p",
+  "html": "And the thing that is in no chapter: open your real work repository, and read the last 20 commits. If you do not understand ten of them, the log is not recording reasons, and that is the first thing to fix in the team."
+ },
+ "248": {
+  "kind": "h",
+  "level": 2,
+  "text": "Questions to ask yourself after the first week",
+  "id": "h248"
+ },
+ "249": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "If the answer is “no”"
+  ],
+  "rows": [
+   [
+    "1",
+    "can I bring an erased commit back in a minute?",
+    "try the reflog on a throwaway repository"
+   ],
+   [
+    "2",
+    "can I read a whole branch's diff before review?",
+    "start with diff --stat and then the full diff"
+   ],
+   [
+    "3",
+    "do I understand why rebase is banned on a shared branch?",
+    "read 17.6.2 again, and try it on a throwaway repository"
+   ],
+   [
+    "4",
+    "do I have a hook that blocks a secret?",
+    "copy the hook from 17.5 and set core.hooksPath"
+   ],
+   [
+    "5",
+    "can I find a commit that broke something with bisect?",
+    "make 15 throwaway commits and break one in the middle"
+   ]
+  ]
+ },
+ "250": {
+  "kind": "summary",
+  "num": "17",
+  "items": []
+ },
+ "251": {
+  "kind": "h",
+  "level": 4,
+  "text": "The three most important ideas",
+  "id": "h251"
+ },
+ "252": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "a branch is a sticker on a commit, not a copy of the project",
+   "shared history gets added to, and does not get rewritten",
+   "what was lost comes back with reflog, and what broke is found with bisect"
+  ]
+ },
+ "253": {
+  "kind": "h",
+  "level": 4,
+  "text": "The chapter's terms",
+  "id": "h253"
+ },
+ "254": {
+  "kind": "p",
+  "html": "commit · branch · merge · rebase · conflict · reflog · bisect · hook",
+  "text": "commit · branch · merge · rebase · conflict · reflog · bisect · hook"
+ },
+ "255": {
+  "kind": "h",
+  "level": 4,
+  "text": "Test yourself",
+  "id": "h255"
+ },
+ "256": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "What is the difference between merge and rebase? The first keeps the numbers, and the second rewrites them",
+   "How do you bring back an erased commit? git reflog then reset --hard onto the number"
+  ]
+ },
+ "257": {
+  "kind": "sources",
+  "html": "<b>Chapter sources:</b> Pro Git · git-rebase · git-bisect · git-reflog · githooks · git-merge · git-cat-file · git-gc · git-diff · git-merge-base · and output and commands from a real repository on 26 December 2026."
+ }
+}
