@@ -1,0 +1,301 @@
+{
+ "265": {
+  "text": "// what gets written\napp.post('/signup', async (req, res) => {\n  await db.insert(user); await sendEmail(user.email);\n  res.json({ ok: true });\n});\n\n// what should be written\napp.post('/signup', async (req, res) => {\n  await db.insert(user);\n  const id = enqueue({ type: 'welcome', to: user.email });\n  res.status(202).json({ job: id });\n});"
+ },
+ "266": {
+  "html": "The first ties the sign-up's success to the email's success. The email provider falls once a month, and on that day the whole sign-up stops, and the client sees “an error happened” and does not know they were registered at all. The second separates the two: the sign-up happened, and the email is in the queue, and the client has a number to follow it with."
+ },
+ "267": {
+  "text": "3 · Checking the file's type from the header"
+ },
+ "268": {
+  "text": "// what gets written\nif (req.headers['content-type'] === 'image/png') saveToDisk(buffer);\n\n// what should be written\nconst type = sniff(buffer);\nif (!ALLOWED.includes(type)) return res.writeHead(415).end();"
+ },
+ "269": {
+  "html": "The header comes from the client, and anyone can send it with any value, even without a browser. The first line accepts an HTML file if the client wrote image/png in the header, and if this file got displayed from the same domain, you now have a script running in your page. The check is on the bytes not on the words the client says about itself."
+ },
+ "270": {
+  "text": "4 · Events with no cleanup"
+ },
+ "271": {
+  "text": "// what gets written\nsetInterval(() => clients.forEach(c => c.write(payload)), 400);\n\n// what should be written\nconst timer = setInterval(() => clients.forEach(c => c.write(payload)), 400);\nreq.on('close', () => { clearInterval(timer); clients.delete(res); });"
+ },
+ "272": {
+  "html": "The first version works in the experiment: you open the page, and the events arrive. What happens after a month: every tab closed leaves a connection in the list, and writing to a closed connection throws an exception, and the server grows in memory a little every day until it falls in the middle of the night. The cleanup is not an improvement, it is part of the code."
+ },
+ "273": {
+  "text": "16.6.9 The faults table: the symptom and the cause and the first command"
+ },
+ "274": {
+  "html": "This table is for the time someone says “something is wrong” and does not know where to start. Start from the symptom, look at the likely cause, and run the first command. The command is not a final diagnosis, it is the first step splitting the problem into two halves."
+ },
+ "275": {
+  "head": [
+   "The symptom",
+   "The likely cause",
+   "The first command"
+  ],
+  "rows": [
+   [
+    "a user saw another user's data",
+    "a cache key missing or a Vary absent",
+    "two requests with different users, and compare the two bodies"
+   ],
+   [
+    "the new deploy does not reach people",
+    "a long max-age on HTML",
+    "curl -sI / | grep -i cache-control"
+   ],
+   [
+    "the cache does not make a difference in speed",
+    "the compression gets done on every request",
+    "measure the same request twice with br"
+   ],
+   [
+    "the 304 response never happens",
+    "the fingerprint generated from the time",
+    "compare the ETag in two consecutive requests"
+   ],
+   [
+    "work vanished after the restart",
+    "a queue in memory",
+    "kill -9 and see whether the work came back or not"
+   ],
+   [
+    "a client got charged twice",
+    "a retry with no operation key",
+    "count the invoices for the same operation"
+   ],
+   [
+    "work stuck on running forever",
+    "a fallen worker and no timeout for the work",
+    "look at attempts and the last update's time"
+   ],
+   [
+    "an upload returns 400 for no reason",
+    "the size limit in the middlebox smaller than the server's",
+    "curl -v and see who answered"
+   ],
+   [
+    "the file displays instead of downloading",
+    "the type coming from the client",
+    "curl -sI /files/name"
+   ],
+   [
+    "the page goes silent after a minute",
+    "an SSE connection with no heartbeat",
+    "curl -sN --max-time 90 /events"
+   ],
+   [
+    "the memory grows with every visitor",
+    "connections not getting closed",
+    "open 10 tabs, close them, and look at the count"
+   ]
+  ]
+ },
+ "276": {
+  "title": "The ordering rule",
+  "html": "Start from the symptom that loses data, then the one that loses money, then the one that loses time. The table above is ordered that way, and not ordered by the cause's prevalence. The most famous cause is not always first, and its harm is what sets the priority."
+ },
+ "277": {
+  "text": "16.6.10 The file's life: from upload to archive"
+ },
+ "278": {
+  "html": "The file does not stop at the upload moment. It enters, and gets checked, and gets processed, and gets served, and after a period gets archived or deleted. Every stage has a decision, and the decision that gets forgotten is the last one, and that is what makes the storage grow with no ceiling and the invoice grow with it."
+ },
+ "279": {
+  "head": [
+   "The stage",
+   "What happens in it",
+   "The decision that must be taken"
+  ],
+  "rows": [
+   [
+    "receiving",
+    "the file arrives, and the size gets measured while you read",
+    "a maximum size, and a maximum file count per user"
+   ],
+   [
+    "checking",
+    "the type from the bytes, and the name gets generated",
+    "the list of allowed types, and who can upload"
+   ],
+   [
+    "processing",
+    "shrinking the image or extracting the text",
+    "in a queue, not in the response route, and with a state for it"
+   ],
+   [
+    "serving",
+    "the file gets delivered to the user",
+    "a download with a safe type, or a temporary link for the private things"
+   ],
+   [
+    "archiving",
+    "the old file gets moved or deleted",
+    "the retention period, and the delete executed automatically, not on request"
+   ]
+  ]
+ },
+ "280": {
+  "html": "And in the third stage exactly, the file and the processing meet the queue you built in the same chapter. Shrinking an image takes time, and if you did it in the upload route, the client waits, and the server locks on itself if twenty people uploaded at the same moment. The right thing is for the upload to answer 201 with the original file, and the shrinking to be work in the queue, and the page to ask about the state like any other work."
+ },
+ "281": {
+  "html": "And the private things (like an identity document or an invoice) do not go behind an open fixed link. They go behind a signed temporary link, working for a short period and tied to the user, and after it it becomes just text useless to anyone. The difference between the fixed link and the temporary one is the difference between a file leaking once and a file staying available forever."
+ },
+ "282": {
+  "title": "The invoice question",
+  "html": "Before you deploy any upload route, ask: who pays the storage cost, and what stops one user from uploading 10 gigabytes? The answer to these two questions is the quota and deletion policy. And the cheapest time to write it is before the deploy, because after the deploy it becomes a decision on data that already exists, and no one likes deleting data."
+ },
+ "283": {
+  "text": "16.6.11 The handoff list"
+ },
+ "284": {
+  "html": "This list is what you walk through before you say “done”. Every item has evidence, and the evidence is something that runs or is seen, not a promise."
+ },
+ "285": {
+  "head": [
+   "#",
+   "The item",
+   "The evidence"
+  ],
+  "rows": [
+   [
+    "1",
+    "every route holding user data has private and Vary",
+    "two requests with two users, and two different bodies"
+   ],
+   [
+    "2",
+    "the fingerprint from the content, and the invalidation on write",
+    "the ETag changes after a change, and MISS after the write"
+   ],
+   [
+    "3",
+    "HTML pages with a short cache",
+    "curl -sI / shows a max-age in minutes"
+   ],
+   [
+    "4",
+    "the compressed copy is the one stored",
+    "two requests with br taking the same fast time"
+   ],
+   [
+    "5",
+    "the queue stored on a disk",
+    "kill -9 and the work continues"
+   ],
+   [
+    "6",
+    "a retry with a growing interval and a maximum",
+    "a dead state after 3 attempts with the last error"
+   ],
+   [
+    "7",
+    "an operation key before any work that costs money",
+    "two requests with the same key = one result"
+   ],
+   [
+    "8",
+    "a size limit applied while reading",
+    "413 with the limit written in the response"
+   ],
+   [
+    "9",
+    "the type from the bytes, and the name from the server",
+    "HTML named as an image returns 415"
+   ],
+   [
+    "10",
+    "the files served as a download from a separate domain",
+    "Content-Disposition and nosniff"
+   ],
+   [
+    "11",
+    "SSE holding retry and a heartbeat and cleanup on close",
+    "10 tabs closed, and the count returning to zero"
+   ],
+   [
+    "12",
+    "tests that fail if the protection is removed",
+    "test16.sh all PASS"
+   ]
+  ]
+ },
+ "286": {
+  "title": "The test of item number 12",
+  "html": "A test that always passes is not a test. So you know your tests work, break the protection on purpose once: remove Vary from the route, and run the test. It must fail. If it passed, then the test is testing something other than what you think, and that is worse than having no test."
+ },
+ "287": {
+  "html": "<b>Sources for this section:</b> RFC 9111 (HTTP Caching) · OWASP File Upload Cheat Sheet · AWS Exponential Backoff and Jitter · MDN Using server-sent events · and the results of <code>test16.sh</code> on a local server on 26 December 2026."
+ },
+ "288": {
+  "head": [
+   "The source",
+   "What it covers in the chapter"
+  ],
+  "rows": [
+   [
+    "RFC 9111 · HTTP Caching rfc-editor.org/rfc/rfc9111.html",
+    "the cache key, and the fresh and stale copy, and how the middlebox builds a response from a stored copy (16.6.1 and 16.6.2)"
+   ],
+   [
+    "RFC 9110 · HTTP Semantics rfc-editor.org/rfc/rfc9110.html",
+    "202 and 206 and 413 and 415, and the conditional request, and Range, and that POST is not of the operations repeating safely (16.3 and 16.6.3 and 16.6.4)"
+   ],
+   [
+    "MDN · HTTP caching developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+    "the three cache kinds, and the difference between the browser's cache and the shared middlebox (16.6.1)"
+   ],
+   [
+    "MDN · Cache-Control developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+    "the meaning of every directive, and the difference between no-cache and no-store (16.6.1)"
+   ],
+   [
+    "MDN · Vary and ETag developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary",
+    "that Vary widens the key, and the fingerprint and how the browser sends it in If-None-Match"
+   ],
+   [
+    "MDN · Using server-sent events developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+    "the event's format, and retry, and Last-Event-ID, and reconnecting (16.3 step 9 and 16.6.6)"
+   ],
+   [
+    "OWASP · File Upload Cheat Sheet cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+    "the size limit, and checking the real type, and the generated name, and storage outside the site's folder (16.6.5)"
+   ],
+   [
+    "AWS Architecture Blog · Exponential Backoff and Jitter aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+    "the growing interval, and the maximum, and the randomness spreading the attempts (16.6.3)"
+   ],
+   [
+    "PortSwigger Research · Practical Web Cache Poisoning portswigger.net/research/practical-web-cache-poisoning",
+    "cache poisoning: how a header or parameter not in the key poisons the copy of all the visitors (16.6.2)"
+   ],
+   [
+    "an actual experiment on a local server 26 December 2026 · Node.js 22.24.0 · curl 7.81.0",
+    "all the command outputs: 36 and 16 and 0.8 milliseconds, and zero bytes, and 340 milliseconds, and 413 and 415 and 206, and Mona's basket showing up to Karim, and test16.sh"
+   ]
+  ]
+ },
+ "289": {
+  "html": "And if you want to confirm any number, the whole measurement takes two minutes: run the server in the example, and run the same command next to the number in the section covering it. The numbers in the chapter were measured on one machine, and yours will differ in the milliseconds by the processor and the memory, but the order between them stays fixed on any machine: the HIT is faster than the MISS by two to twenty times, and the compression shrinks the page about ten times, and the conditional request downloads zero bytes."
+ },
+ "290": {
+  "html": "And note that all this is on localhost, meaning with no network and no middlebox. On the internet the difference is bigger: the request downloading 5374 bytes passes over the client's network, and the one downloading zero bytes passes with headers only. And the moment you put a CDN in front of the server, a new item shows that is not in this measurement at all: the shared middlebox stores its own copy, with its own key, and what defines the key is the Vary you wrote. That is why the rule in 16.6.2 is the most important line in the whole chapter."
+ },
+ "291": {
+  "text": "What this chapter does not cover"
+ },
+ "292": {
+  "title": "The shared cache (Redis and Memcached)",
+  "html": "This chapter is a cache in one server's memory. If you have more than one server copy, the cache must be in a shared place, and at that point the question of invalidation between the copies shows, and that is a subject of its own."
+ },
+ "293": {
+  "title": "WebSocket",
+  "html": "It was mentioned in the comparison only. Its details (the handshake, and both sides' messages, and the manual reconnecting) need a chapter, and it is not a substitute for SSE, it is an answer to another case."
+ },
+ "294": {
+  "title": "The ready queues",
+  "html": "RabbitMQ and SQS and Redis Queue provide the retry and the distribution over workers. This chapter built the queue from scratch so you understand what is inside them, and moving to them after that becomes a decision not a mystery."
+ }
+}
