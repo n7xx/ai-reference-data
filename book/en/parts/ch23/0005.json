@@ -1,0 +1,136 @@
+{
+ "57": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · A script that extracts the passage",
+  "id": "h57"
+ },
+ "58": {
+  "kind": "p",
+  "html": "This script does only four things: it fetches the HTML, strips script, style, nav and footer out of it, splits the text into sentences, and then gives every sentence a score for how many of the question's words it holds, plus a small bonus if it holds a number, a duration or a price. This is not any engine's algorithm, it is a simple measure answering one question: is there a complete sentence holding what the question asks about?"
+ },
+ "59": {
+  "kind": "code",
+  "lang": null,
+  "text": "# extract.py — the important parts\nbody = re.sub(r'(?is)<(script|style|nav|footer|head)[^>]*>.*?</\\1>', ' ', raw)\nbody = re.sub(r'(?i)</(p|h1|h2|h3|li|tr|td|th|div)>', '\\n', body)\ntext = html.unescape(re.sub(r'<[^>]+>', ' ', body))\n...\nhit = sum(1 for t in terms if t in low) / max(1, len(terms))\nbonus = 0.2 if re.search(r'\\d', s) else 0.0\nbonus += 0.1 if re.search(r'(20\\d\\d|working days|EGP|USD|%)', s) else 0.0"
+ },
+ "60": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ python3 extract.py http://127.0.0.1:8030/before.html price cost turnaround delivery\nhttp://127.0.0.1:8030/before.html: 7 blocks, 10 sentences, 4 question terms\n  1. score 0.00 (terms 0.00)   22 chars | Northwind Print Studio\n  2. score 0.00 (terms 0.00)  117 chars | We are a world-class creative partner delivering cutting-edge print solutions for ambitious brands across the region.\n  3. score 0.00 (terms 0.00)  108 chars | Our passionate team leverages best-in-class technology and a holistic approach to bring your vision to life.\n  terms found anywhere on page: none\n  terms missing from page: price, cost, turnaround, delivery",
+  "i": 60
+ },
+ "61": {
+  "kind": "codecap",
+  "html": "Ten sentences, and not one of them holds a word from the four. No price, no duration, no delivery. This page is not \"weak at optimisation\", <b>it does not hold the answer at all</b>. Anyone selling you \"answer engine optimisation\" on a page like this is selling you something that is not there."
+ },
+ "62": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · The second page: the same company, and facts",
+  "id": "h62"
+ },
+ "63": {
+  "kind": "code",
+  "lang": null,
+  "text": "<!-- after.html -->\n<h1>Flyer printing: price and turnaround</h1>\n<p>Northwind Print Studio prints A5 flyers on 170 gsm gloss paper. A run of 500 flyers costs 1,450 EGP and takes 3 working days.</p>\n<table>\n<tr><th>Quantity</th><th>Price</th><th>Turnaround</th></tr>\n<tr><td>500</td><td>1,450 EGP</td><td>3 working days</td></tr>\n<tr><td>1,000</td><td>2,300 EGP</td><td>4 working days</td></tr>\n</table>\n<p>The minimum order is 250 flyers, at 900 EGP.</p>\n<p>Prices checked on 26 December 2026 and valid until 31 January 2027. Source: our own price list, Northwind Print Studio, Cairo.</p>",
+  "i": 63
+ },
+ "64": {
+  "kind": "figure",
+  "src": "/chapters/ch23/aeo-after.png",
+  "alt": "a page holding the price, the duration and the check date",
+  "caption": "Screenshot 26-12-2026 — 127.0.0.1:8030/after.html, the same browser and the same size. The price and the duration in the first sentence, the table after it, and the check date at the end. This page is 1,579 bytes against 1,490 for the first: real content does not take up space, the talk is what takes it up."
+ },
+ "65": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 5 · The same command on the second page",
+  "id": "h65"
+ },
+ "66": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ python3 extract.py http://127.0.0.1:8030/after.html price cost turnaround delivery\nhttp://127.0.0.1:8030/after.html: 5 blocks, 7 sentences, 4 question terms\n  1. score 0.55 (terms 0.25)   61 chars | A run of 500 flyers costs 1,450 EGP and takes 3 working days.\n  2. score 0.55 (terms 0.25)   67 chars | Prices checked on 26 December 2026 and valid until 31 January 2027.\n  3. score 0.50 (terms 0.50)   36 chars | Flyer printing: price and turnaround\n  terms found anywhere on page: price, cost, turnaround, delivery\n  terms missing from page: none",
+  "i": 66
+ },
+ "67": {
+  "kind": "codecap",
+  "html": "The first sentence is 61 characters, and holds the quantity, the price and the duration in one complete sentence. That is the sentence that gets taken. And the second sentence is 67 characters and holds the check date and the expiry date: that is what tells the engine the number is still good."
+ },
+ "68": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 6 · Counting the numbers with no source",
+  "id": "h68"
+ },
+ "69": {
+  "kind": "p",
+  "html": "The second script walks every sentence holding a number, and marks the sentence if it holds a date (D) or a named source (S). That is what exposes the most dangerous mistake in the field: a number written with no source."
+ },
+ "70": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ python3 claims.py http://127.0.0.1:8030/before.html\nbefore.html: 10 sentences, 0 carry a number\n  with a date: 0   with a named source: 0\n$ python3 claims.py http://127.0.0.1:8030/after.html\nafter.html: 8 sentences, 4 carry a number\n  with a date: 1   with a named source: 1\n   1 [--] Northwind Print Studio prints A5 flyers on 170 gsm gloss paper.\n   2 [--] A run of 500 flyers costs 1,450 EGP and takes 3 working days.\n   3 [--] The minimum order is 250 flyers, at 900 EGP.\n   4 [DS] Prices checked on 26 December 2026 and valid until 31 January 2027.",
+  "i": 70
+ },
+ "71": {
+  "kind": "codecap",
+  "html": "Three numbers out of four on the second page carry no (D) or (S) mark, and the date in the fourth sentence covers all of them: \"checked on 26 December 2026\". The difference is that you know the origin is the company's own price, and that is written on the page."
+ },
+ "72": {
+  "kind": "h",
+  "level": 3,
+  "text": "The timing and measurements table",
+  "id": "h72"
+ },
+ "74": {
+  "kind": "p",
+  "html": "These five steps took minutes, not days. And what came out of them is not an opinion: a page with no answer in it, and a page with one. Any work in this field starts here, not from a list of \"best practices\" sent in an email."
+ },
+ "75": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "What to take from the experiment",
+  "html": "First: a page with no numbers in it will not be quoted, however nicely it is written. Second: one complete sentence is stronger than a long paragraph, because it can travel alone. Third: the date on the page is not an administrative detail, it is what tells the engine this number is still current. And fourth, and most important: all of this is measured by a command you can run yourself on any page, in a minute."
+ },
+ "76": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the whole experiment on <code>127.0.0.1:8030</code> on 26 December 2026: <code>serve.py</code>, <code>extract.py</code>, <code>claims.py</code>, and <code>curl</code>. The outputs are copied as they appeared on screen. The definition of the passage and of retrieval is from the official Google page named in 23.1."
+ },
+ "77": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five things that get taken by quotation",
+  "id": "h77"
+ },
+ "78": {
+  "kind": "p",
+  "html": "Not every piece of information gets taken. What gets taken is what closes a gap in an answer: a number, a date, a definition, a name, or a condition. A page holding these five gets quoted, and a page holding talk about \"quality and excellence\" does not, because there is nothing to say."
+ },
+ "80": {
+  "kind": "h",
+  "level": 3,
+  "text": "The first-paragraph template",
+  "id": "h80"
+ },
+ "81": {
+  "kind": "p",
+  "html": "If the page is about a service, the first paragraph in it is written in a fixed order: who does what, for how much, and in how many days. And after that the details. This order is not for looks: it is what makes the passage usable when taken alone."
+ },
+ "82": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the template\n[company name] [does exactly what] on [the specification].\n[quantity] for [price], and it takes [duration] working days.\nDelivery inside [the area], and the minimum quantity [the number] for [price].\nLast price update: [date], valid until [date]."
+ },
+ "83": {
+  "kind": "codecap",
+  "html": "Four lines, and every line closes a sub-question. That is what gets the page a share of four questions instead of one, and it is the same thing Google says in its explanation of query fan-out."
+ },
+ "84": {
+  "kind": "h",
+  "level": 3,
+  "text": "A table is stronger than a paragraph, and a complete sentence is stronger than a table",
+  "id": "h84"
+ }
+}
