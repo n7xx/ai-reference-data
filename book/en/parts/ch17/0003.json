@@ -1,0 +1,511 @@
+{
+ "80": {
+  "kind": "p",
+  "html": "At conflict time, Git leaves you three copies of the file, not two. The first copy is the common base: the last commit the two branches agreed on. The second is your work (ours), and the third is the work coming from main (theirs). The markers in the file show only two of them, and the base is what lets Git know who changed what."
+ },
+ "81": {
+  "kind": "table",
+  "head": [
+   "The copy",
+   "The command",
+   "What you find in it"
+  ],
+  "rows": [
+   [
+    "The common base",
+    "git show :1:src/cart.js",
+    "the state the file was in before any change from either side"
+   ],
+   [
+    "Your work (ours)",
+    "git show :2:src/cart.js",
+    "the version on your branch"
+   ],
+   [
+    "What is coming (theirs)",
+    "git show :3:src/cart.js",
+    "the version coming from the branch you are merging"
+   ]
+  ]
+ },
+ "82": {
+  "kind": "p",
+  "html": "That third copy is what makes the difference in the decision. If you look only at the markers, you see “returns zero” against “throws an error”. And if you look at the base, you learn that both were computing the total, and that this is a behaviour change, not a bug fix. The decision is taken on the behaviour, not on the shape of the line."
+ },
+ "83": {
+  "kind": "h",
+  "level": 2,
+  "text": "The times of the nine steps",
+  "id": "h83"
+ },
+ "84": {
+  "kind": "p",
+  "html": "This table holds the times measured while I ran it, on the same machine, with the remote a local folder. If the remote is on the internet, the push and pull numbers go up by the network, and the rest stay about like this."
+ },
+ "85": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The command",
+   "The time",
+   "A note"
+  ],
+  "rows": [
+   [
+    "1",
+    "git init · add · commit",
+    "1 · 2 · 3 ms",
+    "all local disk"
+   ],
+   [
+    "2",
+    "git push -u origin main",
+    "8 ms",
+    "9 objects, 864 bytes"
+   ],
+   [
+    "3",
+    "git diff · commit",
+    "2 · 3 ms",
+    "one line changed"
+   ],
+   [
+    "4",
+    "git push -u origin feature/empty-cart",
+    "7 ms",
+    "4 objects, 541 bytes"
+   ],
+   [
+    "6",
+    "git merge main (conflict)",
+    "3 ms",
+    "it stopped and asked for a decision"
+   ],
+   [
+    "7",
+    "git rebase main",
+    "7 ms",
+    "one commit rewritten"
+   ],
+   [
+    "8",
+    "git merge --no-ff",
+    "4 ms",
+    "one merge commit"
+   ],
+   [
+    "9",
+    "git reset --hard",
+    "2 ms",
+    "a full return from the reflog"
+   ]
+  ]
+ },
+ "86": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Pro Git (ch. 3: branches and merging, ch. 7: advanced tools) · <code>git help merge</code> · <code>git help rebase</code> · <code>git help reflog</code> · and measurements and output from the example repository on 26 December 2026."
+ },
+ "87": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Three mistakes that repeat in the nine steps",
+  "html": "First: a commit with no diff, so you find out after pushing that another file went in. Second: merging while you are on the wrong branch, so you bring main's work back into your branch. Third: reset --hard while thinking it only erases the edits, when it moves the branch and erases the commits from the log. All three happen to people who have worked for years, and the difference is that whoever knows reflog comes back in a minute."
+ },
+ "88": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to read git log --graph",
+  "id": "h88"
+ },
+ "89": {
+  "kind": "p",
+  "html": "The shape that came out in step 8 is a map. The left column is the branch you are on, and the slanted lines are the branches that forked off and came back. This table says what each mark means."
+ },
+ "90": {
+  "kind": "table",
+  "head": [
+   "The mark",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "*",
+    "one commit"
+   ],
+   [
+    "|\\ and |/",
+    "a branch forked off above, and came back and merged below"
+   ],
+   [
+    "(HEAD -&gt; main)",
+    "the branch you are standing on right now"
+   ],
+   [
+    "(feature/tax)",
+    "another branch standing on this commit"
+   ],
+   [
+    "(origin/main)",
+    "the last thing you knew about the remote"
+   ]
+  ]
+ },
+ "91": {
+  "kind": "p",
+  "html": "When you see origin/main standing on an old commit, that does not mean the remote is old, it means you need git fetch to learn the last thing it has. Git does not ask the internet on its own in every command, and that is what keeps it fast and working without a connection."
+ },
+ "92": {
+  "kind": "h",
+  "level": 2,
+  "text": "A checklist after the merge",
+  "id": "h92"
+ },
+ "93": {
+  "kind": "p",
+  "html": "The merge is not the last of the step; five minutes of confirmation follow it. This checklist prevents the most famous mistake: the merge succeeded, and the work is not there."
+ },
+ "94": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The confirmation",
+   "The command"
+  ],
+  "rows": [
+   [
+    "1",
+    "the commits went into main",
+    "git log --oneline -5"
+   ],
+   [
+    "2",
+    "the expected files are there",
+    "git show --stat HEAD"
+   ],
+   [
+    "3",
+    "the tests pass after the merge",
+    "node test/total.test.js"
+   ],
+   [
+    "4",
+    "the branch is deleted from the machine",
+    "git branch"
+   ],
+   [
+    "5",
+    "the remote has the same work",
+    "git push then git status -sb"
+   ]
+  ]
+ },
+ "95": {
+  "kind": "h",
+  "level": 2,
+  "text": "What gets saved at each step",
+  "id": "h95"
+ },
+ "96": {
+  "kind": "table",
+  "head": [
+   "The step",
+   "What gets saved in Git",
+   "What does not get saved"
+  ],
+  "rows": [
+   [
+    "1",
+    "the files, the message and the time",
+    "the files excluded in .gitignore"
+   ],
+   [
+    "2",
+    "the branch name and the commit number",
+    "your local settings"
+   ],
+   [
+    "3",
+    "the diff itself, line by line",
+    "the edits you made and then deleted"
+   ],
+   [
+    "6",
+    "your decision in the conflict, in the merge message",
+    "why you chose that decision, if you did not write it"
+   ],
+   [
+    "9",
+    "every movement in the reflog",
+    "what was in your hand and not committed"
+   ]
+  ]
+ },
+ "97": {
+  "kind": "p",
+  "html": "The third column is the one that hurts. Git protects what was recorded, and does not protect what is still in your hand. That is why small repeated commits are safer than one big commit at the end of the day."
+ },
+ "98": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · At work"
+ },
+ "99": {
+  "kind": "p",
+  "html": "The four subjects in the chapter share the same third line: how it is done by hand, how the agent does it, where it goes wrong, and how you verify before it reaches a client. This table is the summary, and the detail follows it."
+ },
+ "100": {
+  "kind": "table",
+  "head": [
+   "The subject",
+   "What the agent does",
+   "Where it goes wrong"
+  ],
+  "rows": [
+   [
+    "The commit",
+    "writes a commit message for each change, and commits the files it changed",
+    "a generic message like “fix”, or one commit holding five unrelated things"
+   ],
+   [
+    "The branch",
+    "makes a branch for each request, and pushes at the end of it",
+    "works on main directly, or makes a branch off an old branch"
+   ],
+   [
+    "The review",
+    "reads the diff and suggests improvements",
+    "reads the whole file and lets a deleted line through"
+   ],
+   [
+    "The conflict",
+    "resolves the conflict and picks a side",
+    "picks a side without reading the other, and deletes someone's work"
+   ]
+  ]
+ },
+ "101": {
+  "kind": "h",
+  "level": 2,
+  "text": "The commit: the first thing you review",
+  "id": "h101"
+ },
+ "102": {
+  "kind": "p",
+  "html": "By hand: one change per commit, and a message saying what and why. With the agent: in 2026 the agent writes a commit for almost every step, and that is better than one big commit. The problem shows in the message: “update files” or “fix issue” makes the log useless a month later."
+ },
+ "103": {
+  "kind": "p",
+  "html": "The expected mistake: the agent mixes two jobs into one commit. For example it fixes a bug and reformats files in the same commit. If you want to undo the bug a week later, you undo the reformatting with it."
+ },
+ "104": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to verify in a minute",
+  "html": "Open git show --stat &lt;hash&gt; and read the file count. If the commit says “cart fix” and holds 12 files, that is not a commit, that is a sack. The second command: git log --oneline -10 and read ten messages in a row; if you cannot tell from each one what changed, the log is no use for review."
+ },
+ "105": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git show --stat --oneline HEAD | head -6\nb720d32 fee: add a comment\n fee.js | 1 +\n 1 file changed, 1 insertion(+)"
+ },
+ "106": {
+  "kind": "h",
+  "level": 2,
+  "text": "The branch: the cheapest thing and the most dangerous",
+  "id": "h106"
+ },
+ "107": {
+  "kind": "p",
+  "html": "By hand: a branch from an up-to-date main, a name that says what the work is, and a short life. With the agent: the agent makes the branch quickly, but it makes it from the state in front of it. If that state is an old branch, the work forks from the wrong place, and the review looks clean when it is not."
+ },
+ "108": {
+  "kind": "p",
+  "html": "The expected mistake: a branch forked off a colleague's branch. You resolve the conflicts twice, and you find out that half the work in the diff is not yours."
+ },
+ "109": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to verify in a minute",
+  "html": "git log --oneline main..HEAD must show your commits only. If there are commits you do not recognise, the branch forked from the wrong place. And the second command: git merge-base --is-ancestor main HEAD; echo $? returns zero if all of main is inside your branch."
+ },
+ "110": {
+  "kind": "h",
+  "level": 2,
+  "text": "The review: the agent reads, you decide",
+  "id": "h110"
+ },
+ "111": {
+  "kind": "p",
+  "html": "By hand: the reviewer reads the whole diff, and asks “why” not “what”. With the agent: in 2026 the agent reads the diff in seconds and finds a lot, but it tends to praise and let things pass. A review that is all “great work” is not a review."
+ },
+ "112": {
+  "kind": "p",
+  "html": "The expected mistake: the agent focuses on the added lines, and lets a deleted line through. And the deleted line is what breaks production, because what gets removed does not show."
+ },
+ "113": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to verify in a minute",
+  "html": "git diff --stat main...HEAD shows you the count of added and deleted lines. If the file that was supposed to change has 20 deleted lines, ask. And then git diff main...HEAD -- '*.test.js' to see whether the tests changed with the code, because an agent editing a test so it passes is a danger sign."
+ },
+ "114": {
+  "kind": "h",
+  "level": 2,
+  "text": "The conflict: the decision the agent takes alone",
+  "id": "h114"
+ },
+ "115": {
+  "kind": "p",
+  "html": "By hand: read both sides, understand what each one meant, and write the decision in the commit message. With the agent: the agent resolves the conflict in seconds, and that in itself is not wrong. The wrong part is that it picks the side that makes the test pass, not the side that preserves the required behaviour."
+ },
+ "116": {
+  "kind": "p",
+  "html": "The expected mistake: in our example, the two sides were “returns zero” and “throws an error”. An agent picks “returns zero” because it is simpler, and erases a work decision someone else wrote on main. That work is lost and nobody noticed."
+ },
+ "117": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "How to verify before the merge",
+  "html": "For any merge commit holding a conflict, open it with git show &lt;merge-hash&gt; and read both sides: git show &lt;merge-hash&gt;^1..&lt;merge-hash&gt; and ^2. If the side that was removed held a deliberate behaviour, that is not a conflict, that is deleting a decision. It has to come back, or the description has to say it was changed on purpose."
+ },
+ "118": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The evidence in the chapter",
+  "html": "The two cases above are not theory: the conflict in step 6 actually happened in the same shape, and the agent in this chapter is what wrote the text of this layer. The difference is that every line of it was met with real output from a repository, not with an opinion."
+ },
+ "119": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Pro Git (ch. 3.2: basic merging, ch. 5: distributed) · <code>git help show</code> · <code>git help merge-base</code> · and real output from the example repository on 26 December 2026."
+ },
+ "120": {
+  "kind": "h",
+  "level": 2,
+  "text": "The message: the cheapest thing and the most forgotten",
+  "id": "h120"
+ },
+ "121": {
+  "kind": "p",
+  "html": "A commit whose message is “update” says nothing a month later, not to you and not to the reviewer. The agent writes a lot of messages, and most of them describe what changed, not why. That difference is what makes the log useful."
+ },
+ "122": {
+  "kind": "table",
+  "head": [
+   "A weak message",
+   "The message that works"
+  ],
+  "rows": [
+   [
+    "fix",
+    "cart: empty cart returns 0 instead of NaN"
+   ],
+   [
+    "update files",
+    "money: keep the currency constant in one place"
+   ],
+   [
+    "wip",
+    "fee: tune the rate after the pricing change"
+   ],
+   [
+    "changes",
+    "tax: add 14 percent VAT helper"
+   ]
+  ]
+ },
+ "123": {
+  "kind": "p",
+  "html": "The rule that works with the agent: ask it for a message holding the file or the module, then a colon, then the behaviour that changed. If you cannot write the behaviour, then you yourself do not know what the change does, and that is the right moment to ask before you commit."
+ },
+ "124": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five questions before you approve agent work",
+  "id": "h124"
+ },
+ "125": {
+  "kind": "p",
+  "html": "These questions are asked before the merge, not after it. Each question has the command that answers it next to it, so it does not stay general advice."
+ },
+ "126": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "The command"
+  ],
+  "rows": [
+   [
+    "1",
+    "did the agent change files outside the request?",
+    "git diff --name-only main...HEAD"
+   ],
+   [
+    "2",
+    "did it change an existing test so it passes?",
+    "git diff main...HEAD -- '*.test.js'"
+   ],
+   [
+    "3",
+    "did it pick a conflict side without reading?",
+    "git show &lt;merge&gt;^1..&lt;merge&gt; and ^2"
+   ],
+   [
+    "4",
+    "does the message say the behaviour or the file?",
+    "git log --format='%s' main..HEAD"
+   ],
+   [
+    "5",
+    "if we revert the commit, what breaks?",
+    "git revert --no-commit &lt;hash&gt; then --abort"
+   ]
+  ]
+ },
+ "127": {
+  "kind": "p",
+  "html": "If you answered five clear “no”s, the branch is ready. And if one question's answer is “not sure”, that is not a ready branch, that is a branch that needs a minute of reading. That minute is cheaper than an hour of fixing after the deploy."
+ },
+ "128": {
+  "kind": "h",
+  "level": 2,
+  "text": "Agent review and human review: where they differ",
+  "id": "h128"
+ },
+ "129": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Human review",
+   "Agent review"
+  ],
+  "rows": [
+   [
+    "The speed",
+    "minutes per file",
+    "seconds for the whole file"
+   ],
+   [
+    "The notes",
+    "few, focused on the decision",
+    "many, sometimes shallow"
+   ],
+   [
+    "The judgement",
+    "says “no” easily",
+    "leans toward approving"
+   ],
+   [
+    "What it misses",
+    "small repeated details",
+    "a deleted line, and a work decision that was cancelled"
+   ],
+   [
+    "The right use",
+    "the final decision",
+    "a first pass, and the question “what changed”"
+   ]
+  ]
+ }
+}
