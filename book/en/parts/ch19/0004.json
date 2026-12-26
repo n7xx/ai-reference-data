@@ -1,0 +1,304 @@
+{
+ "110": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v2\"\n$ curl -sSI http://127.0.0.1:8123/ | grep -i x-release\nX-Release: v2"
+ },
+ "111": {
+  "kind": "codecap",
+  "html": "After the deploy: the page data-build=v2 and the header v2. Both changed together."
+ },
+ "112": {
+  "kind": "p",
+  "html": "And this is the page after the deploy. The difference is visible without reading a line of code:"
+ },
+ "113": {
+  "kind": "figure",
+  "src": "/chapters/ch19/v2.png",
+  "alt": "",
+  "caption": "Screenshot — 26 December 2026, 01:21 UTC. The second version: a brown bar above the products announcing the price change, and the last line now reads “version 2”."
+ },
+ "114": {
+  "kind": "h",
+  "level": 2,
+  "text": "The rollback: the cheapest insurance in the whole job",
+  "id": "h114"
+ },
+ "115": {
+  "kind": "p",
+  "html": "If the second version has a problem, you do not need to redeploy the first. You flip the pointer, and that is it:"
+ },
+ "116": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ ln -sfn site/releases/v1 current.new && mv -T current.new current\nrollback_switch_ms=2\n$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v1\"\n$ readlink current\nsite/releases/v1"
+ },
+ "117": {
+  "kind": "codecap",
+  "html": "The switch took 2 milliseconds, and the page went back to saying data-build=v1. The second version is still on the machine if you want it back again."
+ },
+ "118": {
+  "kind": "p",
+  "html": "The 2 milliseconds is the reason for using this shape. If you had copied the files over each other, the rollback would mean fetching the old version from somewhere else and copying it over the files, and if it was cut in the middle, the site would be half old and half new."
+ },
+ "119": {
+  "kind": "p",
+  "html": "And there is a small thing in this shape that piles up without you noticing: every deploy leaves a folder in releases/. Ten deploys a day, with the agent deploying faster than you, means 3,650 folders a year, each holding a complete copy of the site. Nothing gets deleted on its own. The answer is not a clever script, it is one line in the deploy script: keep the last ten deploys and delete the ones before them. And delete after you have confirmed the new version is running, not before, because the rollback needs the old version to still be there."
+ },
+ "120": {
+  "kind": "h",
+  "level": 2,
+  "text": "The last step: letting the world see it",
+  "id": "h120"
+ },
+ "121": {
+  "kind": "p",
+  "html": "The site now runs, but only on my machine. For it to have a public link with a real certificate, I opened a temporary tunnel connecting the public link to the server on the machine. That link actually worked in the same minute:"
+ },
+ "122": {
+  "kind": "p",
+  "html": "And this is the same site after the visitor gets past the warning, on HTTPS with a real certificate:"
+ },
+ "123": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS -H 'bypass-tunnel-reminder: 1' -D - -o /dev/null https://hungry-experts-repeat-wf2w.loca.lt/\nHTTP/1.1 200 OK\nx-release: v2\nx-resp-ms: 1.26\netag: \"9d9b8fe7cd2eb94a\"\ncontent-type: text/html; charset=utf-8\ncache-control: public, max-age=60, must-revalidate\ncontent-length: 1205\ndate: Sat, 26 Dec 2026 01:24:17 GMT\nkeep-alive: timeout=5\nx-robots-tag: noindex, nofollow, noarchive, nosnippet, nositelinksearchbox, noimageindex\nx-localtunnel-agent-ips: [\"64.70.115.141\"]"
+ },
+ "124": {
+  "kind": "codecap",
+  "html": "The answer from the public link. Note the new lines: the no-index policy, the agent's address, and that the version is v2. The headers I wrote in the server are still showing exactly as they were."
+ },
+ "125": {
+  "kind": "p",
+  "html": "And the log of the real certificate on the same link:"
+ },
+ "126": {
+  "kind": "code",
+  "lang": null,
+  "text": "subject=CN = loca.lt\nissuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov  8 15:59:07 2026 GMT\nnotAfter=Feb  6 15:59:06 2027 GMT"
+ },
+ "127": {
+  "kind": "codecap",
+  "html": "A certificate signed by Let's Encrypt, valid from 8 November 2026 to 6 February 2027, and the name in the certificate is the link's own name."
+ },
+ "128": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Something you have to know about the temporary link",
+  "html": "Before the page appears, the visitor goes through a warning page telling them “you are entering a temporary tunnel site, type the IP if you own it”. That is not a problem with the setup, it is the service's own policy. And in the headers above: x-robots-tag: noindex, meaning search engines will not index that link."
+ },
+ "129": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "What I could not photograph",
+  "html": "The public link did work, and the headers, the certificate and the times below were recorded from it while it was running. But a screenshot of it is not on this page: the temporary tunnel returned a 503 error page every time I tried to take one, while preparing the chapter. What you have from the public link is real textual evidence: the answer's headers, the certificate log, and the stage times. The other pictures in the chapter are all from the local server, and they say so."
+ },
+ "130": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this example proved, and what it did not",
+  "id": "h130"
+ },
+ "131": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "What it proved",
+  "html": "That publishing and rolling back can be within milliseconds if the shape is right. And that verification has to walk four layers: a file, an answer, a header, a picture."
+ },
+ "132": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "What it did not prove",
+  "html": "That this is a production setup. The tunnel is temporary, it cuts when the program stops, and the name changes every time. The server is one machine, with no second one behind it."
+ },
+ "133": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The thing I could not confirm",
+  "html": "The real domain. Everything above runs on a temporary name and a local address, and I do not have a domain of my own pointed at this server. The steps for connecting a domain are written in 19.10, but the part that happens in the provider's panel is not shown as command output, because I could not do it myself."
+ },
+ "134": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>deploy.sh</code>, <code>restore.sh</code>, <code>curl</code> and <code>openssl</code> on one machine, 26 December 2026 (01:21 – 01:24 UTC) · the documentation of <code>ln -sfn</code> and <code>mv -T</code> in the coreutils manual · the explanation of the “copies plus a pointer” pattern in the published deploy guides (blue/green and symlink releases)."
+ },
+ "135": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "136": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the certificate actually says",
+  "id": "h136"
+ },
+ "137": {
+  "kind": "p",
+  "html": "And this is what the browser does when the visitor tries to enter on a self-signed certificate, before any theory:"
+ },
+ "138": {
+  "kind": "figure",
+  "src": "/chapters/ch19/tls-warning.png",
+  "alt": "",
+  "caption": "Screenshot — 26 December 2026, 01:21 UTC. The top of Chrome's warning page on the self-signed certificate. The inner message was ERR_CERT_AUTHORITY_INVALID, meaning “the authority that signed this certificate is not known to me”."
+ },
+ "139": {
+  "kind": "p",
+  "html": "A certificate is a file holding: the name or names it represents, its validity period, a public key, and a signature from an authority called the issuer. The browser holds a list of trusted authorities, checks the signature, checks that the name in the certificate is the name it is going to, and that the date is still within the period. If any of the three is wrong, it warns you."
+ },
+ "140": {
+  "kind": "h",
+  "level": 2,
+  "text": "The experiment: a certificate of my own",
+  "id": "h140"
+ },
+ "141": {
+  "kind": "p",
+  "html": "I made a certificate myself on the machine, ran an HTTPS server on it, and then tried asking it three ways. The real results:"
+ },
+ "142": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI https://127.0.0.1:8443/\ncurl: (60) SSL certificate problem: self-signed certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\n$ curl -sSI -k https://127.0.0.1:8443/ | head -1\nHTTP/1.1 200 OK\n$ openssl s_client -connect 127.0.0.1:8443 -servername localhost </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates\nsubject=CN = localhost\nissuer=CN = localhost\nnotBefore=Dec 26 01:21:54 2026 GMT\nnotAfter=Dec 27 01:21:54 2026 GMT\n$ openssl s_client -connect 127.0.0.1:8443 -servername localhost </dev/null 2>&1 | grep -i 'verify\\|protocol' | head -3\nverify error:num=18:self-signed certificate\nverify return:1\nverify return:1"
+ },
+ "143": {
+  "kind": "codecap",
+  "html": "The first request: curl refused the certificate and said self-signed. The second request: with verification ignored it returned 200 (which means the encryption works). The third: openssl read the certificate and showed that the issuer is the same as the subject, and its validity is one day."
+ },
+ "144": {
+  "kind": "p",
+  "html": "These lines show something important: the certificate is “working” in the sense that the connection is encrypted, and refused in the sense that nobody can guarantee you are answering for the right name. Both are true at the same moment, and the difference is what decides whether the browser lets you through or stops you."
+ },
+ "145": {
+  "kind": "p",
+  "html": "And this is what the browser does when the visitor tries to enter:"
+ },
+ "146": {
+  "kind": "p",
+  "html": "The difference between a certificate signed by a known authority and a “self-signed” one is that nobody has vouched for the second except you. The encryption works in both cases, but the proof is missing, which is why the browser refuses it."
+ },
+ "147": {
+  "kind": "h",
+  "level": 2,
+  "text": "The real certificate: the same check on an accepted certificate",
+  "id": "h147"
+ },
+ "148": {
+  "kind": "p",
+  "html": "The public link we published on in 19.4 has a real certificate. The same command, a different result:"
+ },
+ "149": {
+  "kind": "code",
+  "lang": null,
+  "text": "subject=CN = loca.lt\nissuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov  8 15:59:07 2026 GMT\nnotAfter=Feb  6 15:59:06 2027 GMT"
+ },
+ "150": {
+  "kind": "codecap",
+  "html": "A Let's Encrypt certificate: valid for about 90 days, issued by a known authority, and the name matches the link."
+ },
+ "151": {
+  "kind": "p",
+  "html": "And compare it with a big domain's certificate, to see the difference in the details:"
+ },
+ "152": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ openssl s_client -connect example.com:443 -servername example.com -brief </dev/null\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN = example.com\nHash used: SHA256\nSignature type: ECDSA\nVerification: OK\nServer Temp Key: X25519, 253 bits\nDONE"
+ },
+ "153": {
+  "kind": "codecap",
+  "html": "The output of openssl -brief: the TLS version, the cipher type, the name in the certificate, the verification OK, and the length of the temporary key."
+ },
+ "154": {
+  "kind": "p",
+  "html": "This certificate is valid from 24 November 2026 to 22 February 2027, which is 90 days, and it holds two DNS names. The two names are not a detail: a certificate covering example.com only will not work on www.example.com, and the browser will treat the name as not matching."
+ },
+ "155": {
+  "kind": "h",
+  "level": 2,
+  "text": "Four things you check on any certificate",
+  "id": "h155"
+ },
+ "156": {
+  "kind": "table",
+  "head": [
+   "The check",
+   "How",
+   "What happens if it is wrong"
+  ],
+  "rows": [
+   [
+    "the name",
+    "look at the names in the certificate, and compare them with the name you use",
+    "a “name does not match” warning on the other name only"
+   ],
+   [
+    "the period",
+    "the start and end dates",
+    "the site stops suddenly on an ordinary day"
+   ],
+   [
+    "the chain",
+    "is the issuer known to the browser, and is the chain complete",
+    "a warning on browsers only, and the commands go through"
+   ],
+   [
+    "the renewal",
+    "who renews it, and when",
+    "the certificate expires and the site stops while you are away"
+   ]
+  ]
+ },
+ "157": {
+  "kind": "p",
+  "html": "Free certificates today renew automatically on most platforms, and the period is short on purpose (90 days or less) so a stolen certificate is worth less. What you have to confirm: that the renewal is actually happening, and that there is an alert at least 14 days before it expires."
+ },
+ "158": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "159": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r177",
+    "html": "<b>By hand</b> you run <code>openssl s_client -connect the-name:443 -servername the-name</code> and read the date, the issuer and the names. Three lines, and it tells you everything before you hand over."
+   },
+   {
+    "id": "r178",
+    "html": "<b>With the agent in 2026</b> the agent reads the certificate output and explains it, prepares the automatic renewal setup, and adds the verification line to the run file. That is mechanical work, and the agent is good at it."
+   },
+   {
+    "id": "r179",
+    "html": "<b>Where it goes wrong, and how you check</b> the dangerous mistake here is not in the reading, it is in the suggestion: an agent suggests running HTTPS with a self-signed certificate “for testing” and leaves it there, or suggests a setup that disables verification at the server. Both open a door that does not show. The check before the client: run the check from off the machine (from another machine or a checking service), because the server itself sometimes trusts a certificate only it can see. And if you find <code>verify_return_error</code> or any setting that cancels verification in production, reject it even if the work runs."
+   }
+  ]
+ },
+ "160": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Mixed content",
+  "html": "If the page is on HTTPS and holds an image or a script on http://, the browser will block it or warn. The answer is not a setting on the server, it is that all the links become relative or https, and that is checked from the browser's Console in a second."
+ },
+ "161": {
+  "kind": "p",
+  "html": "And there is something that catches almost every site once: the certificate renews on its own, until the day it does not. Automatic renewal needs three things working together: a timer that runs the command, the name still reaching the server on the port that gets verified, and the certificate location the server reads being the same one the renewal writes to. If one of them changed, the renewal keeps failing silently, and the site keeps running until the day the certificate runs out."
+ },
+ "162": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl</code> and <code>openssl s_client</code> on two certificates (local and public), 26 December 2026 · Let's Encrypt's documentation on certificate lifetime and automatic renewal · RFC 5280 (X.509 certificates) · the browser behaviour in refusing untrusted certificates as it appeared in the browser used."
+ },
+ "163": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · At work"
+ },
+ "164": {
+  "kind": "h",
+  "level": 2,
+  "text": "The difference between “deployed” and “live”",
+  "id": "h164"
+ }
+}
