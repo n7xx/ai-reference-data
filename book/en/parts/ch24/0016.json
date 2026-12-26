@@ -1,0 +1,145 @@
+{
+ "203": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The right answer"
+  ],
+  "rows": [
+   [
+    "\"how much faster will the site be after the optimisation?\"",
+    "\"the lab number improves from this to this, and the user experience needs measuring after release\""
+   ],
+   [
+    "\"are we better than the competitor?\"",
+    "\"I cannot compare without measuring both pages under the same conditions\""
+   ],
+   [
+    "\"how much does performance affect ranking?\"",
+    "\"there is no published number, and what I can say is that these numbers are measured and shown in the webmaster tools\""
+   ]
+  ]
+ },
+ "209": {
+  "kind": "table",
+  "head": [
+   "The page",
+   "Run",
+   "LCP",
+   "TBT",
+   "The bytes",
+   "The requests"
+  ],
+  "rows": [
+   [
+    "heavy",
+    "1",
+    "10,804",
+    "58",
+    "2,274,320",
+    "6"
+   ],
+   [
+    "",
+    "2",
+    "10,796",
+    "51",
+    "2,273,551",
+    "6"
+   ],
+   [
+    "",
+    "3",
+    "10,784",
+    "59",
+    "2,273,551",
+    "6"
+   ],
+   [
+    "",
+    "4",
+    "10,776",
+    "51",
+    "2,273,551",
+    "6"
+   ],
+   [
+    "",
+    "5",
+    "10,796",
+    "58",
+    "2,273,551",
+    "6"
+   ],
+   [
+    "fast",
+    "1",
+    "960",
+    "0",
+    "128,456",
+    "5"
+   ],
+   [
+    "",
+    "2",
+    "944",
+    "0",
+    "127,687",
+    "5"
+   ],
+   [
+    "",
+    "3",
+    "968",
+    "0",
+    "127,687",
+    "5"
+   ],
+   [
+    "",
+    "4",
+    "944",
+    "0",
+    "127,687",
+    "5"
+   ],
+   [
+    "",
+    "5",
+    "924",
+    "0",
+    "127,687",
+    "5"
+   ]
+  ]
+ },
+ "212": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8041/fast.html\nHTTP/1.0 200 OK\nContent-Type: text/html\nContent-Encoding: gzip\nContent-Length: 806\nCache-Control: public, max-age=300\n\n$ curl -sS -D - -o /dev/null http://127.0.0.1:8040/heavy.css\nHTTP/1.0 200 OK\nContent-type: text/css\nContent-Length: 525564\nLast-Modified: Sat, 26 Dec 2026 01:00:25 GMT",
+  "i": 212
+ },
+ "218": {
+  "kind": "callout",
+  "variant": "quote",
+  "title": "From web.dev",
+  "html": "\"To provide a good user experience, sites should strive to have Largest Contentful Paint of 2.5 seconds or less. … An INP below or at 200 milliseconds means a page has good responsiveness. … a CLS score of 0.1 or less.\" And all three are measured at the 75th percentile of visits, split between mobile and desktop. The pages were read on 26 December 2026."
+ },
+ "220": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Written here on purpose, and it cannot be removed",
+  "html": "There is no real user data. Every number here is lab work from one machine. There is no field measurement from the webmaster tools, and no comparison between lab and field on a real site. INP was not measured. What I measured is TBT, which is a lab proxy for interaction and not the same number. There is no variation in devices or networks: one screen, a processor throttled four times, and one simulated network. The server is local on 127.0.0.1 with no TLS, so the connection time in reality is higher than here. CLS on both pages came out zero, and that is not evidence of a sound design: the images arrived before the first paint. The real number in the third example was 0.0633. There is no measurement of the effect of performance on search ranking, and the chapter makes no promise about it."
+ },
+ "222": {
+  "kind": "code",
+  "lang": null,
+  "text": "# page performance report\nPage:\nDate:\nConditions: network ... | processor ... | cache ... | screen ...\nBefore: TTFB ... FCP ... LCP ... CLS ... TBT ... bytes ...\nThe fix: (one only)\nAfter: TTFB ... FCP ... LCP ... CLS ... TBT ... bytes ...\nThe difference: LCP ... ← ... | bytes ... ← ...\nLab or field: lab (five runs, the median)\nNot measured:"
+ },
+ "228": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ node audit.js\npage         ttfb  fcp   lcp   cls    tbt  bytes   reqs\nheavy         155 7888 10712     0     0 2274320     7\nfast          153  192   860     0     0  128456     6\ncls           154  192   192 0.063     0    1384     1\naeo-before    164  200   200     0     0    2559     2\naeo-after     153  196   196     0     0    1879     1",
+  "i": 228
+ }
+}

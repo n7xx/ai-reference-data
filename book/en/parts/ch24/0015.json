@@ -1,0 +1,160 @@
+{
+ "200": {
+  "kind": "table",
+  "head": [
+   "What is not measured",
+   "The reason"
+  ],
+  "rows": [
+   [
+    "the real INP",
+    "it needs a user interaction, and the tool does not move the page"
+   ],
+   [
+    "real user numbers",
+    "there is no site with visitors in the experiment"
+   ],
+   [
+    "varied devices and networks",
+    "one machine and one simulated network"
+   ],
+   [
+    "the effect of the change on ranking",
+    "there is no search engine data, and the chapter makes no promise about it"
+   ]
+  ]
+ },
+ "201": {
+  "kind": "h",
+  "level": 3,
+  "text": "When to say \"I cannot measure this\"",
+  "id": "h201"
+ },
+ "202": {
+  "kind": "p",
+  "html": "There are questions asked at work that have no answer without data that does not exist. The rule: you say it does not exist, and you say what would be needed for it to exist. The examples:"
+ },
+ "204": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "That answer is not weakness",
+  "html": "An answer holding a clear limit is one a decision can be built on, and an answer holding a promise is one an expectation is built on. The first earns trust a month later, and the second loses it."
+ },
+ "205": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the template is built on the <code>measure.js</code> numbers of 26 December 2026 · the difference between lab and field and the 75th percentile from web.dev — Web Vitals (26 December 2026)."
+ },
+ "206": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The third layer · Under the hood"
+ },
+ "207": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 1 · Every run on its own",
+  "id": "h207"
+ },
+ "208": {
+  "kind": "p",
+  "html": "The numbers in 24.2 were the median. These are the raw values for every run, from the perf.json file:"
+ },
+ "210": {
+  "kind": "codecap",
+  "html": "The biggest spread in LCP: 28 milliseconds on the heavy page, and 44 on the fast one. That means the number is stable enough to compare with, and that the difference between 10.8 and 0.9 is not noise."
+ },
+ "211": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 2 · The headers as they came back",
+  "id": "h211"
+ },
+ "213": {
+  "kind": "codecap",
+  "html": "Both from the same machine and the same server. The first holds <code>Content-Encoding</code> and <code>Cache-Control</code>, and the second holds <code>Last-Modified</code> only, meaning the browser will go back and ask every time. The difference in those two headers is what turns into seconds on the network."
+ },
+ "214": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 3 · Compression in numbers",
+  "id": "h214"
+ },
+ "215": {
+  "kind": "table",
+  "head": [
+   "The file",
+   "With no compression",
+   "With gzip",
+   "The ratio"
+  ],
+  "rows": [
+   [
+    "heavy.css",
+    "525,564",
+    "54,864",
+    "~10%"
+   ],
+   [
+    "fast.html",
+    "1,713",
+    "806",
+    "~47%"
+   ],
+   [
+    "photo1.png",
+    "828,588",
+    "825,045",
+    "~100% (images do not compress)"
+   ]
+  ]
+ },
+ "216": {
+  "kind": "codecap",
+  "html": "The last row is the lesson: gzip on a PNG image saves 3 kilobytes out of 828. Images need resizing and a format change, not text compression."
+ },
+ "217": {
+  "kind": "h",
+  "level": 2,
+  "text": "Evidence 4 · The metric limits from the source",
+  "id": "h217"
+ },
+ "219": {
+  "kind": "h",
+  "level": 2,
+  "text": "What I could not confirm in this chapter",
+  "id": "h219"
+ },
+ "221": {
+  "kind": "h",
+  "level": 2,
+  "text": "The report, and the one-minute template",
+  "id": "h221"
+ },
+ "223": {
+  "kind": "p",
+  "html": "\"The page was 2.2 megabytes and 10.8 seconds to the largest element, on a 1.6 megabit network with the processor throttled four times. We resized the images from 1.7 megabytes to 125 kilobytes, and the number came down to 0.9 seconds, and the bytes to 127 kilobytes. Compression and the cache were set up as well, and we did not measure them on their own. These numbers are lab numbers, and we have no user data, and that is what we need to measure after release.\""
+ },
+ "224": {
+  "kind": "p",
+  "html": "Four sentences holding two numbers before and after, one fix, and a clear limit. Whoever says \"we improved performance\" without them will not be able to defend the work a week later."
+ },
+ "225": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> <code>perf.json</code> from <code>measure.js</code> with five runs per page on 26 December 2026 · the <code>curl</code> headers from the two local servers · <code>cls.js</code> for measuring the shift · the metric limits from web.dev (LCP, INP, CLS) on the same date."
+ },
+ "226": {
+  "kind": "h",
+  "level": 2,
+  "text": "A quick scan of five pages",
+  "id": "h226"
+ },
+ "227": {
+  "kind": "p",
+  "html": "Before you dig into one page in depth, you do a quick scan of every page on the site: one run per page, and you sort the results by the numbers. The scan is not a final measurement, it is a map telling you where to start."
+ },
+ "229": {
+  "kind": "codecap",
+  "html": "Five pages, one run each, the same conditions: 1.6 megabits, a 4× processor, the cache disabled, a 390 pixel screen, 26 December 2026. The last pages are from another site on port 8030, so the scan covers more than one project."
+ }
+}
