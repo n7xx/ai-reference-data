@@ -14,7 +14,7 @@ import path from 'node:path';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const UA = '4Agents-link-check/1 (+https://web-book-site.vercel.app/about/)';
 const TIMEOUT_MS = 15000;
-const CONCURRENCY = 6;
+const CONCURRENCY = Number(process.env.CHECKS_CONCURRENCY || 6);
 
 const argv = process.argv.slice(2);
 const arg = (name) => {
