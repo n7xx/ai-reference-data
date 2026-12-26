@@ -1,0 +1,379 @@
+{
+ "207": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The mistake",
+   "How it looks in the output",
+   "The check"
+  ],
+  "rows": [
+   [
+    "1",
+    "\"fixed\" with no console",
+    "\"I changed the file, it should work\"",
+    "ask for the console lines after the reload"
+   ],
+   [
+    "2",
+    "a screenshot as evidence",
+    "a picture of the page with no date and no link",
+    "ask for the link, the date and the size"
+   ],
+   [
+    "3",
+    "confusing a 404 with CORS",
+    "\"it is a policy problem, I need a server\"",
+    "look at the request: 404 means a missing file, not a policy"
+   ],
+   [
+    "4",
+    "a fix that hides the error",
+    "deleting the line that fails instead of fixing it",
+    "ask: was the cause fixed, or removed?"
+   ],
+   [
+    "5",
+    "testing on an old copy",
+    "\"I tested and the result is unchanged\"",
+    "the cache and the storage get cleared before the test"
+   ]
+  ]
+ },
+ "212": {
+  "kind": "code",
+  "lang": null,
+  "text": "# DEVTOOLS-RULES.md\n## before any change\n- Open the page, reload, and send every console line as it is.\n- Send the status of every request (200/304/404/500) and the path of every failed request.\n\n## after any change\n- The same two steps again, with the same link and the same size.\n- Send the text inside the element after the change, not a description.\n\n## forbidden\n- Deleting a line so an error disappears.\n- Saying \"it is fixed\" with no console after the change.\n- Editing files outside the allowed list.\n\n## the output\n- before/after + the console lines + the request statuses + a \"what was not measured\" line."
+ },
+ "218": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "Do the tools work on any browser?",
+    "Yes on modern browsers, but the names and the panels differ a little. What is in this chapter is from Chrome."
+   ],
+   [
+    "Does a change in the elements panel stay after the reload?",
+    "No. The change is temporary and disappears. The fix is in the file."
+   ],
+   [
+    "Is deleting the line that fails a fix?",
+    "No, if the line was doing something. The error disappears and the fault stays."
+   ],
+   [
+    "Does an empty document.cookie mean there is no cookie?",
+    "No. An HttpOnly cookie does not show to JavaScript, and that is normal and required."
+   ],
+   [
+    "Does a 404 mean the file is gone for good?",
+    "No. It means the path you requested holds no file. The file may be under another name or another path."
+   ],
+   [
+    "Does the simulation stand in for a real device?",
+    "No. It shows you the size, and it does not show you the real performance."
+   ],
+   [
+    "Is a screenshot enough evidence?",
+    "No. It needs the link, the date and the size with it, and better still the tool's output."
+   ],
+   [
+    "Can I work without opening the tools at all?",
+    "You can, but you will be guessing. The tools are the difference between a report and a guess."
+   ]
+  ]
+ },
+ "220": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The check",
+   "How"
+  ],
+  "rows": [
+   [
+    "1",
+    "the console is clean of errors",
+    "reload + read the first line"
+   ],
+   [
+    "2",
+    "every request is 200 or 304",
+    "the network panel"
+   ],
+   [
+    "3",
+    "no image with natural=0",
+    "reading document.images"
+   ],
+   [
+    "4",
+    "every input field has a name",
+    "the accessibility tree"
+   ],
+   [
+    "5",
+    "the result shows in the DOM",
+    "reading the element's text"
+   ],
+   [
+    "6",
+    "the storage gets written if it is needed",
+    "the application panel"
+   ],
+   [
+    "7",
+    "no horizontal scrolling at 360 pixels",
+    "device mode"
+   ],
+   [
+    "8",
+    "no clipped text on mobile",
+    "a screenshot at the size"
+   ],
+   [
+    "9",
+    "no sensitive data in any image or report",
+    "a review before sending"
+   ],
+   [
+    "10",
+    "the report holds \"what was not measured\"",
+    "reading the report"
+   ]
+  ]
+ },
+ "231": {
+  "kind": "code",
+  "lang": null,
+  "text": "// inspect.js — opens the page and collects the console, the requests and the DOM\nconst puppeteer = require('puppeteer-core');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    executablePath: '/usr/bin/google-chrome', headless: 'new',\n    args: ['--no-sandbox', '--disable-dev-shm-usage'],\n  });\n  const page = await browser.newPage();\n\n  page.on('console', (m) => console.log(m.type() + ': ' + m.text()));\n  page.on('pageerror', (e) => console.log('pageerror: ' + e.message));\n  page.on('response', (r) => {\n    const u = r.url().replace('http://127.0.0.1:8050', '');\n    if (!u.startsWith('data:')) console.log(r.status() + ' ' + u);\n  });\n\n  await page.goto('http://127.0.0.1:8050/order.html', { waitUntil: 'networkidle2' });\n\n  await page.type('#email', 'not-an-email');\n  await page.click('button[type=submit]');\n  await new Promise((r) => setTimeout(r, 600));\n\n  const dom = await page.evaluate(() => ({\n    title: document.title,\n    imgs: [...document.images].map((i) => ({\n      src: i.getAttribute('src'), natural: i.naturalWidth, alt: i.alt,\n    })),\n    total: document.getElementById('total').textContent,\n    cookie: document.cookie,\n    storage: Object.keys(localStorage),\n  }));\n  console.log(JSON.stringify(dom, null, 1));\n\n  await page.screenshot({ path: 'out/page.png' });\n  await browser.close();\n})();"
+ },
+ "234": {
+  "kind": "table",
+  "head": [
+   "The line",
+   "What to change it to",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the browser path",
+    "the path to Chrome on your machine",
+    "the path in the script is Linux"
+   ],
+   [
+    "the link",
+    "your page",
+    "this is what gets measured"
+   ],
+   [
+    "the interaction steps",
+    "the steps that reproduce the problem",
+    "without them the script reads a static page"
+   ],
+   [
+    "the DOM read",
+    "the elements that matter to you",
+    "so the output is useful"
+   ],
+   [
+    "the screen size",
+    "390 pixels for mobile",
+    "so you see what the user sees"
+   ]
+  ]
+ },
+ "235": {
+  "kind": "h",
+  "level": 3,
+  "text": "What the script does not do",
+  "id": "h235"
+ },
+ "236": {
+  "kind": "p",
+  "html": "The script collects, and it does not judge. It will not tell you whether the design is good, and it will not tell you whether the text is clear. The judgement is yours, and the numbers and the messages arrive before the judgement. And that is the right order: output first, then opinion."
+ },
+ "237": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "How to use it in the team",
+  "html": "Put it in the project under a clear name, and put its command in the README: \"before any handover, run node inspect.js, and send the output\". That command unifies the shape of the reports, and it prevents the argument that goes round \"I see it\" and \"you see it\"."
+ },
+ "238": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the script is <code>inspect.js</code> as used in the chapter, run on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the <code>page.on</code> and <code>page.evaluate</code> interfaces from the <code>puppeteer-core</code> documentation used in the run."
+ },
+ "239": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The third layer · Under the lid"
+ },
+ "240": {
+  "kind": "h",
+  "level": 2,
+  "text": "Appendix 1 · the complete run output",
+  "id": "h240"
+ },
+ "242": {
+  "kind": "codecap",
+  "html": "The same output as in the first layer, but complete and in one go. Every judgement in the chapter is built on these lines, and there is no number or result that is not in them."
+ },
+ "243": {
+  "kind": "h",
+  "level": 2,
+  "text": "Appendix 2 · the script that collected the outputs",
+  "id": "h243"
+ },
+ "245": {
+  "kind": "codecap",
+  "html": "Four events from the browser, and one read from the page. This is the same thing the tools panel does, but written in a file so it repeats and gets recorded."
+ },
+ "246": {
+  "kind": "h",
+  "level": 2,
+  "text": "Appendix 3 · the difference between the tools panel and the script",
+  "id": "h246"
+ },
+ "248": {
+  "kind": "h",
+  "level": 2,
+  "text": "What I could not do in this chapter",
+  "id": "h248"
+ },
+ "250": {
+  "kind": "h",
+  "level": 2,
+  "text": "The report, and the one-minute template",
+  "id": "h250"
+ },
+ "253": {
+  "kind": "p",
+  "html": "Five sentences, holding one error, its effect, a fix, and a check. Whoever says \"I sorted the page\" without them will not be able to defend the work a week later."
+ },
+ "254": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> <code>inspect.js</code> and its output from <code>127.0.0.1:8050</code> on 26 December 2026 · the names of the panels and their behaviour from Chrome's tools interface (26 December 2026) · the behaviour of <code>alt</code> and missing images from MDN (26 December 2026)."
+ },
+ "255": {
+  "kind": "h",
+  "level": 2,
+  "text": "A quick reference: every panel and three uses",
+  "id": "h255"
+ },
+ "256": {
+  "kind": "p",
+  "html": "This page is for going back to, not for reading once. Every panel, the three uses you make of it every day, and the three mistakes that repeat in it."
+ },
+ "257": {
+  "kind": "h",
+  "level": 3,
+  "text": "The console",
+  "id": "h257"
+ },
+ "258": {
+  "kind": "table",
+  "head": [
+   "Use",
+   "A common mistake"
+  ],
+  "rows": [
+   [
+    "reading the first error after the reload",
+    "reading the last line instead of the first"
+   ],
+   [
+    "copying the whole trace into the report",
+    "copying the message with no file and no line"
+   ],
+   [
+    "filtering the messages by type",
+    "relying on the look and the colour alone"
+   ]
+  ]
+ },
+ "259": {
+  "kind": "h",
+  "level": 3,
+  "text": "The network",
+  "id": "h259"
+ },
+ "260": {
+  "kind": "table",
+  "head": [
+   "Use",
+   "A common mistake"
+  ],
+  "rows": [
+   [
+    "finding the requests that are not 200",
+    "settling for the visible look"
+   ],
+   [
+    "reading the payload and the headers",
+    "blaming the server without reading the response"
+   ],
+   [
+    "sorting by size to find the heaviest",
+    "optimising the first request in the list rather than the largest"
+   ]
+  ]
+ },
+ "261": {
+  "kind": "h",
+  "level": 3,
+  "text": "The elements and the accessibility tree",
+  "id": "h261"
+ },
+ "262": {
+  "kind": "table",
+  "head": [
+   "Use",
+   "A common mistake"
+  ],
+  "rows": [
+   [
+    "confirming the result is in the DOM",
+    "relying on \"the code has the line\""
+   ],
+   [
+    "checking the images (naturalWidth)",
+    "relying on the eye alone"
+   ],
+   [
+    "reading the element names in the accessibility tree",
+    "forgetting that the look is not the name"
+   ]
+  ]
+ },
+ "263": {
+  "kind": "h",
+  "level": 3,
+  "text": "The application (storage)",
+  "id": "h263"
+ },
+ "264": {
+  "kind": "table",
+  "head": [
+   "Use",
+   "A common mistake"
+  ],
+  "rows": [
+   [
+    "knowing what is saved and when",
+    "assuming the state is always fresh"
+   ],
+   [
+    "confirming an HttpOnly cookie is not readable",
+    "treating the emptiness as a fault"
+   ],
+   [
+    "clearing the storage before a clean test",
+    "testing on old data"
+   ]
+  ]
+ }
+}
