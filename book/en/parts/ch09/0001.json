@@ -1,0 +1,288 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "A framework is not magic, it is an agreement on three things: how to split the interface into components, how data moves between them, and how the screen updates when the data changes. Once you understand those three, you can work with any framework, and you can decide you do not need one at all."
+ },
+ "2": {
+  "html": "And in this chapter there is one small application we build both ways: a task list with a heading, an add form, a list of items, a second page, and a link between them. Small on purpose so the numbers compare. And every number in the chapter comes from a real run in Chrome 159 on 26 December 2026, on the same machine, with the same scenario."
+ },
+ "3": {
+  "title": "The component",
+  "html": "A function that takes data and returns a piece of the interface. That piece repeats and changes without you touching the rest of the page."
+ },
+ "4": {
+  "title": "The state",
+  "html": "The data that changes while you work: the tasks, the text in the field, and the current page. Where it lives is what decides the application's behaviour."
+ },
+ "5": {
+  "title": "Routing",
+  "html": "The link in the address bar is the source: every page has an address, and the address stays right after a refresh, a copy, and going back."
+ },
+ "6": {
+  "title": "How to read this chapter",
+  "html": "The first layer (from zero) builds the application with the framework and measures every step. The second layer (at work) shows you the same work with an agent, the mistakes it makes, and the check that catches them. The third layer (under the hood) explains how the framework knows to update the screen, and when the framework is the wrong answer."
+ },
+ "7": {
+  "text": "The chapter's map"
+ },
+ "8": {
+  "head": [
+   "The section",
+   "What it is about",
+   "What you will be able to do after it"
+  ],
+  "rows": [
+   [
+    "9.1",
+    "the component: a function returning an interface",
+    "split a page into components, and know who draws what"
+   ],
+   [
+    "9.2",
+    "the props: data goes down",
+    "pass data to a component, and tell a prop from a state"
+   ],
+   [
+    "9.3",
+    "the state: the data that changes",
+    "update state without changing the original, and understand why"
+   ],
+   [
+    "9.4",
+    "lists and keys",
+    "choose a key right, and measure the difference on screen"
+   ],
+   [
+    "9.5",
+    "routing: the address is the state",
+    "make pages with links, and understand where state gets lost"
+   ],
+   [
+    "9.6",
+    "the same application in ordinary JavaScript",
+    "compare the size, the time and the number of changes"
+   ],
+   [
+    "9.7",
+    "the same work with an agent in 2026",
+    "write the request that produces clean components"
+   ],
+   [
+    "9.8",
+    "when the framework is the wrong answer",
+    "decide with evidence, not with mood"
+   ]
+  ]
+ },
+ "9": {
+  "title": "The application we will work on",
+  "html": "“Today's tasks”: a heading, an add form, three tasks, a button on each task, and an “about the app” page. Both (the framework and the JavaScript) do exactly the same thing. The framework version: React 19.3.1 and react-router-dom 7.18.8, built with esbuild 0.28.2. The second version: 60 lines of JavaScript in one file."
+ },
+ "10": {
+  "html": "First layer · from zero"
+ },
+ "11": {
+  "text": "9.1 The component: a function returning an interface"
+ },
+ "12": {
+  "html": "A component is simpler than its name: a function that takes data, and returns a piece of the interface. If the same function returns the same shape every time, you have gained something: you write the shape once, and use it twenty times."
+ },
+ "14": {
+  "html": "This function takes a task, and returns a list item holding a button and text. When it is called three times with three tasks, three items come out. And it holds not one line doing createElement or appendChild: the framework is what turns this shape into real elements."
+ },
+ "15": {
+  "text": "The measurement: who draws how many times"
+ },
+ "16": {
+  "html": "I put a counter in every component, and pressed one button on the first task. The real result:"
+ },
+ "17": {
+  "head": [
+   "The component",
+   "The render count",
+   "Why"
+  ],
+  "rows": [
+   [
+    "Home",
+    "1",
+    "it is the one holding the state, so changing it renders it"
+   ],
+   [
+    "Header",
+    "1",
+    "inside Home, so it rendered with it"
+   ],
+   [
+    "TaskList",
+    "1",
+    "the same reason"
+   ],
+   [
+    "TaskItem",
+    "3",
+    "one per task, and all three rendered with the list"
+   ]
+  ]
+ },
+ "18": {
+  "html": "Meaning one press = 6 component render operations, and the page tree holds 27 elements. That number is what you will compare later with the second version, and you will see that “the framework renders a lot of things” is not accurate: it renders the components, and changes one element on screen. The difference between rendering and actually changing is this whole chapter."
+ },
+ "19": {
+  "html": "<b>The splitting rule</b> a component gets split when it has a meaning of its own, not when the code gets long. A button holding an icon and text that repeats in twenty places = a component. A <code>div</code> box wrapping one thing = not a component, it is styling."
+ },
+ "20": {
+  "items": [
+   "Take a page you have, and split it by meaning: a top, a list, an item, a form. Not by appearance.",
+   "If a component is called only once and holds no logic, ask: what does it add? If nothing, remove it.",
+   "Record the component count before and after. If it doubled and the work did not, the splitting is excessive."
+  ]
+ },
+ "21": {
+  "text": "9.1.5 A component against an ordinary function"
+ },
+ "22": {
+  "html": "A component is a function, but not just any function. The difference is that the framework calls it, and expects one thing from it: a description of the interface. You do not call it yourself, and you do not touch its result."
+ },
+ "23": {
+  "head": [
+   "The thing",
+   "An ordinary function",
+   "A component"
+  ],
+  "rows": [
+   [
+    "who calls it",
+    "you, in a defined place",
+    "the framework, on every render"
+   ],
+   [
+    "what it returns",
+    "a value",
+    "a description of an interface"
+   ],
+   [
+    "how many times it runs",
+    "once per call",
+    "once per render, and possibly many times"
+   ],
+   [
+    "side effects",
+    "acceptable",
+    "forbidden inside the render"
+   ],
+   [
+    "state",
+    "none",
+    "it has state of its own"
+   ]
+  ]
+ },
+ "24": {
+  "html": "The last line is the one that makes the difference at work: a component runs many times, and each time it must return the same description if the data is the same. That is why any side work inside it (a network request, a write to storage, editing an outside variable) repeats with every render, and the result is strange behaviour nobody understands."
+ },
+ "25": {
+  "html": "<b>The render rule</b> inside the component: calculate and return. No network requests, no writing, and no editing outside variables. Those things belong in an update function or in an effect that runs after the render."
+ },
+ "26": {
+  "text": "9.1.6 Why the framework needs a build step"
+ },
+ "27": {
+  "html": "The file you write is not what the browser runs. You write components holding JSX (a shape resembling HTML inside JavaScript), and the browser does not understand this shape. The step between them is called the build, and it turns your components into ordinary JavaScript."
+ },
+ "28": {
+  "head": [
+   "The stage",
+   "What happens",
+   "What comes out"
+  ],
+  "rows": [
+   [
+    "writing",
+    ".jsx files holding components",
+    "readable code, holding no DOM calls"
+   ],
+   [
+    "transformation",
+    "the build tool compiles JSX",
+    "ordinary function calls"
+   ],
+   [
+    "bundling",
+    "it gathers all the files and libraries",
+    "one file"
+   ],
+   [
+    "minification",
+    "it removes the spaces and the long names",
+    "268689 bytes in our example"
+   ],
+   [
+    "running",
+    "the browser executes the resulting file",
+    "the tree on screen"
+   ]
+  ]
+ },
+ "29": {
+  "html": "And why does that matter? Because half the problems that reach production are not in the code, they are in this step: a development build uploaded, a path not configured, or a library not included in the bundle. And this chapter shows you how to measure the output, not predict it."
+ },
+ "30": {
+  "html": "<b>The development build sign</b> if the bundle holds warnings in the console, or its size is double what you expected, or the load speed is strange, the first thing you look at: did you actually build a production version?"
+ },
+ "31": {
+  "text": "9.1.7 What the framework does not do"
+ },
+ "32": {
+  "html": "The framework organises updating the screen. And that is it. There are many things you expect from it that it does not do, and each of them turns into a problem after handoff:"
+ },
+ "33": {
+  "head": [
+   "The thing",
+   "Does the framework do it?",
+   "Who is responsible"
+  ],
+  "rows": [
+   [
+    "updating the screen when the data changes",
+    "yes",
+    "the framework"
+   ],
+   [
+    "checking the data coming from the server",
+    "no",
+    "you, at the boundaries"
+   ],
+   [
+    "preventing mistakes in types",
+    "no",
+    "TypeScript or a manual check"
+   ],
+   [
+    "keyboard access and screen readers",
+    "partly",
+    "you: right tags and focus order"
+   ],
+   [
+    "bundle size",
+    "partly controlled",
+    "you: the choice of libraries"
+   ],
+   [
+    "performance on a slow network",
+    "no",
+    "you: measuring and reducing"
+   ],
+   [
+    "security (user text in the page)",
+    "partly",
+    "you: textContent and no innerHTML"
+   ]
+  ]
+ },
+ "34": {
+  "html": "<b>What gets forgotten</b> the team feels the framework covers everything, so it stops asking about the things outside its responsibility. And this table says them plainly: five of seven responsibilities are on you, and the framework will not think in your place."
+ }
+}
