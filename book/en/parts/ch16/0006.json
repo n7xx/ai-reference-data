@@ -1,0 +1,294 @@
+{
+ "145": {
+  "html": "The background job has states, and every state has a meaning in the screen you will show the client. This table is the same one applied in the example:"
+ },
+ "146": {
+  "head": [
+   "The state",
+   "What it means",
+   "What you tell the client"
+  ],
+  "rows": [
+   [
+    "queued",
+    "the work is registered and waiting its turn",
+    "“your request arrived, and is being executed”"
+   ],
+   [
+    "running",
+    "a worker is working on it right now",
+    "“it is executing now”"
+   ],
+   [
+    "retrying",
+    "it failed once, and is waiting the next attempt",
+    "“it is trying again” + do not state the technical reason"
+   ],
+   [
+    "done",
+    "it finished and produced a result",
+    "the result itself (the invoice's link)"
+   ],
+   [
+    "dead",
+    "it failed the maximum and will not continue by itself",
+    "“needs the team to step in” + a reference number"
+   ]
+  ]
+ },
+ "147": {
+  "html": "Any other state than these five in your interface means someone on the team invented a new word and no one knows its meaning. Fix the five, and turn everything into them."
+ },
+ "148": {
+  "html": "The second layer · at work"
+ },
+ "149": {
+  "html": "The agent in these subjects does not write wrong code. It writes code passing the happy path, and the cache and the queues and the files and the streaming are the places where the happy path becomes the only case tried. That is why the check here is not “does it work?”, the check is “does it work when the thing not in the experiment happens?”: another user, and a server closing, and a file named as an image while it is not an image, and a client closing the tab."
+ },
+ "150": {
+  "text": "The cache"
+ },
+ "151": {
+  "items": [
+   {
+    "id": "r154",
+    "html": "<b>By hand</b>three decisions before any code: the fingerprint is generated from the page's content itself, and <code>Cache-Control</code> is set per route kind by its sensitivity, and the invalidation happens on any write. And with them a fourth decision that gets forgotten: <code>Vary</code>, which tells the cache what thing makes the difference in the key."
+   },
+   {
+    "id": "r155",
+    "html": "<b>With an agent in 2026</b>you give it this request and it comes back with a cache in minutes: “Add a cache on the read routes in <code>server.js</code>. The fingerprint with <code>sha256</code> of the response's content. <code>Cache-Control</code> per route separately, and no cache on any response holding user data without <code>private</code> and <code>Vary</code>. Any <code>POST</code> deletes the cache of the route it changes in. Write one <code>curl</code> command proving the second request is not computed from scratch.”"
+   },
+   {
+    "id": "r156",
+    "html": "<b>Where the agent gets it wrong here</b>it puts <code>max-age=31536000</code> on everything, because this number is the most famous number in any article about site speed, so all the pages get stored a full year and the client sees no new deploy. And it generates the <code>ETag</code> from <code>Date.now()</code> instead of the content, so the fingerprint changes every request and the 304 response never happens. And it stores the key by the route only, without the user, and that is what you will see with your own eyes in the next line."
+   }
+  ]
+ },
+ "152": {
+  "items": [
+   "Request the same route with different users, and compare the body: curl -s -H 'X-User: mona@shop.test' /cart and then with karim@shop.test. If the two bodies are one, the cache is leaking one user's data to another.",
+   "curl -sI / | grep -i cache-control on an HTML page. Any max-age larger than minutes on a page that changes means the new deploy will not reach people.",
+   "Change something in the content and request twice: the ETag must change once, not every request. And if it does not change at all after the change, the fingerprint is from something fixed.",
+   "Measure the same request twice with -H 'Accept-Encoding: br': if the second still takes as long as the first, the compressed copy is not stored, and the compression gets done every time."
+  ]
+ },
+ "153": {
+  "title": "The evidence: a user's basket came out to another user",
+  "html": "The example holds a route named /cart-bug doing the same mistake above: it stores the basket by the route's key without the user. I requested it as mona, so it computed and returned MISS. And then I requested it as karim, so it returned HIT with a body holding \"owner\":\"mona@shop.test\" and Mona's own basket. The second user did nothing strange: they opened the basket page. The copy after it (/cart-fixed) returns Cache-Control: private, max-age=60 and Vary: X-User, and in it every user sees their own basket. The difference between the two routes is two lines in the code, and the result is one user's data in another user's browser, and that is the most dangerous kind of data on a site."
+ },
+ "154": {
+  "text": "The background job"
+ },
+ "155": {
+  "items": [
+   {
+    "id": "r160",
+    "html": "<b>By hand</b>the queue gets stored on a disk or in a table, and the worker is a second process reading from it, and every piece of work has a row holding five fields at least: the state, and the attempt count, and the next attempt's time, and the operation key, and the last error. Failure retries with a doubling interval, and after a known limit goes to a <code>dead</code> state and does not keep trying forever."
+   },
+   {
+    "id": "r161",
+    "html": "<b>With an agent in 2026</b>if you said “send a welcome email after sign-up”, the most famous answer coming back is that it puts <code>await sendEmail()</code> inside the sign-up route itself. And that actually works: sign-up answers after the email is sent. The problem is that if the email takes 8 seconds, the client waits 8 seconds, and if the provider is down, the sign-up itself fails."
+   },
+   {
+    "id": "r162",
+    "html": "<b>Where the agent gets it wrong here</b>three things repeat: a queue in memory in the shape of an array, so when the server closes all the work is lost and no one knows it was there. And a retry without an operation key, so the work that charges or sends gets executed twice. And no recorded state, so the client asks “did my request arrive?” and no one has an answer."
+   }
+  ]
+ },
+ "156": {
+  "items": [
+   "Run the server, and send work, and kill the server with kill -9 before the work finishes, and run it again. The work must still be there and continue. If it vanished, the queue is in memory.",
+   "Send the same request twice, and look at the invoice or email count. In the example you will find two, and that is deliberate and written in 16.6.4. In a project holding money, the protection is called an operation key, and the test is that the result comes out one.",
+   "curl -s /job/$ID and read the state: you must find queued and running and done, and if it failed retrying with the attempt count, and after it dead.",
+   "grep -n \"await sendEmail\\|await send(\" server.js: any await of outside work inside the response route means the client is waiting for work there is no point waiting for."
+  ]
+ },
+ "157": {
+  "text": "The files"
+ },
+ "158": {
+  "items": [
+   {
+    "id": "r165",
+    "html": "<b>By hand</b>four gates before one byte gets written: a size limit, and a real type from the file's first bytes not from the name nor from the header, and a name generated by the server, and storage outside the site's own folder. And after storage: a <code>sha256</code> fingerprint, and serving the file with <code>Content-Disposition</code> making clear it is a download not a page."
+   },
+   {
+    "id": "r166",
+    "html": "<b>With an agent in 2026</b>it comes back with a working upload in minutes: a <code>POST</code> route taking the file and writing it in <code>public/uploads</code> with the same name coming from the client, and serving it from the same domain. And that works with the images, and that is what you will see in the experiment."
+   },
+   {
+    "id": "r167",
+    "html": "<b>Where the agent gets it wrong here</b>it trusts the <code>Content-Type</code> and the extension, and both come from the client and can be anything. And it writes the file inside the site's folder, so the file becomes executable or displayable from the same domain. And it puts no size limit, so one large file locks the server. And the name, if it comes from the client, may hold <code>../</code> so it writes outside the folder you meant."
+   }
+  ]
+ },
+ "159": {
+  "items": [
+   "Make an HTML file holding a script line, and name it x.png, and upload it. It must be refused 415, and the server must say the type it detected. If it was accepted, you have a files vulnerability.",
+   "Upload a file larger than the limit. It must be refused 413, with the limit itself written in it.",
+   "curl -sI /files/&lt;name&gt; and look at Content-Type and Content-Disposition. The file must download, not display as a page from the same domain.",
+   "Upload a file named holding ../../x.txt. If it got written outside the upload folder, the problem is in the name."
+  ]
+ },
+ "160": {
+  "text": "Real time"
+ },
+ "161": {
+  "items": [
+   {
+    "id": "r170",
+    "html": "<b>By hand</b>one route staying open, and sending a <code>retry</code> line first so the browser knows how long to wait if the connection cuts, and sending a heartbeat every so often so any middlebox on the way does not decide the connection is dead, and cleaning up the moment the client closes."
+   },
+   {
+    "id": "r171",
+    "html": "<b>With an agent in 2026</b>it will often come back with a completely different answer: <code>setInterval</code> in the page asking the server every second “anything new?”. And that is the simplest answer and the easiest to write, and it works in the experiment, because it does not differentiate between 5 users and 5000."
+   },
+   {
+    "id": "r172",
+    "html": "<b>Where the agent gets it wrong here</b>the question every second means a complete request for every user every second, and all of them come back “no”. And if it went to SSE, it forgets the heartbeat, so the proxy or the hosting provider cuts the connection after a minute, and the page stays silent without knowing. And it forgets the cleanup on close, so every tab closing leaves an open connection in memory."
+   }
+  ]
+ },
+ "162": {
+  "items": [
+   "Open the page, and look at the network tab in the browser: if there is a request every second, that is polling not streaming.",
+   "curl -sN --max-time 3 /events: you must see retry: and events, and the connection must not close by itself.",
+   "Open 10 tabs and close them, and then look at /stats or at the connection count in the server: it must return to zero. If it stays high, there is no cleanup.",
+   "Read the close code: it must hold req.on('close') or its equivalent removing the client from the list."
+  ]
+ },
+ "163": {
+  "text": "Four things you confirm after any upload"
+ },
+ "164": {
+  "html": "Accepting is half the work. The second half is that the file gets stored and served right, otherwise you opened a door you did not close."
+ },
+ "165": {
+  "head": [
+   "The thing",
+   "The common mistake",
+   "The check"
+  ],
+  "rows": [
+   [
+    "the file's name on the server",
+    "the name coming from the user",
+    "a fingerprint of the content, and one extension only"
+   ],
+   [
+    "the storage place",
+    "inside the site's folder",
+    "a folder outside the root, and the link passing through the server"
+   ],
+   [
+    "the way it is served",
+    "the browser opens the file",
+    "Content-Disposition: attachment"
+   ],
+   [
+    "the execution permission",
+    "the file is executable",
+    "permissions 644, and the owner not the web user"
+   ],
+   [
+    "the size after unpacking",
+    "a limit on the compressed file only",
+    "a limit on the output after decompression"
+   ]
+  ]
+ },
+ "166": {
+  "html": "<b>Sources for this section:</b> RFC 9111 (HTTP Caching) · MDN HTTP caching · MDN Cache-Control · MDN Vary · MDN ETag · RFC 9110 §9.2.2 (idempotent methods) · OWASP File Upload Cheat Sheet · MDN Using server-sent events · and measurements from a local server on 26 December 2026."
+ },
+ "167": {
+  "text": "16.5 The ready request, and the review table, and the tests"
+ },
+ "168": {
+  "html": "The difference between an agent returning a working cache and queue and files and stream, and an agent returning four things that look working, is the request. The request below is written to prevent the four mistakes in the section before it, and every line in it is there for a reason: the limits, and the state, and the verification, and the acceptance criteria that get run not stated."
+ },
+ "169": {
+  "text": "The request you give the agent"
+ },
+ "170": {
+  "text": "Add a cache and a queue and file upload and a live stream to an existing Node.js server in server.js,\nwith no external library.\n\nThe cache:\n- the fingerprint sha256 of the response's content itself, not of the time.\n- Cache-Control per route separately: public pages minutes, any response holding\n  user data private with Vary on the key that makes the difference.\n- any POST deletes the cache of the route it changes in.\n- the compressed copy is the one stored, not the raw text.\n\nThe queue:\n- the work stored on a disk or in a table, not in an array in memory.\n- every piece of work has: a state, an attempt count, the next attempt's time, an operation key, the last error.\n- the retry with a doubling interval, and after 3 attempts the state dead.\n- the response route returns 202 and a Location, and does not wait for the work.\n\nThe files:\n- a size limit, and the type from the file's first bytes not from the name nor from Content-Type.\n- the name generated in the server, and the storage outside the site's folder.\n- the download with Content-Disposition, and a Range part request returning 206.\n\nThe stream:\n- SSE with a retry line first, and a heartbeat every 15 seconds.\n- the client removed from the list the moment the connection closes.\n\nAcceptance criteria (run it and tell me the real result):\n- test16.sh holding 19 tests, all of them PASS.\n- the output of curl -sI / holding Cache-Control and ETag.\n- two requests with different users on a route holding user data returning two different bodies.\n\nHand me: the files, and the complete test16.sh output, and anything you did outside the plan."
+ },
+ "171": {
+  "html": "A request template. The last line is the important one: “and anything you did outside the plan”. The biggest problem in agents' work is not the wrong code, it is editing files no one asked for, and this question reveals it before you discover it a week later."
+ },
+ "172": {
+  "text": "The review table: ten questions before handoff"
+ },
+ "173": {
+  "html": "You will not read every line. You will ask ten questions, every one has a command or an experiment behind it, and the order is built on risk: the first loses a user's data, and the last consumes memory."
+ },
+ "174": {
+  "head": [
+   "#",
+   "The question",
+   "How you answer it",
+   "If it is wrong"
+  ],
+  "rows": [
+   [
+    "1",
+    "does the cache key hold the user?",
+    "two requests with different users on the same route",
+    "one user's data to another"
+   ],
+   [
+    "2",
+    "is there a max-age on HTML?",
+    "curl -sI / | grep -i cache-control",
+    "the new deploy does not reach"
+   ],
+   [
+    "3",
+    "is the fingerprint from the content or from the time?",
+    "change the content and compare the ETag",
+    "no 304 at all"
+   ],
+   [
+    "4",
+    "is the compressed copy stored?",
+    "measure the same request twice with br",
+    "a fast cache on paper, a slow one in the browser"
+   ],
+   [
+    "5",
+    "is the queue on a disk?",
+    "kill -9 midway through the work",
+    "work lost and no one knows"
+   ],
+   [
+    "6",
+    "does the retry have a limit?",
+    "work failing permanently, and look at the state",
+    "attempts forever and pressure on a fallen service"
+   ],
+   [
+    "7",
+    "is the operation key there?",
+    "send the same request twice",
+    "a charge or an email twice"
+   ],
+   [
+    "8",
+    "does the upload have a limit and a real type?",
+    "a 3 megabyte file, and an HTML file named as an image",
+    "a server locking, or a file executing"
+   ],
+   [
+    "9",
+    "how is the file served?",
+    "curl -sI /files/name",
+    "a stored XSS from the same domain"
+   ],
+   [
+    "10",
+    "is the connection cleaned up?",
+    "open 10 tabs and close them, and look at /stats",
+    "memory growing with every visitor"
+   ]
+  ]
+ }
+}
