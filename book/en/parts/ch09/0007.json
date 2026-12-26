@@ -1,0 +1,218 @@
+{
+ "189": {
+  "html": "By hand: the data goes down as a prop, and the events go up as a function. The child component does not edit the parent's state, it calls the parent's function."
+ },
+ "190": {
+  "html": "With an agent: it passes setTasks itself to the child, or makes a copy of the prop in the child's state and syncs it with useEffect. Both work in the test, and both become a source of mistakes a week later."
+ },
+ "191": {
+  "html": "<b>The agent's mistake</b> a copy of the prop in the state: <code>const [local, setLocal] = useState(task)</code>. The moment the parent changes the task, the old copy stays on screen, and the user sees data that does not exist."
+ },
+ "192": {
+  "items": [
+   "Look for useState(prop) in the code. Every one is a possible problem.",
+   "Look for a useEffect syncing a prop with a state. Most likely the state is not needed.",
+   "Change the data from the parent, and see whether the screen updates."
+  ]
+ },
+ "193": {
+  "text": "The third subject: the state"
+ },
+ "194": {
+  "html": "By hand: every update returns a new copy, the array gets built again, and the element gets copied with {...t}."
+ },
+ "195": {
+  "html": "With an agent: it writes tasks.push(t) and t.done = !t.done, because that is the code it knows from JavaScript. The screen does not update, so it puts setTasks([...tasks]) to “force” the render, and the problem stays where it was."
+ },
+ "196": {
+  "html": "<b>The agent's mistake</b> a direct edit + a forced render. The measurement that catches it: a counter in the components, and a <code>MutationObserver</code> on the tree. If the screen updated after the “force” rather than after the edit itself, there is a direct edit."
+ },
+ "197": {
+  "items": [
+   "grep -n \"push\\|splice\\|=.*\\.done\" in the component files.",
+   "If you find setState([...state]) with no clear reason, that is a sign of a direct edit.",
+   "Try editing an element, and see whether the screen updates with no trick."
+  ]
+ },
+ "198": {
+  "text": "The fourth subject: the keys"
+ },
+ "199": {
+  "html": "By hand: the key from the data (id), and it is stable, and does not change between two renders."
+ },
+ "200": {
+  "html": "With an agent: key={i} or key={Math.random()}. The first makes the reuse wrong, and the second rebuilds everything on every render."
+ },
+ "201": {
+  "html": "<b>The agent's mistake</b> <code>key={index}</code>. The measurement: adding an element at the top = 2 added and 1 removed, against 1 added and 0 removed with the right key. And the third, <code>Math.random()</code>, is worse: every element new on every render, and the form loses focus."
+ },
+ "202": {
+  "items": [
+   "grep -n \"key={\" and look at the value.",
+   "Add an element at the top, and watch the changes. If more than one element changed, the key is wrong.",
+   "Try typing in a field inside a list that updates, and see whether the focus stays."
+  ]
+ },
+ "203": {
+  "text": "The fifth subject: routing"
+ },
+ "204": {
+  "html": "By hand: every screen has a route, and the data that must stay gets stored in the address or above the pages."
+ },
+ "205": {
+  "html": "With an agent: it does the switching with state (const [page, setPage] = useState('home')). The work looks right, and the link does not work, and going back erases the work."
+ },
+ "206": {
+  "html": "<b>The agent's mistake</b> routing with state instead of an address. The measurement: I added a task (there were 4), went to another page and came back, and found 3. The state was inside a component removed from the tree."
+ },
+ "207": {
+  "items": [
+   "Copy the address and open it in a new tab. The same screen?",
+   "Add an element, go and come back. Did the state stay?",
+   "Press back. Did it return to the same place?"
+  ]
+ },
+ "208": {
+  "text": "A complete task from start to finish"
+ },
+ "209": {
+  "html": "A real task: a screen holding a list, a form and routing, built with an agent. This order is what prevents rework, and the output on each line is what you can review."
+ },
+ "210": {
+  "head": [
+   "The minute",
+   "What you do",
+   "The output in your hand",
+   "If it is not there"
+  ],
+  "rows": [
+   [
+    "0",
+    "write the tree and the places",
+    "a component list, and where each state lives",
+    "the agent will invent the tree"
+   ],
+   [
+    "4",
+    "define the routes",
+    "3 routes, and the filter in the address",
+    "routing with state, and a link that does not work"
+   ],
+   [
+    "8",
+    "receive the code",
+    "the component files",
+    "you will review nothing"
+   ],
+   [
+    "12",
+    "count the components",
+    "the component count against the logical parts",
+    "inflation and prop passing with no reason"
+   ],
+   [
+    "16",
+    "check the keys",
+    "a key from the data",
+    "a rebuild on every add"
+   ],
+   [
+    "20",
+    "check the state",
+    "no useState(prop) and no push",
+    "a screen that does not update"
+   ],
+   [
+    "24",
+    "count the changes",
+    "1 added, 0 removed when adding",
+    "the key is wrong"
+   ],
+   [
+    "28",
+    "open a direct link",
+    "the right screen first time",
+    "the routing is incomplete"
+   ],
+   [
+    "32",
+    "try navigation and back",
+    "the state that should stay stayed",
+    "the state is in the wrong place"
+   ],
+   [
+    "36",
+    "build the production version",
+    "the bundle size",
+    "a development build in production"
+   ],
+   [
+    "40",
+    "hand over",
+    "the numbers + the tree + the links",
+    "a handoff with no evidence is not a handoff"
+   ]
+  ]
+ },
+ "211": {
+  "text": "A thirty-day plan for a team"
+ },
+ "212": {
+  "head": [
+   "The week",
+   "The work",
+   "The number measured",
+   "The risk"
+  ],
+  "rows": [
+   [
+    "the first",
+    "agreement on the tree and where the state lives",
+    "the component count, and the deepest prop passing",
+    "an agreement with no enforcement"
+   ],
+   [
+    "the first",
+    "a banned list: key={i}, useState(prop) and push",
+    "the count of violations in review",
+    "a list in a file nobody reads"
+   ],
+   [
+    "the second",
+    "keys from the data in every list",
+    "the changes when adding (1/0)",
+    "a correct key that is not stable"
+   ],
+   [
+    "the second",
+    "routing in the address for every screen",
+    "a direct link that works for every route",
+    "routes that do not work after deploy"
+   ],
+   [
+    "the third",
+    "moving the state to the right place",
+    "the render count for typing 5 letters",
+    "the order flipping: memo before the arrangement"
+   ],
+   [
+    "the fourth",
+    "a production build and measuring the size",
+    "the bundle size, and the requests",
+    "libraries not used"
+   ]
+  ]
+ },
+ "213": {
+  "html": "<b>The week that falls over</b> the third. When the state spreads again while you are fixing problems, the tree changes and everything breaks. The answer is to finish the tree first, and then move the state."
+ },
+ "214": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Managing State</span>, <span class=\"ltr\" dir=\"ltr\">React · Rendering Lists</span> and <span class=\"ltr\" dir=\"ltr\">React Router · Guides</span> (read 26 December 2026) · the measurements from a local run in Chrome 159, 26 December 2026."
+ },
+ "215": {
+  "text": "9.7 The same work with an agent in 2026"
+ },
+ "216": {
+  "html": "The agent writes components quickly, and that is exactly why the mistakes become repetitive: the same shape, the same mistake, in twenty files. The request written right defines the tree, the state and the keys before it asks for code."
+ }
+}
