@@ -1,0 +1,323 @@
+{
+ "352": {
+  "text": "The chapter's terms"
+ },
+ "353": {
+  "head": [
+   "The term",
+   "In English",
+   "What it means in a line"
+  ],
+  "rows": [
+   [
+    "مصادقة",
+    "Authentication",
+    "the server confirmed you really are the account's owner"
+   ],
+   [
+    "تفويض",
+    "Authorization",
+    "the server decided what you are allowed to do"
+   ],
+   [
+    "جلسة",
+    "Session",
+    "a state on the server tied to a number, representing a signed-in user"
+   ],
+   [
+    "كوكي",
+    "Cookie",
+    "a small thing the browser keeps and returns with every request"
+   ],
+   [
+    "هاش",
+    "Hash",
+    "a fixed fingerprint of text, and it is impossible to go back from it to the text"
+   ],
+   [
+    "ملح",
+    "Salt",
+    "random text added to the word before the hash, different for every user"
+   ],
+   [
+    "توكن",
+    "Token",
+    "a signed paper holding the user's data, with no state on the server"
+   ],
+   [
+    "تثبيت الجلسة",
+    "Session fixation",
+    "a vulnerability: the same session id stays before and after sign-in"
+   ],
+   [
+    "CSRF",
+    "Cross-Site Request Forgery",
+    "another site sends a request in your name while you are signed in"
+   ],
+   [
+    "XSS",
+    "Cross-Site Scripting",
+    "strange JavaScript code sticking into your page and reading what is in it"
+   ],
+   [
+    "IDOR",
+    "Insecure Direct Object Reference",
+    "you open a row number that is not yours because the code does not ask about ownership"
+   ],
+   [
+    "امنع افتراضيا",
+    "Deny by default",
+    "anything new is closed until you say who is allowed"
+   ]
+  ]
+ },
+ "354": {
+  "text": "Test yourself"
+ },
+ "355": {
+  "html": "Six questions. Answer in your head first, and then look at the answer. The one you get wrong, go back to the section next to it."
+ },
+ "356": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "1. What is the difference between 401 and 403?",
+    "401: the server does not know who you are. 403: it knows who you are, and you are not allowed. (15.3)"
+   ],
+   [
+    "2. Why must the cookie be HttpOnly?",
+    "so that any JavaScript code — even the one planted by mistake — cannot read the session id. (15.7.1)"
+   ],
+   [
+    "3. If the server closes and opens, what happens to the sessions?",
+    "they die, if they were stored in memory. We tried it: the same cookie on another copy returned 302. (15.3 step 9)"
+   ],
+   [
+    "4. Why do we use a slow function in computing the password?",
+    "so that if the database leaked, trying passwords becomes expensive in time not in a second. (15.7.2)"
+   ],
+   [
+    "5. Is the token encrypted or signed?",
+    "signed, and readable by anyone. The signature prevents editing, it does not prevent reading. (15.7.4)"
+   ],
+   [
+    "6. What is the first thing you test in any permissions system?",
+    "that an ordinary user gets 403 on the admin route, with the same address not a hidden button. (15.6)"
+   ]
+  ]
+ },
+ "357": {
+  "text": "Interview questions, with short answers"
+ },
+ "358": {
+  "head": [
+   "The question",
+   "The answer that makes the difference"
+  ],
+  "rows": [
+   [
+    "how do you store passwords?",
+    "Argon2id or scrypt or bcrypt with OWASP's settings, and a salt per user, and no plain text anywhere."
+   ],
+   [
+    "a session or a JWT?",
+    "an ordinary site with one server: a session, simpler and easier to revoke. Several services or mobile: a short token + a stored refresh token."
+   ],
+   [
+    "how do you prevent CSRF?",
+    "a SameSite cookie + a token in the form for the sensitive things, and the check on the server."
+   ],
+   [
+    "what is the most dangerous permissions vulnerability you saw?",
+    "IDOR: the role check there and the ownership check missing, so a user sees another's data with a number in the link."
+   ],
+   [
+    "how do you test that the permissions work?",
+    "with trial users for every role, and curl requests directly on the routes, not by clicking in the interface."
+   ]
+  ]
+ },
+ "359": {
+  "text": "A first-week plan, if you will do this thing in a real project"
+ },
+ "360": {
+  "head": [
+   "The day",
+   "What you do",
+   "Evidence that it is done"
+  ],
+  "rows": [
+   [
+    "1",
+    "write the permissions table (15.6) before any code, and define the roles and the routes' names",
+    "the table written and reviewed by the project's owner"
+   ],
+   [
+    "2",
+    "make the sign-in and the session and the sign-out, with an HttpOnly; Secure; SameSite cookie",
+    "curl -i records a complete Set-Cookie line"
+   ],
+   [
+    "3",
+    "put the guard at the level of the routes, and write the public pages' exceptions by name",
+    "a protected page with no cookie returns 302"
+   ],
+   [
+    "4",
+    "the password: the algorithm and the settings and the salt, and the password recovery",
+    "two different fingerprints for two users with the same word"
+   ],
+   [
+    "5",
+    "the attempt limit, and one error message, and an audit log for the sign-in",
+    "the sixth attempt returns 429"
+   ],
+   [
+    "6",
+    "run the seven tests, and try every refusal case with your own hands",
+    "7 out of 7 PASS, and 403 on the admin route"
+   ],
+   [
+    "7",
+    "review the handoff list (15.7.7) item by item, and record the result",
+    "every item has a command or a picture behind it"
+   ]
+  ]
+ },
+ "361": {
+  "text": "Common mistakes, and their cure in one line"
+ },
+ "362": {
+  "head": [
+   "The mistake",
+   "The cure"
+  ],
+  "rows": [
+   [
+    "checking the permissions in the interface only",
+    "put the guard on the server, and the interface becomes an experience improvement not protection"
+   ],
+   [
+    "a cookie without HttpOnly",
+    "add it, and try the page reading document.cookie coming back empty"
+   ],
+   [
+    "a session in memory with more than one server copy",
+    "a sessions table in the database or a shared cache"
+   ],
+   [
+    "the password with sha256",
+    "Argon2id or scrypt or bcrypt, and the difference in speed is 40 thousand times"
+   ],
+   [
+    "an error message differing between an email that exists and one that does not",
+    "one message, and the same code, and roughly the same time"
+   ]
+  ]
+ },
+ "363": {
+  "text": "Ten commands you come back to in any review"
+ },
+ "364": {
+  "html": "These commands were all run in this chapter on the example, and every one answers one question. Take them with you in the first review of any sign-in system."
+ },
+ "365": {
+  "head": [
+   "The command",
+   "What it proves"
+  ],
+  "rows": [
+   [
+    "curl -i -X POST /login | grep -i set-cookie",
+    "the cookie's properties: HttpOnly and Secure and SameSite"
+   ],
+   [
+    "curl -i /account with no cookie",
+    "that the page is really protected (302 to sign-in)"
+   ],
+   [
+    "curl -b \"sid=...\" -i /admin with an ordinary user's cookie",
+    "that the check is on the server (403 not 200)"
+   ],
+   [
+    "curl -b \"sid=...\" /orders/1 with a row that is not yours",
+    "the ownership check (404 not data)"
+   ],
+   [
+    "for i in $(seq 6); do curl -o /dev/null -w \"%{http_code}\\n\" -d ... /login; done",
+    "the attempt limit (429 on the sixth)"
+   ],
+   [
+    "grep -rn \"sha256\\|createHash\" app/",
+    "that the password is not computed with a fast function"
+   ],
+   [
+    "grep -rn \"localStorage\" app/",
+    "that no token is stored in a place readable by JavaScript"
+   ],
+   [
+    "curl -b \"sid=...\" /probe (a page reading document.cookie)",
+    "that the cookie is hidden from JavaScript"
+   ],
+   [
+    "change a byte in the payload and try the token",
+    "that the signature check is there"
+   ],
+   [
+    "after signing out, use the same cookie",
+    "that the session was deleted from the server"
+   ]
+  ]
+ },
+ "366": {
+  "text": "If you take one thing from the chapter"
+ },
+ "367": {
+  "html": "Take this: the protection in sign-in systems is not measured by the code you wrote, it is measured by the cases you tried to prevent. Every line in this chapter was measuring a refusal: a user with no cookie, a user with a lower role, a user trying to open a row that is not theirs, a token edited, a recovery code used twice, another device with the same cookie. These things are what separate a working system from a safe one, and the difference between them is not in the line count, it is in the number of tests that fail when you try to cheat."
+ },
+ "368": {
+  "html": "And if you will do one thing tomorrow morning: open your system, and sign in with an ordinary user, and then open the admin link by hand from the address bar. If you got in, then you have work, and this work's place is known exactly from the beginning of the chapter to its end."
+ },
+ "369": {
+  "html": "And if a problem actually happened, the order that saves time: delete all the sessions of the user in question, and change any secret or key that was in the code holding the problem, and after that read the audit log from the last sound point. The deleting before the investigating is deliberate: every minute the old session is working is an extra minute of harm, and the investigation waits."
+ },
+ "370": {
+  "html": "And when you are done, write in three lines: what happened, and what change will prevent its repetition, and who will confirm it. This short review is what makes the second incident cheaper than the first, and without it every incident gets learned from scratch."
+ },
+ "371": {
+  "num": "15",
+  "items": []
+ },
+ "372": {
+  "text": "The three most important ideas"
+ },
+ "373": {
+  "items": [
+   "authentication = who you are, permissions = what you are allowed",
+   "the session a cookie, and the token an alternative",
+   "the permission gets checked on the server on every request"
+  ]
+ },
+ "374": {
+  "text": "The chapter's terms"
+ },
+ "375": {
+  "html": "authentication · authorization · session · token · hashing · MFA · OAuth",
+  "text": "authentication · authorization · session · token · hashing · MFA · OAuth"
+ },
+ "376": {
+  "text": "Test yourself"
+ },
+ "377": {
+  "items": [
+   "What is the most dangerous category in OWASP 2025? Broken Access Control",
+   "Why does the password get stored as a hash? So it does not go back to its original if it leaked"
+  ]
+ },
+ "378": {
+  "html": "<b>The chapter's sources:</b> OWASP Top 10:2025 A01 · OWASP Password Storage Cheat Sheet · OWASP Session Management Cheat Sheet · MDN Set-Cookie · RFC 7519 · RFC 6749 · RFC 7636 · and measurements and commands from a local server on 26 December 2026."
+ }
+}
