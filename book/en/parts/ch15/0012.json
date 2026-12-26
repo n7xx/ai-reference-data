@@ -1,0 +1,178 @@
+{
+ "292": {
+  "text": "# the same machine that opened the session\n$ curl -sk -A \"Mozilla/5.0 (Device-A)\" -b \"sid=$SID\" -o /dev/null -w \"HTTP %{http_code}\\n\" https://localhost:3443/account\nHTTP 200\n\n# the same cookie word for word, from another machine\n$ curl -sk -A \"Mozilla/5.0 (Device-B)\" -b \"sid=$SID\" -o /dev/null -w \"HTTP %{http_code}\\n\" https://localhost:3443/account\nHTTP 403"
+ },
+ "293": {
+  "html": "A real output · 26 December 2026 · the same session number, and the only difference is the browser's text: the first 200 and the second 403."
+ },
+ "294": {
+  "title": "Do not turn this protection into a prison",
+  "html": "The browser's text changes by itself when the browser updates, and when the user opens from another app, and sometimes when they open the same site from the same machine. If you refused every change, you would throw out real people every week. The right thing is that you use it as a signal: accept the request but log it, or ask for extra verification (a code by email) when the fingerprint changes, instead of a final refusal. And in all cases, record the event in the audit log so you can go back to it."
+ },
+ "295": {
+  "head": [
+   "The signal",
+   "The strength of the evidence",
+   "The reasonable use"
+  ],
+  "rows": [
+   [
+    "the browser's text (User-Agent)",
+    "weak, and it changes by itself",
+    "logging and an alert, not a refusal"
+   ],
+   [
+    "the country or city from the IP",
+    "medium, and it errs with shared networks",
+    "extra verification if the country changed"
+   ],
+   [
+    "the time of sign-in and use",
+    "strong when it gathers with others",
+    "an alert if used at a strange time"
+   ],
+   [
+    "a device key in the cookie",
+    "strong, but it gets copied with the cookie",
+    "making the copying harder, not a full prevention"
+   ]
+  ]
+ },
+ "296": {
+  "text": "15.7.17 OAuth in one page"
+ },
+ "297": {
+  "html": "Up to here all the talk was about an account you own: you are the one storing the password, and you are the one checking it. There is another case: the user wants to sign in with a Google or GitHub account, and you do not want anyone's password with you at all. This is called OAuth, and it is a standard framework approved in the document RFC 6749, and its official description is that it allows an application to reach a service within defined limits, on behalf of the data's owner, through a consent interaction between them."
+ },
+ "298": {
+  "html": "<span>A diagram</span> the “sign in with a Google account” path, in five steps. The word in every box is the one you will find in the document."
+ },
+ "299": {
+  "html": "<b>1</b>your site turns the user to Google, with <span class=\"ltr\" dir=\"ltr\">client_id</span> and <span class=\"ltr\" dir=\"ltr\">redirect_uri</span> and <span class=\"ltr\" dir=\"ltr\">state</span>"
+ },
+ "300": {
+  "html": "←"
+ },
+ "301": {
+  "html": "<b>2</b>the user consents on Google's screen, not yours"
+ },
+ "302": {
+  "html": "←"
+ },
+ "303": {
+  "html": "<b>3</b>Google returns to your site with a short-lived <span class=\"ltr\" dir=\"ltr\">code</span>"
+ },
+ "304": {
+  "html": "←"
+ },
+ "305": {
+  "html": "<b>4</b>your site exchanges the <span class=\"ltr\" dir=\"ltr\">code</span> for a token behind the scenes"
+ },
+ "306": {
+  "html": "←"
+ },
+ "307": {
+  "html": "<b>5</b>it reads the identity, and after that makes its own session"
+ },
+ "308": {
+  "html": "Step 5 is the one that gets forgotten: after you know who the user is, you make your own session exactly like the one in 15.3. The token coming from Google is not a substitute for your session, it is only a way you know the identity with."
+ },
+ "309": {
+  "html": "Three details in this path turn into vulnerabilities if they are forgotten:"
+ },
+ "310": {
+  "head": [
+   "The detail",
+   "Its job",
+   "If it is forgotten"
+  ],
+  "rows": [
+   [
+    "state",
+    "random text going with the request and coming back with the response, and it gets compared",
+    "someone can make your browser complete a sign-in path that is not yours (CSRF on the sign-in path)"
+   ],
+   [
+    "redirect_uri",
+    "the only address allowed to return to, and registered with the provider",
+    "the code gets sent to another address belonging to the attacker"
+   ],
+   [
+    "PKCE",
+    "a challenge generated with the request, and verified in the code-exchange step",
+    "intercepting the code in applications with no stored secret — and that is the reason RFC 7636 exists in the first place"
+   ]
+  ]
+ },
+ "311": {
+  "html": "The document RFC 7636 says this thing explicitly: applications that have no stored secret, and that use the code path, are exposed to the code interception attack, and the document describes the attack and the way to protect from it (PKCE). Meaning this protection is not an extra recommendation, it is a standard written for a defined reason."
+ },
+ "312": {
+  "title": "When to use OAuth and when not",
+  "html": "If the user already has a Google or Microsoft account, and you do not need to store a password, OAuth saves you a big responsibility. And if the account is yours (employees, customers, an internal system), the ordinary session we built is simpler and easier to control, and holds no dependence on an outside service. The decision is not “the newest is better”, the decision is: who is supposed to be responsible for the password?"
+ },
+ "313": {
+  "items": [
+   "Register the redirect_uri exactly, and do not let the server accept any other address even if it is close.",
+   "Make a random state for every sign-in attempt, and compare it when the response comes back, and delete it after use.",
+   "Use PKCE, especially in apps and mobile.",
+   "After you know the identity, make your own session, and store the user's data in your table not in the token.",
+   "Confirm the verified email (email_verified) before you treat it as an identity, if the provider offers this field."
+  ]
+ },
+ "314": {
+  "html": "And there is a small difference people get wrong: OAuth is not a “sign-in” protocol, it is an “authorization for access” protocol. The layer above it that says “who is this user” is named OpenID Connect, and it is what adds the identity field you need. If the provider tells you OpenID Connect, use it, instead of trying to infer the identity from the access data."
+ },
+ "315": {
+  "html": "And the last thing in storage: the token that came back from the provider does not get stored in localStorage. The browser keeps it there as text, and any strange code in the page reads it in one line. The access token stays in memory (a variable in the page) and gets sent in the header, and the refresh token gets stored in an HttpOnly; Secure; SameSite=Lax cookie if the server needs to stay signed in after the page closes."
+ },
+ "316": {
+  "html": "<b>Sources for this section:</b> RFC 6749 (OAuth 2.0) · RFC 7636 (PKCE) · and measurements from a local server on 26 December 2026."
+ },
+ "317": {
+  "text": "15.7.18 The password policy: what actually protects and what wears people out"
+ },
+ "318": {
+  "html": "Most sites ask you for a capital letter and a small letter and a number and a symbol, and to change the password every 90 days. These rules are so familiar that someone might think they are “the basics of security”. The official standards document in America (NIST SP 800-63-4) says the opposite in some of them, explicitly:"
+ },
+ "319": {
+  "head": [
+   "What the document says",
+   "The common in the sites",
+   "The practical result"
+  ],
+  "rows": [
+   [
+    "the minimum 15 characters for a password used alone",
+    "8 characters",
+    "length makes far more difference than variety"
+   ],
+   [
+    "less than that is allowed (8 at least) if the word is part of a two-step verification",
+    "the same limit always",
+    "the second verification allows a word easier to type"
+   ],
+   [
+    "imposing variety rules is forbidden (a capital and a small and a symbol)",
+    "mandatory in most sites",
+    "people make Password1! and think it is safe"
+   ],
+   [
+    "forcing periodic change is forbidden",
+    "every 90 days",
+    "periodic change makes people move a letter at the end of the word"
+   ],
+   [
+    "an immediate change is required if there is evidence the word was exposed",
+    "rare",
+    "that is what makes the difference, not the calendar"
+   ]
+  ]
+ },
+ "320": {
+  "html": "A summary from NIST SP 800-63-4, the memorized secrets section, dated 26 December 2026."
+ },
+ "321": {
+  "html": "What does that mean for your code? Three practical things:"
+ }
+}
