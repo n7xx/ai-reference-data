@@ -1,0 +1,3073 @@
+{
+ "number": 8,
+ "slug": "8",
+ "title_ar": "TypeScript: الانواع بتمسك الغلط بدري",
+ "title_en": "TypeScript: Types Catch Mistakes Early",
+ "running_head": "Chapter 8 · TypeScript: Types Catch Mistakes Early",
+ "opener": {
+  "kicker": "الانــواع قبــل التشغيــل",
+  "title": "TypeScript: الانواع بتمسك الغلط بدري",
+  "lead": "كل غلطة في الكود ليها سعر، والسعر بيكبر كل ما الغلطة تتاخر في الاكتشاف. جافاسكريبت بتسيب الغلطة توصل للمستخدم. TypeScript بتوقفها وانت بتكتب، بس مش سحر: هي بتحمي الحدود اللي انت كتبتها، ومش بتحمي البيانات اللي جاية من برة. الفصل ده بيوريك ايه اللي بتسمكه فعلا، وايه اللي بتوعد بيه ومش بتعمله، وامتى تبدا بيها من غير ما تحول مشروع كامل ليلة واحدة."
+ },
+ "words": 6945,
+ "minutes": 37,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "There is a sentence you hear a lot: “TypeScript prevents mistakes”. That sentence is half true. It prevents one kind of mistake: using a value in a way that does not match what you said it was. And it does not touch another kind at all: that the value itself is wrong, or that the order between two things is wrong, or that the data that arrived from a server does not look the way you expected.",
+   "text": "There is a sentence you hear a lot: “TypeScript prevents mistakes”. That sentence is half true. It prevents one kind of mistake: using a value in a way that does not match what you said it was. And it does not touch another kind at all: that the value itself is wrong, or that the order between two things is wrong, or that the data that arrived from a server does not look the way you expected.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "That is why this chapter is not “how to write types”. It is a chapter about price: a mistake caught while you write costs minutes, the one caught in review costs an hour, the one you catch in testing costs a day, and the one that reaches the customer costs trust. Types work in only the first two columns, and the rest of the work is on you.",
+   "text": "That is why this chapter is not “how to write types”. It is a chapter about price: a mistake caught while you write costs minutes, the one caught in review costs an hour, the one you catch in testing costs a day, and the one that reaches the customer costs trust. Types work in only the first two columns, and the rest of the work is on you.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "Every number in this chapter comes from a real run of tsc version 7.0.2, on 26 December 2026, on small files written the same day. All the files are in the appendix, and you can run them as they are.",
+   "text": "Every number in this chapter comes from a real run of tsc version 7.0.2, on 26 December 2026, on small files written the same day. All the files are in the appendix, and you can run them as they are.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "It stops the mistake early",
+   "html": "A mistake written today that would show up a month later shows up while you are writing, with a line and a number.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "It documents the shape",
+   "html": "A function that takes this and returns that is written in the code itself, and needs nobody to explain it in a message.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "It does not run at runtime",
+   "html": "Types are removed completely at build time. The file that reaches the browser holds not one letter of types.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "The chapter is split into three layers. The first layer (from zero) explains types from the first simple declaration up to a complete function, and every step comes with a real output from tsc. The second layer (at work) shows you the same work with an agent, the mistake it makes in each subject, and the check that catches it. The third layer (under the hood) explains how the compiler thinks, and what types are not able to catch at all.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "What it is about",
+    "What you will be able to do after it"
+   ],
+   "rows": [
+    [
+     "8.1",
+     "why types exist, and when a mistake costs",
+     "calculate the cost of the mistake before deciding to use TypeScript"
+    ],
+    [
+     "8.2",
+     "declaring a type: a shape, a union, and an optional",
+     "write a type for a product and a basket, and read an error message from tsc"
+    ],
+    [
+     "8.3",
+     "strict: the difference in numbers",
+     "know what you gained when you turned the strict mode on"
+    ],
+    [
+     "8.4",
+     "narrowing: unknown against any",
+     "choose the type that prevents the mistake instead of the one that hides it"
+    ],
+    [
+     "8.5",
+     "the boundaries: data coming from outside",
+     "check the data before it enters the code, and explain why types alone are not enough"
+    ],
+    [
+     "8.6",
+     "a complete basket function, step by step",
+     "turn existing JavaScript code into types without rewriting it"
+    ],
+    [
+     "8.7",
+     "the same work with an agent in 2026",
+     "write the request that produces useful types, not any on every line"
+    ],
+    [
+     "8.8",
+     "where the agent makes mistakes, and the check",
+     "catch work that “passes” while preventing not one mistake"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The example we will work on",
+   "html": "A shopping basket function: it takes a list of products, returns the total, and applies a discount. Small on purpose, because the goal is not the program, the goal is for you to see what each type catches and what it lets through. The files: bad.ts, strict.ts, narrow.ts, validate.ts and agent8.ts, all in the appendix.",
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 11
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.1 Why types exist, and when a mistake costs",
+   "id": "h12",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "Take this file. Ordinary JavaScript, five lines, and it runs:",
+   "text": "Take this file. Ordinary JavaScript, five lines, and it runs:",
+   "i": 13
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const products = [\n  { name: 'headphones', price: 1450 },\n  { name: 'charger', price: '320' },\n];\nfunction total(items) {\n  let sum = 0;\n  for (const item of items) sum += item.price;\n  return sum;\n}\nconsole.log(total(products));",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "The second price is written as text between quotation marks. JavaScript will not complain. And here is the problem: sum starts at zero, and after the first addition it becomes 1450, and after the second addition it becomes \"1450320\". The total comes out as text, and nobody in the file said “wrong”. The appearance on screen may look normal, and the calculation after it breaks.",
+   "text": "The second price is written as text between quotation marks. JavaScript will not complain. And here is the problem: sum starts at zero, and after the first addition it becomes 1450, and after the second addition it becomes \"1450320\". The total comes out as text, and nobody in the file said “wrong”. The appearance on screen may look normal, and the calculation after it breaks.",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "The same file, if you write it in TypeScript, and the compiler refuses from the first line holding a problem:",
+   "text": "The same file, if you write it in TypeScript, and the compiler refuses from the first line holding a problem:",
+   "i": 16
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit bad.ts\nbad.ts(5,19): error TS2322: Type 'string' is not assignable to type 'number'.\nbad.ts(18,19): error TS2339: Property 'tags' does not exist on type 'Product'.\nbad.ts(19,29): error TS2554: Expected 1 arguments, but got 2.",
+   "i": 17
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. Three errors, and each one with a line and a number.",
+   "i": 18
+  },
+  {
+   "kind": "p",
+   "html": "The difference is not in speed, the difference is in the place: the mistake was named while I was writing, before I ran the page, and before I uploaded anything. And those three would have turned into three different problems at runtime: a wrong total, a crash on the next line, and an extra argument the code silently ignores.",
+   "text": "The difference is not in speed, the difference is in the place: the mistake was named while I was writing, before I ran the page, and before I uploaded anything. And those three would have turned into three different problems at runtime: a wrong total, a crash on the next line, and an extra argument the code silently ignores.",
+   "i": 19
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Three mistakes, and three places to find them",
+   "id": "h20",
+   "i": 20
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "Where it is caught in JS",
+    "Where it is caught in TS",
+    "The cost"
+   ],
+   "rows": [
+    [
+     "a price written as text",
+     "possibly never: the result is text and shows up wrong",
+     "while you are writing, line 5",
+     "minutes against a customer complaint"
+    ],
+    [
+     "a property that does not exist",
+     "at runtime, and the page falls over",
+     "while you are writing, line 18",
+     "minutes against a page that is down"
+    ],
+    [
+     "an extra argument to a function",
+     "possibly never: silently ignored",
+     "while you are writing, line 19",
+     "minutes against wrong logic nobody saw"
+    ]
+   ],
+   "i": 21
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The definition that holds</b> TypeScript is JavaScript + a layer of types that is removed at build time. The file that runs in the browser is JavaScript, and the types are not in it. Meaning everything you get from types happens before runtime, and there is no runtime protection at all.",
+   "i": 22
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram 1 · where the code goes",
+   "atoms": [],
+   "i": 23
+  },
+  {
+   "kind": "steps",
+   "items": [
+    {
+     "n": "1",
+     "html": "<span><b>A .ts file</b> holding the code + the types. This is what you write</span>"
+    },
+    {
+     "n": "2",
+     "html": "<span><b>tsc</b> reads the file, matches the types, and produces errors if there is a conflict</span>"
+    },
+    {
+     "n": "3",
+     "html": "<span><b>A .js file</b> as the result: the same logic with no type in it</span>"
+    },
+    {
+     "n": "4",
+     "html": "<span><b>The browser</b> runs the JS like any JavaScript file, and knows nothing about types</span>"
+    }
+   ],
+   "i": 24
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Step 2 is the one that catches the mistake. Step 4 is where the user arrives, and it holds no protection.",
+   "i": 25
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When types are worth it, and when they are not",
+   "id": "h26",
+   "i": 26
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "What types add",
+    "What it costs"
+   ],
+   "rows": [
+    [
+     "a 20-line script that runs once",
+     "weak protection, the code gets read once",
+     "more time than the benefit"
+    ],
+    [
+     "a page holding a form and calculations",
+     "it prevents text where a number goes, and missing fields",
+     "minutes of writing"
+    ],
+    [
+     "a project with three developers",
+     "the contract between files becomes written rather than agreed in conversation",
+     "initial setup, and after it saves reviews"
+    ],
+    [
+     "code that touches data from a server",
+     "only at the boundaries, and the rest needs an actual check",
+     "rely on it alone and it will deceive you"
+    ]
+   ],
+   "i": 27
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before deciding, take a mistake that actually happened to you, and ask: would types have caught it? If the answer is no, types are not the answer.",
+    "If the answer is yes, start with the files that touch data: the boundaries are the most expensive place.",
+    "Run tsc --noEmit on your current project while you are still unconvinced. That error count is your starting line."
+   ],
+   "i": 28
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Why TypeScript</span> (read 26 December 2026) · the three errors and the numbers from <code>tsc</code> 7.0.2, 26 December 2026.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.2 Declaring a type: a shape, a union, and an optional",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "A type is not “a word before the variable”. A type is a description of the value's shape: which fields it holds, what type each field is, and what may be missing. The shapes you will use in 95% of the work are four:",
+   "text": "A type is not “a word before the variable”. A type is a description of the value's shape: which fields it holds, what type each field is, and what may be missing. The shapes you will use in 95% of the work are four:",
+   "i": 31
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The shape",
+    "How it is written",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "a primitive type",
+     "string · number · boolean",
+     "the value is of one type only"
+    ],
+    [
+     "an object shape",
+     "{ name: string; price: number }",
+     "these fields with these types"
+    ],
+    [
+     "a union",
+     "'new' | 'paid' | 'sent'",
+     "one of these values exactly"
+    ],
+    [
+     "an optional",
+     "tags?: string[]",
+     "this field may be absent"
+    ]
+   ],
+   "i": 32
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The shape we will work with",
+   "id": "h33",
+   "i": 33
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Product = {\n  name: string;\n  price: number;\n  tags?: string[];        // optional: may be absent\n  status: 'new' | 'paid' | 'sent';\n};\n\nfunction total(items: Product[]): number {\n  let sum = 0;\n  for (const item of items) sum += item.price;\n  return sum;\n}",
+   "i": 34
+  },
+  {
+   "kind": "p",
+   "html": "Three things in these lines differ from ordinary JavaScript. The first is that price is written number, so any text is refused. The second is that tags carries a question mark, so it is not required. The third is that status is confined to three values, so if you write 'shipped' you get an error while you are writing, not a week later when someone sees a strange state in the reports.",
+   "text": "Three things in these lines differ from ordinary JavaScript. The first is that price is written number, so any text is refused. The second is that tags carries a question mark, so it is not required. The third is that status is confined to three values, so if you write 'shipped' you get an error while you are writing, not a week later when someone sees a strange state in the reports.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The types are removed completely",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "This is the part that confuses people: the resulting file holds not one letter of types. The same file after the build:",
+   "text": "This is the part that confuses people: the resulting file holds not one letter of types. The same file after the build:",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "\"use strict\";\n// data from outside: JSON.parse returns any, types do not check it\nconst raw = JSON.parse('{\"name\":\"headphones\",\"price\":\"1450\"}');\nconsole.log(raw.price.toFixed(0));",
+   "i": 38
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>tsc --outDir out</code>, 26 December 2026. Note: <code>type Product</code> disappeared, and <code>as Product</code> disappeared, and the resulting file is 220 bytes.",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "I tested this question directly: I searched the resulting file for interface or : number or as . The result was zero in every resulting file. Meaning types do not protect at runtime, do not add size, and do not stop anyone who has only the JS.",
+   "text": "I tested this question directly: I searched the resulting file for interface or : number or as . The result was zero in every resulting file. Meaning types do not protect at runtime, do not add size, and do not stop anyone who has only the JS.",
+   "i": 40
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The practical result</b> if someone has only the resulting file, they run code with no protection at all. All the protection happened on your machine before upload. And it also means whoever edits the code has to edit the <code>.ts</code> files, not the JS.",
+   "i": 41
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What the error actually says",
+   "id": "h42",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "The tsc message is not philosophy. It has four parts: the file, the line and column, the code, and the text. Take this line from a real run:",
+   "text": "The tsc message is not philosophy. It has four parts: the file, the line and column, the code, and the text. Take this line from a real run:",
+   "i": 43
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "bad.ts(5,19): error TS2322: Type 'string' is not assignable to type 'number'.",
+   "i": 44
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "In the example",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "the place",
+     "bad.ts(5,19)",
+     "the file, line 5, column 19"
+    ],
+    [
+     "the code",
+     "TS2322",
+     "a type that does not match the required type. The most common code you will see"
+    ],
+    [
+     "the text",
+     "Type 'string' is not assignable to type 'number'",
+     "the value is text, and this place asks for a number"
+    ]
+   ],
+   "i": 45
+  },
+  {
+   "kind": "p",
+   "html": "And after a while you will know the codes without reading the text: TS2322 wrong type, TS2339 property that does not exist, TS2554 wrong number of arguments, TS18048 possibly undefined, TS7006 a parameter with no type. Those five cover most of what you will see on an ordinary working day.",
+   "text": "And after a while you will know the codes without reading the text: TS2322 wrong type, TS2339 property that does not exist, TS2554 wrong number of arguments, TS18048 possibly undefined, TS7006 a parameter with no type. Those five cover most of what you will see on an ordinary working day.",
+   "i": 46
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the shape once in one place, and import it in the other files. Two declarations of the same thing will conflict a month later.",
+    "Use the union instead of string for anything with limited values: the status, the type, the size.",
+    "Make the field optional only if it really may be absent. A needless optional makes every use need a check."
+   ],
+   "i": 47
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Six errors you will see in your first week",
+   "id": "h48",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "I wrote one file holding six mistakes of the kind that repeats with everyone starting out, and ran the strict compiler:",
+   "text": "I wrote one file holding six mistakes of the kind that repeats with everyone starting out, and ran the strict compiler:",
+   "i": 49
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit common.ts\ncommon.ts(9,28): error TS2322: Type '\"shipped\"' is not assignable to type 'Status'.\ncommon.ts(12,7): error TS2741: Property 'status' is missing in type '{ id: number; }' but required in type 'Order'.\ncommon.ts(16,19): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.\ncommon.ts(20,10): error TS18047: 's' is possibly 'null'.\ncommon.ts(25,7): error TS2339: Property 'push' does not exist on type 'readonly [1, 2]'.\ncommon.ts(29,7): error TS2322: Type 'void' is not assignable to type 'number'.",
+   "i": 50
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. Six errors, six different codes.",
+   "i": 51
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The code",
+    "The mistake",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "TS2322",
+     "a value not among the union",
+     "correct the value, or add it to the union if it really exists"
+    ],
+    [
+     "TS2741",
+     "a required field missing in the object",
+     "add the field, or make it optional if it really may be missing"
+    ],
+    [
+     "TS7015",
+     "indexing an array with a text key",
+     "use a number, or Record if the key really is text"
+    ],
+    [
+     "TS18047",
+     "reading a value that may be null",
+     "check before use, or use ?."
+    ],
+    [
+     "TS2339",
+     "modifying a readonly value",
+     "remove as const, or make a new copy"
+    ],
+    [
+     "TS2322 (void)",
+     "using the result of a function that returns void",
+     "do not assign the result, that function returns nothing"
+    ]
+   ],
+   "i": 52
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Object Types</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · Understanding errors</span> (read 26 December 2026) · the resulting file and the errors from <code>tsc</code> 7.0.2, 26 December 2026.",
+   "i": 53
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.3 The strict mode: the difference in numbers",
+   "id": "h54",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "TypeScript has a flag called strict. When it is off, many errors do not appear at all. I made one file holding two cases: a value that may be undefined, and a function with a parameter that has no type, and ran the file twice, once with the flag and once without:",
+   "text": "TypeScript has a flag called strict. When it is off, many errors do not appear at all. I made one file holding two cases: a value that may be undefined, and a function with a parameter that has no type, and ran the file twice, once with the flag and once without:",
+   "i": 55
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "The error count",
+    "The errors"
+   ],
+   "rows": [
+    [
+     "--strict false",
+     "0",
+     "none. The file passes"
+    ],
+    [
+     "--strict true",
+     "2",
+     "TS18048 and TS7006"
+    ]
+   ],
+   "i": 56
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit strict.ts\nstrict.ts(12,13): error TS18048: 'maybe' is possibly 'undefined'.\nstrict.ts(14,19): error TS7006: Parameter 'x' implicitly has an 'any' type.",
+   "i": 57
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. The same file, the same command, and the only difference is the flag.",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "The first error is the one that brings sites down: find returns a product or undefined, and the code reads maybe.price straight away. In the ordinary mode this passes, and at runtime it throws a TypeError if the element is not there. The second error is the one that lets any slip in without anyone noticing.",
+   "text": "The first error is the one that brings sites down: find returns a product or undefined, and the code reads maybe.price straight away. In the ordinary mode this passes, and at runtime it throws a TypeError if the element is not there. The second error is the one that lets any slip in without anyone noticing.",
+   "i": 59
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The flag",
+    "What it turns on",
+    "What it prevents"
+   ],
+   "rows": [
+    [
+     "strictNullChecks",
+     "the difference between a type and that type + null",
+     "reading a property on a value that may be empty"
+    ],
+    [
+     "noImplicitAny",
+     "any is forbidden unless you write it",
+     "a parameter or variable with no type, which becomes any silently"
+    ],
+    [
+     "strictFunctionTypes",
+     "more exact matching for functions",
+     "passing a function with a near shape rather than a matching one"
+    ],
+    [
+     "strictPropertyInitialization",
+     "every class property gets defined",
+     "an empty property read before it is set"
+    ]
+   ],
+   "i": 60
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The big migration problem",
+   "html": "If you turn strict on over an old project, you may find hundreds of errors in one day. That is not a reason to switch it off. The method that works: strict on the new files from the start, and the old files added one by one as someone touches them.",
+   "i": 61
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Why strictness hurts at first</b> because it exposes work that was working by luck. Code that reads a value that may be empty was working because the value happened to be there in the test, not because the code was sound. Strictness tells you the truth before the customer does.",
+   "i": 62
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run --strict true on one small file, and look at the errors. Do not run it on the whole project and get scared.",
+    "Every new file: strict from the first line.",
+    "Every old file someone touched: add it to the strict file list the same day.",
+    "Measure the count: the number of strict files, and the number of remaining errors. The number must come down every week."
+   ],
+   "i": 63
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.3.5 Classes and functions: two places everyone gets wrong",
+   "id": "h64",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "The strict mode catches two things that often get called “a TypeScript problem” when they are not: a class property that is never defined, and a function passed with the wrong shape.",
+   "text": "The strict mode catches two things that often get called “a TypeScript problem” when they are not: a class property that is never defined, and a function passed with the wrong shape.",
+   "i": 65
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "class Cart {\n  items: string[];\n  constructor(private owner: string) {}\n  add(name: string) { this.items.push(name); }\n}",
+   "i": 66
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit cls.ts\ncls.ts(2,3): error TS2564: Property 'items' has no initializer and is not definitely assigned in the constructor.",
+   "i": 67
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2626. The property is declared with no value, and strictness refuses it.",
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "This error is not complexity, it is the same mistake that shows up at runtime as Cannot read properties of undefined (reading 'push'). The difference is that here you learn it while you write, and there you learn it when someone presses the button. The fix is one line: items: string[] = [];.",
+   "text": "This error is not complexity, it is the same mistake that shows up at runtime as Cannot read properties of undefined (reading 'push'). The difference is that here you learn it while you write, and there you learn it when someone presses the button. The fix is one line: items: string[] = [];.",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "And the second case: a complete function type. I wrote type Handler, and passed three functions, one of them with a parameter of the wrong type:",
+   "text": "And the second case: a complete function type. I wrote type Handler, and passed three functions, one of them with a parameter of the wrong type:",
+   "i": 70
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Handler = (name: string, qty: number) => void;\nfunction onAdd(handler: Handler) { handler('headphones', 1); }\n\nonAdd((name) => console.log(name));                  // ok\nonAdd((name, qty) => console.log(name, qty.toFixed(0))); // ok\nonAdd((name: number) => console.log(name));          // error",
+   "i": 71
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit cb.ts\ncb.ts(5,7): error TS2345: Argument of type '(name: number) => void' is not assignable to parameter of type 'Handler'.\n  Types of parameters 'name' and 'name' are incompatible.\n    Type 'string' is not assignable to type 'number'.",
+   "i": 72
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. The first two functions passed, and the third was refused because of the parameter's type.",
+   "i": 73
+  },
+  {
+   "kind": "p",
+   "html": "Notice something: the first function has only one parameter, and the compiler accepted it. That is intended: a function that takes fewer arguments can stand in for one that takes more. What is not acceptable is that a parameter that exists has a different type, and that is what lets qty arrive as text and be calculated wrong.",
+   "text": "Notice something: the first function has only one parameter, and the compiler accepted it. That is intended: a function that takes fewer arguments can stand in for one that takes more. What is not acceptable is that a parameter that exists has a different type, and that is what lets qty arrive as text and be calculated wrong.",
+   "i": 74
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript · tsconfig reference: strict</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript · strictNullChecks</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · noImplicitAny</span> (read 26 December 2026) · the count and the errors from <code>tsc</code> 7.0.2, 26 December 2026.",
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.4 Narrowing: unknown against any",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "p",
+   "html": "There are two types in TypeScript that take any value: any and unknown. Both accept everything, and the difference is in what comes after: any lets you use the value straight away, and unknown stops you until you check its type. That difference is the difference between a type that protects and a type that hides.",
+   "text": "There are two types in TypeScript that take any value: any and unknown. Both accept everything, and the difference is in what comes after: any lets you use the value straight away, and unknown stops you until you check its type. That difference is the difference between a type that protects and a type that hides.",
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "I wrote two functions in one file. The first takes unknown and checks, and the second takes any and uses it straight away:",
+   "text": "I wrote two functions in one file. The first takes unknown and checks, and the second takes any and uses it straight away:",
+   "i": 78
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function fmt(value: unknown): string {\n  if (typeof value === 'number') return value.toFixed(2);\n  if (typeof value === 'string') return value.trim();\n  return 'unknown';\n}\n\nfunction bad(value: any): string {\n  return value.toFixed(2);\n}",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "The compiler accepted the whole file: zero errors. And I ran the file:",
+   "text": "The compiler accepted the whole file: zero errors. And I ran the file:",
+   "i": 80
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node out/narrow.js\n12.50 unknown\n/workspace/book/lab/ch8/out/narrow.js:11\n    return value.toFixed(2);\n                 ^\nTypeError: value.toFixed is not a function",
+   "i": 81
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>node</code> 22.24 and <code>tsc</code> 7.0.2, 26 December 2026. The first function returned correct values, and the second fell over.",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "The first function caught both cases: a number came out 12.50, a text came out after the spaces were removed, and a third thing came out “unknown”. The second function accepted text and ran toFixed on it, and the result was a crash. And both passed the compiler, because any switches the check off in that place.",
+   "text": "The first function caught both cases: a number came out 12.50, a text came out after the spaces were removed, and a third thing came out “unknown”. The second function accepted text and ran toFixed on it, and the result was a crash. And both passed the compiler, because any switches the check off in that place.",
+   "i": 83
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The type",
+    "What it lets you do",
+    "What it prevents"
+   ],
+   "rows": [
+    [
+     "any",
+     "anything, straight away, with no check",
+     "everything. And it does not tell you you are wrong"
+    ],
+    [
+     "unknown",
+     "keep the value and check its type",
+     "using the value before the check"
+    ]
+   ],
+   "i": 84
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The conversion rule</b> every <code>any</code> in the code is a place where the check was switched off. If you do not know a thing's type, <code>unknown</code> is better: it will make you write a check line, and that line is what prevents the crash. And if you must write <code>any</code>, write a reason beside it in a comment.",
+   "i": 85
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Narrowing understands more than typeof",
+   "id": "h86",
+   "i": 86
+  },
+  {
+   "kind": "p",
+   "html": "The compiler follows the conditions and knows the value's type in each branch. It does not need an explanation, it needs the conditions to be clear:",
+   "text": "The compiler follows the conditions and knows the value's type in each branch. It does not need an explanation, it needs the conditions to be clear:",
+   "i": 87
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The condition",
+    "What it narrows to"
+   ],
+   "rows": [
+    [
+     "typeof v === 'string'",
+     "text"
+    ],
+    [
+     "v === null or v !== undefined",
+     "removes the empty possibility"
+    ],
+    [
+     "'price' in obj",
+     "an object holding this field"
+    ],
+    [
+     "Array.isArray(v)",
+     "an array"
+    ],
+    [
+     "instanceof Date",
+     "an object from a particular class"
+    ],
+    [
+     "a check function returning v is Product",
+     "a complete shape, and that is the next section's subject"
+    ]
+   ],
+   "i": 88
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Look for : any in your project and count them. That number is the count of places where the check is switched off.",
+    "Turn every any in a function's input into unknown, and see what the compiler asks you for. What it asks for is the missing check.",
+    "If the check gets long, put it in one function with a clear name, and call it everywhere."
+   ],
+   "i": 89
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.4.5 Generics: a type decided by the use",
+   "id": "h90",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "There is a function like “the first element” that works with any type. If you write it with any, it works and the type is lost. If you write it as a generic, it works and the type is decided by what you pass:",
+   "text": "There is a function like “the first element” that works with any type. If you write it with any, it works and the type is lost. If you write it as a generic, it works and the type is decided by what you pass:",
+   "i": 91
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function first(items: T[]): T | undefined {\n  return items[0];\n}\nconst n = first([1, 2, 3]);      // number | undefined\nconst s = first(['a']);          // string | undefined\nconst bad: number = first(['a']) ?? 0;",
+   "i": 92
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit generic.ts\ngeneric.ts(6,7): error TS2322: Type 'string | 0' is not assignable to type 'number'.\n  Type 'string' is not assignable to type 'number'.",
+   "i": 93
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. The compiler knew from the use that <code>first(['a'])</code> returns text, and refused to assign it to a number.",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "Notice that T | undefined is part of the contract: the function may return empty, and the code using it must deal with that. And if you remove | undefined, you have lied to whoever reads the function, and the compiler will keep quiet, and the run will fall over on an empty array.",
+   "text": "Notice that T | undefined is part of the contract: the function may return empty, and the code using it must deal with that. And if you remove | undefined, you have lied to whoever reads the function, and the compiler will keep quiet, and the run will fall over on an empty array.",
+   "i": 95
+  },
+  {
+   "kind": "sym",
+   "html": "<b>When to write a generic</b> when the function works with different types doing the same job, and returns something of the same type that went in. If it returns something different, or the job is different, the generic becomes complexity rather than benefit.",
+   "i": 96
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types: any and unknown</span> (read 26 December 2026) · the run output from <code>node</code> 22.24 and <code>tsc</code> 7.0.2, 26 December 2026.",
+   "i": 97
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.5 The boundaries: data coming from outside",
+   "id": "h98",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "This is the most important section in the chapter. There is one case that makes all the types imaginary: the data that comes from outside your program. A server's response, a JSON file, a value from localStorage, text from a user. Types do not check these things, and they pass through normally.",
+   "text": "This is the most important section in the chapter. There is one case that makes all the types imaginary: the data that comes from outside your program. A server's response, a JSON file, a value from localStorage, text from a user. Types do not check these things, and they pass through normally.",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "This file declares a Product type, takes data from JSON.parse, and tells the compiler “this is a product”:",
+   "text": "This file declares a Product type, takes data from JSON.parse, and tells the compiler “this is a product”:",
+   "i": 100
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Product = { name: string; price: number };\nconst raw = JSON.parse('{\"name\":\"headphones\",\"price\":\"1450\"}') as Product;\nconsole.log(raw.price.toFixed(0));",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "The compiler: zero errors. And the run:",
+   "text": "The compiler: zero errors. And the run:",
+   "i": 102
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node out/outside.js\n/workspace/book/lab/ch8/out/outside.js:4\nconsole.log(raw.price.toFixed(0));\n                      ^\nTypeError: raw.price.toFixed is not a function",
+   "i": 103
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026. Zero errors from the compiler, and a crash at runtime.",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "Two reasons, and both matter. The first is that JSON.parse returns any, and any switches the check off. The second is more important: the word as Product is not a check, it is a promise. You tell the compiler “trust me”, and the compiler believes you. And the real value was text, so the code fell over.",
+   "text": "Two reasons, and both matter. The first is that JSON.parse returns any, and any switches the check off. The second is more important: the word as Product is not a check, it is a promise. You tell the compiler “trust me”, and the compiler believes you. And the real value was text, so the code fell over.",
+   "i": 105
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The rule that does not change</b> types protect the code from itself, not from the world. Any data entering from outside (network, file, storage, user input) must be checked at the moment it enters, and turned from <code>unknown</code> into a known shape by a check function. After that, types protect the rest.",
+   "i": 106
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The check that prevents the crash",
+   "id": "h107",
+   "i": 107
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Product = { name: string; price: number };\n\nfunction isProduct(v: unknown): v is Product {\n  if (typeof v !== 'object' || v === null) return false;\n  const o = v as Record;\n  return typeof o.name === 'string' && typeof o.price === 'number';\n}\n\nconst payload: unknown = JSON.parse('{\"name\":\"headphones\",\"price\":\"1450\"}');\nif (isProduct(payload)) {\n  console.log('price:', payload.price.toFixed(0));\n} else {\n  console.log('data does not match: price is not a number');\n}",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "The same wrong data, and a completely different result:",
+   "text": "The same wrong data, and a completely different result:",
+   "i": 109
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node out/validate.js\ndata does not match: price is not a number",
+   "i": 110
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. No crash, a message instead. And the difference is not in the types, the difference is in the check the types forced you to write.",
+   "i": 111
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Do types catch it?",
+    "What catches it"
+   ],
+   "rows": [
+    [
+     "text where a number goes in the code",
+     "yes",
+     "the compiler"
+    ],
+    [
+     "a field that is not in the declaration",
+     "yes",
+     "the compiler"
+    ],
+    [
+     "an undefined value with strictness",
+     "yes",
+     "the compiler"
+    ],
+    [
+     "a server response with a different shape",
+     "no",
+     "a check at the boundaries"
+    ],
+    [
+     "a negative number in a price field",
+     "no",
+     "a check on the value, not the type"
+    ],
+    [
+     "the order of two network calls",
+     "no",
+     "the code's design and testing"
+    ]
+   ],
+   "i": 112
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The most deceptive sentence",
+   "html": "“This data is typed, the compiler agrees”. The agreement means the shape you wrote matches the shape you wrote. Nobody asked the server. If the server changes a field, the compiler will keep agreeing, and the code will fall over.",
+   "i": 113
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Any place with fetch or JSON.parse or localStorage.getItem: make it unknown, not any.",
+    "Write one check function per important shape, named isX, returning v is X.",
+    "At the start of the project, try sending wrong data yourself: change the price to text, and see what the page does. If it falls over, the check is missing.",
+    "If the project is large, use a validation library (zod or its like) instead of writing the check by hand."
+   ],
+   "i": 114
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.5.5 Checking JavaScript with no conversion",
+   "id": "h115",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "There is a third path between “no types” and “converting the whole project”: make the compiler check the .js files as they are. The two flags --allowJs and --checkJs, with --strict. I tried it on the same JavaScript file from the start of the chapter:",
+   "text": "There is a third path between “no types” and “converting the whole project”: make the compiler check the .js files as they are. The two flags --allowJs and --checkJs, with --strict. I tried it on the same JavaScript file from the start of the chapter:",
+   "i": 116
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --allowJs --checkJs --noEmit --strict bad.js\nbad.js(5,16): error TS7006: Parameter 'items' implicitly has an 'any' type.\nbad.js(12,19): error TS2339: Property 'tags' does not exist on type\n  '{ name: string; price: number; } | { name: string; price: string; }'.\nbad.js(13,29): error TS2554: Expected 0-1 arguments, but got 2.",
+   "i": 117
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. The <code>.js</code> file as it is, and 3 errors came out of it.",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "The second error in this file is lovely: the compiler inferred from the data that price may be a number or text, and told you exactly. Meaning the check works on ordinary JavaScript, with not one line converted.",
+   "text": "The second error in this file is lovely: the compiler inferred from the data that price may be a number or text, and told you exactly. Meaning the check works on ordinary JavaScript, with not one line converted.",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "And if you add JSDoc comments, you can specify the shape inside a .js file:",
+   "text": "And if you add JSDoc comments, you can specify the shape inside a .js file:",
+   "i": 120
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "/**\n * @param {{ name: string, price: number }[]} items\n * @returns {number}\n */\nexport function total(items) {\n  let sum = 0;\n  for (const item of items) sum += item.price;\n  return sum;\n}",
+   "i": 121
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --allowJs --checkJs --noEmit --strict jsdoc.js\njsdoc.js(11,19): error TS2345: Argument of type '{ name: string; price: string; }[]'\n  is not assignable to parameter of type '{ name: string, price: number }[]'.",
+   "i": 122
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. The comment declared the shape, and the wrong data was refused.",
+   "i": 123
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The path",
+    "The file",
+    "What you get"
+   ],
+   "rows": [
+    [
+     "ordinary JavaScript",
+     ".js",
+     "no check"
+    ],
+    [
+     "checkJs + JSDoc",
+     ".js",
+     "a full check with no conversion, and the shape written in a comment"
+    ],
+    [
+     "TypeScript",
+     ".ts",
+     "a full check, and the shape is part of the language"
+    ]
+   ],
+   "i": 124
+  },
+  {
+   "kind": "sym",
+   "html": "<b>When to choose checkJs</b> when the project is large and there is no time for conversion, or when the team is not agreed on TypeScript. The gain is immediate, and the conversion cost is zero. The loss is that the shape is written in a comment, and nothing forces you to update it the way the language does.",
+   "i": 125
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing: type predicates</span>, <span class=\"ltr\" dir=\"ltr\">MDN · JSON.parse</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · FAQ: why does JSON.parse return any</span> (read 26 December 2026) · the outputs from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026.",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.6 A complete basket function, step by step",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "This is the example you will walk through. A function that calculates a basket's total, and applies a discount. We start with ordinary JavaScript, and add types in three steps, and after each step we run tsc and record what happened. These steps are the same ones you will do in any old file.",
+   "text": "This is the example you will walk through. A function that calculates a basket's total, and applies a discount. We start with ordinary JavaScript, and add types in three steps, and after each step we run tsc and record what happened. These steps are the same ones you will do in any old file.",
+   "i": 128
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step zero: the code as it is",
+   "id": "h129",
+   "i": 129
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function cartTotal(items) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  return sum;\n}\nconst items = [{ price: 1450, qty: 1 }, { price: '320', qty: 2 }];\nconsole.log(cartTotal(items));",
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "I ran it as JavaScript: it prints 2090. I ran the compiler on it in strict mode:",
+   "text": "I ran it as JavaScript: it prints 2090. I ran the compiler on it in strict mode:",
+   "i": 131
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit cart1.ts\ncart1.ts(1,20): error TS7006: Parameter 'items' implicitly has an 'any' type.",
+   "i": 132
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. One error: the parameter with no type.",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "Notice something important: this code was printing a correct number (2090) even though the second price was text. Why? Because price * qty on numeric text turns it into a number. That coincidence is what lets the mistake live for months: the numbers came out right, so nobody doubted.",
+   "text": "Notice something important: this code was printing a correct number (2090) even though the second price was text. Why? Because price * qty on numeric text turns it into a number. That coincidence is what lets the mistake live for months: the numbers came out right, so nobody doubted.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step one: a type for the parameter",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Line = { price: number; qty: number };\n\nfunction cartTotal(items: Line[]): number {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  return sum;\n}\nconst items: Line[] = [{ price: 1450, qty: 1 }, { price: '320', qty: 2 }];\nconsole.log(cartTotal(items));",
+   "i": 136
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit cart2.ts\ncart2.ts(8,51): error TS2322: Type 'string' is not assignable to type 'number'.",
+   "i": 137
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. The error moved from the parameter to the data itself, and that is what we want.",
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "This is what happens in every conversion: the moment you put a type in, the error moves from the place you are looking at to the place you wrote the value in. And line 8 is the one holding '320' between quotation marks. The mistake that was hidden is now written.",
+   "text": "This is what happens in every conversion: the moment you put a type in, the error moves from the place you are looking at to the place you wrote the value in. And line 8 is the one holding '320' between quotation marks. The mistake that was hidden is now written.",
+   "i": 139
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step two: fix the data, and add the discount",
+   "id": "h140",
+   "i": 140
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Line = { price: number; qty: number };\n\nfunction cartTotal(items: Line[]): number {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  return sum;\n}\n\nfunction discount(total: number, percent?: number): number {\n  if (percent === undefined) return total;\n  return total - (total * percent) / 100;\n}\n\nconst items: Line[] = [{ price: 1450, qty: 1 }, { price: 320, qty: 2 }];\nconst total = cartTotal(items);\nconsole.log(total, discount(total), discount(total, 10));",
+   "i": 141
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit cart3.ts\nerrors=0\n$ node out/cart3.js\n2090 2090 1881",
+   "i": 142
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. Zero errors, and the result: the total 2090, without a discount 2090, and with a 10% discount 1881.",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "And in these lines two things were added without a word: percent?: number says the argument may be absent, and the check if (percent === undefined) is what deals with that case. Without that check, the strict compiler would have refused total * percent, and for sound reasons.",
+   "text": "And in these lines two things were added without a word: percent?: number says the argument may be absent, and the check if (percent === undefined) is what deals with that case. Without that check, the strict compiler would have refused total * percent, and for sound reasons.",
+   "i": 144
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step three: look at the resulting file",
+   "id": "h145",
+   "i": 145
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "\"use strict\";\nfunction cartTotal(items) {\n    let sum = 0;\n    for (const item of items)\n        sum += item.price * item.qty;\n    return sum;\n}\nfunction discount(total, percent) {\n    if (percent === undefined)\n        return total;\n    return total - (total * percent) / 100;\n}\nconst items = [{ price: 1450, qty: 1 }, { price: 320, qty: 2 }];\nconst total = cartTotal(items);\nconsole.log(total, discount(total), discount(total, 10));",
+   "i": 146
+  },
+  {
+   "kind": "codecap",
+   "html": "The resulting file from <code>tsc --outDir out</code>, 26 December 2026. The types disappeared, and the check you wrote stayed.",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "Compare the lines: type Line is gone, and : number is gone, and percent? became percent. But if (percent === undefined) stayed as it is, because it is not a type, it is logic. The result: the protection that actually runs is the one you wrote as a condition, not the one you wrote as a type.",
+   "text": "Compare the lines: type Line is gone, and : number is gone, and percent? became percent. But if (percent === undefined) stayed as it is, because it is not a type, it is logic. The result: the protection that actually runs is the one you wrote as a condition, not the one you wrote as a type.",
+   "i": 148
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "The errors",
+    "What changed",
+    "What improved"
+   ],
+   "rows": [
+    [
+     "zero: JS",
+     "1 (TS7006)",
+     "nothing",
+     "no protection"
+    ],
+    [
+     "one: a type for the parameter",
+     "1 (TS2322)",
+     "Line was declared",
+     "the error moved to where the data is"
+    ],
+    [
+     "two: fix + discount",
+     "0",
+     "discount was added",
+     "the code passes, and the behaviour is covered"
+    ],
+    [
+     "three: the resulting file",
+     "0",
+     "the types disappeared",
+     "confirmation there is no runtime cost"
+    ]
+   ],
+   "i": 149
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take one function, and put a type on the parameter only. Run the compiler, and see where the error is.",
+    "Fix the data where it is, not with a conversion in the middle of the function.",
+    "Run the file, and compare the result with what it was before the types. It must be the same value.",
+    "Open the resulting file, and confirm the types disappeared and the checks stayed."
+   ],
+   "i": 150
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.6.5 The conversion table: JavaScript coming into TypeScript",
+   "id": "h151",
+   "i": 151
+  },
+  {
+   "kind": "p",
+   "html": "Most of the code you will convert is written in the same shape six times. This table says each shape, how it is written with types, and what you gain:",
+   "text": "Most of the code you will convert is written in the same shape six times. This table says each shape, how it is written with types, and what you gain:",
+   "i": 152
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The shape in JS",
+    "The conversion",
+    "What you gain"
+   ],
+   "rows": [
+    [
+     "function f(a, b)",
+     "function f(a: number, b: string): boolean",
+     "the argument count and their types, and the return value"
+    ],
+    [
+     "const x = {}",
+     "const x: Product = {...}",
+     "missing and extra fields"
+    ],
+    [
+     "let items = []",
+     "let items: Line[] = []",
+     "preventing mixed types in the array"
+    ],
+    [
+     "function cb(e)",
+     "(e: MouseEvent) =&gt; void",
+     "the events and the properties available"
+    ],
+    [
+     "JSON.parse(s)",
+     "unknown + a check function",
+     "preventing a crash on different data"
+    ],
+    [
+     "if (x) use(x)",
+     "the same code, and the compiler narrows",
+     "preventing use before the check"
+    ]
+   ],
+   "i": 153
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The order that works</b> start with the inputs, then the outputs, then the internal variables. The inputs are what catch the mistake coming from outside, and the outputs are the contract the team relies on. The internal variables come last, when the compiler asks for them.",
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.6.6 A quick test: does this type actually catch anything?",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "Types are no substitute for testing, and testing is no substitute for types. The reason is that each catches something different: the type catches the shape, and the test catches the behaviour. I wrote three small checks on the same function:",
+   "text": "Types are no substitute for testing, and testing is no substitute for types. The reason is that each catches something different: the type catches the shape, and the test catches the behaviour. I wrote three small checks on the same function:",
+   "i": 156
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "import assert from 'node:assert/strict';\nfunction cartTotal(items) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  return sum;\n}\nconst items = [{ price: 1450, qty: 1 }, { price: 320, qty: 2 }];\nassert.equal(cartTotal(items), 2090);\nassert.equal(cartTotal([]), 0);\nassert.equal(cartTotal([{ price: 100, qty: 0 }]), 0);\nconsole.log('3 checks passed');",
+   "i": 157
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node test_cart.mjs\n3 checks passed",
+   "i": 158
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from <code>node</code> 22.24, 26 December 2026. And running through <code>node --test</code> gives <code># fail 0</code> and <code># duration_ms 36.3</code>.",
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "The second check (an empty basket) is the one types will not catch: the function takes Line[], and the empty array is a sound Line[]. What catches that the result is zero is the test. And the first check is what catches a change in behaviour after a conversion: if someone changes the equation, the type stays sound, the number changes, and the check falls over.",
+   "text": "The second check (an empty basket) is the one types will not catch: the function takes Line[], and the empty array is a sound Line[]. What catches that the result is zero is the test. And the first check is what catches a change in behaviour after a conversion: if someone changes the equation, the type stays sound, the number changes, and the check falls over.",
+   "i": 160
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Does the type catch it?",
+    "Does the test catch it?"
+   ],
+   "rows": [
+    [
+     "text price where a number goes",
+     "yes",
+     "yes, if the check compares the number"
+    ],
+    [
+     "a missing field in the object",
+     "yes",
+     "yes"
+    ],
+    [
+     "a wrong equation",
+     "no",
+     "yes"
+    ],
+    [
+     "an empty basket",
+     "no",
+     "yes"
+    ],
+    [
+     "a different server response",
+     "no",
+     "yes, if the check covers the case"
+    ]
+   ],
+   "i": 161
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The practical conclusion</b> the type tells you the shape is right, and the test tells you the result is right. Both are cheap compared with the mistake that reaches the customer, and neither replaces the other.",
+   "i": 162
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Optional parameters</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · Compiler options: outDir</span> (read 26 December 2026) · all the outputs from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026.",
+   "i": 163
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 164
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The spine: five subjects in three rows",
+   "id": "h165",
+   "i": 165
+  },
+  {
+   "kind": "p",
+   "html": "That table is the whole chapter compressed. Each subject, how it is done by hand, how it is done with an agent in 2026, the mistake it makes, and the check that catches it.",
+   "text": "That table is the whole chapter compressed. Each subject, how it is done by hand, how it is done with an agent in 2026, the mistake it makes, and the check that catches it.",
+   "i": 166
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The subject",
+    "By hand",
+    "With an agent",
+    "The agent's mistake",
+    "The check"
+   ],
+   "rows": [
+    [
+     "declaring types",
+     "one shape in one place, and a union for limited values",
+     "it writes a type for everything, and repeats it",
+     "two declarations of the same shape conflict after an edit",
+     "the number of declarations for the same shape, and where they are"
+    ],
+    [
+     "strictness",
+     "strict from the first file",
+     "it turns it on over the whole project in one day",
+     "hundreds of errors, and the developer switches it off again",
+     "the number of strict files, and the remaining error count"
+    ],
+    [
+     "narrowing",
+     "unknown + a check",
+     "it writes any to finish quickly",
+     "zero errors, and a crash at runtime",
+     "count any, and try entering a wrong value"
+    ],
+    [
+     "the boundaries",
+     "a check at the first entry point",
+     "it writes as Product on the server's response",
+     "a promise to the compiler, not a check",
+     "look for as after JSON.parse"
+    ],
+    [
+     "migration",
+     "file by file, with every touch",
+     "it converts the whole project at once",
+     "an impossible review, and a full rollback",
+     "the number of files converted in the week"
+    ]
+   ],
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first subject: declaring types",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "By hand: the shape once in a shared file, and the other files import it. If the thing has limited values (a status, a type, a size), a union, not string.",
+   "text": "By hand: the shape once in a shared file, and the other files import it. If the thing has limited values (a status, a type, a size), a union, not string.",
+   "i": 169
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: if you say “add types”, it writes a declaration in every file, and uses string for every field. The work passes the compiler, and there end up two declarations of the same product, one of them an old version.",
+   "text": "With an agent: if you say “add types”, it writes a declaration in every file, and uses string for every field. The work passes the compiler, and there end up two declarations of the same product, one of them an old version.",
+   "i": 170
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> two conflicting declarations: one in <code>types.ts</code> and one in the file next to it. When you add a field, you add it in one, and the other stays missing, and the compiler gives you an error in a place you did not expect.",
+   "i": 171
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Count the declarations: grep -c \"type Product\" -r .. If it is more than one, there is a problem.",
+    "Look at the limited fields: every status: string should be a union.",
+    "Ask the agent: where is the file with the shared declarations? If it has no answer, there is none."
+   ],
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The second subject: strictness",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "By hand: strict in tsconfig from day one, and the old files added one by one. The goal is not zero errors today, the goal is a number going down.",
+   "text": "By hand: strict in tsconfig from day one, and the old files added one by one. The goal is not zero errors today, the goal is a number going down.",
+   "i": 174
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: you put strict on an old project, hundreds of errors appear, and it suggests switching it off. If you agree, you have lost the whole check for the sake of a number in a settings file.",
+   "text": "With an agent: you put strict on an old project, hundreds of errors appear, and it suggests switching it off. If you agree, you have lost the whole check for the sake of a number in a settings file.",
+   "i": 175
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> <code>\"strict\": false</code> with a comment “temporarily”. The measurement: the same file gives 2 errors with <code>--strict true</code> and 0 with <code>--strict false</code>. The zero here is not success, it is the check switched off.",
+   "i": 176
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open tsconfig.json and look at strict. If it is false, ask when it will be converted.",
+    "Run tsc --noEmit with the same settings, and look at the real error count.",
+    "Try --strict true on one file only, and compare."
+   ],
+   "i": 177
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The third subject: narrowing",
+   "id": "h178",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "By hand: the functions' inputs are unknown, and the check written once in a function with a clear name. any is not banned entirely, but banned without a written reason.",
+   "text": "By hand: the functions' inputs are unknown, and the check written once in a function with a clear name. any is not banned entirely, but banned without a written reason.",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: any everywhere saves it time. The work passes, and the crash comes at runtime.",
+   "text": "With an agent: any everywhere saves it time. The work passes, and the crash comes at runtime.",
+   "i": 180
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> a whole file holding 7 <code>any</code>, and 0 errors from the compiler, and a crash at runtime on the first value that is not a number. The number 7 here is the count of places where the check is switched off.",
+   "i": 181
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "grep -c \": any\" in the files the agent wrote. The number must be zero in the inputs.",
+    "Try entering a wrong value yourself (text where a number goes), and see what the code does.",
+    "Ask the agent to turn every any into unknown and tell you what the compiler asked for."
+   ],
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fourth subject: the boundaries",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "p",
+   "html": "By hand: every incoming piece of data is turned from unknown into a known shape by a check function, and no as on data that has not been checked.",
+   "text": "By hand: every incoming piece of data is turned from unknown into a known shape by a check function, and no as on data that has not been checked.",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: const data = await res.json() as Product[] and then ordinary work. The shape looks sound, and the promise is not a check.",
+   "text": "With an agent: const data = await res.json() as Product[] and then ordinary work. The shape looks sound, and the promise is not a check.",
+   "i": 185
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> <code>as</code> after <code>JSON.parse</code>. The measurement: the compiler 0 errors, and the run <code>TypeError: raw.price.toFixed is not a function</code>. The correct check (an <code>isProduct</code> function) produces a message instead of falling over.",
+   "i": 186
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "grep -n \"as [A-Z]\" in the files. Every one on outside data is a problem.",
+    "Change a field in the expected response, and see whether the page falls over or gives a message.",
+    "Ask for at least one check function per shape coming from the network."
+   ],
+   "i": 187
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fifth subject: migration",
+   "id": "h188",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "By hand: file by file. Every time someone touches a file, it is converted, and added to the strict list. The result after a month: half the project converted, and no rollback.",
+   "text": "By hand: file by file. Every time someone touches a file, it is converted, and added to the strict list. The result after a month: half the project converted, and no rollback.",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: it converts the whole project in one session, and does 40 files in a single edit. The review becomes impossible, and the first error in production sends the whole project back to JavaScript.",
+   "text": "With an agent: it converts the whole project in one session, and does 40 files in a single edit. The review becomes impossible, and the first error in production sends the whole project back to JavaScript.",
+   "i": 190
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> a large edit with no review. The rule: any conversion touching more than five files at once gets split. A review that cannot be done does not get done.",
+   "i": 191
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Ask for the list of converted files, and their count. If the number jumped at once, the work was split wrong.",
+    "Run the tests after every batch. A conversion that breaks a test is not a conversion, it is a change in behaviour.",
+    "Record the number every week, and compare."
+   ],
+   "i": 192
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A complete task from start to finish",
+   "id": "h193",
+   "i": 193
+  },
+  {
+   "kind": "p",
+   "html": "A real task: converting a basket function from JavaScript to types, in a project that is running. This order repeats every time, and the output in the third column is what makes the work reviewable.",
+   "text": "A real task: converting a basket function from JavaScript to types, in a project that is running. This order repeats every time, and the output in the third column is what makes the work reviewable.",
+   "i": 194
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The minute",
+    "What you do",
+    "The output in your hand",
+    "If it is not there"
+   ],
+   "rows": [
+    [
+     "0",
+     "write the request with the shape and the check",
+     "text holding the required types and the command that must pass",
+     "do not carry on. “Add types” is not a request"
+    ],
+    [
+     "3",
+     "run the compiler on the file as it is",
+     "the current error count",
+     "no starting line, and no measuring progress"
+    ],
+    [
+     "6",
+     "put a type on the parameter only",
+     "a new error where the data is",
+     "the mistake stays hidden"
+    ],
+    [
+     "10",
+     "fix the data",
+     "zero errors in the file",
+     "do not turn the error off with as"
+    ],
+    [
+     "13",
+     "run the file and compare the result",
+     "the same value it had before the conversion",
+     "the conversion changed the behaviour"
+    ],
+    [
+     "16",
+     "open the resulting file",
+     "confirmation the types disappeared",
+     "a type is still there, wrong settings"
+    ],
+    [
+     "19",
+     "count any",
+     "the number, and it must be 0 in the inputs",
+     "zero errors is not proof"
+    ],
+    [
+     "22",
+     "try a wrong value",
+     "a message, not a crash",
+     "the check is missing"
+    ],
+    [
+     "25",
+     "add the file to the strict list",
+     "the file in tsconfig",
+     "the work goes back to JavaScript a week later"
+    ],
+    [
+     "28",
+     "hand over",
+     "the file + the tsc output + the run output",
+     "a handoff with no numbers is not a handoff"
+    ]
+   ],
+   "i": 195
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ask for the explanation, not only the code",
+   "id": "h196",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "Once the work passes, there is a step that separates someone who grows from someone who stops: make the agent explain the types it wrote, and the reason behind each one. The default explanation is a narration of the types. The request below produces something you can use a month later:",
+   "text": "Once the work passes, there is a step that separates someone who grows from someone who stops: make the agent explain the types it wrote, and the reason behind each one. The default explanation is a narration of the types. The request below produces something you can use a month later:",
+   "i": 197
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Explain the main shape: which fields, why each field has that type, and which field is optional and why.",
+    "Where exactly the data enters from outside, and what check was done on it.",
+    "Where you used any or as, and why.",
+    "Which case, if it happened, types would not catch.",
+    "If you are not sure about one of the four, say “not sure” rather than guessing."
+   ],
+   "i": 198
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Why the fourth question is the most important</b> an agent that knows the limits of its work hands over work that lasts. And an agent that says “types protect everything” hands you misplaced confidence, and you are the one who pays for it.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A thirty-day plan for a team",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "This plan is not theory, it is an order that works when there is a running project and no time to stop. Every week has one number that gets measured.",
+   "text": "This plan is not theory, it is an order that works when there is a running project and no time to stop. Every week has one number that gets measured.",
+   "i": 201
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The week",
+    "The work",
+    "The number measured",
+    "The risk"
+   ],
+   "rows": [
+    [
+     "the first",
+     "checkJs on the files that touch data",
+     "the count of errors found",
+     "too many errors at once, and the team getting scared"
+    ],
+    [
+     "the first",
+     "agreement on the banned list: any in inputs, as on outside data",
+     "the count of violations in review",
+     "an agreement with no enforcement"
+    ],
+    [
+     "the second",
+     "converting 5 complete files to .ts in strict mode",
+     "the count of strict files",
+     "converting a huge file at once"
+    ],
+    [
+     "the second",
+     "one check function per shape coming from the network",
+     "the count of shapes with no check",
+     "the check getting written and used in one place"
+    ],
+    [
+     "the third",
+     "the rest of the files that touch data, file by file",
+     "the count of files remaining",
+     "falling back to JavaScript under the first pressure"
+    ],
+    [
+     "the fourth",
+     "tests on behaviour, not on types",
+     "the count of checks covering the calculations",
+     "checks measuring the shape rather than the result"
+    ]
+   ],
+   "i": 202
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The week the project falls over",
+   "html": "The second week, when the conversion starts and the pressure rises. The answer is not to go faster, the answer is to make the converted files a declared list: what is outside the list is still JavaScript, and nobody treats it as converted.",
+   "i": 203
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript · Migrating from JavaScript</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript · tsconfig strict</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing</span> (read 26 December 2026) · the numbers from <code>tsc</code> 7.0.2, 26 December 2026.",
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.7 The same work with an agent in 2026",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "The request written right gives the agent a clear contract: the shape, the boundaries, and the check. The request written wrong says “add types” and nothing more. The difference in the output is large, and both pass the compiler.",
+   "text": "The request written right gives the agent a clear contract: the shape, the boundaries, and the check. The request written wrong says “add types” and nothing more. The difference in the output is large, and both pass the compiler.",
+   "i": 206
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A bad request",
+    "A good request"
+   ],
+   "rows": [
+    [
+     "“add types to the file”",
+     "“put a type Line holding price: number and qty: number, and use it everywhere”"
+    ],
+    [
+     "no strictness",
+     "“strict required, and the file must pass tsc --strict --noEmit with zero errors”"
+    ],
+    [
+     "nothing forbidden",
+     "“no any in function inputs. If you need an unknown type, use unknown and check it”"
+    ],
+    [
+     "no handling of the boundaries",
+     "“any data from JSON.parse stays unknown, and is turned with an isX function, and as is banned”"
+    ],
+    [
+     "no output",
+     "“print me: the any count, the error count, and the node output for the file after it runs”"
+    ]
+   ],
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What came back from the bad request",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "I asked “add types so the code becomes safe”. What came back is a file holding plenty of types, looking respectable, and passing the compiler:",
+   "text": "I asked “add types so the code becomes safe”. What came back is a file holding plenty of types, looking respectable, and passing the compiler:",
+   "i": 209
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function getPrice(product: any): any {\n  return product.price;\n}\nfunction formatPrice(value: any): any {\n  return value.toFixed(2) + ' EGP';\n}\nconst data: any = JSON.parse('{\"name\":\"headphones\",\"price\":\"1450\"}');\nconsole.log(formatPrice(getPrice(data)));\nconst list: any[] = [{ price: 100 }, { price: '200' }];\nlet sum: any = 0;\nfor (const item of list) sum += item.price;\nconsole.log(sum);",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "The compiler on this file:",
+   "text": "The compiler on this file:",
+   "i": 211
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit agent8.ts\nerrors=0\n$ node out/agent8.js\n/workspace/book/lab/ch8/out/agent8.js:6\n    return value.toFixed(2) + ' EGP';\n                 ^\nTypeError: value.toFixed is not a function",
+   "i": 212
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. Zero errors from the compiler, and a crash on the first run.",
+   "i": 213
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "the agent's file",
+    "the file written right"
+   ],
+   "rows": [
+    [
+     "tsc errors in strict mode",
+     "0",
+     "0"
+    ],
+    [
+     "the any count",
+     "7",
+     "0"
+    ],
+    [
+     "the crash at runtime",
+     "yes",
+     "no"
+    ],
+    [
+     "checking the incoming data",
+     "none",
+     "an isProduct function"
+    ],
+    [
+     "if the server changes a field",
+     "a crash in production",
+     "a message, and the page keeps working"
+    ]
+   ],
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "This is the lesson that repeats: zero errors from the compiler is not proof of sound code. In this file, zero errors means the compiler is forbidden to open its mouth, because every line holds any.",
+   "text": "This is the lesson that repeats: zero errors from the compiler is not proof of sound code. In this file, zero errors means the compiler is forbidden to open its mouth, because every line holds any.",
+   "i": 215
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's big mistake</b> it hands over on the basis that “the compiler agrees” = “the code is safe”. The truth: the compiler agrees with what you told it. When you say <code>any</code>, you told it “leave me alone”, and it left you alone.",
+   "i": 216
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to fix it in one round",
+   "id": "h217",
+   "i": 217
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Turn every any in the inputs into unknown.",
+    "Write a check function per shape, named isX, returning v is X.",
+    "Remove any from the variables, and let the compiler tell you the missing types.",
+    "Run node on the file with a wrong value, and confirm it prints a message, not a crash.",
+    "Send with the work: the any count (it must be 0), the tsc output, and the node output in both cases."
+   ],
+   "i": 218
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types: any</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · tsconfig strict</span> (read 26 December 2026) · the file and the outputs from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026.",
+   "i": 219
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.8 Under the hood: how the compiler thinks",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "The compiler does not ask “what did you mean”, it asks “are these two shapes compatible or not”. And there is a big difference between the two questions, and that is what makes some types look clever and others look stupid in the same file.",
+   "text": "The compiler does not ask “what did you mean”, it asks “are these two shapes compatible or not”. And there is a big difference between the two questions, and that is what makes some types look clever and others look stupid in the same file.",
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Matching by shape, not by name",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "TypeScript compares the shape, not the name. If two types have the same fields and types, the value moves between them with no problem, even if their names differ:",
+   "text": "TypeScript compares the shape, not the name. If two types have the same fields and types, the value moves between them with no problem, even if their names differ:",
+   "i": 224
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "type Product = { name: string; price: number };\ntype CartItem = { name: string; price: number };\n\nconst p: Product = { name: 'headphones', price: 1450 };\nconst c: CartItem = p;   // allowed: same shape",
+   "i": 225
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tsc --ignoreConfig --strict true --noEmit shape.ts\nerrors=0",
+   "i": 226
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. No error, because the shape is one and the name does not matter.",
+   "i": 227
+  },
+  {
+   "kind": "p",
+   "html": "This is called structural compatibility. Its benefit is that you do not need to inherit from a class to use a shape. And its danger is that two things different in meaning and identical in shape move between each other without anyone stopping you. That is why, when the difference in meaning matters, you separate them with a distinguishing field (like kind: 'order') rather than relying on the shape.",
+   "text": "This is called structural compatibility. Its benefit is that you do not need to inherit from a class to use a shape. And its danger is that two things different in meaning and identical in shape move between each other without anyone stopping you. That is why, when the difference in meaning matters, you separate them with a distinguishing field (like kind: 'order') rather than relying on the shape.",
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The types do not exist at runtime",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "p",
+   "html": "This was confirmed in 8.2 and 8.6: the resulting file holds not one type. And that means three practical things:",
+   "text": "This was confirmed in 8.2 and 8.6: the resulting file holds not one type. And that means three practical things:",
+   "i": 230
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The result",
+    "What it means at work"
+   ],
+   "rows": [
+    [
+     "no runtime cost",
+     "the browser runs the same JS, and the size grows with the logic only"
+    ],
+    [
+     "no check on the incoming data",
+     "the server's response passes as it is, and the check is your job"
+    ],
+    [
+     "no protection if someone edits the JS",
+     "the resulting file is ordinary JavaScript, and anyone can run it"
+    ]
+   ],
+   "i": 231
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The real cost: writing time",
+   "id": "h232",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "I measured the compiler's time on 7 small files (the whole example): 0.309 seconds. That number is not the problem, and it will not grow in your project at the ratio you expect: the compiler works on the files that changed. The real cost is your own time: writing the type, reading the error, and editing the code.",
+   "text": "I measured the compiler's time on 7 small files (the whole example): 0.309 seconds. That number is not the problem, and it will not grow in your project at the ratio you expect: the compiler works on the files that changed. The real cost is your own time: writing the type, reading the error, and editing the code.",
+   "i": 233
+  },
+  {
+   "kind": "sym",
+   "html": "<b>How to calculate it for yourself</b> take one mistake that happened to you this month, and count its hours. If types would have caught it, the time you save is the benefit. And if the mistake was wrong data from a server, types will not catch it, and the time you spend writing types will not save anything in that case.",
+   "i": 234
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What types are not able to catch",
+   "id": "h235",
+   "i": 235
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "What the types say",
+    "The reality"
+   ],
+   "rows": [
+    [
+     "a negative price",
+     "number is sound",
+     "wrong at work, and needs a value check"
+    ],
+    [
+     "a server response with a missing field",
+     "as Product passes",
+     "a crash at runtime"
+    ],
+    [
+     "one network call before another",
+     "types do not see the order",
+     "a wrong result, silently"
+    ],
+    [
+     "a user pressing twice",
+     "no type prevents that",
+     "two duplicate requests, and it needs protection in the logic"
+    ],
+    [
+     "a state in the UI that is not in the design",
+     "the union covers what you wrote",
+     "the state you forgot is the one that happens"
+    ]
+   ],
+   "i": 236
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The conclusion that saves time",
+   "html": "Types catch the mistake you might write in the code. And they do not catch the mistake that comes from the world. That is why projects that work soundly use both: types in the code, a check at the boundaries, and tests for behaviour.",
+   "i": 237
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Ask for the any count in the new files. Zero in the inputs.",
+    "Ask for the tsc --strict --noEmit output, and the run output with a wrong value.",
+    "Look for as after JSON.parse or res.json(). Every one is a problem.",
+    "Ask: what happens if the server returns a missing field? If the answer is “it will fall over”, the work is not ready."
+   ],
+   "i": 238
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "8.9 Types in the team: contracts and review",
+   "id": "h239",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "The biggest benefit of types is not in an individual project, it is in the team. When there are three developers and a file moving between them, the types become the written contract: this function takes this and returns that. A written contract saves meetings and messages, and prevents one kind of mistake that runs for months.",
+   "text": "The biggest benefit of types is not in an individual project, it is in the team. When there are three developers and a file moving between them, the types become the written contract: this function takes this and returns that. A written contract saves meetings and messages, and prevents one kind of mistake that runs for months.",
+   "i": 240
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "With no types",
+    "With types"
+   ],
+   "rows": [
+    [
+     "someone changed a function's signature",
+     "you find out when someone complains",
+     "the review fails before the merge"
+    ],
+    [
+     "someone added a field to the response",
+     "nobody knows until someone uses it",
+     "the compiler catches every use that is missing it"
+    ],
+    [
+     "a new developer asks “what does this return”",
+     "they ask someone, or read all the code",
+     "they read the signature"
+    ],
+    [
+     "an edit in a distant place",
+     "you find out from the tests, or from the customer",
+     "the compiler tells you every place affected"
+    ]
+   ],
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "And on the other side, there are three things types do in a team that do harm:",
+   "text": "And on the other side, there are three things types do in a team that do harm:",
+   "i": 242
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Harm 1: collective <code>any</code></b> when the whole team writes <code>any</code> to get finished, the types become decoration: zero errors, and zero protection. The measurement in this chapter: a file holding 7 <code>any</code> gives zero errors and crashes at runtime.",
+   "i": 243
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Harm 2: <code>as</code> as a quick fix</b> every <code>as</code> is a promise. When there are twenty <code>as</code> in the file, nobody knows which promise was verified. The rule that works: <code>as</code> is banned on outside data, and allowed only when a comment says why.",
+   "i": 244
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Harm 3: types busier than necessary</b> complex types nobody understands turn the review into a discussion about a language, not a discussion about work. If the type needs a page of explanation, the shape itself needs simplifying.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Reviewing types in five minutes",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The command",
+    "The acceptable limit"
+   ],
+   "rows": [
+    [
+     "is there any in the inputs?",
+     "grep -c \": any\"",
+     "0 in the new files"
+    ],
+    [
+     "is there as on outside data?",
+     "grep -n \"as [A-Z]\"",
+     "0 after JSON.parse and res.json"
+    ],
+    [
+     "is the compiler strict?",
+     "tsconfig ← strict",
+     "true"
+    ],
+    [
+     "does the file pass?",
+     "tsc --noEmit",
+     "0 errors"
+    ],
+    [
+     "did the behaviour change?",
+     "a run before and after",
+     "the same output"
+    ]
+   ],
+   "i": 247
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The team rule that saves the most time",
+   "html": "Types are part of the review, like the tests. Not “a thing the developer does if they have spare time”. And if the team is not agreed on the limits above, types become a personal habit, and each person writes them their own way.",
+   "i": 248
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Type Compatibility</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript · Type Erasure</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · Compiler options</span> (read 26 December 2026) · the compiler's time and the outputs from <code>tsc</code> 7.0.2, 26 December 2026.",
+   "i": 249
+  },
+  {
+   "kind": "summary",
+   "num": "3",
+   "items": [],
+   "i": 250
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tool map: the question takes you where",
+   "id": "h251",
+   "i": 251
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "Where you go",
+    "What you look for"
+   ],
+   "rows": [
+    [
+     "the compiler refuses my code",
+     "the tsc message",
+     "the line, the code (TS2322 and the like), and the text"
+    ],
+    [
+     "too many errors in an old project",
+     "tsconfig.json",
+     "strict, and the files included"
+    ],
+    [
+     "the code passes and crashes at runtime",
+     "look for any",
+     "every any is a place that is switched off"
+    ],
+    [
+     "the data has a different shape",
+     "the entry point",
+     "as, and JSON.parse, and res.json()"
+    ],
+    [
+     "I do not know the right type",
+     "unknown",
+     "make it unknown and see what the compiler asks for"
+    ],
+    [
+     "I want to see what actually runs",
+     "the resulting file in out",
+     "the types disappeared, and the checks stayed"
+    ]
+   ],
+   "i": 252
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h253",
+   "i": 253
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "Its meaning in a line"
+   ],
+   "rows": [
+    [
+     "نوع",
+     "type",
+     "a description of the value's shape: its fields and their types"
+    ],
+    [
+     "يونيون",
+     "union",
+     "a value from a defined set, like 'new' | 'paid'"
+    ],
+    [
+     "اختياري",
+     "optional",
+     "a field that may be absent, marked with ?"
+    ],
+    [
+     "استدلال",
+     "inference",
+     "the compiler inferring the type from the value without you writing it"
+    ],
+    [
+     "تضييق",
+     "narrowing",
+     "reducing the type's possibilities inside a condition"
+    ],
+    [
+     "فحص النوع",
+     "type predicate",
+     "a function returning v is X that tells the compiler the shape"
+    ],
+    [
+     "وضع صارم",
+     "strict",
+     "a flag that turns on extra checks, the most important being emptiness and silent any"
+    ],
+    [
+     "فراغ محتمل",
+     "strictNullChecks",
+     "the difference between a type and that type + null or undefined"
+    ],
+    [
+     "اي صامت",
+     "implicit any",
+     "an argument or variable that becomes any without you writing it"
+    ],
+    [
+     "محو الانواع",
+     "type erasure",
+     "removing the types completely at build time"
+    ],
+    [
+     "توافق شكلي",
+     "structural typing",
+     "matching by shape, not by name"
+    ],
+    [
+     "تحويل قسري",
+     "type assertion",
+     "as X: a promise to the compiler, not a check"
+    ],
+    [
+     "حد",
+     "boundary",
+     "an entry point for data from outside, and the place of the real check"
+    ],
+    [
+     "ترحيل",
+     "migration",
+     "converting a project from JS to TS in batches"
+    ]
+   ],
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · What reaches the browser from a TypeScript file?",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "JavaScript with no types. The types are removed completely at build time, and the resulting file holds no interface, no : number and no as.",
+   "text": "JavaScript with no types. The types are removed completely at build time, and the resulting file holds no interface, no : number and no as.",
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · A file holds 7 any and 0 errors. Is the code sound?",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "p",
+   "html": "No. That is a file where the compiler is forbidden to open its mouth. The measurement: zero errors, and a crash at runtime on the first value that is not a number.",
+   "text": "No. That is a file where the compiler is forbidden to open its mouth. The measurement: zero errors, and a crash at runtime on the first value that is not a number.",
+   "i": 259
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · as Product on a server response: is that a check?",
+   "id": "h260",
+   "i": 260
+  },
+  {
+   "kind": "p",
+   "html": "No, it is a promise. The measurement: the compiler 0 errors, and the run a TypeError. The real check is a function returning v is Product.",
+   "text": "No, it is a promise. The measurement: the compiler 0 errors, and the run a TypeError. The real check is a function returning v is Product.",
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · What is the difference between any and unknown?",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "any allows use straight away and switches the check off. unknown allows only keeping it, and forces you to check before use.",
+   "text": "any allows use straight away and switches the check off. unknown allows only keeping it, and forces you to check before use.",
+   "i": 263
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "5 · Why does strict give more errors?",
+   "id": "h264",
+   "i": 264
+  },
+  {
+   "kind": "p",
+   "html": "Because it turns on checks like possible emptiness and silent any. The measurement on one file: 0 errors with --strict false, and 2 with --strict true.",
+   "text": "Because it turns on checks like possible emptiness and silent any. The measurement on one file: 0 errors with --strict false, and 2 with --strict true.",
+   "i": 265
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "6 · What will types not catch?",
+   "id": "h266",
+   "i": 266
+  },
+  {
+   "kind": "p",
+   "html": "A negative price, a server response with a different shape, the order of network calls, and a user pressing twice. All of those need a value check or logic, not types.",
+   "text": "A negative price, a server response with a different shape, the order of network calls, and a user pressing twice. All of those need a value check or logic, not types.",
+   "i": 267
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "7 · When do you start TypeScript in an old project?",
+   "id": "h268",
+   "i": 268
+  },
+  {
+   "kind": "p",
+   "html": "With the new files from the start, and the old files added one by one with every touch. The measurement: the count of strict files must rise every week.",
+   "text": "With the new files from the start, and the old files added one by one with every touch. The measurement: the count of strict files must rise every week.",
+   "i": 269
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "8 · Two types with the same shape and different names: do they move between each other?",
+   "id": "h270",
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "9 · Why does tsc accept a file holding 7 any?",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "Because any switches the check off in the place it is in. The compiler does not see inside an any value, so there is nothing for it to refuse. The measurement in the chapter: zero errors, and a crash at runtime.",
+   "text": "Because any switches the check off in the place it is in. The compiler does not see inside an any value, so there is nothing for it to refuse. The measurement in the chapter: zero errors, and a crash at runtime.",
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "10 · What comes out in the resulting code from percent?: number?",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "p",
+   "html": "percent only, without the ? and without the type. The mark is information for the compiler, and it disappears, and the check if (percent === undefined) is what runs at runtime.",
+   "text": "percent only, without the ? and without the type. The mark is information for the compiler, and it disappears, and the check if (percent === undefined) is what runs at runtime.",
+   "i": 274
+  },
+  {
+   "kind": "p",
+   "html": "Yes. That is structural compatibility. The compiler compares the fields, not the names, and the result is 0 errors.",
+   "text": "Yes. That is structural compatibility. The compiler compares the fields, not the names, and the result is 0 errors.",
+   "i": 275
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, and their answers",
+   "id": "h276",
+   "i": 276
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1",
+   "id": "h277",
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "You have a function that takes items with no type, and the compiler gives TS7006. Write the type, run the compiler, and say where the error moved to.",
+   "text": "You have a function that takes items with no type, and the compiler gives TS7006. Write the type, run the compiler, and say where the error moved to.",
+   "i": 278
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write type Line = { price: number; qty: number }, and use it on the parameter.",
+    "The error became TS2322 on the data line: '320' is text where a number goes.",
+    "The lesson: the type does not fix the data, it exposes where it is."
+   ],
+   "i": 279
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2",
+   "id": "h280",
+   "i": 280
+  },
+  {
+   "kind": "p",
+   "html": "A file takes data from JSON.parse and feeds it to a function that calculates. Write the check that prevents the crash.",
+   "text": "A file takes data from JSON.parse and feeds it to a function that calculates. Write the check that prevents the crash.",
+   "i": 281
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Make the result unknown, not any.",
+    "Write isProduct(v: unknown): v is Product, and check the fields with their types.",
+    "Do the work inside if (isProduct(payload)), and in the else print a message.",
+    "The real result: a message “the data does not match” instead of a TypeError."
+   ],
+   "i": 282
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3",
+   "id": "h283",
+   "i": 283
+  },
+  {
+   "kind": "p",
+   "html": "An old project holds 30 files and strict is off. Make a conversion plan in two weeks, and measure the progress.",
+   "text": "An old project holds 30 files and strict is off. Make a conversion plan in two weeks, and measure the progress.",
+   "i": 284
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run --strict true on one file, and record the error count.",
+    "Put the strict file list in tsconfig, and start with the files that touch data.",
+    "Every file someone touches gets converted the same day.",
+    "The list at the end of the second week must be 30 files. If it is 5, the plan is not working."
+   ],
+   "i": 285
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 4",
+   "id": "h286",
+   "i": 286
+  },
+  {
+   "kind": "p",
+   "html": "An agent handed you a file holding plenty of types and zero errors. Run the check that tells you whether it is useful or not.",
+   "text": "An agent handed you a file holding plenty of types and zero errors. Run the check that tells you whether it is useful or not.",
+   "i": 287
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Count any: grep -c \": any\". The number 7 in a small file means the check is switched off.",
+    "Look for as after outside data.",
+    "Run the file with a wrong value. If it falls over, the types are not protecting.",
+    "Ask for one check function per shape coming from outside, and repeat the check."
+   ],
+   "i": 288
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 5",
+   "id": "h289",
+   "i": 289
+  },
+  {
+   "kind": "p",
+   "html": "A class holds a property declared with no value. The strict compiler refuses it. Explain why, and fix it.",
+   "text": "A class holds a property declared with no value. The strict compiler refuses it. Explain why, and fix it.",
+   "i": 290
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The error TS2564: the property is declared and has no value, and is not defined in the constructor.",
+    "At runtime, the value is undefined, and the first use crashes.",
+    "The fix: items: string[] = [], or the declaration in the constructor."
+   ],
+   "i": 291
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 6",
+   "id": "h292",
+   "i": 292
+  },
+  {
+   "kind": "p",
+   "html": "You have a function that takes Handler = (name: string, qty: number) =&gt; void. You passed a function whose parameter is number. What did the compiler say, and why is that useful?",
+   "text": "You have a function that takes Handler = (name: string, qty: number) =&gt; void. You passed a function whose parameter is number. What did the compiler say, and why is that useful?",
+   "i": 293
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The error TS2345: the function's type does not match Handler.",
+    "The reason is that the first parameter in the contract is text, and the one you passed is a number.",
+    "The benefit: without this, qty could arrive as text and be calculated wrong somewhere in the work."
+   ],
+   "i": 294
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Likely questions",
+   "id": "h295",
+   "i": 295
+  },
+  {
+   "kind": "p",
+   "html": "What happens to the types at build time? They are removed completely. The resulting file is JavaScript, and the whole check happened before runtime.",
+   "text": "What happens to the types at build time? They are removed completely. The resulting file is JavaScript, and the whole check happened before runtime.",
+   "i": 296
+  },
+  {
+   "kind": "p",
+   "html": "When do you use unknown instead of any? Always in function inputs and outside data. any switches the check off, and unknown asks for a check.",
+   "text": "When do you use unknown instead of any? Always in function inputs and outside data. any switches the check off, and unknown asks for a check.",
+   "i": 297
+  },
+  {
+   "kind": "p",
+   "html": "Why is as dangerous? Because it is a promise to the compiler, not a check of the value. If the promise is wrong, the compiler will not tell you, and the run will.",
+   "text": "Why is as dangerous? Because it is a promise to the compiler, not a check of the value. If the promise is wrong, the compiler will not tell you, and the run will.",
+   "i": 298
+  },
+  {
+   "kind": "p",
+   "html": "What is the difference between interface and type? Both describe a shape. type accepts unions and computed types, and interface accepts merging. For an ordinary shape, the difference is cosmetic.",
+   "text": "What is the difference between interface and type? Both describe a shape. type accepts unions and computed types, and interface accepts merging. For an ordinary shape, the difference is cosmetic.",
+   "i": 299
+  },
+  {
+   "kind": "p",
+   "html": "How do you measure the migration's success? By the number of strict files rising, and the number of any falling, not by the number of files edited.",
+   "text": "How do you measure the migration's success? By the number of strict files rising, and the number of any falling, not by the number of files edited.",
+   "i": 300
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The common errors table",
+   "id": "h301",
+   "i": 301
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The code",
+    "Its meaning",
+    "The right fix"
+   ],
+   "rows": [
+    [
+     "TS2322",
+     "a type that does not match",
+     "fix the value, not the type"
+    ],
+    [
+     "TS2339",
+     "a property that does not exist",
+     "add it to the shape, or remove the use"
+    ],
+    [
+     "TS2554",
+     "wrong argument count",
+     "match the signature"
+    ],
+    [
+     "TS2741",
+     "a required field missing",
+     "add it, or make it optional"
+    ],
+    [
+     "TS18047 and TS18048",
+     "a value that may be empty",
+     "check before use"
+    ],
+    [
+     "TS7006",
+     "a parameter with no type",
+     "write the type, or use unknown"
+    ],
+    [
+     "TS2345",
+     "a function that does not match the contract",
+     "match the parameter types"
+    ],
+    [
+     "TS2564",
+     "a class property that is not defined",
+     "give it a value, or define it in the constructor"
+    ],
+    [
+     "TS7015",
+     "indexing with a key that is not a number",
+     "use a number or Record"
+    ]
+   ],
+   "i": 302
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h303",
+   "i": 303
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers",
+    "The link"
+   ],
+   "rows": [
+    [
+     "TypeScript Handbook · Everyday Types",
+     "the basic types and shapes",
+     "typescriptlang.org/docs/handbook/2/everyday-types.html"
+    ],
+    [
+     "TypeScript Handbook · Narrowing",
+     "narrowing and type predicates",
+     "typescriptlang.org/docs/handbook/2/narrowing.html"
+    ],
+    [
+     "TypeScript Handbook · Type Compatibility",
+     "structural compatibility",
+     "typescriptlang.org/docs/handbook/type-compatibility.html"
+    ],
+    [
+     "TypeScript · tsconfig reference",
+     "strict and the flags under it",
+     "typescriptlang.org/tsconfig"
+    ],
+    [
+     "TypeScript · Migrating from JavaScript",
+     "the migration plan",
+     "typescriptlang.org/docs/handbook/migrating-from-javascript.html"
+    ],
+    [
+     "MDN · JSON.parse",
+     "why it returns any",
+     "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+    ],
+    [
+     "TypeScript · Compiler options (outDir, noEmit)",
+     "the build and the resulting file",
+     "typescriptlang.org/tsconfig#outDir"
+    ]
+   ],
+   "i": 304
+  },
+  {
+   "kind": "codecap",
+   "html": "All these sources were read on 26 December 2026. The links are written without https at the front for brevity.",
+   "i": 305
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A check list before handoff",
+   "id": "h306",
+   "i": 306
+  },
+  {
+   "kind": "p",
+   "html": "This list is what separates “the work is finished” from “the work is ready”. Every line has a numeric limit, not an opinion. These are the limits I used through the whole chapter.",
+   "text": "This list is what separates “the work is finished” from “the work is ready”. Every line has a numeric limit, not an opinion. These are the limits I used through the whole chapter.",
+   "i": 307
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "How",
+    "The limit"
+   ],
+   "rows": [
+    [
+     "the strict mode is on",
+     "tsconfig ← strict",
+     "true in the new files"
+    ],
+    [
+     "zero errors",
+     "tsc --noEmit",
+     "0"
+    ],
+    [
+     "any in the inputs",
+     "grep -c \": any\"",
+     "0"
+    ],
+    [
+     "as on outside data",
+     "grep -n \"as [A-Z]\"",
+     "0 after JSON.parse and res.json"
+    ],
+    [
+     "every shape from the network has a check",
+     "an isX function per shape",
+     "at least 1 per shape"
+    ],
+    [
+     "wrong data does not bring the code down",
+     "run it with a wrong value yourself",
+     "a message, not a crash"
+    ],
+    [
+     "the behaviour did not change after the conversion",
+     "the same inputs before and after",
+     "the same output"
+    ],
+    [
+     "the types were removed from the output",
+     "grep in the out file",
+     "0 results"
+    ],
+    [
+     "the converted files are declared",
+     "a list in tsconfig",
+     "the number rises every week"
+    ],
+    [
+     "the tests cover the calculations",
+     "node --test",
+     "# fail 0"
+    ]
+   ],
+   "i": 308
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Why this list matters</b> because “the compiler agrees” is not a check. The check is the number: zero <code>any</code>, zero errors, and a message instead of a crash when you enter wrong data. This list makes the review two minutes, not a discussion.",
+   "i": 309
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h310",
+   "i": 310
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Advanced types",
+   "html": "Conditional and derived types and mapped keys have a chapter of their own. Here is the foundation that covers everyday work.",
+   "i": 311
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Validation libraries",
+   "html": "There is a reference to libraries like zod, but comparing them with the hand-written check is another subject.",
+   "i": 312
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Testing",
+   "html": "The check here is done with commands and your own eyes. Testing that runs with every edit is a separate subject.",
+   "i": 313
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Frameworks",
+   "html": "How types work inside React or Vue (props and event types) has a chapter with the frameworks.",
+   "i": 314
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "One last thing",
+   "html": "Types will not make you write sound code. They will make you know what you wrote, and when the code says one thing and the run does another. And the real value is not in the types themselves, it is in the question they force on you: can this shape actually happen?",
+   "i": 315
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "If you do one thing after this chapter",
+   "html": "Run tsc --noEmit on your current project, and write down the error count. A week later, run the same command again. The number coming down is the proof the work is moving, not the feeling.",
+   "i": 316
+  },
+  {
+   "kind": "p",
+   "html": "And in the end, types are not about writing more. They are about knowing exactly what you wrote, and telling apart something you are sure of from something you are hoping for. The compiler asks one question: “can what you wrote actually happen?” And the more honestly you answer it, the clearer the work becomes for the people coming after you.",
+   "text": "And in the end, types are not about writing more. They are about knowing exactly what you wrote, and telling apart something you are sure of from something you are hoping for. The compiler asks one question: “can what you wrote actually happen?” And the more honestly you answer it, the clearer the work becomes for the people coming after you.",
+   "i": 317
+  },
+  {
+   "kind": "summary",
+   "num": "8",
+   "items": [],
+   "i": 318
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
