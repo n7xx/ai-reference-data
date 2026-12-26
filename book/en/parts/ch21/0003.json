@@ -1,0 +1,262 @@
+{
+ "76": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -s -o /dev/null -w '%{http_code} · %{time_total}s\\n' \\\n  -X POST 'http://127.0.0.1:8011/comments' \\\n  --data-urlencode 'body=تعليق عادي على المقال'\n302 · 0.002789s"
+ },
+ "77": {
+  "kind": "codecap",
+  "html": "Code 302 means “stored, go back to the page”. The comment appeared on the page, and there is no problem at all. That is the normal path."
+ },
+ "78": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 2 · Change the kind of text",
+  "id": "h78"
+ },
+ "79": {
+  "kind": "p",
+  "html": "The page shows the comment inside HTML. So instead of ordinary text, send an HTML tag: an image whose source does not exist, and if loading it fails, the browser runs the code in onerror. That tag will not break the page, and it will be stored like any comment."
+ },
+ "80": {
+  "kind": "code",
+  "lang": null,
+  "text": "<img src=x onerror=\"document.body.insertAdjacentHTML('afterbegin','<div style=background:#b00020;color:#fff;padding:12px 16px;font-size:21px>XSS worked - stolen cookie: ' + document.cookie + '</div>')\">"
+ },
+ "81": {
+  "kind": "codecap",
+  "html": "There is nothing secret in it and no tool. Three lines of HTML, and anyone can type them in a comment box."
+ },
+ "82": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 3 · Look at what happened",
+  "id": "h82"
+ },
+ "83": {
+  "kind": "p",
+  "html": "The moment the page opens, the browser reads the comment as if it were part of the page itself, and runs what is in it. The result is that the page you wrote is now running someone else's code."
+ },
+ "84": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-xss.png",
+  "alt": "A red banner appeared above the page",
+  "caption": "Screenshot 26-12-2026 — the comments page after opening it as a signed-in user. The red bar at the top is not part of the design: that is what the comment did. And beside it the full session cookie, which any code running on the page can read."
+ },
+ "85": {
+  "kind": "p",
+  "html": "That bar is only a proof. What actually counts is the line after it: document.cookie. The cookie is what proves to the server that you are signed in. Whoever takes it takes your session, and signs in with it without a password. This code ran in a real browser, and the user who opened the page was signed in with admin rights."
+ },
+ "86": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The difference between two kinds of XSS",
+  "html": "What we did here is called stored XSS: the code gets stored in the database, and runs for everyone who opens the page. The other kind is reflected XSS: the code comes in the link and runs once for whoever clicks the link. Both have the same cause and the same fix, and the difference is in who gets affected."
+ },
+ "87": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 4 · Why it happened",
+  "id": "h87"
+ },
+ "88": {
+  "kind": "p",
+  "html": "The code takes the comment text and puts it into an HTML page with no escaping at all. And the browser cannot tell the difference between text written by the site's owner and text written by a visitor: what reaches it is treated as HTML."
+ },
+ "89": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the responsible line - text goes into the page as-is\nitems = \"\".join(f\"<div class='card'><b>{x['who']}</b><div>{x['body']}</div></div>\" for x in r)"
+ },
+ "90": {
+  "kind": "codecap",
+  "html": "There is no language mistake in it: the code does exactly what it says. The problem is that what it says allows the text to become code."
+ },
+ "91": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 5 · Close it",
+  "id": "h91"
+ },
+ "92": {
+  "kind": "p",
+  "html": "The answer is that the characters that mean something in HTML get turned into text entities before they enter the page: &lt; becomes &amp;lt;, and the quote becomes &amp;quot;. After that conversion, the browser sees them as text and shows them as they are, and does not run them."
+ },
+ "93": {
+  "kind": "code",
+  "lang": null,
+  "text": "# after the fix - text is escaped before storage\nbody = html.escape(body)\nc.execute(\"INSERT INTO comments(body,who) VALUES(?,?)\", (body, \"زائر\"))"
+ },
+ "94": {
+  "kind": "codecap",
+  "html": "One function from Python's standard library. No new library, and no settings."
+ },
+ "95": {
+  "kind": "p",
+  "html": "And to confirm, the same idea on another comment holding a script directly: on the fixed copy, the browser showed it as text and did not run it."
+ },
+ "96": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-xss-fixed.png",
+  "alt": "A script shown as text",
+  "caption": "Screenshot 26-12-2026 — a comment holding <script>alert(1)</script> on the fixed copy. It appeared exactly as written, with all its characters visible. The user sees what was sent, and the browser runs nothing."
+ },
+ "97": {
+  "kind": "h",
+  "level": 2,
+  "text": "A real disagreement between practitioners",
+  "id": "h97"
+ },
+ "98": {
+  "kind": "p",
+  "html": "There are two schools on where to escape, and both find support in the literature:"
+ },
+ "99": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "Escaping at display: you store the text as it is, and convert it at display time. This is what the OWASP guides prefer, because the original data stays intact for any other use.",
+   "Escaping at storage: you convert the text before storing it. Simpler in a small application, but it breaks any other use of the data: if the same comment is sent through an API as JSON, it will arrive holding &amp;lt; instead of &lt;."
+  ]
+ },
+ "100": {
+  "kind": "p",
+  "html": "In our application we chose escaping at storage because it is simpler, and it is written here so you know it is a choice with a price. If the application has an API or a search, escaping at display is the right one."
+ },
+ "101": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The suitable escaping"
+  ],
+  "rows": [
+   [
+    "an HTML page only, whose data is not used anywhere else",
+    "at storage is acceptable"
+   ],
+   [
+    "the same data goes out in an API or a mobile application",
+    "at display, for each kind of output separately"
+   ],
+   [
+    "the data goes out inside a script or a style",
+    "not HTML escaping: it needs completely different handling"
+   ]
+  ]
+ },
+ "102": {
+  "kind": "h",
+  "level": 2,
+  "text": "The times of the second example",
+  "id": "h102"
+ },
+ "103": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "The measured time",
+   "A note"
+  ],
+  "rows": [
+   [
+    "1",
+    "opening the comments page",
+    "1.7 to 2.4 milliseconds",
+    "three measurements in a row"
+   ],
+   [
+    "2",
+    "posting an ordinary comment",
+    "2.8 milliseconds",
+    "code 302, storage only"
+   ],
+   [
+    "3",
+    "posting the malicious comment",
+    "2.8 milliseconds",
+    "the same time: the server does not tell the difference"
+   ],
+   [
+    "4",
+    "opening the page after the injection",
+    "1.7 milliseconds · 82,229 bytes",
+    "the same page, with the running in the browser"
+   ]
+  ]
+ },
+ "104": {
+  "kind": "p",
+  "html": "The last note on that table is the important one: the server does not notice the difference. The time is the same, the size is the same, and the response code is the same. The flaw happens in a third place (the browser) after the request finished successfully. That is why watching the server alone will not catch it, and the check has to be on the output that reaches the user."
+ },
+ "105": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the OWASP guides for preventing XSS (the principle of escaping the output) · MDN's documentation of HTML tags and event attributes · the command output and screenshots from the local application, 26 December 2026."
+ },
+ "106": {
+  "kind": "h",
+  "level": 2,
+  "text": "A01 · Broken access control",
+  "id": "h106"
+ },
+ "107": {
+  "kind": "p",
+  "html": "Imagine a hospital where every door is open and the curtain is what separates. Anyone walking the corridor sees everything, not because they broke a door, because there is no door. In programming: the user asks for data by number, and the server returns it without asking “do you own it?”."
+ },
+ "108": {
+  "kind": "p",
+  "html": "In the code: SELECT ... WHERE id = 2 and the number comes from the link. Whoever changes 2 to 3 sees someone else's data. That is what happens in our application on /users?id=2, with no sign-in at all."
+ },
+ "109": {
+  "kind": "h",
+  "level": 2,
+  "text": "A02 · Misconfiguration",
+  "id": "h109"
+ },
+ "110": {
+  "kind": "p",
+  "html": "Imagine a new flat whose keys you have just received, with a master key in it from the day it was built, and nobody changed it. That is not a flaw in the design, it is a flaw in the handover. In programming: an open admin page, or a default account named admin/admin, or security headers not turned on, or development mode running in production."
+ },
+ "111": {
+  "kind": "p",
+  "html": "In the code: there is no line. That is the important difference: A02 is not a mistake in the code, it is a mistake in what surrounds the code. That is why checking for it is not reading lines, it is sending requests and looking at the answers."
+ },
+ "112": {
+  "kind": "h",
+  "level": 2,
+  "text": "A03 · Supply chain failures",
+  "id": "h112"
+ },
+ "113": {
+  "kind": "p",
+  "html": "Imagine buying bread from a famous bakery, and the bakery takes its flour from an unknown supplier, and that supplier changed its source without telling anyone. The bread itself looks like bread. In programming: your project holds ready-made libraries, and those libraries hold other libraries, and one old or breached library leaves the whole project exposed."
+ },
+ "114": {
+  "kind": "p",
+  "html": "In the code: there is no line you wrote. The tool that finds it is npm audit, and you read its output line by line. In a small project with four old libraries, the output was 10 vulnerabilities: 3 low, 6 high, and one critical."
+ },
+ "115": {
+  "kind": "h",
+  "level": 2,
+  "text": "A04 · Cryptographic failures",
+  "id": "h115"
+ },
+ "116": {
+  "kind": "p",
+  "html": "Imagine a door with a respectable-looking lock, whose key is a six-digit number, and the number is written on the door. The look gives a feeling of security, and the reality is that it opens in a second. In programming: a password stored with md5, or going out in the link, or a token that is not signed, or sensitive data in the log."
+ },
+ "117": {
+  "kind": "p",
+  "html": "In the code: hashlib.md5(pw). The thing that makes a value unreversible is a deliberately slow function (such as pbkdf2 or argon2) with a salt per user."
+ },
+ "118": {
+  "kind": "h",
+  "level": 2,
+  "text": "A05 · Injection",
+  "id": "h118"
+ },
+ "119": {
+  "kind": "p",
+  "html": "Imagine telling an employee: “go to room number such and such”. And someone writes you a note: “number 5, and then open the safe and bring what is in it”. If the employee executes the note as it is, the problem is not in them, the problem is that nobody told them the note is data, not instructions. That is exactly injection: an input interpreted as a command."
+ }
+}
