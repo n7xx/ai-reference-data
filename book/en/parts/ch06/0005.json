@@ -1,0 +1,180 @@
+{
+ "137": {
+  "html": "That difference is the cause of the most famous layout fault: width: 100% with padding and a border, so the box comes out wider than its parent and escapes the screen. The usual fix in projects:"
+ },
+ "139": {
+  "html": "After that line, the width includes the padding and the border, so <code>width: 100%</code> really is 100%."
+ },
+ "140": {
+  "text": "Direction: you are Arabic, and the page starts from the right"
+ },
+ "141": {
+  "html": "When you put dir=\"rtl\" on the page, the browser flips the whole calculation direction: the first element starts from the right, and the space called “start” becomes the right. Which is why modern CSS has logical properties: margin-inline-start means “the margin on the start side”, which is the right in Arabic and the left in English. Use margin-left and it works in English and breaks in Arabic."
+ },
+ "142": {
+  "html": "And the grid in our page is made with one line: grid-template-columns: 1fr 1fr with gap: 14px. That means two equal columns with a space between them. Because the page is Arabic, the first column starts from the right, which is what you see in screenshot 3: “order 124” on the right and “order 125” on the left."
+ },
+ "143": {
+  "text": "The work by hand: the page that breaks at 360"
+ },
+ "144": {
+  "html": "The fault an agent hands over most often: the layout is beautiful on a 1280 screen and falls apart on mobile. The cause is always the same: absolute positions with a fixed width. The file below is our same page, but with the cards made position:absolute and width:373px."
+ },
+ "146": {
+  "html": "That code produces exactly the wanted shape on a wide screen, because <code>right: 420px</code> is calculated for a specific size."
+ },
+ "147": {
+  "text": "/* the fix: a layout that adapts instead of calculated positions */\nmain { display: grid;\n       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n       gap: 14px; max-width: 760px; }\n.card { padding: 16px; }"
+ },
+ "148": {
+  "alt": "The page broken at a width of 360",
+  "caption": "Screenshot 8 — before: a width of 360. The card is 407 pixels, the text is cut off on the left, and the second card is off screen at right: 420px."
+ },
+ "149": {
+  "alt": "The same page after the fix at 360",
+  "caption": "Screenshot 9 — after: the same width. The two cards are one below the other, each 312 wide, the page width is exactly 360, and there is no horizontal scroll."
+ },
+ "150": {
+  "html": "Both photographed at the same moment, 26 December 2026, on the same machine, and the difference between them is four lines of CSS."
+ },
+ "151": {
+  "html": "Two lines changed the number from 827 to 360. auto-fit means “fit as many columns as will go”, and minmax(240px, 1fr) means “minimum width 240, and if there is space let the width grow equally”. At 360 one column fits, and at 768 two do."
+ },
+ "152": {
+  "text": "Measuring on three screens"
+ },
+ "153": {
+  "html": "The check is not on one screen. These numbers were measured on the same page, before and after the fix:"
+ },
+ "154": {
+  "head": [
+   "Screen width",
+   "Card width (before)",
+   "Card width (after)",
+   "Page width"
+  ],
+  "rows": [
+   [
+    "360 pixels",
+    "407 — overflowing",
+    "312",
+    "360 (was 827)"
+   ],
+   [
+    "768 pixels",
+    "407 — overflowing",
+    "353",
+    "768 (was 827)"
+   ],
+   [
+    "1280 pixels",
+    "407",
+    "373",
+    "1280"
+   ]
+  ]
+ },
+ "155": {
+  "html": "A real measurement in Chrome 159, 26 December 2026. “Page width” is <code>document.documentElement.scrollWidth</code>."
+ },
+ "156": {
+  "title": "The trap the numbers do not show",
+  "html": "The original page (with two fixed columns) does not overflow at 360, but the card drops to 149 pixels and the text breaks across two or three lines. The numbers say “fine” and the eye says “awful”. Which is why the check is by number and eye together, not one of them."
+ },
+ "157": {
+  "text": "Height is not like width"
+ },
+ "158": {
+  "html": "Width is calculated from the parent, and height from the content. That difference is the cause of half the cases of “the page does not fill the screen” and “the footer is in the middle”. The rule: with no height set, the box grows to the size of what is inside it, and with a percentage set, it needs a parent that has a known height."
+ },
+ "159": {
+  "head": [
+   "What you want",
+   "What you write"
+  ],
+  "rows": [
+   [
+    "the page to fill the screen at least",
+    "min-height: 100dvh on the page"
+   ],
+   [
+    "the footer to stay at the end even with little content",
+    "a grid with rows: header, content 1fr, footer"
+   ],
+   [
+    "long content scrolling inside itself",
+    "max-height with overflow: auto"
+   ],
+   [
+    "a card as tall as the one beside it",
+    "a grid, because rows stretch equally"
+   ]
+  ]
+ },
+ "160": {
+  "title": "Why dvh and not vh",
+  "html": "The vh unit on mobile is calculated against the screen height without the browser bars, so content gets cut off at the bottom. dvh is calculated against the height actually visible, and updates when the bar disappears."
+ },
+ "161": {
+  "text": "Grid or flex: a decision table"
+ },
+ "162": {
+  "html": "The question that repeats: grid or flex? Both distribute space, and the difference is the kind of decision. A grid distributes in two directions at once, and flex distributes in one direction."
+ },
+ "163": {
+  "head": [
+   "The shape you want",
+   "The better fit",
+   "Why"
+  ],
+  "rows": [
+   [
+    "cards in rows and columns",
+    "grid",
+    "the decision is in two directions, and the spacing is calculated once"
+   ],
+   [
+    "a logo, a menu and a button in a header",
+    "flex",
+    "one direction, and the space is shared between two things"
+   ],
+   [
+    "a list of items one below another with fixed spacing",
+    "vertical flex",
+    "there are no columns to distribute"
+   ],
+   [
+    "a whole page: header, content, footer",
+    "grid",
+    "rows that rise and fall, and the content takes what is left"
+   ],
+   [
+    "cards that wrap on small screens",
+    "grid with auto-fit",
+    "it reduces the columns itself without a media query"
+   ]
+  ]
+ },
+ "164": {
+  "title": "A quick rule",
+  "html": "If you are thinking of one “row”, use flex. If you are thinking of a “table”, a “grid”, or “the whole page”, use grid. And they marry: a grid for the page, and a row inside each card."
+ },
+ "165": {
+  "text": "Recalculation: the most expensive operation on the page"
+ },
+ "166": {
+  "html": "Every time you change something that affects size (width, padding, font, text, adding an element), the browser has to recalculate the measurements. And the danger is not the operation itself, the danger is forcing it to happen hundreds of times a second, which is called layout thrashing."
+ },
+ "167": {
+  "html": "I measured the difference myself: 2000 rounds of changing the card's width and reading its size at the same moment, then 2000 rounds of changing all the widths and reading the size once at the end, then 2000 rounds of changing only the colour."
+ },
+ "168": {
+  "text": "// 2000 rounds, Chrome 159, 26 December 2026\nchange + read the size immediately  →  58.2 ms  (29.1 µs per round)\nchange everything, read once       →   0.2 ms  ( 0.1 µs per round)\nchange only the colour             →   0.4 ms  ( 0.2 µs per round)"
+ },
+ "169": {
+  "html": "Exactly the same work, and the difference is 290 times. The reason: reading immediately forces the browser to calculate the measurements before it can continue."
+ },
+ "170": {
+  "html": "The practical lesson: read first, then change. If you must read the size of many elements and change them, do a whole loop of reading, then a whole loop of changing. If the code is in an event that loops a lot, gather the work into requestAnimationFrame so it happens once per frame."
+ }
+}
