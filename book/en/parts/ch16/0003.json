@@ -1,0 +1,162 @@
+{
+ "55": {
+  "html": "A real output · 26 December 2026 · Node 22.24.0 on the same machine all the measurements in the chapter were taken on."
+ },
+ "56": {
+  "text": "Step 2 · The first request: the cache empty (3 minutes)"
+ },
+ "57": {
+  "html": "The product page reads the buyers' reviews from a function simulating a slow database, taking 18 milliseconds every time it is called. The first request will not find a stored copy, so it will compute the page from scratch:"
+ },
+ "58": {
+  "text": "$ curl -s -D h1.txt -o b1.html -w 'code=%{http_code} time=%{time_total}s bytes=%{size_download}\\n' \\\n    http://localhost:3555/product/1\ncode=200 time=0.022279s bytes=5374\n\n$ grep -iE '^(etag|cache-control|x-cache|x-body-bytes)' h1.txt\nETag: \"3845b75563ce9753\"\nCache-Control: public, max-age=60, must-revalidate\nX-Cache: MISS\nX-Body-Bytes: 5374"
+ },
+ "59": {
+  "html": "Read these three lines well, because they are the whole cache in two lines: ETag is the version's fingerprint, and Cache-Control tells the browser and the middlebox that this copy is allowed to be stored for 60 seconds, and X-Cache: MISS means the server found no copy so it computed it. The 22 milliseconds: 18 of them the slow computation, and the rest the server's ordinary work."
+ },
+ "60": {
+  "alt": "Three ways of answering",
+  "caption": "A screenshot · 26 December 2026. The same page, three requests from the browser: the first 200 with the cache empty, and the second 200 with the copy there, and the third 304 with no body. The number next to every one is what the server itself said in the X-Response-Ms header, and what is under it is the browser's time."
+ },
+ "61": {
+  "text": "Step 3 · A second request: the copy is there (3 minutes)"
+ },
+ "62": {
+  "text": "$ curl -s -D h2.txt -o b2.html -w 'code=%{http_code} time=%{time_total}s bytes=%{size_download}\\n' \\\n    http://localhost:3555/product/1\ncode=200 time=0.000862s bytes=5374\n\n$ grep -iE '^(etag|x-cache)' h2.txt\nETag: \"3845b75563ce9753\"\nX-Cache: HIT"
+ },
+ "63": {
+  "html": "The exact same body, but HIT, and the time dropped from 22 milliseconds to 0.8. This difference is the cache: the slow computation did not get done again, and the copy was delivered as it is."
+ },
+ "64": {
+  "html": "And there is another thing happening in the same request that no one notices: compression. The page is 5374 bytes before compression, and after it it shrinks a lot. Measure it yourself with the same command and a changed header:"
+ },
+ "65": {
+  "text": "$ for e in identity gzip br; do curl -s -o /dev/null -H \"Accept-Encoding: $e\" \\\n    -w \"enc=$e bytes=%{size_download}\\n\" http://localhost:3555/product/1; done\nenc=identity bytes=5374\nenc=gzip bytes=717\nenc=br bytes=501"
+ },
+ "66": {
+  "title": "A real trap that showed in the measurement",
+  "html": "In the browser, the second request brought by the cache took 16 milliseconds, not one. The reason is that the server compresses the page again on every request, and compression with br takes about 14 milliseconds. Meaning the cache saved 18 milliseconds and the compression wasted 14 of them. The right answer is that you store the compressed copy itself in the cache, not the raw text, and that is what any respectable CDN does. If you saw a fast cache on paper and a slow one in the browser, look for the thing being done after the cache."
+ },
+ "67": {
+  "text": "How to read a line in the log"
+ },
+ "68": {
+  "html": "The server writes every request into access.log, one JSON line per request. These lines are the evidence you come back to when someone says “the site is slow” or “the cache is not working”. These are the last lines from the log after the whole experiment:"
+ },
+ "69": {
+  "text": "{\"t\":\"2026-12-26T00:57:17.786Z\",\"m\":\"GET\",\"p\":\"/product/1\",\"code\":200,\"ms\":0,\"user\":\"-\"}\n{\"t\":\"2026-12-26T00:57:17.791Z\",\"m\":\"GET\",\"p\":\"/product/1\",\"code\":200,\"ms\":0,\"user\":\"-\"}\n{\"t\":\"2026-12-26T00:57:17.794Z\",\"m\":\"GET\",\"p\":\"/product/1\",\"code\":200,\"ms\":0,\"user\":\"-\"}\n{\"t\":\"2026-12-26T00:57:17.812Z\",\"m\":\"GET\",\"p\":\"/stats\",\"code\":200,\"ms\":0,\"user\":\"-\"}"
+ },
+ "70": {
+  "html": "Every line holds six fields, and every field answers a question:"
+ },
+ "71": {
+  "head": [
+   "The field",
+   "What it says",
+   "What question it answers"
+  ],
+  "rows": [
+   [
+    "t",
+    "the request's time in UTC",
+    "when it happened, and that is the base of any ordering of events"
+   ],
+   [
+    "m",
+    "the request's kind: GET a read, POST a write",
+    "is this request changing something or only reading"
+   ],
+   [
+    "p",
+    "the route complete with the parameters",
+    "which route repeats, and which one is slow"
+   ],
+   [
+    "code",
+    "the response code",
+    "did it succeed, or was it refused, or is there a problem at the server"
+   ],
+   [
+    "ms",
+    "the processing time in milliseconds",
+    "is the slowness from the server or from the network"
+   ],
+   [
+    "user",
+    "the user from the header",
+    "whose request is this, and it must be mentioned in the cache"
+   ]
+  ]
+ },
+ "72": {
+  "html": "And the lines above are all ms: 0 because they are requests from the cache. If you looked at a MISS line in the same log, you would find the time 22 milliseconds or more. That is the difference you look for in any performance investigation: the same route, the same code, a different time, and the reason one line in the log."
+ },
+ "73": {
+  "title": "Three commands are enough in any investigation",
+  "html": "grep '\"code\":5' access.log shows you all the responses holding a problem at the server. sort -t'\"' -k12 -n access.log | tail shows you the slowest requests. grep -c '\"p\":\"/product/1\"' access.log tells you how many times this route was requested. These three answer most “what happened” questions in a minute, with no monitoring tool at all."
+ },
+ "74": {
+  "text": "The browser's cache and the server's cache: who serves whom"
+ },
+ "75": {
+  "html": "When you see HIT in the response, that is the server's cache. And when the browser sends no request at all, that is the browser's cache. The two work at the same time, and every one has a different duration and a different control, and the difference between them is the first thing that gets confused in investigations."
+ },
+ "76": {
+  "head": [
+   "The layer",
+   "Where",
+   "How long it lives",
+   "Who controls it"
+  ],
+  "rows": [
+   [
+    "the browser's cache",
+    "on the visitor's machine",
+    "by max-age",
+    "the header you sent, and a user can clear it"
+   ],
+   [
+    "the server's cache",
+    "in your server's memory",
+    "by what you wrote in the code",
+    "you, and no one outside can clear it"
+   ],
+   [
+    "the middlebox's cache (CDN)",
+    "on the network's edges",
+    "by s-maxage or max-age",
+    "Vary and private, and purge commands from the provider's panel"
+   ],
+   [
+    "the DNS cache",
+    "at the internet provider",
+    "by the domain's TTL",
+    "the domain's records, and that has nothing to do with the page"
+   ]
+  ]
+ },
+ "77": {
+  "html": "And in the experiment in the chapter, the second request came back HIT in 0.8 milliseconds. That is the server's cache. But in the browser, the same request took 16 milliseconds, because the compression gets done again on the output before it is sent. Meaning the two layers worked, and one of them saved and the second wasted part of what was saved."
+ },
+ "78": {
+  "html": "<span>A diagram</span> the request's journey from the tab to the server: four layers, and every one can answer on its own."
+ },
+ "79": {
+  "html": "<b>1 · The tab</b>has a copy? it answers with it with no network"
+ },
+ "80": {
+  "html": "←"
+ },
+ "81": {
+  "html": "<b>2 · The middlebox</b>has a copy for this key? it answers"
+ },
+ "82": {
+  "html": "←"
+ },
+ "83": {
+  "html": "<b>3 · The server</b>has a copy? it answers <code>HIT</code>"
+ },
+ "84": {
+  "html": "←"
+ }
+}
