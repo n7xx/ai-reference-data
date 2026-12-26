@@ -1,0 +1,179 @@
+{
+ "115": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Why",
+   "A note"
+  ],
+  "rows": [
+   [
+    "Node.js",
+    "to run the script",
+    "any recent version"
+   ],
+   [
+    "Chrome or Chromium",
+    "the browser being measured",
+    "it runs with no interface"
+   ],
+   [
+    "puppeteer-core",
+    "to control the browser",
+    "a small library, it does not download a browser with it"
+   ],
+   [
+    "a local server",
+    "so you measure two copies without publishing",
+    "any static file server will do"
+   ]
+  ]
+ },
+ "117": {
+  "kind": "code",
+  "lang": null,
+  "text": "// measure.js — the parts that make the difference\nconst puppeteer = require('puppeteer-core');\nconst browser = await puppeteer.launch({\n  executablePath: '/usr/bin/google-chrome', headless: 'new',\n  args: ['--no-sandbox', '--disable-dev-shm-usage'] });\nconst page = await browser.newPage();\nconst cdp = await page.target().createCDPSession();\n\nawait cdp.send('Network.enable');\nawait cdp.send('Network.setCacheDisabled', { cacheDisabled: true });\nawait cdp.send('Network.emulateNetworkConditions', {\n  offline: false, latency: 150,\n  downloadThroughput: (1.6 * 1024 * 1024) / 8,\n  uploadThroughput: (750 * 1024) / 8 });\nawait cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });\nawait cdp.send('Emulation.setDeviceMetricsOverride',\n  { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });\n\nawait page.evaluateOnNewDocument(() => {\n  window.__perf = { lcp: 0, cls: 0, tbt: 0 };\n  new PerformanceObserver(l => { for (const e of l.getEntries())\n    window.__perf.lcp = e.startTime + (e.duration || 0); })\n    .observe({ type: 'largest-contentful-paint', buffered: true });\n  new PerformanceObserver(l => { for (const e of l.getEntries())\n    if (!e.hadRecentInput) window.__perf.cls += e.value; })\n    .observe({ type: 'layout-shift', buffered: true });\n  new PerformanceObserver(l => { for (const e of l.getEntries())\n    window.__perf.tbt += Math.max(0, e.duration - 50); })\n    .observe({ type: 'longtask', buffered: true });\n});\n\nawait page.goto(url, { waitUntil: 'load' });\nawait new Promise(r => setTimeout(r, 4000));\nconst data = await page.evaluate(() => {\n  const nav = performance.getEntriesByType('navigation')[0];\n  return { ttfb: Math.round(nav.responseStart), lcp: Math.round(window.__perf.lcp),\n           cls: +window.__perf.cls.toFixed(3), tbt: Math.round(window.__perf.tbt) };\n});"
+ },
+ "120": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The mistake",
+   "The result"
+  ],
+  "rows": [
+   [
+    "1",
+    "forgetting setCacheDisabled",
+    "the second run is faster than the first, and the difference is not your work"
+   ],
+   [
+    "2",
+    "forgetting to throttle the processor",
+    "scripts look fast, and a real phone is slower"
+   ],
+   [
+    "3",
+    "one run",
+    "an outlier becomes a decision"
+   ],
+   [
+    "4",
+    "changing more than one thing",
+    "there is no share to attribute to a particular fix"
+   ],
+   [
+    "5",
+    "measuring a different page in \"before\" and \"after\"",
+    "a comparison that does not exist at all"
+   ]
+  ]
+ },
+ "132": {
+  "kind": "diagram",
+  "label": "Diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>A fast network</b>180 ms: the number measures processing",
+    "text": "A fast network 180 ms: the number measures processing"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The same page</b>2.2 megabytes",
+    "text": "The same page 2.2 megabytes"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>A slow network</b>10,712 ms: the number measures downloading",
+    "text": "A slow network 10,712 ms: the number measures downloading"
+   },
+   {
+    "k": "dnote",
+    "html": "The same file, and two completely different numbers, and the cause is one thing: the network. That is why a number with no conditions is not a number.",
+    "text": "The same file, and two completely different numbers, and the cause is one thing: the network. That is why a number with no conditions is not a number."
+   }
+  ]
+ },
+ "134": {
+  "kind": "table",
+  "head": [
+   "The situation",
+   "The right network",
+   "Why"
+  ],
+  "rows": [
+   [
+    "you are looking at the effect of images and compression",
+    "slow",
+    "so the bytes are the deciding factor"
+   ],
+   [
+    "you are looking at the effect of the JavaScript",
+    "fast + a throttled processor",
+    "so you separate processing from the network"
+   ],
+   [
+    "you are comparing two designs",
+    "the same network for both",
+    "the comparison is not valid on two different networks"
+   ],
+   [
+    "you are deciding what to hand the client",
+    "the slow one, with the fast one alongside",
+    "the client is asking about their users, and their users are not on your network"
+   ]
+  ]
+ },
+ "138": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "How",
+   "What you will learn"
+  ],
+  "rows": [
+   [
+    "1",
+    "measure on a slow network",
+    "the same script with 1.6 megabit throttling",
+    "the real number for a user on an average network"
+   ],
+   [
+    "2",
+    "look at the biggest file",
+    "the resource list sorted by size",
+    "is the whole weight in one image?"
+   ],
+   [
+    "3",
+    "ask about the user's device",
+    "an interview or a simple survey",
+    "an old phone or a laptop"
+   ],
+   [
+    "4",
+    "look at field data if it exists",
+    "the webmaster tools",
+    "are people actually suffering, or is the feeling misleading"
+   ],
+   [
+    "5",
+    "fix the biggest file and measure again",
+    "the same steps",
+    "the difference in numbers, not in feeling"
+   ]
+  ]
+ }
+}
