@@ -1,0 +1,133 @@
+{
+ "27": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "By hand",
+   "With the agent in 2026",
+   "The check"
+  ],
+  "rows": [
+   [
+    "knowing what gets quoted",
+    "you read the answer yourself and look at the links under it",
+    "it asks and collects the source links and writes a report",
+    "the link has to be opened and the passage read by you"
+   ],
+   [
+    "writing the passage",
+    "one sentence holding a number, a duration and a source",
+    "it writes ten versions and you pick one",
+    "every number in the version has to have an origin on another page"
+   ],
+   [
+    "the visitor files",
+    "you edit robots.txt by hand",
+    "it reads the file and tells you who is allowed and who is blocked",
+    "you run a robots checker yourself, not listen to the description"
+   ]
+  ]
+ },
+ "37": {
+  "kind": "diagram",
+  "label": "Diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>One question</b>\"500-flyer print shop\"",
+    "text": "One question \"500-flyer print shop\""
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 sub-questions</b>price? duration? delivery? minimum quantity?",
+    "text": "4 sub-questions price? duration? delivery? minimum quantity?"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>Passages</b>a sentence from here and a sentence from there",
+    "text": "Passages a sentence from here and a sentence from there"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>Answer</b>\"it ranges between… and it takes…\"",
+    "text": "Answer \"it ranges between… and it takes…\""
+   },
+   {
+    "k": "dnote",
+    "html": "Every sub-question looks for a passage. A page holding all the passages in one place gets a bigger share than a page with one passage written in the middle of marketing text.",
+    "text": "Every sub-question looks for a passage. A page holding all the passages in one place gets a bigger share than a page with one passage written in the middle of marketing text."
+   }
+  ]
+ },
+ "46": {
+  "kind": "h",
+  "level": 2,
+  "text": "The experiment: two pages, two scripts, and a difference that shows by command",
+  "id": "h46"
+ },
+ "47": {
+  "kind": "p",
+  "html": "We will build two pages for the same company on your machine. The first is a marketing page written the way most people write: big words with not one number. The second is the same company, but every sentence holds something worth taking. Then we run a script that looks for the passage holding the words of the question, and another script that counts the numbers with no source. There is no real answer engine here, and no connection to any company: this is a test of the passage itself, and it is the test you have in your own hands."
+ },
+ "48": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · A local server with one command",
+  "id": "h48"
+ },
+ "49": {
+  "kind": "p",
+  "html": "This server is a six-line Python file that serves the folder it sits in on port 8030. Anyone with Python can run it, and it needs nothing installed."
+ },
+ "50": {
+  "kind": "code",
+  "lang": null,
+  "text": "# serve.py\nimport http.server, functools, sys\nport = int(sys.argv[1]) if len(sys.argv) > 1 else 8030\nh = functools.partial(http.server.SimpleHTTPRequestHandler, directory='.')\nh.func.log_message = lambda *a, **k: None\nhttp.server.ThreadingHTTPServer(('127.0.0.1', port), h).serve_forever()"
+ },
+ "51": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ python3 serve.py 8030 &\n$ for u in before.html after.html robots.txt llms.txt; do curl -sS -o /dev/null -w \"$u %{http_code} %{size_download} bytes %{time_total}s\\n\" http://127.0.0.1:8030/$u; done\nbefore.html    200 1490 bytes 0.003202s\nafter.html     200 1579 bytes 0.000948s\nrobots.txt     200 161 bytes 0.000838s\nllms.txt       200 432 bytes 0.000774s"
+ },
+ "52": {
+  "kind": "codecap",
+  "html": "Measured on 26 December 2026 on <code>127.0.0.1:8030</code>. All four files returned 200, meaning all of them are available. Notice the \"ugly\" page is 89 bytes bigger than the good one: size is not a measure of anything, and that is the first lesson."
+ },
+ "53": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · The first page: plenty of talk and zero information",
+  "id": "h53"
+ },
+ "54": {
+  "kind": "p",
+  "html": "This is a print company's page written the usual way. Six paragraphs, all of them talk about excellence and professionalism, with no price, no duration and no delivery place in them."
+ },
+ "55": {
+  "kind": "code",
+  "lang": null,
+  "text": "<!-- before.html -->\n<h1>Northwind Print Studio</h1>\n<p>We are a world-class creative partner delivering cutting-edge print solutions for ambitious brands across the region.</p>\n<p>Our passionate team leverages best-in-class technology and a holistic approach to bring your vision to life.</p>\n<p>Whether you need flyers, banners or packaging, our dedicated specialists will empower your brand to reach new heights.</p>\n<p>Trusted by leading companies. Quality you can feel. Service you can trust.</p>",
+  "i": 55
+ },
+ "56": {
+  "kind": "figure",
+  "src": "/chapters/ch23/aeo-before.png",
+  "alt": "a marketing page with no numbers",
+  "caption": "Screenshot 26-12-2026 — 127.0.0.1:8030/before.html at a width of 1100 pixels, cropped at the last line. Six paragraphs and not one number. The page is in English on purpose: Arabic text inside images comes out with its letters reversed when copied and extracted, and the principle itself is the same in Arabic."
+ }
+}
