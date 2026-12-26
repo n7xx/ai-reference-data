@@ -1,0 +1,272 @@
+{
+ "73": {
+  "html": "The line in the middle is the content, and the two tags around it. The same shape on screen as in screenshot 2."
+ },
+ "74": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">WHATWG HTML · Parsing HTML documents</span>, <span class=\"ltr\" dir=\"ltr\">MDN · Quirks Mode and Standards Mode</span> and <span class=\"ltr\" dir=\"ltr\">MDN · HTML elements reference</span> (read 26 December 2026) · the tree, the mode and the measurements from a local run in Chrome 159, 26 December 2026."
+ },
+ "75": {
+  "text": "7.6 CSS: the rule, the value and the order"
+ },
+ "76": {
+  "html": "CSS is not “colours”. CSS is a system of rules, and each rule says one thing: the elements shaped like this take this property with this value. Three parts only, and once you can separate them you can read any stylesheet in the world."
+ },
+ "77": {
+  "label": "Diagram 2 · the complete rule",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>.card h2</b>the selector: who"
+   },
+   {
+    "k": "arrow",
+    "html": "+"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>font-size</b>the property: what"
+   },
+   {
+    "k": "arrow",
+    "html": ":"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>18px</b>the value: how much"
+   },
+   {
+    "k": "dnote",
+    "html": "And braces between them: <code>.card h2 { font-size: 18px }</code>. The whole rule applies to every element matching the selector."
+   }
+  ]
+ },
+ "78": {
+  "text": "Where CSS gets written"
+ },
+ "79": {
+  "head": [
+   "The place",
+   "Its shape",
+   "When to use it"
+  ],
+  "rows": [
+   [
+    "inside the tag",
+    "&lt;p style=\"color:red\"&gt;",
+    "almost never. It beats everything, and it is hard to find and edit"
+   ],
+   [
+    "inside the page",
+    "&lt;style&gt; ... &lt;/style&gt;",
+    "one small page, or a quick experiment"
+   ],
+   [
+    "an external file",
+    "&lt;link rel=\"stylesheet\" href=\"s.css\"&gt;",
+    "anything with more than one page, and that is the normal thing at work"
+   ]
+  ]
+ },
+ "80": {
+  "html": "On the page we are building, all the CSS is in a style inside the page: 13 rules. Why? Because the page is a single example opened on its own, and it needs nothing more than one file. In real work an external file is much better: the browser keeps it in cache, and every page shares it."
+ },
+ "81": {
+  "text": "A guide by numbers: CSS does not add elements"
+ },
+ "82": {
+  "html": "After adding the CSS to the page, I measured the same things I measured before it:"
+ },
+ "83": {
+  "head": [
+   "The measurement",
+   "before CSS",
+   "after CSS"
+  ],
+  "rows": [
+   [
+    "elements in the tree",
+    "34",
+    "34"
+   ],
+   [
+    "CSS rules",
+    "0",
+    "13"
+   ],
+   [
+    "file size (bytes)",
+    "1131",
+    "2108"
+   ],
+   [
+    "DOMContentLoaded time",
+    "12 ms",
+    "15 ms"
+   ]
+  ]
+ },
+ "84": {
+  "html": "Exactly the same number of elements, rules from zero to 13, and the file grew by 977 bytes. That is the first sign of the language's limits: CSS does not add content, and does not change the tree. What it changes is the appearance of the elements already there. And if you need a new element, CSS will not make it; you need HTML or JS."
+ },
+ "85": {
+  "html": "And notice: CSS adds no elements and changes no order. The page is 34 elements before the styling and 34 after it, and what changes is the painting, not the tree."
+ },
+ "86": {
+  "alt": "The page after CSS",
+  "caption": "Screenshot 3 — 26 December 2026: exactly the same HTML, followed by 13 CSS rules. Three cards in one row, a coloured heading, clearly shaped buttons, and feature lists with no bullets. The element count did not change: 34 before and 34 after."
+ },
+ "87": {
+  "text": "7.7 The order: who wins and why"
+ },
+ "88": {
+  "html": "If one element carries two conflicting rules, who wins? Not “the one written later” always, and not “the one I meant”. The order has three stages: importance, then specificity, then writing order."
+ },
+ "89": {
+  "html": "I made a page with three headings, each carrying conflicting rules, and read the final value from the browser:"
+ },
+ "90": {
+  "head": [
+   "The heading",
+   "The rules on it",
+   "The final size"
+  ],
+  "rows": [
+   [
+    "carries an id",
+    "h2 18 · .card h2 22 · #title 26",
+    "26 pixels"
+   ],
+   [
+    "carries !important",
+    ".card h2.imp 14 · h2.imp 30 !important",
+    "30 pixels"
+   ],
+   [
+    "ordinary",
+    "h2 18 · .card h2 22",
+    "22 pixels"
+   ]
+  ]
+ },
+ "91": {
+  "html": "The reading: in the first, the id beat the class, and the class beat the tag. In the second, !important beat a rule stronger than it in specificity (it carries an extra class), which means !important is read before specificity entirely. And the last case shows you that .card h2 is stronger than h2 alone, though both are on the same element."
+ },
+ "92": {
+  "html": "<b>Specificity in one line</b> (a,b,c): <code>a</code> the number of ids, <code>b</code> the number of classes, attributes and states, <code>c</code> the number of tags. Compare <code>a</code> first, then <code>b</code>, then <code>c</code>. So <code>#x</code> (1,0,0) beats <code>.a.b.c.d</code> (0,4,0) however many classes you add."
+ },
+ "93": {
+  "title": "What actually breaks the work",
+  "html": "!important is not a fix. It wins now, and tomorrow someone else adds another !important, and you find yourself in a war. If you need !important for a rule to work, the likely cause is a weak selector or files in the wrong order, and the fix is there rather than in adding more."
+ },
+ "94": {
+  "text": "7.7.5 Units: px, rem, em, % and vw"
+ },
+ "95": {
+  "html": "A value in CSS is not a number and nothing more, it has a unit, and the unit decides what the number is measured against. I made a page with six boxes carrying the same written number in different units, and measured each one's real width:"
+ },
+ "96": {
+  "head": [
+   "The unit",
+   "What is written",
+   "The real width",
+   "What it is measured against"
+  ],
+  "rows": [
+   [
+    "px",
+    "200px",
+    "200",
+    "a fixed pixel, affected by nothing"
+   ],
+   [
+    "%",
+    "50%",
+    "300",
+    "the parent's width (it was 600)"
+   ],
+   [
+    "rem",
+    "10rem",
+    "160",
+    "the root font size (16 pixels)"
+   ],
+   [
+    "em",
+    "10em",
+    "160",
+    "the element's own font size (16)"
+   ],
+   [
+    "em inside a 12 font",
+    "10em",
+    "120",
+    "the parent's font size (12), so it shrinks with it"
+   ],
+   [
+    "vw",
+    "20vw",
+    "196",
+    "1% of the screen width (980 × 20%)"
+   ]
+  ]
+ },
+ "97": {
+  "html": "The difference between rem and em is what breaks many layouts: rem goes back to the root font size, so it stays fixed wherever the element sits. em is measured from the element's font size, so if the element sits inside something with a smaller font, the width shrinks with it without you writing anything."
+ },
+ "98": {
+  "html": "<b>The choosing rule</b> text in <code>rem</code> so it moves with the user's settings. Layout in percentages or <code>fr</code>. Borders in <code>px</code> because they do not need to grow. <code>vw</code> with care: on mobile it is measured against the screen width, which changes with the scrollbar."
+ },
+ "99": {
+  "text": "7.8 The box: why an element 300 wide takes 334"
+ },
+ "100": {
+  "html": "This is the number that confuses beginners most: you write width: 300px, and the browser tells you the width is 334. Not a fault, a definition. The width you write is the content's width, and the padding and border sit on top of it."
+ },
+ "101": {
+  "html": "I made two boxes with the same width, the same padding and the same border, the only difference being box-sizing, and measured both:"
+ },
+ "102": {
+  "head": [
+   "The measurement",
+   "content-box",
+   "border-box"
+  ],
+  "rows": [
+   [
+    "the computed width value",
+    "300",
+    "300"
+   ],
+   [
+    "the padding",
+    "16 on each side",
+    "16 on each side"
+   ],
+   [
+    "the border",
+    "1",
+    "1"
+   ],
+   [
+    "the total width (offsetWidth)",
+    "334",
+    "300"
+   ],
+   [
+    "the inner width (clientWidth)",
+    "332",
+    "298"
+   ]
+  ]
+ },
+ "103": {
+  "html": "The calculation: 300 content + 32 padding (16 right + 16 left) + 2 border = 334. And with border-box, the 300 becomes everything, and the content shrinks by itself to 266. Which is why most projects put:"
+ },
+ "105": {
+  "html": "That line makes every element think the same way: the width I write is the final width, and the padding eats from inside it. Without it, every time you add padding the box grows without you writing so."
+ },
+ "106": {
+  "alt": "Two boxes, content-box and border-box",
+  "caption": "Screenshot 4 — 26 December 2026: the two boxes side by side, both marked width: 300px. The first (above) is content-box and came out 334, and the second border-box and came out 300. The difference is 34 pixels, and that is what breaks a whole layout when it repeats across twenty cards."
+ }
+}
