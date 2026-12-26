@@ -1,0 +1,204 @@
+{
+ "0": {
+  "text": "What this chapter covers, and what it is slow at"
+ },
+ "1": {
+  "html": "Most people entering the field learn to make a page that looks good on their own screen, and then discover that half the users are on a phone, that the page in Arabic comes out reversed, that one person cannot reach the button with the keyboard, and that the Arabic heading's letters are broken apart. These problems are not aesthetic details: they are the difference between a page someone can use and a page someone closes."
+ },
+ "2": {
+  "html": "The chapter is built on a real page: a simple products page holding a header, three cards and a button. I built it in this chapter from the first line, and every step has a real screenshot and numbers measured at the same moment. Its first version is deliberately broken, and the second is fixed, and both are there so you see the difference with your own eyes rather than hear about it."
+ },
+ "3": {
+  "html": "There is no talk here about “the best library” or “the newest framework”. There is: how styling gets calculated, how the page holds up on mobile, how logical properties solve Arabic without duplicating every line of CSS, how Arabic script breaks, how motion harms people, and how you verify all of it before the work reaches a client."
+ },
+ "4": {
+  "title": "The shape is fixed",
+  "html": "Every subject in the same order: the idea from zero with a household example, then the technical term, then a practical step with a screenshot and a number, and at the end “what to do”."
+ },
+ "5": {
+  "title": "The numbers come from the page",
+  "html": "Every number in the chapter was measured on the page itself on 26 December 2026, with the command written in its place. If a number is not measured, it says it is not measured."
+ },
+ "6": {
+  "title": "Three layers",
+  "html": "“From zero” for understanding, “at work” for the method with an agent, “under the hood” for the engine, the faults and the verification. Read the first in order, and the rest when you need them."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "If this is your first time with CSS, read the sections from 10.1 to 10.5 in order, and open the page on your machine and try every step by hand. If you already work and you have a broken page right now, go to the faults table in 10.8 and take the command that diagnoses the symptom you see. If you are responsible for a handoff to a client, read 10.7 and 10.8: those are what protect you from “the work looks fine” that comes back two days later."
+ },
+ "8": {
+  "text": "The chapter's map"
+ },
+ "9": {
+  "html": "Eight sections, each answering one question and coming out with something you use."
+ },
+ "10": {
+  "head": [
+   "The section",
+   "The title",
+   "The layer",
+   "What you come out with"
+  ],
+  "rows": [
+   [
+    "10.1",
+    "the box and the grid",
+    "from zero",
+    "understanding that every element is a box, and how to distribute cards on the screen"
+   ],
+   [
+    "10.2",
+    "mobile first",
+    "from zero",
+    "a page that does not scroll horizontally at 390 pixels"
+   ],
+   [
+    "10.3",
+    "RTL and logical properties",
+    "from zero",
+    "an Arabic page that flips on its own with no second copy of the CSS"
+   ],
+   [
+    "10.4",
+    "Arabic script",
+    "from zero",
+    "readable Arabic text: joined letters, line length, long words"
+   ],
+   [
+    "10.5",
+    "accessibility",
+    "from zero",
+    "a keyboard that moves through the page, and measured contrast and sizes"
+   ],
+   [
+    "10.6",
+    "motion",
+    "from zero",
+    "motion that respects the device's settings"
+   ],
+   [
+    "10.7",
+    "working with an agent",
+    "at work",
+    "requests and checks that make the agent hand over a measured page"
+   ],
+   [
+    "10.8",
+    "under the hood and the faults",
+    "under the hood",
+    "the styling engine, and a faults table with diagnosis commands"
+   ]
+  ]
+ },
+ "11": {
+  "title": "The rule of the whole chapter",
+  "html": "Appearance is not an opinion. Every sentence like “the page is broken on mobile” has a number: the page's width is larger than the screen's width, or the button is smaller than 24 pixels, or the contrast is under 4.5 : 1. The number is what turns a complaint into work."
+ },
+ "12": {
+  "html": "First layer · from zero"
+ },
+ "13": {
+  "text": "The idea from zero: a room being arranged"
+ },
+ "14": {
+  "html": "Imagine a room holding a sofa, a table and a television. If someone told you “arrange the room”, you would not need to understand electricity or carpentry. You would do three things: know the size of each thing, decide its place, and look at the distance between them. A page is exactly the same: the browser knows each box's size, decides its place, calculates the distances, and then draws."
+ },
+ "15": {
+  "html": "What happens in a broken page is always one of three: a box whose size is larger than the place it is in, or a place calculated on the wrong direction (left instead of right), or the distances between the boxes missing so they ended up stuck together. There is no fourth reason."
+ },
+ "16": {
+  "text": "The term: the element's box (Box Model)"
+ },
+ "17": {
+  "html": "Every element on the page is calculated in four layers from inside out: the content itself, then the inner padding, which is the distance between the content and the border, then the border, which is the line, then the margin, which is the distance between it and what is next to it. The difference between padding and margin is the first thing that confuses beginners: padding is inside the box and is counted within its colour and background, and margin is outside the box and does not get coloured."
+ },
+ "18": {
+  "label": "Diagram · the box's four layers",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>The content</b>the text or the image, and this is what the width and height count",
+    "text": "The content the text or the image, and this is what the width and height count"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The padding</b>a distance inside, taking the background colour",
+    "text": "The padding a distance inside, taking the background colour"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The border</b>the line around the box",
+    "text": "The border the line around the box"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The margin</b>a distance outside, transparent and uncoloured",
+    "text": "The margin a distance outside, transparent and uncoloured"
+   },
+   {
+    "k": "dnote",
+    "html": "When you say “the box is 300 wide” you must define: 300 for the content only, or 300 including the padding and border? The property <code>box-sizing:border-box</code> makes the number inclusive, and it is what you use in 99% of the work.",
+    "text": "When you say “the box is 300 wide” you must define: 300 for the content only, or 300 including the padding and border? The property box-sizing:border-box makes the number inclusive, and it is what you use in 99% of the work."
+   }
+  ]
+ },
+ "19": {
+  "html": "And this line is the first line anyone working seriously writes, because it prevents the most famous calculation mistake in styling:"
+ },
+ "21": {
+  "html": "Without it, a box 100% wide with 16 pixels of padding comes out 32 pixels wider than the screen, and breaks the page on mobile."
+ },
+ "22": {
+  "text": "The spine of this subject"
+ },
+ "23": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the HTML first with no CSS, then add the box and the padding, then the grid. Every step you open in the browser.",
+    "the page with no CSS must stay readable and understandable, with no horizontal scroll."
+   ],
+   [
+    "with an agent in 2026",
+    "you give the agent the HTML and the required measurements, and ask it to build the grid with grid or flex plus a measuring command.",
+    "the measured card width must equal the theoretical calculation, and the column count must change at defined limits."
+   ],
+   [
+    "the agent's mistake here",
+    "it uses float or position:absolute to distribute cards, or makes a fixed width in millimetres instead of a flexible one.",
+    "the check: change the window width to 390 and 1280 and measure scrollWidth. If it exceeds clientWidth, it is broken."
+   ]
+  ]
+ },
+ "24": {
+  "text": "Step 1: HTML with no CSS at all"
+ },
+ "25": {
+  "html": "This step is the one that gets skipped, and it is the most important. If the page is readable with no CSS, the structure is sound and needs an appearance. If it is not readable, the problem is in the structure itself and will stay with you however much you decorate. The page we are building holds: a header with the store's name and three links, a heading, a description line, and three product cards each holding an image, a title, a description and an “add to basket” button."
+ },
+ "26": {
+  "alt": "The products page with no CSS at 390 pixels wide",
+  "caption": "Screenshot 26 December 2026 — the same HTML with no CSS at 390 pixels wide. Three visible problems: the font fell back to Times New Roman because no font was defined, the links stuck together so they became one word, and the images are not there at all so the whole page is text."
+ }
+}
