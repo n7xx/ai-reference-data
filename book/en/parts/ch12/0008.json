@@ -1,0 +1,326 @@
+{
+ "207": {
+  "html": "The request limit is not only a setting in the hosting, it is simple code. The version I tried keeps a counter and a time window for every source, and answers 429 when the limit is crossed, with a header telling the client how long to wait:"
+ },
+ "208": {
+  "text": "const WINDOW = 1000, MAX = 5;      // 5 requests a second per source\nconst hits = new Map();\nconst now = Date.now();\nconst rec = hits.get(ip) || {start:now, n:0};\nif (now - rec.start > WINDOW) { rec.start = now; rec.n = 0; }\nrec.n++; hits.set(ip, rec);\nif (rec.n > MAX) {\n  res.writeHead(429, {'content-type':'text/plain; charset=utf-8', 'retry-after':'1'});\n  return res.end('too many requests');\n}"
+ },
+ "209": {
+  "html": "And the test: 8 requests one after another in less than a second, and then other requests after the window opens:"
+ },
+ "210": {
+  "text": "$ for i in $(seq 1 8); do printf \"%s \" $(curl -s -o /dev/null -w \"%{http_code}\" URL); done\n200 200 200 200 200 429 429 429\n$ sleep 1.1; for i in 1 2; do printf \"%s \" $(curl -s -o /dev/null -w \"%{http_code}\" URL); done\n200 200\n\n$ curl -sI URL\nHTTP/1.1 429 Too Many Requests\ncontent-type: text/plain; charset=utf-8\nretry-after: 1"
+ },
+ "211": {
+  "html": "Five passed, and three were refused, and after a second the service came back. And the retry-after header is what separates a respectful limit from a blind one: the client knows how long to wait instead of keeping on knocking. And in production, this counter goes in a shared store if there is more than one process, otherwise every process will count on its own and the real limit will be multiples."
+ },
+ "212": {
+  "text": "Graceful shutdown in code"
+ },
+ "213": {
+  "html": "Graceful shutdown is written in ten lines: stop receiving, wait for the running requests to finish, and then close. And with it a safety timeout, because a request may hang and never finish:"
+ },
+ "214": {
+  "text": "let closing = false;\nprocess.on('SIGTERM', () => {\n  closing = true;\n  server.close(() => { console.log('closed cleanly'); process.exit(0); });\n  setTimeout(() => { console.log('forced exit'); process.exit(1); }, 10000).unref();\n});\nserver.on('request', (req, res) => {\n  if (closing) { res.writeHead(503, {'connection':'close'}); return res.end('shutting down'); }\n});"
+ },
+ "215": {
+  "html": "Three things in this code make the difference. server.close() lets the running requests finish and stops receiving new ones. And the timeout (10 seconds) stops the process from hanging forever if a request catches hold. And the 503 answer to new requests tells the balancer that this process is closing, so go to another. Without the three, the deploy has failed requests, and the reason is not in the new code, it is in the old code while it closes."
+ },
+ "216": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you define the four limits, and close the five entry points, and add the five protections before the first deploy.",
+    "a large request answers 413, and many requests answer 429, and the error message is general"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask for the limits as explicit numbers, and ask it for the list of closed entry points, and ask for a test of the limits.",
+    "you try the limit yourself: a request larger than the limit, and repeated requests quickly"
+   ],
+   [
+    "the agent's mistake here",
+    "it leaves the error messages with the details, and puts cors: * “so it works”, and leaves an admin route open.",
+    "the check: request a wrong route and read the answer, and look at the CORS headers"
+   ]
+  ]
+ },
+ "217": {
+  "items": [
+   "Write the four limits in one settings file, and make them numbers not “as needed”.",
+   "Test the limit yourself: send a body larger than the limit, and send 100 requests in a minute, and look at the answers.",
+   "Read the error message that reaches the user: if it holds a file path or a library name, fix it before the deploy."
+  ]
+ },
+ "218": {
+  "html": "Source: the 413 and 429 codes from RFC 9110 · MDN's documentation for the Strict-Transport-Security and Access-Control-Allow-Origin headers · OWASP's recommendations for checking inputs and safe configuration. The numbers in the limits table are a common starting point, and your measurement is what defines them."
+ },
+ "219": {
+  "head": [
+   "#",
+   "The rule",
+   "What it solves",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "the server is a program listening on a port",
+    "it prevents the ambiguity from the first day",
+    "which port does the log say it is listening on?"
+   ],
+   [
+    "2",
+    "the wrong route answers 404",
+    "it reveals the routes that hide the faults",
+    "did you request a route that does not exist?"
+   ],
+   [
+    "3",
+    "the port from an environment variable",
+    "it prevents a server that does not start on the hosting",
+    "is the port written as a fixed number in the code?"
+   ],
+   [
+    "4",
+    "no synchronous operation in a route",
+    "it prevents a 400 millisecond wait for everyone",
+    "did you measure a fast route while a slow route runs?"
+   ],
+   [
+    "5",
+    "the language is not more important than the shape of the processing",
+    "it saves a rewrite that does not help",
+    "is the problem in the language or in the queries?"
+   ],
+   [
+    "6",
+    "a line per request in the log",
+    "it prevents guessing at what happened",
+    "is there a request id you can search by?"
+   ],
+   [
+    "7",
+    "the state outside the process",
+    "it prevents throwing users out and prevents restarts",
+    "does the session get lost when the server starts again?"
+   ],
+   [
+    "8",
+    "memory is measured not sensed",
+    "it reveals the leak early",
+    "is RSS stable after the third load?"
+   ],
+   [
+    "9",
+    "four limits and five protections",
+    "it prevents the first day on the internet from being the last",
+    "are the limits written as numbers?"
+   ],
+   [
+    "10",
+    "the handoff holds command outputs",
+    "it prevents “done” without evidence",
+    "did you see curl for every route yourself?"
+   ]
+  ]
+ },
+ "220": {
+  "num": "12",
+  "items": []
+ },
+ "221": {
+  "text": "The three most important ideas"
+ },
+ "222": {
+  "items": [
+   "A server is a program: a route, and a function, and a response",
+   "Blocking is what brings sites down, not the language",
+   "The log and the memory and the limits are what protect the running"
+  ]
+ },
+ "223": {
+  "text": "The chapter's terms"
+ },
+ "224": {
+  "html": "port · process · event loop · blocking · async · thread · RSS · graceful shutdown",
+  "text": "port · process · event loop · blocking · async · thread · RSS · graceful shutdown"
+ },
+ "225": {
+  "text": "Test yourself"
+ },
+ "226": {
+  "items": [
+   "Why did a fast request wait 400 milliseconds? Because the loop was busy with a synchronous computation",
+   "What is the most dangerous thing about storing sessions in memory? They are lost on a restart and are not shared between processes"
+  ]
+ },
+ "227": {
+  "text": "The chapter's terms"
+ },
+ "228": {
+  "head": [
+   "The term",
+   "In English",
+   "The meaning in a line"
+  ],
+  "rows": [
+   [
+    "منفذ",
+    "port",
+    "a number that separates programs on the same machine"
+   ],
+   [
+    "عملية",
+    "process",
+    "the running program, with its memory and its ports"
+   ],
+   [
+    "مسار",
+    "route",
+    "an address inside the server that goes to a certain function"
+   ],
+   [
+    "كود الحالة",
+    "status code",
+    "a number saying the request's result: 200 succeeded, 404 not found"
+   ],
+   [
+    "حلقة الأحداث",
+    "event loop",
+    "a mechanism that runs the work and waits on the slow operations"
+   ],
+   [
+    "حجب",
+    "blocking",
+    "code that holds the processor and prevents others"
+   ],
+   [
+    "غير متزامن",
+    "async",
+    "code that lets the processor serve others until the result is ready"
+   ],
+   [
+    "خيط",
+    "thread",
+    "a path of execution inside the process"
+   ],
+   [
+    "قفل المفسر",
+    "GIL",
+    "a restriction in Python that makes one thread execute at a time"
+   ],
+   [
+    "ذاكرة العملية",
+    "RSS",
+    "the memory the system sees for the process"
+   ],
+   [
+    "إيقاف مرتب",
+    "graceful shutdown",
+    "stop receiving and finish the running and then close"
+   ],
+   [
+    "حد الطلبات",
+    "rate limit",
+    "the maximum number of requests from a source in a defined time"
+   ],
+   [
+    "معرف الطلب",
+    "request id",
+    "a number that travels with the request in the log and the response"
+   ],
+   [
+    "مسار الصحة",
+    "health check",
+    "a route answering ok so monitoring knows it is working"
+   ]
+  ]
+ },
+ "229": {
+  "text": "Eight mistakes that repeat"
+ },
+ "230": {
+  "items": [
+   "One route catching everything. The faults disappear from the log, and the code fails in silence.",
+   "A synchronous operation in a route. A 400 millisecond wait for everyone, and nobody knows the reason.",
+   "The port a fixed number. The server works on your machine and does not work after the deploy.",
+   "Sessions in memory. The user gets thrown out with every restart, or with every other process.",
+   "A log with errors only. When a successful request falls you will not be able to rebuild what happened.",
+   "No limits. One large request or one script locks the server for everyone.",
+   "Error messages with the details. They reveal paths and versions to anyone.",
+   "Choosing a language on a number from an article. A number not measured on your project nor on your routes."
+  ]
+ },
+ "231": {
+  "text": "Test yourself"
+ },
+ "232": {
+  "items": [
+   "What is the difference between RSS and the heap? RSS is the process's memory that the system sees, and the heap is the objects' memory that the code makes. The first is larger and it is natural for it to be larger.",
+   "Why does a route sleeping 100 milliseconds not block while a route computing 500 does block? Sleeping lets the loop serve others, and computing holds it.",
+   "What happens if you run two processes and the sessions are in memory? Every process has its own memory, and the user gets thrown out when their request goes to the other one.",
+   "Why is the start-up time equal in the two environments? Because nothing gets loaded before the running; the difference shows under load not at start-up.",
+   "What is the most dangerous number in the comparison table? The slowest request in the concurrency load: 4449 milliseconds, because it is the one the user feels."
+  ]
+ },
+ "233": {
+  "text": "Exercises for home"
+ },
+ "234": {
+  "items": [
+   "Run a server from the two, and send it 20 requests at the same time, and record the three numbers: requests a second, the median, and the slowest request.",
+   "Add a slow route and a fast route, and measure the fast one's wait while the slow one runs. Write the number before the fix and after it.",
+   "Run the same load five times, and measure RSS after each time, and write whether it settles or rises.",
+   "Test the limits: a body larger than the limit, and 100 requests in a minute, and write the answer code in every case."
+  ]
+ },
+ "235": {
+  "text": "Interview questions"
+ },
+ "236": {
+  "head": [
+   "The question",
+   "The short answer"
+  ],
+  "rows": [
+   [
+    "What is the difference between blocking and non-blocking?",
+    "Blocking holds the processor until it finishes, and non-blocking lets it serve others"
+   ],
+   [
+    "Why does Node serve thousands of requests on one thread?",
+    "Because most of the time is waiting, and the loop uses the wait to serve others"
+   ],
+   [
+    "When does blocking become a problem?",
+    "When it is in a web route and consumes the processor, so all the requests wait"
+   ],
+   [
+    "What is the GIL?",
+    "A restriction in Python that makes one thread execute bytecode at a time"
+   ],
+   [
+    "Where do you store the sessions?",
+    "In a store outside the process, so they stay across a restart and are shared between processes"
+   ],
+   [
+    "What is graceful shutdown?",
+    "Stopping new receiving and finishing the running and closing, so the requests do not fail"
+   ],
+   [
+    "What is the first thing you log?",
+    "A line per request holding an id, and a method, and a path, and a code, and a time"
+   ],
+   [
+    "How do you know there is a memory leak?",
+    "RSS rises with every load and does not settle"
+   ]
+  ]
+ }
+}
