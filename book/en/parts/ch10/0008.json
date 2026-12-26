@@ -1,0 +1,94 @@
+{
+ "178": {
+  "html": "And there is a detail people forget: outline:none gets written because “it looks ugly”, and the result is that someone who does not see the screen well gets lost. If the appearance is the problem, use :focus-visible: it shows the outline when the user navigates with the keyboard, and does not show it when they press with the mouse."
+ },
+ "179": {
+  "text": "Step 13: contrast and sizes, with the formula"
+ },
+ "180": {
+  "html": "Contrast is calculated with a formula, not by eye: a ratio between the brightness of the two colours, (L1 + 0.05) ÷ (L2 + 0.05), where L1 is the brighter colour's brightness and L2 the darker's. The grey line in the first version was #a9a1b3 on white, and the result 2.49 : 1. What WCAG 2.2 requires for ordinary text is 4.5 : 1. The fixed version's #6b6472 came out 5.69 : 1, and is now above the limit."
+ },
+ "182": {
+  "html": "And the sizes: the first version's button was 74 × 17 pixels, and the list's links 12 pixels tall. The fixed version: the button 105.6 × 44, and the links 37.5. The minimum in WCAG 2.2 (success criterion 2.5.8) is 24 × 24 pixels, and 44 is the comfortable size in the platforms' guidelines. The practical rule: 44 for the main button, and never under 24 for anything that gets pressed."
+ },
+ "183": {
+  "title": "The automated check is not a verdict",
+  "html": "The automated check on the fixed version produced zero violations. And on the first version it produced only two violations, and did not catch the 2.49 contrast at all (the result was “not applicable”). Meaning if you had relied on the tool alone, you would have handed over a page whose contrast is below what the text requires. The tool catches the easy part, and measuring by hand catches the rest."
+ },
+ "184": {
+  "items": [
+   "Use button and a and h2 and main as they are. Do not manufacture a button from a div unless you must, and then write the behaviour completely.",
+   "Remove outline:none from the whole project, and put :focus-visible with a clear outline.",
+   "Press Tab from the top of the page to its end before any handoff. Any element that gets pressed and the keyboard does not reach = a mistake.",
+   "Measure the contrast with a tool or with the formula, and do not accept under 4.5 for ordinary text.",
+   "Make the button at least 44 pixels tall, and never under 24 for any target.",
+   "Run an automated check, but treat it as a beginning, not an end."
+  ]
+ },
+ "185": {
+  "html": "<b>Sources for this section:</b> the W3C WCAG 2.2 standard: success criterion 1.4.3 on contrast and 2.5.8 on target size (w3.org/WAI, read 26 December 2026) · MDN's documentation for <code>:focus-visible</code> and the accessibility tree · the results of axe-core 4.14.1 and Chrome 159.0.8154.58 on the experiment page."
+ },
+ "186": {
+  "html": "First layer · from zero"
+ },
+ "187": {
+  "text": "The idea from zero: a shaking lift"
+ },
+ "188": {
+  "html": "If you got into a lift and it shook side to side, the first thing you would do is hold on to the wall. Excess motion is not “style”: it is something that makes the body react. And in interfaces, large, continuous or fast-spinning motion produces the same feeling in many people, and people with a balance disorder find it more tiring than others."
+ },
+ "189": {
+  "html": "And the difference between useful motion and harmful motion is not in the quantity, it is in the function: motion that shows “the thing comes from here” or “this button was pressed” is useful. Motion that spins to fill time, or shifts the text, has no function. And the rule that covers both cases: make the motion optional, and let the device tell you."
+ },
+ "190": {
+  "text": "The term: transition, animation, and the reduced motion preference"
+ },
+ "191": {
+  "html": "A transition is a change between two states: a button changing colour in 0.2 seconds when you hover. An animation is a sequence that runs on its own regardless of the user: a spinner turning, or a banner sliding in from the side. And the reduced motion preference is a setting in the operating system that reaches the browser as prefers-reduced-motion: reduce, and the CSS can read it in @media. The main browsers have supported it since January 2020."
+ },
+ "192": {
+  "text": "The spine of this subject"
+ },
+ "193": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "motion on transform and opacity only, a duration of 150–300 milliseconds, and every animation inside @media (prefers-reduced-motion:no-preference).",
+    "you open the page in both settings and measure: the motion present in the first and gone in the second."
+   ],
+   [
+    "with an agent in 2026",
+    "you ask for the motion to be “optional” in words, and ask for a measurement of animationName and transitionDuration under both settings.",
+    "a table holding the setting, the animation's name, the duration, and the actual transform."
+   ],
+   [
+    "the agent's mistake here",
+    "it puts animation on everything, or an infinite animation, or animates height and top so the page jitters.",
+    "the check: getComputedStyle under reduce must produce none."
+   ]
+  ]
+ },
+ "194": {
+  "text": "Step 14: simple motion, with a calculated duration"
+ },
+ "195": {
+  "html": "Useful motion is simpler than people think: one change, and a short duration. On the page, the banner shifts 8 pixels when you hover it, in 0.2 seconds. Not 2 seconds like the first version, which shifted 60 pixels:"
+ },
+ "197": {
+  "html": "The difference is not taste: 2 seconds and 60 pixels is motion the user did not ask for, and 0.2 seconds and 8 pixels is a reaction to a touch."
+ },
+ "198": {
+  "html": "And why transform in particular? Because animating transform and opacity happens after styling, so the browser does not have to recalculate the position of every element on the page. Animating height or top or margin redoes the styling on every frame, and that is what makes the motion stutter on weak phones."
+ },
+ "199": {
+  "text": "Step 15: the same page, two settings"
+ },
+ "200": {
+  "html": "The test is done with one sentence: open the page with the reduce setting on, and see whether the motion stayed or stopped. The result on the two versions, at 300 milliseconds from the page loading:"
+ }
+}
