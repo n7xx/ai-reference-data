@@ -1,0 +1,165 @@
+{
+ "80": {
+  "html": "The compiler accepted the whole file: zero errors. And I ran the file:"
+ },
+ "82": {
+  "html": "A real output from <code>node</code> 22.24 and <code>tsc</code> 7.0.2, 26 December 2026. The first function returned correct values, and the second fell over."
+ },
+ "83": {
+  "html": "The first function caught both cases: a number came out 12.50, a text came out after the spaces were removed, and a third thing came out “unknown”. The second function accepted text and ran toFixed on it, and the result was a crash. And both passed the compiler, because any switches the check off in that place."
+ },
+ "84": {
+  "head": [
+   "The type",
+   "What it lets you do",
+   "What it prevents"
+  ],
+  "rows": [
+   [
+    "any",
+    "anything, straight away, with no check",
+    "everything. And it does not tell you you are wrong"
+   ],
+   [
+    "unknown",
+    "keep the value and check its type",
+    "using the value before the check"
+   ]
+  ]
+ },
+ "85": {
+  "html": "<b>The conversion rule</b> every <code>any</code> in the code is a place where the check was switched off. If you do not know a thing's type, <code>unknown</code> is better: it will make you write a check line, and that line is what prevents the crash. And if you must write <code>any</code>, write a reason beside it in a comment."
+ },
+ "86": {
+  "text": "Narrowing understands more than typeof"
+ },
+ "87": {
+  "html": "The compiler follows the conditions and knows the value's type in each branch. It does not need an explanation, it needs the conditions to be clear:"
+ },
+ "88": {
+  "head": [
+   "The condition",
+   "What it narrows to"
+  ],
+  "rows": [
+   [
+    "typeof v === 'string'",
+    "text"
+   ],
+   [
+    "v === null or v !== undefined",
+    "removes the empty possibility"
+   ],
+   [
+    "'price' in obj",
+    "an object holding this field"
+   ],
+   [
+    "Array.isArray(v)",
+    "an array"
+   ],
+   [
+    "instanceof Date",
+    "an object from a particular class"
+   ],
+   [
+    "a check function returning v is Product",
+    "a complete shape, and that is the next section's subject"
+   ]
+  ]
+ },
+ "89": {
+  "items": [
+   "Look for : any in your project and count them. That number is the count of places where the check is switched off.",
+   "Turn every any in a function's input into unknown, and see what the compiler asks you for. What it asks for is the missing check.",
+   "If the check gets long, put it in one function with a clear name, and call it everywhere."
+  ]
+ },
+ "90": {
+  "text": "8.4.5 Generics: a type decided by the use"
+ },
+ "91": {
+  "html": "There is a function like “the first element” that works with any type. If you write it with any, it works and the type is lost. If you write it as a generic, it works and the type is decided by what you pass:"
+ },
+ "94": {
+  "html": "A real output, 26 December 2026. The compiler knew from the use that <code>first(['a'])</code> returns text, and refused to assign it to a number."
+ },
+ "95": {
+  "html": "Notice that T | undefined is part of the contract: the function may return empty, and the code using it must deal with that. And if you remove | undefined, you have lied to whoever reads the function, and the compiler will keep quiet, and the run will fall over on an empty array."
+ },
+ "96": {
+  "html": "<b>When to write a generic</b> when the function works with different types doing the same job, and returns something of the same type that went in. If it returns something different, or the job is different, the generic becomes complexity rather than benefit."
+ },
+ "97": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types: any and unknown</span> (read 26 December 2026) · the run output from <code>node</code> 22.24 and <code>tsc</code> 7.0.2, 26 December 2026."
+ },
+ "98": {
+  "text": "8.5 The boundaries: data coming from outside"
+ },
+ "99": {
+  "html": "This is the most important section in the chapter. There is one case that makes all the types imaginary: the data that comes from outside your program. A server's response, a JSON file, a value from localStorage, text from a user. Types do not check these things, and they pass through normally."
+ },
+ "100": {
+  "html": "This file declares a Product type, takes data from JSON.parse, and tells the compiler “this is a product”:"
+ },
+ "102": {
+  "html": "The compiler: zero errors. And the run:"
+ },
+ "104": {
+  "html": "A real output from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026. Zero errors from the compiler, and a crash at runtime."
+ },
+ "105": {
+  "html": "Two reasons, and both matter. The first is that JSON.parse returns any, and any switches the check off. The second is more important: the word as Product is not a check, it is a promise. You tell the compiler “trust me”, and the compiler believes you. And the real value was text, so the code fell over."
+ },
+ "106": {
+  "html": "<b>The rule that does not change</b> types protect the code from itself, not from the world. Any data entering from outside (network, file, storage, user input) must be checked at the moment it enters, and turned from <code>unknown</code> into a known shape by a check function. After that, types protect the rest."
+ },
+ "107": {
+  "text": "The check that prevents the crash"
+ },
+ "109": {
+  "html": "The same wrong data, and a completely different result:"
+ },
+ "111": {
+  "html": "A real output, 26 December 2026. No crash, a message instead. And the difference is not in the types, the difference is in the check the types forced you to write."
+ },
+ "112": {
+  "head": [
+   "The thing",
+   "Do types catch it?",
+   "What catches it"
+  ],
+  "rows": [
+   [
+    "text where a number goes in the code",
+    "yes",
+    "the compiler"
+   ],
+   [
+    "a field that is not in the declaration",
+    "yes",
+    "the compiler"
+   ],
+   [
+    "an undefined value with strictness",
+    "yes",
+    "the compiler"
+   ],
+   [
+    "a server response with a different shape",
+    "no",
+    "a check at the boundaries"
+   ],
+   [
+    "a negative number in a price field",
+    "no",
+    "a check on the value, not the type"
+   ],
+   [
+    "the order of two network calls",
+    "no",
+    "the code's design and testing"
+   ]
+  ]
+ }
+}
