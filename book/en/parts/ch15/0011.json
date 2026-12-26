@@ -1,0 +1,200 @@
+{
+ "260": {
+  "html": "And the conclusion you come out with from the whole chapter: the security here is not in hiding something, it is in making the wrong thing expensive. The slow hash costs you 284 milliseconds on every sign-in, and costs whoever tries to break the database years. That is the cheapest insurance in the world."
+ },
+ "261": {
+  "title": "An exercise you measure yourself",
+  "html": "Try the same command on your machine, and then change N to 131072 and measure again. If the time came out above 200 milliseconds, this setting suits an ordinary server. If it came out above 500 milliseconds, your machine is weak or the server will stop at times of pressure, and at that point reduce one degree and no more, and record the number you chose in the settings file with the reason for the choice."
+ },
+ "262": {
+  "text": "15.7.13 A ready library or from scratch? The questions that settle it"
+ },
+ "263": {
+  "html": "After you built the thing with your own hands, the natural question: why do this again in a real project? The answer is that you will mostly not do it, you will use a library. And the difference is that you now know every line inside it, so you can ask it the right questions before letting it into the project."
+ },
+ "264": {
+  "head": [
+   "The question to the library",
+   "Why it matters"
+  ],
+  "rows": [
+   [
+    "what exactly is in the cookie it writes?",
+    "if there is no HttpOnly and Secure, the library is not protecting you, it is only making it easy for you"
+   ],
+   [
+    "where does the session get stored?",
+    "if in memory, it will not work with more than one copy, and the minimum in production is a table or a cache"
+   ],
+   [
+    "does it generate a new number after sign-in?",
+    "this is what prevents session fixation"
+   ],
+   [
+    "what does it compute the password with?",
+    "if the answer is not clear in the documentation, that is a red flag not a detail"
+   ],
+   [
+    "how does it revoke a user's session before it ends?",
+    "if there is no way, then there is no real control over the account"
+   ],
+   [
+    "what does it do about the attempt limit?",
+    "many libraries do not do it, and that falls on you"
+   ],
+   [
+    "what does upgrading cost after a year?",
+    "libraries that change their interface every release cost you more time than they save"
+   ]
+  ]
+ },
+ "265": {
+  "html": "And these questions are not theory: every one has an experiment in this chapter. If the library answered the first question with “not sure”, try it yourself on a trial project, and see the Set-Cookie line with your own eyes, instead of reading the documentation. This test takes five minutes, and saves you a surprise in production."
+ },
+ "266": {
+  "text": "Things you do not build yourself, however good you are"
+ },
+ "267": {
+  "title": "Encryption",
+  "html": "Anything holding encryption or signing: use a trusted library in the language you work with. Hand writing here always loses, and the mistake does not show."
+ },
+ "268": {
+  "title": "Two-step verification",
+  "html": "Generating the codes and checking them holds many details (the time, the drift, the reuse). Use a specialised library."
+ },
+ "269": {
+  "title": "Payment",
+  "html": "The card data does not pass through your server at all. Use the hosted payment page, and keep the notification's verification on your side."
+ },
+ "270": {
+  "title": "Signing in with a Google account",
+  "html": "The OAuth protocol holds many security details. A trusted library saves you mistakes you will not find by reading."
+ },
+ "271": {
+  "html": "And on the other side, there are things that must be yours: the permissions table, and the decision who sees what, and the ownership check on every row, and the audit log, and the session life policy. These are things specific to your project, and no library knows them for you."
+ },
+ "272": {
+  "title": "The practical conclusion",
+  "html": "Build a small copy with your own hands once in your life, like the one we built in 15.3, so you know the shape inside the box. After that use a library, and you knowing what must be verified. Whoever uses the library without looking inside it hands over something they themselves do not know what it does."
+ },
+ "273": {
+  "text": "15.7.14 Questions asked in a security review"
+ },
+ "274": {
+  "head": [
+   "The question",
+   "The answer that closes the subject"
+  ],
+  "rows": [
+   [
+    "what is the longest a signed-in account can stay open without a password?",
+    "30 days with “remember me” and a session in the database that can be revoked, and 30 minutes without it"
+   ],
+   [
+    "if the database leaked today, what breaks?",
+    "the passwords protected with a slow hash and a salt, and the sessions random numbers with no meaning outside the server"
+   ],
+   [
+    "who can see another user's data?",
+    "no one, except an admin, and every access gets recorded in the audit log"
+   ],
+   [
+    "how do you close the account of an employee who left?",
+    "disable the account, and delete all their sessions, and that takes effect on the next request"
+   ],
+   [
+    "how did you know this is right?",
+    "by a test on the server: curl commands and their outputs, not by reading the code only"
+   ]
+  ]
+ },
+ "275": {
+  "title": "The last question is the most important",
+  "html": "All the answers above can be checked in minutes, and all of them were checked in this chapter with one command or two. If the answer to the last question was “the code looks right”, then there is no answer. A thing not verified with a command or a picture, that is a thing that is not there yet."
+ },
+ "276": {
+  "text": "15.7.15 The token in a complete path, from the request to the response"
+ },
+ "277": {
+  "html": "In 15.7.4 we saw the token as a piece of text. Here we will see it in a real path: a client asking for a token, and then using it in another request, and the server refusing anything not signed. The two routes we built:"
+ },
+ "278": {
+  "text": "POST /api/token  with the email and the password  →  {\"token\":\"…\",\"expires_in\":900}\nGET  /api/me     with Authorization: Bearer <token>  →  {\"sub\":\"…\",\"role\":\"…\"}"
+ },
+ "279": {
+  "html": "The first request takes the data in the request body, and the server returns a token valid for 900 seconds. The second request sends the token in a header named Authorization, and its value starts with the word Bearer meaning “the carrier of the paper”:"
+ },
+ "280": {
+  "text": "$ T=$(curl -sk -X POST -d 'email=mona@shop.test&password=Shop%232026' \\\n      https://localhost:3443/api/token | jq -r .token)\n$ echo ${T:0:40}…\neyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ...\n\n$ curl -sk -H \"Authorization: Bearer $T\" https://localhost:3443/api/me\n{\"sub\":\"mona@shop.test\",\"role\":\"admin\"}"
+ },
+ "281": {
+  "html": "A real output · 26 December 2026 · the path works, and the JSON response holds the identity and the role, and there is no cookie in the whole subject."
+ },
+ "282": {
+  "html": "Now the test that makes the difference. We take the same token, change the role from admin to admin in another place (the payload), and send again. The old signature will not match the new payload:"
+ },
+ "283": {
+  "text": "$ curl -sk -H \"Authorization: Bearer $BAD\" https://localhost:3443/api/me\n{\"error\":\"bad_signature\"}\n\n$ curl -sk -H \"Authorization: Bearer $NONE\" https://localhost:3443/api/me\n{\"error\":\"bad_signature\"}"
+ },
+ "284": {
+  "html": "A real output · 26 December 2026 · the first is an edited token, and the second a token saying it has no signature (alg=none). Both were refused, and no data came back."
+ },
+ "285": {
+  "title": "Note something important in the second refusal",
+  "html": "The alg=none token was refused, but because of the signature not because of the algorithm. Meaning the code went and computed a signature and found no match. The problem is that there are servers that read the box named alg from the token itself, and say “the user said the algorithm is such, so I will verify with it”. If your code does that, that is an open door. The right thing is that the server fixes the algorithm from the settings, and says: “I accept HS256 only”, and refuses any token saying anything else before computing anything."
+ },
+ "286": {
+  "head": [
+   "The check",
+   "What gets verified",
+   "If it is forgotten"
+  ],
+  "rows": [
+   [
+    "the signature",
+    "that the payload is as the server wrote it",
+    "anyone writes a token with the admin role"
+   ],
+   [
+    "the algorithm",
+    "that it is the algorithm the server accepts only",
+    "the alg=none vulnerability and fake tokens"
+   ],
+   [
+    "the expiry (exp)",
+    "that the time is still in the token's favour",
+    "an old token stays working forever"
+   ],
+   [
+    "the audience (aud)",
+    "that the token was made for your service",
+    "a token from another service working at yours"
+   ],
+   [
+    "the issuer (iss)",
+    "that it is coming from the right server",
+    "another server making fake tokens that get accepted"
+   ]
+  ]
+ },
+ "287": {
+  "html": "This table is the difference between “uses JWT” and “uses JWT right”. Most projects do the first line only, and the three after it are what protect from the fake and the old tokens."
+ },
+ "288": {
+  "items": [
+   "Write the allowed algorithm's name in the settings, and refuse any token saying anything else.",
+   "Confirm exp is always there, and there is no token without an expiry date.",
+   "Set a short life (15 minutes in the example), and use a separate refresh token if you need a longer session.",
+   "Try the three with your own hands: an edited token, an alg=none token, and an expired token. The three must be refused in the same shape."
+  ]
+ },
+ "289": {
+  "text": "15.7.16 The session and the device: the same cookie from another machine"
+ },
+ "290": {
+  "html": "If someone took the cookie and copied it onto their machine, they became you as far as the server is concerned. There is a simple protection that reveals most of these cases: you store a light fingerprint of the device with the session, and compare it on every request. This fingerprint is not a decisive identification (not a thumbprint), it is only a signal: the browser's type, or the system's version, or the language. Any sudden change in it means the session is travelling in another place."
+ },
+ "291": {
+  "html": "In the example, we stored the User-Agent (the browser's text saying its name and type) with the session, and compared it on every request:"
+ }
+}
