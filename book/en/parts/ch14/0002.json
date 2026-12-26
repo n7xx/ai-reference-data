@@ -1,0 +1,185 @@
+{
+ "25": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the table with right types, and the money as whole numbers, and the constraints there.",
+    "an attempt to insert wrong data gets refused with a clear message"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the types and the constraints explicitly, and ask it to show you an attempt to insert wrong data and its result.",
+    "you try the wrong insert yourself"
+   ],
+   [
+    "the agent's mistake here",
+    "it stores the money as decimal numbers, and the date as free text, and with no constraints, so the database accepts anything.",
+    "the check: the column's type, and an attempt to insert NULL in a required field"
+   ]
+  ]
+ },
+ "26": {
+  "items": [
+   "Review the columns' types: the money whole numbers, and the dates UTC.",
+   "Add NOT NULL to every required field, and UNIQUE to every field that must not repeat.",
+   "Try a wrong insert yourself, and confirm the database refuses it."
+  ]
+ },
+ "27": {
+  "html": "Source: SQLite's documentation for the types and the constraints · ISO 8601 for the dates · the error outputs from an actual run on the chapter's database on 26 December 2026."
+ },
+ "28": {
+  "text": "The idea from scratch: the customer's number not their name"
+ },
+ "29": {
+  "html": "If every order stored the customer's name, and the customer changed their name, you would need to edit all their orders. And if you stored their number, you edit one place only. And that is the key: a fixed number pointing at a row in another table, and the name gets read from its original place when you need it."
+ },
+ "30": {
+  "html": "And in the database I built, the orders table holds customer_id and it is a reference to the customers table. This number is not decoration: the database refuses an order for a customer that is not there, and that is what prevents the “orphan orders” that show up in the reports later."
+ },
+ "31": {
+  "text": "The three kinds of relations"
+ },
+ "32": {
+  "head": [
+   "The relation",
+   "An example",
+   "How it is made"
+  ],
+  "rows": [
+   [
+    "one to one",
+    "a user and their profile",
+    "the primary key itself is a reference, or a unique column"
+   ],
+   [
+    "one to many",
+    "a customer and their orders",
+    "the reference in the many table (orders.customer_id)"
+   ],
+   [
+    "many to many",
+    "orders and items",
+    "an intermediate table holding two references, and a composite key"
+   ]
+  ]
+ },
+ "33": {
+  "text": "CREATE TABLE order_items(\n  order_id  INTEGER NOT NULL REFERENCES orders(id),\n  item_id   INTEGER NOT NULL REFERENCES items(id),\n  qty       INTEGER NOT NULL,\n  PRIMARY KEY (order_id, item_id)   -- one row per item in the order\n);"
+ },
+ "34": {
+  "html": "This intermediate table is the answer to “many to many”. The composite key stops the same item repeating twice in the same order, and the two references stop an item or an order being referred to while it is not there."
+ },
+ "35": {
+  "text": "The evidence: what the constraint prevents exactly"
+ },
+ "36": {
+  "html": "In the database, I tried inserting an order for a customer whose number is 999999 (not there), and the result:"
+ },
+ "37": {
+  "text": "INSERT INTO orders(customer_id,total_cents,status,created_at)\nVALUES(999999,100,'paid','2026-01-01');\n-- IntegrityError: FOREIGN KEY constraint failed"
+ },
+ "38": {
+  "html": "And without this constraint, the order would have been accepted and become a row in the table pointing at a customer that is not there. And the result after months: a report saying “orders not tied to a customer”, and manual work to clean up, and the question “how did this happen?” with no answer."
+ },
+ "39": {
+  "title": "The constraint must be enabled",
+  "html": "In some databases, the foreign key constraint gets written in the table but enforcing it needs enabling. If it is not enabled, the constraint is documentation not protection. The first thing you confirm: try inserting a reference that is not there, and see whether it was refused or not."
+ },
+ "40": {
+  "text": "Deleting: what happens to the orders when the customer leaves"
+ },
+ "41": {
+  "html": "When you delete a customer who has orders, you have three choices, and every one has a different commercial meaning:"
+ },
+ "42": {
+  "head": [
+   "The behaviour",
+   "What happens",
+   "When you use it"
+  ],
+  "rows": [
+   [
+    "RESTRICT",
+    "the delete gets refused as long as there are orders",
+    "when the orders have a financial or legal value"
+   ],
+   [
+    "CASCADE",
+    "the orders get deleted with it",
+    "when the orders have no meaning without it"
+   ],
+   [
+    "SET NULL",
+    "the orders stay with no customer",
+    "when you keep the order for the reports only"
+   ]
+  ]
+ },
+ "43": {
+  "html": "And this choice is a commercial decision not a technical one. In a shop, deleting a customer who has paid orders at this value is not a technical decision: those orders are financial documents. That is why the safe default is to prevent the delete, and put a “suspended” state instead of the actual delete."
+ },
+ "44": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the keys and the constraints, and define the delete behaviour for every relation.",
+    "a reference that is not there gets refused, and the delete behaves as defined"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask for the schema with the keys and the constraints and the delete behaviour explicitly.",
+    "you try the delete and the wrong insert yourself"
+   ],
+   [
+    "the agent's mistake here",
+    "it stores the names instead of the ids, and leaves the relations with no constraints, and makes the delete erase everything.",
+    "the check: the table's schema, and an attempt to delete a customer who has orders"
+   ]
+  ]
+ },
+ "45": {
+  "items": [
+   "Draw the relations on a paper: every table, and the table it refers to.",
+   "Add the constraints, and try inserting a reference that is not there.",
+   "Define the delete behaviour for every relation, and make it a written decision not a default."
+  ]
+ },
+ "46": {
+  "html": "Source: SQLite's documentation for the foreign keys and the delete behaviour · the error outputs from an actual run on the chapter's database on 26 December 2026."
+ },
+ "47": {
+  "text": "The idea from scratch: a book's index"
+ },
+ "48": {
+  "html": "A book with a thousand pages, and you want to find a word. Without an index, you flip page by page. And with an index at the end, you look at the alphabetical order, and find the page number, and open it right away. The index does not change the book, it changes the way you reach it."
+ },
+ "49": {
+  "html": "The database is the same story. The table holds 200 thousand orders, and the query is looking for one customer's orders. Without an index, the database reads all the rows (SCAN). And with an index on the column, it reads the needed part only (SEARCH)."
+ },
+ "50": {
+  "text": "The evidence: the same query before and after"
+ },
+ "51": {
+  "html": "The query is one: SELECT * FROM orders WHERE customer_id=1234. I ran it before the index and after it, and took the execution plan in both cases:"
+ },
+ "52": {
+  "text": "-- before the index\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id=1234\n  SCAN orders\nthe time (the middle of 3 attempts): 4.25 ms\n\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n\n-- after the index\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id=1234\n  SEARCH orders USING INDEX idx_orders_customer (customer_id=?)\nthe time (the middle of 3 attempts): 0.01 ms"
+ },
+ "53": {
+  "html": "4.25 milliseconds became 0.01. The difference is 425 times, and it is not in the code nor in the server: it is in the plan the database chose. And SCAN and SEARCH are the two words you look for in any execution plan: the first means “I read everything”, and the second means “I go to the place”. And before you add an index, look at the plan: if it holds a SCAN on a large table, that is where the work is."
+ },
+ "54": {
+  "text": "When the index will not help"
+ }
+}
