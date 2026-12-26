@@ -1,0 +1,259 @@
+{
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "Everything built in the past chapters talks to something else: the page talks to a server, and the server talks to a database, and the mobile talks to the same server. The thing that organises this talking is the API, and it is not only code: it is an agreement on names and shapes and codes. And when the agreement is written and fixed, two teams can work at the same time without waiting for each other."
+ },
+ "2": {
+  "html": "This chapter builds one interface in three ways: REST, and RPC, and a single query method that returns everything it needs in one request. And the three run on the same data, so you can see the difference in the count and the size, not in theory talk. Every command and every response in the chapter is from an actual run."
+ },
+ "3": {
+  "html": "And then it goes into the things that hurt after launch: how to name the routes, and how to answer with useful errors, and how to make a new version without breaking a volunteer's app, and how to stop one request from executing twice. These are the things that separate an interface that works from an interface that stays working for years."
+ },
+ "4": {
+  "title": "Three patterns",
+  "html": "REST with resources and actions, and RPC with function names, and one query returning a full tree. All of them running on the same data."
+ },
+ "5": {
+  "title": "The numbers from the response",
+  "html": "The status codes, and the bytes, and the request count, and the cache with ETag. All of them measured on the interface I built in the chapter."
+ },
+ "6": {
+  "title": "Three layers",
+  "html": "“From scratch” for the design and the building, “at work” for requesting an interface from an agent and checking it, “under the hood” for repetition and security and versions."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "If it is your first time making an API, read 13.1 and 13.2 while writing with me: the whole interface is 100 lines. If you are designing an interface for another team, read 13.5 and 13.7: the names and the errors and the versions are what save you months. And if you have a working interface and want to know whether it is right, read 13.6: the check list."
+ },
+ "8": {
+  "text": "The chapter's map"
+ },
+ "9": {
+  "html": "Eight sections, and every section comes out with a decision or a check."
+ },
+ "10": {
+  "head": [
+   "The section",
+   "The title",
+   "The layer",
+   "What it comes out with"
+  ],
+  "rows": [
+   [
+    "13.1",
+    "The API is a contract between two sides",
+    "from scratch",
+    "understanding the contract: the request and the response and the errors and the version"
+   ],
+   [
+    "13.2",
+    "REST: resources and actions",
+    "from scratch",
+    "a resource interface with status codes and pagination and ETag"
+   ],
+   [
+    "13.3",
+    "RPC and a single query",
+    "from scratch",
+    "the same data in one request, and the difference in numbers"
+   ],
+   [
+    "13.4",
+    "When to choose what",
+    "from scratch",
+    "a decision table by type and team and case"
+   ],
+   [
+    "13.5",
+    "The design that lasts",
+    "from scratch",
+    "names and errors and versions and limits"
+   ],
+   [
+    "13.6",
+    "An interface from an agent",
+    "at work",
+    "a ready request, and a check list, and a faults table"
+   ],
+   [
+    "13.7",
+    "Under the hood: repetition and security",
+    "under the hood",
+    "one request once, and limits, and webhooks"
+   ],
+   [
+    "13.8",
+    "The summary and the terms",
+    "—",
+    "rules and a quick reference"
+   ]
+  ]
+ },
+ "11": {
+  "title": "The rule of the whole chapter",
+  "html": "The interface is a contract, and the contract is measured: a status code for every result, and one error shape for all the errors, and a version for every change that breaks, and a limit for every input. What is not written in the contract, the other side will guess, and guessing breaks."
+ },
+ "12": {
+  "html": "The first layer · from scratch"
+ },
+ "13": {
+  "text": "The idea from scratch: a menu and rules"
+ },
+ "14": {
+  "html": "A restaurant hands over a menu. The menu does not tell the kitchen what to do, it tells the customer: these things are available, and at these prices, and if you order something that is not there you get a clear answer. The API is the same story: a list of available things, and the shape of the request, and the shape of the response, and what happens if the request is wrong."
+ },
+ "15": {
+  "html": "And the difference between a written menu and a spoken menu is the difference between an interface and work left to guessing. If the menu is written, the customer orders on their own, and the waiter does not need to call the kitchen to ask. And if the API is documented, the mobile team works and the web team works, and the two are not waiting for anyone."
+ },
+ "16": {
+  "text": "The contract holds four things"
+ },
+ "17": {
+  "head": [
+   "The thing",
+   "Its meaning",
+   "An example from the chapter"
+  ],
+  "rows": [
+   [
+    "the route and the method",
+    "what you ask for and how",
+    "GET /items and POST /items"
+   ],
+   [
+    "the request's shape",
+    "which fields are required and which are optional",
+    "name a required text, price a required positive number"
+   ],
+   [
+    "the response's shape",
+    "the fields and their types and the status code",
+    "200 with the item, 201 with a location"
+   ],
+   [
+    "the error's shape",
+    "fixed fields for every error",
+    "application/problem+json holding title and status"
+   ]
+  ]
+ },
+ "18": {
+  "text": "The term: status code"
+ },
+ "19": {
+  "html": "Every response returns a number saying its result. These numbers are not decoration: the client relies on them to decide what to do. And what repeats in actual work is ten numbers only:"
+ },
+ "20": {
+  "head": [
+   "The code",
+   "Its meaning",
+   "When you use it"
+  ],
+  "rows": [
+   [
+    "200",
+    "succeeded",
+    "a read or an update returned data"
+   ],
+   [
+    "201",
+    "created",
+    "after creating a resource, with a location for its route"
+   ],
+   [
+    "204",
+    "succeeded with no content",
+    "after a successful delete"
+   ],
+   [
+    "304",
+    "not modified",
+    "the client has the version, no body was sent"
+   ],
+   [
+    "400",
+    "bad request",
+    "the body is not JSON, or a wrong parameter"
+   ],
+   [
+    "401",
+    "not signed in",
+    "no authentication or the authentication failed"
+   ],
+   [
+    "403",
+    "forbidden",
+    "signed in but not allowed"
+   ],
+   [
+    "404",
+    "not found",
+    "the route or the resource is not there"
+   ],
+   [
+    "422",
+    "incomplete data",
+    "the fields arrived but are missing or wrong"
+   ],
+   [
+    "500",
+    "server error",
+    "something fell in the code, and the client is not at fault"
+   ]
+  ]
+ },
+ "21": {
+  "html": "And there are two numbers that often get forgotten and save time: 400 for a request that is not understood, and 422 for data that is understood and incomplete. The difference between them matters to the client: the first says “your code is wrong”, and the second says “the screen needs a missing field”."
+ },
+ "22": {
+  "text": "The evidence: the same error in two shapes"
+ },
+ "23": {
+  "html": "The interface I built in the chapter returns the errors in a unified shape, and this check is from an actual run:"
+ },
+ "24": {
+  "text": "$ curl -s -D- http://127.0.0.1:8030/items/999\nHTTP/1.1 404 Not Found\ncontent-type: application/problem+json; charset=utf-8\n\n{\"type\":\"https://example.com/errors/not-found\",\"title\":\"item not found\",\"status\":404,\n \"detail\":\"no item with the number 999\"}\n\n$ curl -s -X POST -d '{\"name\":\"\",\"price\":-1}' http://127.0.0.1:8030/items\n{\"type\":\"about:blank\",\"title\":\"incomplete data\",\"status\":422,\n \"errors\":[{\"field\":\"name\",\"issue\":\"required\"},{\"field\":\"price\",\"issue\":\"a positive number is required\"}]}"
+ },
+ "25": {
+  "html": "The two errors are different in meaning, and agreed in shape. The client knows from status whether this is 404 or 422, and finds in errors the missing fields so it can show them to the user next to the field itself. And if every route answered in a different shape, every screen would need its own code for handling errors, and the result is the team building the same thing ten times."
+ },
+ "26": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the contract before the code: the routes, and the fields, and the status codes, and the error shape.",
+    "every case in the contract has a real response, and the error is all in one shape"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it to implement the contract as it is, and ask it for a response for every case in the contract, not a description.",
+    "you run curl on all the cases and compare with the contract"
+   ],
+   [
+    "the agent's mistake here",
+    "it answers 200 on everything and puts the error inside the body, so tracking and monitoring see no failure at all.",
+    "the check: the status code in the response, not in the body"
+   ]
+  ]
+ },
+ "27": {
+  "html": "And one thing that gets forgotten: the contract is not only the route and the response, it is also what happens when the request fails. If the contract is written and the error is not written, every screen will handle failure in its own way, and that is what makes the user see a different message on every page of the same app."
+ },
+ "28": {
+  "items": [
+   "Write the route list and the expected status codes before any code.",
+   "Choose one shape for the error, and apply it to every route.",
+   "Test the cases: there, not there, incomplete data, and not allowed."
+  ]
+ },
+ "29": {
+  "html": "Source: RFC 9110 for the status codes · RFC 9457 (Problem Details for HTTP APIs) for the application/problem+json error shape · the commands and responses from an actual run on 26 December 2026 on demo13."
+ }
+}
