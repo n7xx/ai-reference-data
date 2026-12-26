@@ -1,0 +1,200 @@
+{
+ "241": {
+  "kind": "code",
+  "lang": null,
+  "text": "# inspect.js on 127.0.0.1:8050/order.html, 26 December 2026\n== console\n  pageerror: missingFunction is not defined\n  error: Failed to load resource: the server responded with a status of 404 (File not found)\n  error: Failed to load resource: the server responded with a status of 404 (File not found)\n  error: validation: bad email not-an-email\n== requests\n  200 /order.html\n  200 /app.js\n  404 /img/missing-sample.png\n  404 /favicon.ico\n== dom\n  title: Northwind Print Studio — order form\n  h1: [\"Northwind Print Studio — order\"]\n  img: [{ src: \"img/missing-sample.png\", natural: 0, alt: \"sample flyer\" }]\n  total: \"\"\n  cookie: \"\"\n  storage: []"
+ },
+ "244": {
+  "kind": "code",
+  "lang": null,
+  "text": "// the important parts of inspect.js\npage.on('console', m => log(`${m.type()}: ${m.text()}`));\npage.on('pageerror', e => log(`pageerror: ${e.message}`));\npage.on('response', r => log(`${r.status()} ${short(r.url())}`));\nawait page.goto(url, { waitUntil: 'networkidle2' });\nawait page.type('#email', 'not-an-email');\nawait page.click('button[type=submit]');\nconst dom = await page.evaluate(() => ({\n  title: document.title,\n  imgs: [...document.images].map(i => ({ src: i.getAttribute('src'), natural: i.naturalWidth })),\n  total: document.getElementById('total').textContent,\n  cookie: document.cookie,\n  storage: Object.keys(localStorage),\n}));"
+ },
+ "247": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The tools panel",
+   "The script"
+  ],
+  "rows": [
+   [
+    "the visual look",
+    "you see the page and the tools beside it",
+    "you do not see the look, but you get a screenshot"
+   ],
+   [
+    "the interaction",
+    "you press and type by hand",
+    "it programs the pressing and the typing"
+   ],
+   [
+    "the recording",
+    "lost with the reload",
+    "stored in a file"
+   ],
+   [
+    "the repetition",
+    "every time from the start",
+    "one command every time"
+   ],
+   [
+    "the visual judgement",
+    "you are the one judging",
+    "you have to look at the screenshot yourself"
+   ]
+  ]
+ },
+ "249": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Written here on purpose, and it cannot be removed",
+  "html": "I could not photograph the tools panel itself, because I ran a browser with no interface. What is in the chapter is the tool's output, not a picture of its screen. There is no trial on any browser other than Chrome, and the names and the panels differ a little between browsers. There is no real page on the internet: everything is on 127.0.0.1, so there are no real network problems, no certificates and no domains. There is no performance measurement here: this chapter is about the tools, and the measurement is in the performance chapter. There is no real screen-reader test: the talk about alt is built on the documentation, not on a trial with a user."
+ },
+ "251": {
+  "kind": "code",
+  "lang": null,
+  "text": "# page fault report\nPage:\nDate:\nSize: 390 pixels / desktop\nReproducing the problem: (steps)\nConsole: (first error, file, line)\nFailed requests: (status + path)\nResult in the DOM: (the text or \"empty\")\nCause: (one line)\nFix: (one file)\nAfter the fix: is the console clean? are the requests 200? is the result showing?\nWhat was not measured:"
+ },
+ "252": {
+  "kind": "p",
+  "html": "\"The page holds one error in app.js: a call to a function that does not exist, and that stopped the rest of the file. The result: the price field is empty, and the cookie and the storage were not written. And the sample image came back 404. I fixed the call, and after the reload the console is clean, and every request is 200 except the site icon, and the price showed. What was not measured: a trial on another browser.\""
+ },
+ "265": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The use that makes the most difference",
+  "html": "Reading the headers and the payload. Most people look at the status, and the status alone does not say what was sent or what came back. When you open the headers tab once and look at set-cookie and content-type, you will understand a lot that was unclear."
+ },
+ "266": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the uses and the mistakes are drawn from the practical case on <code>127.0.0.1:8050</code> on 26 December 2026 · the names of the tabs from Chrome's tools interface (26 December 2026)."
+ },
+ "267": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's decisions, and other tools",
+  "id": "h267"
+ },
+ "268": {
+  "kind": "p",
+  "html": "This chapter chose that the work starts from the built-in tools, not from extensions. The reason: the built-in ones are there for everybody, they work on any page, and they need no account. Extensions are useful, but they are not a condition for the basic work."
+ },
+ "272": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the tools do not tell you",
+  "id": "h272"
+ },
+ "276": {
+  "kind": "codecap",
+  "html": "Five rows, every row holding a note, a decision and a reason. This table is what gets handed over with the report, because it shows you why you did it, not only what you did."
+ },
+ "277": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the decisions are built on the outputs of <code>127.0.0.1:8050</code> on 26 December 2026 (console, network, DOM, accessibility tree, headers) · the limits of the tools are written from the running experience in the chapter, and not taken from a source."
+ },
+ "278": {
+  "kind": "h",
+  "level": 2,
+  "text": "Seven days with the tools",
+  "id": "h278"
+ },
+ "279": {
+  "kind": "p",
+  "html": "This plan makes you learn the tools while you work, not after you finish. Ten minutes a day, and one written output."
+ },
+ "281": {
+  "kind": "p",
+  "html": "Seven days, seven outputs. And after that week, the tools become a habit: the first thing you open when you hear \"there is a problem\", and the last thing you leave when you hand over work."
+ },
+ "282": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "A last piece of advice",
+  "html": "If you will remember only one thing: do not say \"it does not work\" before you open the console. The line you find there saves you an hour, and it lets the person you are talking to know they are talking to someone checking, not someone guessing."
+ },
+ "283": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the plan is built on the tools and the commands used in the chapter, and on the real outputs from <code>127.0.0.1:8050</code> on 26 December 2026."
+ },
+ "284": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's summary, ten rules",
+  "id": "h284"
+ },
+ "286": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's terms",
+  "id": "h286"
+ },
+ "288": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test yourself",
+  "id": "h288"
+ },
+ "290": {
+  "kind": "h",
+  "level": 2,
+  "text": "Interview questions",
+  "id": "h290"
+ },
+ "292": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's sources, in full",
+  "id": "h292"
+ },
+ "294": {
+  "kind": "h",
+  "level": 2,
+  "text": "The week's work",
+  "id": "h294"
+ },
+ "296": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten questions before you accept \"it is fixed\"",
+  "id": "h296"
+ },
+ "298": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five sentences that sum up the chapter",
+  "id": "h298"
+ },
+ "300": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five scenarios, and the first panel you open",
+  "id": "h300"
+ },
+ "302": {
+  "kind": "codecap",
+  "html": "Five complaints covering most of the day. Every one has a first panel, and every panel has a first question. This order saves more time than any extra tool."
+ },
+ "303": {
+  "kind": "h",
+  "level": 2,
+  "text": "Mistakes that repeat in fault reports",
+  "id": "h303"
+ },
+ "305": {
+  "kind": "h",
+  "level": 2,
+  "text": "The commands reference",
+  "id": "h305"
+ },
+ "307": {
+  "kind": "codecap",
+  "html": "Six commands covering the whole chapter. Keep them in one folder, and write in the <code>README</code> what each one outputs, so anyone on the team uses them without asking you."
+ },
+ "308": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The last thing",
+  "html": "If you will remember one thing from this chapter, let it be: the console first. Every time you hear \"it does not work\", open the console before any words. The line you find will save you an hour of guessing, and it turns the report you send to someone into a respectable report."
+ }
+}
