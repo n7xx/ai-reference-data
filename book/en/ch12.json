@@ -1,0 +1,2908 @@
+{
+ "number": 12,
+ "slug": "12",
+ "title_ar": "السيرفـــرات ولغـــات الخلفيـــة",
+ "title_en": "Servers and Backend Languages",
+ "running_head": "Chapter 12 · Servers and Backend Languages",
+ "opener": {
+  "kicker": "الخلفية · الكود اللي بيشتغل بعيد عن عينك",
+  "title": "السيرفـــرات ولغـــات الخلفيـــة",
+  "lead": "كل اللي عملته في الفصول اللي فات بيشتغل على جهاز الزائر. الفصل ده عن الجزء اللي الزائر مش شايفه: العملية اللي شغالة على جهاز بعيد، بتستقبل طلبات، وبترد. هبني سيرفرين حقيقيين بلغتين مختلفتين، وأقيس الاتنين بنفس الحمل، وأوريك بالرقم إيه اللي بيفرق فعلا وإيه اللي دعاية."
+ },
+ "words": 8710,
+ "minutes": 46,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "A server is not a mysterious machine, it is a program. A program running on a device connected to the network, listening on a port, and any request reaching it goes through a function, and the function answers. This chapter takes that story apart, and builds it by hand twice: once in JavaScript on Node, and once in Python. Both running on the same machine, with the same load, and the numbers side by side.",
+   "text": "A server is not a mysterious machine, it is a program. A program running on a device connected to the network, listening on a port, and any request reaching it goes through a function, and the function answers. This chapter takes that story apart, and builds it by hand twice: once in JavaScript on Node, and once in Python. Both running on the same machine, with the same load, and the numbers side by side.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "And then it goes into the question that gets asked a lot: which language is faster? The short answer is that the question itself is incomplete. What makes the difference is not the language, it is the way requests are handled: one process serving everyone, or a process per request, or parallel threads. This chapter measures that difference with one command: a request that spends 500 milliseconds calculating, and a second request arriving at the same moment, and how long does it take?",
+   "text": "And then it goes into the question that gets asked a lot: which language is faster? The short answer is that the question itself is incomplete. What makes the difference is not the language, it is the way requests are handled: one process serving everyone, or a process per request, or parallel threads. This chapter measures that difference with one command: a request that spends 500 milliseconds calculating, and a second request arriving at the same moment, and how long does it take?",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "And at the end, the part that gets forgotten: the process falls over, the memory grows, and the logs are what tell you what happened. This chapter shows you how to read a log, measure memory, and understand why a server that works on your machine stops on the server.",
+   "text": "And at the end, the part that gets forgotten: the process falls over, the memory grows, and the logs are what tell you what happened. This chapter shows you how to read a log, measure memory, and understand why a server that works on your machine stops on the server.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Two real servers",
+   "html": "One in Node and one in Python, the same routes and the same data, on the same machine, and the same load tool.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The numbers are measured",
+   "html": "Requests a second, response time, memory, and start-up time. Every number from an actual run on 26 December 2026.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Three layers",
+   "html": "“From zero” for building the server and understanding it, “at work” for requesting a server from an agent and checking it, “under the hood” for the faults, the memory and the security.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you have never written a server, read 12.1 and 12.2 in order and run the code on your machine: twenty lines and it opens in your browser. If you already work and you have a server that falls over, go to 12.6 and 12.7: the faults table and reading the logs. And if you are choosing a language for a new project, read 12.3 and 12.4 first: the numbers will change your mind about a lot of things.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "p",
+   "html": "Eight sections, and each comes out with something you run or measure.",
+   "text": "Eight sections, and each comes out with something you run or measure.",
+   "i": 9
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "The title",
+    "The layer",
+    "What you come out with"
+   ],
+   "rows": [
+    [
+     "12.1",
+     "the server: a program listening on a port",
+     "from zero",
+     "understanding the request and response cycle, the port, and the process"
+    ],
+    [
+     "12.2",
+     "your first server by hand",
+     "from zero",
+     "a server running in JavaScript and in Python, with real routes"
+    ],
+    [
+     "12.3",
+     "the languages: what actually makes the difference",
+     "from zero",
+     "a measured table between two environments, and a fair reading of it"
+    ],
+    [
+     "12.4",
+     "concurrency: an event loop or threads",
+     "from zero",
+     "measuring the block: 500 milliseconds stopping another request"
+    ],
+    [
+     "12.5",
+     "memory, logs and state",
+     "from zero",
+     "reading a process's memory, and a log saying what happened"
+    ],
+    [
+     "12.6",
+     "a server from an agent",
+     "at work",
+     "a written request, a check, and a faults table"
+    ],
+    [
+     "12.7",
+     "under the hood: the limits and the security",
+     "under the hood",
+     "the process's limits, the entry points, and the first protection"
+    ],
+    [
+     "12.8",
+     "the summary and the terms",
+     "—",
+     "rules and a quick reference"
+    ]
+   ],
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "The rule of the whole chapter",
+   "html": "The server is a program, and every number about it is measured: requests a second, response time, memory, start-up time. What is not measured is not known, and what is not known gets put in production and falls over.",
+   "i": 11
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 12
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: a window in the neighbourhood",
+   "id": "h13",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a ticket window at a cinema. The window has a number (that is the port), and an employee stands in it (that is the program), and everyone comes and asks a question and leaves with an answer. The employee does not know who is coming, and does not need to: they take a question, give an answer, and serve the next one.",
+   "text": "Imagine a ticket window at a cinema. The window has a number (that is the port), and an employee stands in it (that is the program), and everyone comes and asks a question and leaves with an answer. The employee does not know who is coming, and does not need to: they take a question, give an answer, and serve the next one.",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "A server is the same story. Your device has an address on the network (the IP), and the program tells the system “I am listening on port 3000”. From that moment, any request reaching that address on that port gets sent to the program. The program reads the request, prepares a response, sends the response, and either closes the connection or leaves it open.",
+   "text": "A server is the same story. Your device has an address on the network (the IP), and the program tells the system “I am listening on port 3000”. From that moment, any request reaching that address on that port gets sent to the program. The program reads the request, prepares a response, sends the response, and either closes the connection or leaves it open.",
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: the port",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "The port is a number from 0 to 65535 that distinguishes programs on the same device. One device can run a web server on 3000 and a database on 5432 at the same time, and the port is what tells them apart. Numbers under 1024 are reserved for system things, and that is why development starts from 3000 or 8000.",
+   "text": "The port is a number from 0 to 65535 that distinguishes programs on the same device. One device can run a web server on 3000 and a database on 5432 at the same time, and the port is what tells them apart. Numbers under 1024 are reserved for system things, and that is why development starts from 3000 or 8000.",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "And in production, a real server does not listen on 8000 for people: it listens on 443 (HTTPS) or 80 (HTTP), and in front of it there is something decrypting and distributing the requests. This chapter will have you listen on an ordinary port, and that is enough for understanding and experimenting.",
+   "text": "And in production, a real server does not listen on 8000 for people: it listens on 443 (HTTPS) or 80 (HTTP), and in front of it there is something decrypting and distributing the requests. This chapter will have you listen on an ordinary port, and that is enough for understanding and experimenting.",
+   "i": 18
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The request cycle in six steps",
+   "id": "h19",
+   "i": 19
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The connection.</b> The browser opens a TCP connection with the address and the port. If no program is listening, the connection is refused straight away.",
+   "i": 20
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The request.</b> The browser sends the request line (the path and the method) and headers, and sometimes a body (like form data).",
+   "i": 21
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Routing.</b> The program compares the path with the list of routes it holds: <code>/json</code> goes to one function, <code>/health</code> to another.",
+   "i": 22
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Execution.</b> The function reads what it needs: data, a file, another service. This is where the real work happens.",
+   "i": 23
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The response.</b> The program sends the status code and the headers and the body. If the response holds data, there must be a header saying its type.",
+   "i": 24
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Closing or keeping.</b> The connection gets closed, or stays open for other requests, and that is what saves time within one page.",
+   "i": 25
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The server is not magic",
+   "html": "All the server does is receive text, turn it into inputs, run code, and return text. Any framework, any language, any library, all of them wrap around this story. Once you understand it, you can read any server whatever the language.",
+   "i": 26
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The process: the thing that falls over",
+   "id": "h27",
+   "i": 27
+  },
+  {
+   "kind": "p",
+   "html": "The running program is called a process. The process has its own memory, and its own open files, and its own listening ports. And when you say “the server fell over”, it means the process finished: either it exited on its own because of an error, or the system killed it because it consumed too much memory, or you stopped it.",
+   "text": "The running program is called a process. The process has its own memory, and its own open files, and its own listening ports. And when you say “the server fell over”, it means the process finished: either it exited on its own because of an error, or the system killed it because it consumed too much memory, or you stopped it.",
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "And that is why in production there is no single server: there is more than one process, and something watches them and restarts the one that fell. This chapter explains the single process; running a fleet of processes is another thing (containers and platforms) and has a chapter later.",
+   "text": "And that is why in production there is no single server: there is more than one process, and something watches them and restarts the one that fell. This chapter explains the single process; running a fleet of processes is another thing (containers and platforms) and has a chapter later.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The binding: which address the server listens on",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "When the server starts, it chooses an address to listen on. There is a big difference between listening on 127.0.0.1 (the device itself only) or on 0.0.0.0 (every network the device is on). That difference is the cause of “it works on my machine and does not work on the server” in half the cases. I tested both on the same machine:",
+   "text": "When the server starts, it chooses an address to listen on. There is a big difference between listening on 127.0.0.1 (the device itself only) or on 0.0.0.0 (every network the device is on). That difference is the cause of “it works on my machine and does not work on the server” in half the cases. I tested both on the same machine:",
+   "i": 31
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ hostname -I\n172.20.149.139\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8021/   # Python listening on 127.0.0.1\n200\n$ curl -s -m 3 -o /dev/null -w \"%{http_code}\\n\" http://172.20.149.139:8021/\n000        # refused\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://172.20.149.139:8020/  # Node listening on all interfaces\n200",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "The same machine, the same moment, and the difference in one line of code: the Python server was bound to the address 127.0.0.1, so it does not answer on the network address. And the Node server used listen(PORT) with no address, so it listened on all interfaces and answered. In development the difference does not show because you open from the same machine, and in a container or on a server it shows straight away.",
+   "text": "The same machine, the same moment, and the difference in one line of code: the Python server was bound to the address 127.0.0.1, so it does not answer on the network address. And the Node server used listen(PORT) with no address, so it listened on all interfaces and answered. In development the difference does not show because you open from the same machine, and in a container or on a server it shows straight away.",
+   "i": 33
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A practical rule",
+   "html": "In development, listen on 127.0.0.1 if you do not need anyone else to see it. In a container or on a real server, listen on 0.0.0.0, otherwise the platform will not reach your server. And the difference between the two cases is verified with one command: curl on the device's address, not on 127.0.0.1.",
+   "i": 34
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first second in a server's life",
+   "id": "h35",
+   "i": 35
+  },
+  {
+   "kind": "p",
+   "html": "Before the server receives any request, there is an order that happens in the first second. Understanding it saves you hours when something fails at start-up:",
+   "text": "Before the server receives any request, there is an order that happens in the first second. Understanding it saves you hours when something fails at start-up:",
+   "i": 36
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Reading the settings.</b> The code reads the environment variables and the files. If a value is missing, this is the right moment for it to stop with a clear message.",
+   "i": 37
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Opening the resources.</b> The database connection, the files, and the services. Any resource not ready must fail fast rather than after the first request.",
+   "i": 38
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Binding to the port.</b> The server asks the system for the port. If it is taken, an error appears here, not a minute later.",
+   "i": 39
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Announcing.</b> A line in the log saying what it is listening on. That line is the first thing you look for when you suspect the server is not running.",
+   "i": 40
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Receiving.</b> From this moment, requests come in. Any deferred work (loading a cache, cleaning files) happens after the announcement, not before it.",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "And this order has a practical result: if the server announces before it has prepared its resources, the platform will think it is ready while it is sending it requests it cannot serve. And if it waits for optional resources (like an analytics service) before announcing, the first service to go down will prevent it from starting at all. The rule: announce after the essential, and defer the optional.",
+   "text": "And this order has a practical result: if the server announces before it has prepared its resources, the platform will think it is ready while it is sending it requests it cannot serve. And if it waits for optional resources (like an analytics service) before announcing, the first service to go down will prevent it from starting at all. The rule: announce after the essential, and defer the optional.",
+   "i": 42
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write a route for everything, set the port from an environment variable, and make the port print in the log at start-up.",
+     "the log says which port it is listening on, and the port is not a hard number in the code"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for a health route (/health) and a route for each function, and ask it to print every request in the log in one line.",
+     "you open the two routes yourself with curl, and see two lines in the log"
+    ],
+    [
+     "the agent's mistake here",
+     "it puts a hard number for the port in the code, and answers 200 on any route even if it does not exist, so the faults disappear from the log.",
+     "the check: request a wrong route, it must return 404 not 200"
+    ]
+   ],
+   "i": 43
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run the server, and look at the log: it must say which port it is listening on. If it does not, add that line first.",
+    "Request a wrong route with curl: it must return 404. If it returned 200, you have a route catching everything and hiding the faults.",
+    "Make the port come from an environment variable, because the hosting sets it and you do not know it."
+   ],
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "Source: Node's documentation for http.createServer and server.listen · MDN's documentation for the request and response cycle and the Content-Type header · the reserved port numbers from the IANA list.",
+   "text": "Source: Node's documentation for http.createServer and server.listen · MDN's documentation for the request and response cycle and the Content-Type header · the reserved port numbers from the IANA list.",
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "In JavaScript on Node",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "This code is complete and running. It does three routes: a route answering text, a route answering JSON data, and a route answering “not found” for everything else. And the last line prints in the log that the server is listening, and on which port:",
+   "text": "This code is complete and running. It does three routes: a route answering text, a route answering JSON data, and a route answering “not found” for everything else. And the last line prints in the log that the server is listening, and on which port:",
+   "i": 47
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const http = require('http');\nconst t0 = process.hrtime.bigint();\nconst PORT = Number(process.env.PORT || 8020);\nconst rows = Array.from({length:200},(_,i)=>({id:i,name:'منتج '+(i+1),price:100+i}));\n\nconst server = http.createServer((req,res)=>{\n  if (req.url === '/json') {\n    res.writeHead(200,{'content-type':'application/json; charset=utf-8'});\n    return res.end(JSON.stringify(rows));\n  }\n  if (req.url === '/') return res.end('ok');\n  res.writeHead(404,{'content-type':'text/plain; charset=utf-8'});\n  res.end('not found');\n});\n\nserver.listen(PORT,()=>{\n  const ms = Number(process.hrtime.bigint()-t0)/1e6;\n  console.log(JSON.stringify({event:'listening',port:PORT,startup_ms:Math.round(ms)}));\n});",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "I ran it, and the log said this line exactly:",
+   "text": "I ran it, and the log said this line exactly:",
+   "i": 49
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node node/server.js 8020\n{\"event\":\"listening\",\"port\":8020,\"startup_ms\":1}\n$ curl -s http://127.0.0.1:8020/\nok\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8020/nope\n404\n$ curl -s http://127.0.0.1:8020/json | head -c 80\n[{\"id\":0,\"name\":\"منتج 1\",\"price\":100},{\"id\":1,\"name\":\"منتج 2\",\"price\":101}",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "Three things worth pausing on. The server started in one millisecond, and that is what makes development fast. And the wrong route returned 404, meaning the server distinguishes between the routes. And the /json route returned 200 elements in UTF-8 encoding, and the proof is that the Arabic came out correctly in the response.",
+   "text": "Three things worth pausing on. The server started in one millisecond, and that is what makes development fast. And the wrong route returned 404, meaning the server distinguishes between the routes. And the /json route returned 200 elements in UTF-8 encoding, and the proof is that the Arabic came out correctly in the response.",
+   "i": 51
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same thing in Python",
+   "id": "h52",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "This code has the same meaning, with the standard http.server library. The difference is in the shape, not the idea: a class handling the requests, a function answering, and a server wrapping around it:",
+   "text": "This code has the same meaning, with the standard http.server library. The difference is in the shape, not the idea: a class handling the requests, a function answering, and a server wrapping around it:",
+   "i": 53
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "import json, time\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nROWS=[{\"id\":i,\"name\":\"منتج %d\"%(i+1),\"price\":100+i} for i in range(200)]\nBODY=json.dumps(ROWS,ensure_ascii=False).encode()\n\nclass H(BaseHTTPRequestHandler):\n    protocol_version=\"HTTP/1.1\"\n    def do_GET(self):\n        if self.path==\"/json\":\n            return self._send(BODY,\"application/json; charset=utf-8\")\n        if self.path==\"/\":\n            return self._send(b\"ok\",\"text/plain\")\n        return self._send(b\"not found\",\"text/plain\")\n    def _send(self,body,ct):\n        self.send_response(200); self.send_header(\"Content-Type\",ct)\n        self.send_header(\"Content-Length\",str(len(body))); self.end_headers()\n        self.wfile.write(body)\n\nsrv=ThreadingHTTPServer((\"127.0.0.1\",8021),H)\nprint(json.dumps({\"event\":\"listening\",\"port\":8021}),flush=True)\nsrv.serve_forever()",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "And the log here too said it was listening in one millisecond. Meaning the start-up time is not a difference in either case: both start at roughly the same time, because nothing gets loaded before running.",
+   "text": "And the log here too said it was listening in one millisecond. Meaning the start-up time is not a difference in either case: both start at roughly the same time, because nothing gets loaded before running.",
+   "i": 55
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the request looks like when it arrives",
+   "id": "h56",
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "Before you write another route, look at the request itself. The command curl -v prints what was sent and what arrived, and the difference between them is the whole story. The lines starting with &gt; are what the browser sent, and the ones starting with &lt; are what the server answered with:",
+   "text": "Before you write another route, look at the request itself. The command curl -v prints what was sent and what arrived, and the difference between them is the whole story. The lines starting with &gt; are what the browser sent, and the ones starting with &lt; are what the server answered with:",
+   "i": 57
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sv http://127.0.0.1:8020/json -o /dev/null\n* Connected to 127.0.0.1 (127.0.0.1) port 8020 (#0)\n> GET /json HTTP/1.1\n> Host: 127.0.0.1:8020\n> User-Agent: curl/7.81.0\n> Accept: */*\n>\n< HTTP/1.1 200 OK\n< content-type: application/json; charset=utf-8\n< Date: Sat, 26 Dec 2026 01:09:46 GMT\n< Connection: keep-alive\n< Keep-Alive: timeout=5\n< Transfer-Encoding: chunked",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "Five things in the response worth pausing on. HTTP/1.1 200 OK is the first line: the version, the status code, and a description. And content-type is what tells the browser this is JSON in UTF-8 encoding, and if it is missing, the browser guesses and gets it wrong. And Date is the response's date in Greenwich time. And Connection: keep-alive means the connection stays open for other requests, and that is what saves time. And the last one is the most important here: Transfer-Encoding: chunked means there is no content-length, because the server sent the response in parts while it did not know the final size in advance.",
+   "text": "Five things in the response worth pausing on. HTTP/1.1 200 OK is the first line: the version, the status code, and a description. And content-type is what tells the browser this is JSON in UTF-8 encoding, and if it is missing, the browser guesses and gets it wrong. And Date is the response's date in Greenwich time. And Connection: keep-alive means the connection stays open for other requests, and that is what saves time. And the last one is the most important here: Transfer-Encoding: chunked means there is no content-length, because the server sent the response in parts while it did not know the final size in advance.",
+   "i": 59
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why this matters",
+   "html": "If the response is built while it is being sent (like a large report or streamed data), the server cannot state its size in advance, so it uses the chunked encoding. And if the response is ready in memory, the server sends content-length and the browser knows exactly when it finishes. That difference is the same difference between streaming and a complete response from the previous chapter, but at the level of the header.",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Reading the request body and its limits",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "Any route taking data (sign-up, purchase, comment) must read the request body, and the first thing before reading is the limit. The request body is not innocent text: it is space reserved in the process's memory, and one large request with no limit can bring the process down. This code reads the body with a 1 kilobyte limit, and answers 413 if the limit is exceeded:",
+   "text": "Any route taking data (sign-up, purchase, comment) must read the request body, and the first thing before reading is the limit. The request body is not innocent text: it is space reserved in the process's memory, and one large request with no limit can bring the process down. This code reads the body with a 1 kilobyte limit, and answers 413 if the limit is exceeded:",
+   "i": 62
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "if (req.method === 'POST' && req.url === '/echo') {\n  let n = 0; const chunks = [];\n  req.on('data', c => {\n    n += c.length;\n    if (n > LIMIT) { res.writeHead(413); res.end('too large'); req.destroy(); }\n    else chunks.push(c);\n  });\n  req.on('end', () => {\n    const body = Buffer.concat(chunks).toString('utf8');\n    res.writeHead(200, {'content-type':'application/json; charset=utf-8'});\n    res.end(JSON.stringify({bytes: n, body: body.slice(0,60)}));\n  });\n}",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "And the test itself shows you two things: the small body passes, and the large one is refused with the right code:",
+   "text": "And the test itself shows you two things: the small body passes, and the large one is refused with the right code:",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X POST -d 'name=حقيبة' http://127.0.0.1:8022/echo\n{\"bytes\":15,\"body\":\"name=حقيبة\"}\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST --data-binary @big.txt http://127.0.0.1:8022/echo\n413",
+   "i": 65
+  },
+  {
+   "kind": "p",
+   "html": "And in the first line a small lesson: the text «name=حقيبة» is 11 characters, and the server said 15 bytes. The difference is that Arabic in UTF-8 takes two bytes per character, so the limit must be counted in bytes, not characters. And if you counted the limit in characters, you would allow a body larger than what you counted.",
+   "text": "And in the first line a small lesson: the text «name=حقيبة» is 11 characters, and the server said 15 bytes. The difference is that Arabic in UTF-8 takes two bytes per character, so the limit must be counted in bytes, not characters. And if you counted the limit in characters, you would allow a body larger than what you counted.",
+   "i": 66
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Static files: the same server serves files",
+   "id": "h67",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "Any real server serves files: images, styling, download files. And the idea is simple: take the path, read the file from a defined folder, send its content with its type. And the part that trips people is verifying the requested path is inside the folder, not outside it:",
+   "text": "Any real server serves files: images, styling, download files. And the idea is simple: take the path, read the file from a defined folder, send its content with its type. And the part that trips people is verifying the requested path is inside the folder, not outside it:",
+   "i": 68
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const ROOT = path.join(__dirname, '../files');\nconst full = path.join(ROOT, decodeURIComponent(req.url.slice('/files/'.length)));\nif (!full.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end('forbidden'); }\nfs.readFile(full, (err, buf) => {\n  if (err) { res.writeHead(404); return res.end('not found'); }\n  res.writeHead(200, {\n    'content-type': TYPES[path.extname(full)] || 'application/octet-stream',\n    'cache-control': 'public, max-age=60'\n  });\n  res.end(buf);\n});",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "That check is what prevents the most famous attack on any server serving files: escaping the folder. I tested it on this server with a request holding .. going to a system file, and the answer was:",
+   "text": "That check is what prevents the most famous attack on any server serving files: escaping the folder. I tested it on this server with a request holding .. going to a system file, and the answer was:",
+   "i": 70
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s --path-as-is -o /dev/null -w \"%{http_code}\\n\" \"http://127.0.0.1:8022/files/../../etc/passwd\"\n403\n$ curl -sI http://127.0.0.1:8022/files/readme.txt\nHTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncache-control: public, max-age=60",
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "The legitimate request returned 200 with a correct type and a one minute cache, and the request trying to escape returned 403. And if you removed the check line, the second request would return the system file's content. And the --path-as-is flag is important in the test: without it curl cleans the path before sending it, so you are testing something completely different.",
+   "text": "The legitimate request returned 200 with a correct type and a one minute cache, and the request trying to escape returned 403. And if you removed the check line, the second request would return the system file's content. And the --path-as-is flag is important in the test: without it curl cleans the path before sending it, so you are testing something completely different.",
+   "i": 72
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Do not write a file server by hand in production",
+   "html": "This code is for understanding and testing. In production, serving files is left to a specialised server or a CDN, because it covers many things: the file types, the compression, the cache, the range for video, preventing escaping the folder, and protection from executable files. What you do is understand the risks and verify that the solution you put in place actually protects.",
+   "i": 73
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Node",
+    "Python"
+   ],
+   "rows": [
+    [
+     "the library",
+     "http inside the language",
+     "http.server inside the language"
+    ],
+    [
+     "the port from the environment",
+     "process.env.PORT",
+     "os.environ[\"PORT\"]"
+    ],
+    [
+     "the handler's shape",
+     "a function taking a request and answering",
+     "a class holding a function per method (GET and POST)"
+    ],
+    [
+     "answering with data",
+     "JSON.stringify + the type header",
+     "json.dumps + the type header"
+    ],
+    [
+     "the measured start-up time",
+     "1 millisecond",
+     "1 millisecond"
+    ]
+   ],
+   "i": 74
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "This code is for experimenting, not for production",
+   "html": "These two servers explain the idea, and are not ready to receive people. They are missing: reading the request body safely, a limit on its size, compressing the response, structured logs, error handling, an orderly shutdown, and protection from too many requests. What goes into production is a framework or a library providing these, or carefully written code covering these things. This chapter builds the idea, and section 12.7 says exactly what is missing.",
+   "i": 75
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write a route for each function, set the response's type, add a health route, and run curl before opening the browser.",
+     "every route answers with the right code, and the wrong route answers 404"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the server with defined routes, and ask it to show you the curl outputs for each route, not a description.",
+     "you run the commands yourself, and compare the responses with what is in the handoff"
+    ],
+    [
+     "the agent's mistake here",
+     "it writes a server answering 200 on everything, or puts the database logic inside the route's function, or forgets the type header so the browser shows JSON as text.",
+     "the check: request a wrong route, and look at content-type in curl -sI"
+    ]
+   ],
+   "i": 76
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Copy the code, run it, and request the three routes with curl: / and /json and /nope.",
+    "Try another port from an environment variable: PORT=9000 node server.js, and confirm it listened on 9000.",
+    "Add a /health route answering ok, and make it the first thing any monitoring asks."
+   ],
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "Source: Node's documentation for http and process.env · Python's documentation for the http.server and ThreadingHTTPServer libraries. The code and the outputs from an actual run on 26 December 2026 on Node 22.24.0 and Python 3.10.12.",
+   "text": "Source: Node's documentation for http and process.env · Python's documentation for the http.server and ThreadingHTTPServer libraries. The code and the outputs from an actual run on 26 December 2026 on Node 22.24.0 and Python 3.10.12.",
+   "i": 78
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Before the table: what this comparison actually measures",
+   "id": "h79",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "I must be honest about one thing before any number: I am not comparing “JavaScript” with “Python”. I am comparing a server built on Node's http library with a server built on ThreadingHTTPServer in Python's standard library. If you put FastAPI or Django beside Express or Fastify, the numbers will change, and if you put Go or .NET they will change again. What is measured here is the shape of handling each library imposes, not the language as an idea.",
+   "text": "I must be honest about one thing before any number: I am not comparing “JavaScript” with “Python”. I am comparing a server built on Node's http library with a server built on ThreadingHTTPServer in Python's standard library. If you put FastAPI or Django beside Express or Fastify, the numbers will change, and if you put Go or .NET they will change again. What is measured here is the shape of handling each library imposes, not the language as an idea.",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "And the load is one in both cases: 500 requests on a route answering 200 JSON elements, at 20 concurrent connections, and all the numbers from the same tool I wrote for measuring. The machine is one, and the network is local.",
+   "text": "And the load is one in both cases: 500 requests on a route answering 200 JSON elements, at 20 concurrent connections, and all the numbers from the same tool I wrote for measuring. The machine is one, and the network is local.",
+   "i": 81
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "Node 22.24.0",
+    "Python 3.10.12",
+    "The difference"
+   ],
+   "rows": [
+    [
+     "requests a second (20 concurrent)",
+     "3497",
+     "389",
+     "9 times"
+    ],
+    [
+     "the median response time",
+     "4 ms",
+     "44 ms",
+     "11 times"
+    ],
+    [
+     "the response time at 95%",
+     "15 ms",
+     "46 ms",
+     "3 times"
+    ],
+    [
+     "100 requests on a route sleeping 100 ms, 50 concurrent",
+     "441 a second",
+     "22 a second",
+     "20 times"
+    ],
+    [
+     "the slowest request in that load",
+     "120 ms",
+     "4449 ms",
+     "37 times"
+    ],
+    [
+     "the memory (RSS)",
+     "56 megabytes",
+     "18 megabytes",
+     "Python less by three times"
+    ],
+    [
+     "the start-up time",
+     "1 ms",
+     "1 ms",
+     "equal"
+    ]
+   ],
+   "i": 82
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to read this table without being deceived",
+   "id": "h83",
+   "i": 83
+  },
+  {
+   "kind": "p",
+   "html": "The big difference in the fourth row is the key. That route sleeps 100 milliseconds (as happens with any database query or call to another service). Node serves 50 requests at the same time because it waits without blocking anything, so it finishes the load in 120 milliseconds. Python in this setup opens a thread per connection, and the median came out 145 milliseconds, but the slowest request came out 4449 milliseconds, meaning 4.4 seconds for one request.",
+   "text": "The big difference in the fourth row is the key. That route sleeps 100 milliseconds (as happens with any database query or call to another service). Node serves 50 requests at the same time because it waits without blocking anything, so it finishes the load in 120 milliseconds. Python in this setup opens a thread per connection, and the median came out 145 milliseconds, but the slowest request came out 4449 milliseconds, meaning 4.4 seconds for one request.",
+   "i": 84
+  },
+  {
+   "kind": "p",
+   "html": "That last number is what the user feels. If your page holds one slow call, and 50 visitors arrive at the same moment, there is a visitor who will wait 4 seconds staring at an empty screen. The difference is not that Python is “slow”: the difference is that the default setup consumes a thread per connection, and threads have a ceiling and a different behaviour under crowding.",
+   "text": "That last number is what the user feels. If your page holds one slow call, and 50 visitors arrive at the same moment, there is a visitor who will wait 4 seconds staring at an empty screen. The difference is not that Python is “slow”: the difference is that the default setup consumes a thread per connection, and threads have a ceiling and a different behaviour under crowding.",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "And on the other side, Python won one row clearly: the memory. 18 megabytes against 56. If you run many processes on a small machine, that is a number that makes a difference in the bill. And that proves the comparison is not “which is better”, it is “which is more suitable for a particular thing”.",
+   "text": "And on the other side, Python won one row clearly: the memory. 18 megabytes against 56. If you run many processes on a small machine, that is a number that makes a difference in the bill. And that proves the comparison is not “which is better”, it is “which is more suitable for a particular thing”.",
+   "i": 86
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What actually makes the difference, without language numbers",
+   "id": "h87",
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "From my work on real projects, the order that makes a difference in a server's speed is not the language. This order is built on everything in it being measured:",
+   "text": "From my work on real projects, the order that makes a difference in a server's speed is not the language. This order is built on everything in it being measured:",
+   "i": 88
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The factor",
+    "Why it matters more than the language"
+   ],
+   "rows": [
+    [
+     "1",
+     "the number of database queries",
+     "one slow query loses the gain of any language, and twenty queries going back and forth in one request breaks any server"
+    ],
+    [
+     "2",
+     "a cache in front of the server",
+     "a response from the cache costs parts of a millisecond, and no language or framework makes a difference in it"
+    ],
+    [
+     "3",
+     "the response size and compression",
+     "a 200 kilobyte response on a mobile network costs more than any improvement in the server"
+    ],
+    [
+     "4",
+     "the shape of handling (concurrency)",
+     "this is what the table above measured, and it makes a 20 times difference on a slow route"
+    ],
+    [
+     "5",
+     "the language itself",
+     "it makes a difference in heavy computation, and at very high load, and makes no difference on an ordinary page"
+    ]
+   ],
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "And that is why the right question is not “which language is faster”, it is “who on the team knows this language, and what will stop my project a year from now”. The language your team knows and writes clear code in is faster than a language faster by a microsecond and a team that does not understand it.",
+   "text": "And that is why the right question is not “which language is faster”, it is “who on the team knows this language, and what will stop my project a year from now”. The language your team knows and writes clear code in is faster than a language faster by a microsecond and a team that does not understand it.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Where you find each language at work",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "The job market is not a list of “the best languages”, it is a map of kinds of companies and projects. What matters in your choice is not the ranking, it is knowing which kind of work you find this language in, so you know what to learn next and what to apply for:",
+   "text": "The job market is not a list of “the best languages”, it is a map of kinds of companies and projects. What matters in your choice is not the ranking, it is knowing which kind of work you find this language in, so you know what to learn next and what to apply for:",
+   "i": 92
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The language / environment",
+    "Where you find it",
+    "What it is distinguished by"
+   ],
+   "rows": [
+    [
+     "JavaScript / TypeScript",
+     "most of the modern web, the interfaces and the servers, the build tools",
+     "one language in the browser and the server, and the largest library ecosystem"
+    ],
+    [
+     "Python",
+     "data and artificial intelligence, automation, servers, scripts",
+     "easy reading, rich scientific libraries, and fast learning"
+    ],
+    [
+     "PHP",
+     "sites and stores and content systems standing for years",
+     "cheap and widespread hosting, and existing code being maintained"
+    ],
+    [
+     "Java / Kotlin",
+     "large enterprise systems, banks, Android applications",
+     "stability and tools that grew over years"
+    ],
+    [
+     "C# / .NET",
+     "enterprise systems, Windows applications, games in Unity",
+     "an integrated environment and good performance"
+    ],
+    [
+     "Go",
+     "network services, command-line tools, infrastructure",
+     "simple execution, a single file to deploy, built-in concurrency"
+    ],
+    [
+     "Ruby",
+     "old startups, content systems, internal tools",
+     "fast development, and a small close-knit community"
+    ],
+    [
+     "SQL",
+     "everywhere holding data",
+     "not an alternative backend language, it is a language you must know alongside anything above"
+    ]
+   ],
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "And the observation that repeats in the market: the company does not hire a “language”, it hires someone who understands a problem. Someone who knows the basics of the network and databases and reading the log moves between languages in weeks. And someone who memorised one framework struggles the moment the framework changes. That is why this chapter measures and understands, rather than memorising a ranking.",
+   "text": "And the observation that repeats in the market: the company does not hire a “language”, it hires someone who understands a problem. Someone who knows the basics of the network and databases and reading the log moves between languages in weeks. And someone who memorised one framework struggles the moment the framework changes. That is why this chapter measures and understands, rather than memorising a ranking.",
+   "i": 94
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things not measured in this chapter, and why",
+   "id": "h95",
+   "i": 95
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Why it is not measured",
+    "How you measure it"
+   ],
+   "rows": [
+    [
+     "the other languages (Go and Java and PHP and Ruby and C#)",
+     "they need complete runtime environments, and measuring without them becomes guessing",
+     "the same load tool on a simple server in each language"
+    ],
+    [
+     "a real database",
+     "it is not in the experiment, and the queries are what decide performance",
+     "measure a route holding a real query, not data in memory"
+    ],
+    [
+     "load from more than one machine",
+     "the experiment is on one machine, and the network is local",
+     "a load tool from another machine, and measure the network time beside the server time"
+    ],
+    [
+     "load balancing and several processes",
+     "it has a chapter later",
+     "run two processes in front of a balancer, and measure the distribution"
+    ],
+    [
+     "attack security",
+     "it needs an isolated environment and specialised tools",
+     "follow the OWASP categories, and test the entry points yourself"
+    ]
+   ],
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "And admitting this is not a weakness in the chapter, it is part of the method: a number you did not measure, you say is not measured, and you do not say it was measured on something else. The numbers in the chapter are all from the same machine and the same moment, and that is what makes them comparable with each other, and does not mean they are your numbers.",
+   "text": "And admitting this is not a weakness in the chapter, it is part of the method: a number you did not measure, you say is not measured, and you do not say it was measured on something else. The numbers in the chapter are all from the same machine and the same moment, and that is what makes them comparable with each other, and does not mean they are your numbers.",
+   "i": 97
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you choose the language with the team's knowledge and the available libraries in mind, and you measure your own server rather than someone else's.",
+     "you have a number for your server on a real route, not a number from an article"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for a load on a real route, and ask for the numbers: requests a second, and a median, and the slowest request.",
+     "you run the load yourself, and compare the numbers with what it said"
+    ],
+    [
+     "the agent's mistake here",
+     "it says “this language is faster” and brings a number from an article on the internet, without measuring your route or your data.",
+     "the check: ask for a number on a route from your project, not a general number"
+    ]
+   ],
+   "i": 98
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Choose one important route in your project, send it 20 requests at the same moment, and record the three numbers: requests a second, the median, and the slowest request.",
+    "Repeat the load on a route holding an outside call or a query, and look at the difference. That is the number that actually matters.",
+    "If the difference is large, start with the cache and the query count before you think about changing the language."
+   ],
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "Source: all the numbers from an actual run on 26 December 2026 on the same machine, with a load tool I wrote in the project (demo12/load.js), and Node 22.24.0 and Python 3.10.12, and routes from demo12. The comparison is between two standard libraries, not between the two languages as an idea, and that is written in the section itself.",
+   "text": "Source: all the numbers from an actual run on 26 December 2026 on the same machine, with a load tool I wrote in the project (demo12/load.js), and Node 22.24.0 and Python 3.10.12, and routes from demo12. The comparison is between two standard libraries, not between the two languages as an idea, and that is written in the section itself.",
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from zero: one waiter or a waiter per table",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "A restaurant holds one waiter. They take a table's order, hand it to the kitchen, and come back to take the second table's order. If they stand waiting for the kitchen to finish, all the tables wait. And if they leave the order and walk away, the kitchen finishes and rings, and they come back to serve it.",
+   "text": "A restaurant holds one waiter. They take a table's order, hand it to the kitchen, and come back to take the second table's order. If they stand waiting for the kitchen to finish, all the tables wait. And if they leave the order and walk away, the kitchen finishes and rings, and they come back to serve it.",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "That is the difference between two models. The first model is called blocking: the request holds the processor until it finishes. And the second is called non-blocking: the request lets the processor serve others, and when the result is ready it comes back to it.",
+   "text": "That is the difference between two models. The first model is called blocking: the request holds the processor until it finishes. And the second is called non-blocking: the request lets the processor serve others, and when the result is ready it comes back to it.",
+   "i": 103
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The term: the event loop",
+   "id": "h104",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "Node works on an event loop: one process, and one thread running the code, and a list of work waiting. Any slow operation (network, file, timer) gets registered, and when it finishes its result is put in the queue, and the loop runs it. That is why a Node server takes thousands of requests on one thread: most of the time it is waiting, and waiting does not block anything.",
+   "text": "Node works on an event loop: one process, and one thread running the code, and a list of work waiting. Any slow operation (network, file, timer) gets registered, and when it finishes its result is put in the queue, and the loop runs it. That is why a Node server takes thousands of requests on one thread: most of the time it is waiting, and waiting does not block anything.",
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "And the drawback is in the same idea: if you put something consuming the processor in the code (a long loop, heavy computation, reading a large file synchronously), the loop stops, and all the waiting requests wait with it. There is no other thread to serve them.",
+   "text": "And the drawback is in the same idea: if you put something consuming the processor in the code (a long loop, heavy computation, reading a large file synchronously), the loop stops, and all the waiting requests wait with it. There is no other thread to serve them.",
+   "i": 106
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The proof: 500 milliseconds stopping another request",
+   "id": "h107",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "I added a route called /block doing a synchronous loop for 500 milliseconds (like heavy computation or a synchronous query), and another route answering immediately. I requested both at the same moment, and the difference between them is 100 milliseconds:",
+   "text": "I added a route called /block doing a synchronous loop for 500 milliseconds (like heavy computation or a synchronous query), and another route answering immediately. I requested both at the same moment, and the difference between them is 100 milliseconds:",
+   "i": 108
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w \"block_req=%{time_total}\\n\" http://127.0.0.1:8020/block &\n  sleep 0.1; curl -s -o /dev/null -w \"fast_during_block=%{time_total}\\n\" http://127.0.0.1:8020/\nblock_req=0.499802\nfast_during_block=0.400896\n\n$ curl -s -o /dev/null -w \"fast_alone=%{time_total}\\n\" http://127.0.0.1:8020/\nfast_alone=0.000699",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "The second request, which has nothing to do with the computation, waited 400 milliseconds while it actually takes 0.7 milliseconds when it is alone. Meaning the heavy computation blocked 570 times the natural time. And if that happened on a server holding 50 visitors, all fifty would wait the 500 milliseconds, and each of them would feel the site is down.",
+   "text": "The second request, which has nothing to do with the computation, waited 400 milliseconds while it actually takes 0.7 milliseconds when it is alone. Meaning the heavy computation blocked 570 times the natural time. And if that happened on a server holding 50 visitors, all fifty would wait the 500 milliseconds, and each of them would feel the site is down.",
+   "i": 110
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How the time divides: first byte and last byte",
+   "id": "h111",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "A request's time is not one number. There is the time to the first byte of the response (TTFB), and the time to the last byte (the total). And the difference between them tells you where the time goes: in the server preparing it, or in transferring the data. I measured two routes on the same server:",
+   "text": "A request's time is not one number. There is the time to the first byte of the response (TTFB), and the time to the last byte (the total). And the difference between them tells you where the time goes: in the server preparing it, or in transferring the data. I measured two routes on the same server:",
+   "i": 112
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The route",
+    "First byte",
+    "The total",
+    "The size"
+   ],
+   "rows": [
+    [
+     "/json (200 elements)",
+     "3.85 ms",
+     "3.88 ms",
+     "8783 bytes"
+    ],
+    [
+     "/slow (sleeping 100 ms)",
+     "100.8 ms",
+     "100.9 ms",
+     "4 bytes"
+    ]
+   ],
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "On the first route, the difference between the first byte and the last byte is 0.03 milliseconds: the response is small and ready, and all the time is in preparing it. On the second route, the first byte came after 100.8 milliseconds, and that is the 100 the code sleeps. Meaning the number that gets improved is the one before the first byte, and that sleep is not the network, it is code waiting.",
+   "text": "On the first route, the difference between the first byte and the last byte is 0.03 milliseconds: the response is small and ready, and all the time is in preparing it. On the second route, the first byte came after 100.8 milliseconds, and that is the 100 the code sleeps. Meaning the number that gets improved is the one before the first byte, and that sleep is not the network, it is code waiting.",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "And when you raise the load, the numbers move in one direction: the time lengthens. I raised the concurrency to 200 on the same slow route (500 requests), and the result: 1333 requests a second, the median 119 milliseconds, and the slowest request 160 milliseconds. And on a fast route with 100 concurrent and 1000 requests: 4902 requests a second, the median 16 milliseconds, and the slowest request 54 milliseconds. Note that the time did not collapse: the route that sleeps handles concurrency better than a route that computes, because waiting does not consume the processor.",
+   "text": "And when you raise the load, the numbers move in one direction: the time lengthens. I raised the concurrency to 200 on the same slow route (500 requests), and the result: 1333 requests a second, the median 119 milliseconds, and the slowest request 160 milliseconds. And on a fast route with 100 concurrent and 1000 requests: 4902 requests a second, the median 16 milliseconds, and the slowest request 54 milliseconds. Note that the time did not collapse: the route that sleeps handles concurrency better than a route that computes, because waiting does not consume the processor.",
+   "i": 115
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The measured time",
+    "What happens"
+   ],
+   "rows": [
+    [
+     "an ordinary request alone",
+     "0.7 ms",
+     "the loop is empty, and the response immediate"
+    ],
+    [
+     "an ordinary request during synchronous computation",
+     "400 ms",
+     "the loop is busy with the computation, and the request waits"
+    ],
+    [
+     "the computation itself",
+     "500 ms",
+     "whoever requested it waits the full 500"
+    ],
+    [
+     "100 requests on a route sleeping 100 ms (Node)",
+     "the slowest request 120 ms",
+     "sleeping does not block: the loop serves others"
+    ],
+    [
+     "the same load in Python with threads",
+     "the slowest request 4449 ms",
+     "a thread per connection, and a ceiling on threads, and the queue lengthens"
+    ]
+   ],
+   "i": 116
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Blocking is not only a Node problem",
+   "html": "Any environment holding one thread for running the code gets stopped by blocking. Python has threads, but real execution is locked to one thread because of the global interpreter lock (GIL), so heavy computation stops the rest as well. And the answer in both cases is one: heavy computation leaves the web process, to another process or another service.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to fix it",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "Three answers, in order from easiest to hardest. The first: use the asynchronous version of any slow operation (await fs.promises.readFile instead of the synchronous read, and fetch instead of any synchronous call). The second: any heavy computation goes to a worker process or another service, and the server receives the request and answers “in progress” and continues later. The third: split the load across more than one process, and put a request balancer in front of them.",
+   "text": "Three answers, in order from easiest to hardest. The first: use the asynchronous version of any slow operation (await fs.promises.readFile instead of the synchronous read, and fetch instead of any synchronous call). The second: any heavy computation goes to a worker process or another service, and the server receives the request and answers “in progress” and continues later. The third: split the load across more than one process, and put a request balancer in front of them.",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "And in all cases, the measurement is what tells you whether the problem exists: run a slow route, and request a fast route at the same moment, and see how long the fast one waited. That number is the indicator you put in monitoring.",
+   "text": "And in all cases, the measurement is what tells you whether the problem exists: run a slow route, and request a fast route at the same moment, and see how long the fast one waited. That number is the indicator you put in monitoring.",
+   "i": 120
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When you need more than one process",
+   "id": "h121",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "One process serves all the requests up to a ceiling. And the ceiling is not a magic number: it is the moment the time starts rising with every increase in concurrency. When you reach that ceiling, you have three ways:",
+   "text": "One process serves all the requests up to a ceiling. And the ceiling is not a magic number: it is the moment the time starts rising with every increase in concurrency. When you reach that ceiling, you have three ways:",
+   "i": 122
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "What it gains",
+    "What it costs you"
+   ],
+   "rows": [
+    [
+     "another process on the same machine",
+     "using all the processor's cores",
+     "the state must live outside the process, and the memory doubles"
+    ],
+    [
+     "another machine + a balancer",
+     "surviving one machine going down",
+     "more complexity: addresses, shared sessions, coordinated deploys"
+    ],
+    [
+     "an outside service for the slow part",
+     "the web stays fast and the heavy computation is outside",
+     "network limits, retries, and extra monitoring"
+    ]
+   ],
+   "i": 123
+  },
+  {
+   "kind": "p",
+   "html": "And the right order is to start with the easiest: if the time rises because of code computing, take the computation out of the process before you think about another machine. And if the time rises because of a query, fix the query before anything. Adding machines doubles the cost and covers the problem, it does not solve it.",
+   "text": "And the right order is to start with the easiest: if the time rises because of code computing, take the computation out of the process before you think about another machine. And if the time rises because of a query, fix the query before anything. Adding machines doubles the cost and covers the problem, it does not solve it.",
+   "i": 124
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you use the asynchronous functions, take any heavy computation out of the web route, and measure a slow route with a fast route at the same moment.",
+     "the fast route's time during the slow load is close to its time alone"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it explicitly: no synchronous operations in a web route, and any heavy work stays in a queue or a separate process.",
+     "you look in the code for readFileSync and while and sleep inside the routes"
+    ],
+    [
+     "the agent's mistake here",
+     "it writes a while retrying inside the request, or makes a large report inside the response route, so the site stops under crowding.",
+     "the check: measuring the fast route while a slow route is running"
+    ]
+   ],
+   "i": 125
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Look in your project for any synchronous operation inside a route: readFileSync and execSync and waiting loops.",
+    "Do the test: a slow route running, and a fast route at the same moment, and measure the time.",
+    "If the difference is large, take the heavy computation out of the web process before any other improvement."
+   ],
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "Source: Node's documentation for the event loop and setTimeout · Python's documentation for ThreadingHTTPServer and the GIL · all the times from an actual run on 26 December 2026 on demo12.",
+   "text": "Source: Node's documentation for the event loop and setTimeout · Python's documentation for ThreadingHTTPServer and the GIL · all the times from an actual run on 26 December 2026 on demo12.",
+   "i": 127
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Memory: two different numbers said wrongly",
+   "id": "h128",
+   "i": 128
+  },
+  {
+   "kind": "p",
+   "html": "When someone says “the server takes 56 megabytes”, you must ask: which 56? There is the memory the process reserved from the system (RSS), and the memory the code actually uses (the heap). The first is much larger, and the difference is not a leak: it is space reserved for the system, shared files, and compilers.",
+   "text": "When someone says “the server takes 56 megabytes”, you must ask: which 56? There is the memory the process reserved from the system (RSS), and the memory the code actually uses (the heap). The first is much larger, and the difference is not a leak: it is space reserved for the system, shared files, and compilers.",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "In the experiment, I measured both after a load of 500 requests on a route answering 200 elements. Node came out 56 megabytes RSS and 5 megabytes heap, and Python 18 megabytes RSS. The difference between 56 and 5 is not a leak: most of the 56 was reserved by the runtime itself before it received the first request.",
+   "text": "In the experiment, I measured both after a load of 500 requests on a route answering 200 elements. Node came out 56 megabytes RSS and 5 megabytes heap, and Python 18 megabytes RSS. The difference between 56 and 5 is not a leak: most of the 56 was reserved by the runtime itself before it received the first request.",
+   "i": 130
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "Its meaning",
+    "The measurement",
+    "When it worries you"
+   ],
+   "rows": [
+    [
+     "RSS",
+     "the process's memory as the system sees it",
+     "Node 56 megabytes · Python 18 megabytes",
+     "when it rises continuously with every load and does not come down"
+    ],
+    [
+     "heap",
+     "the memory of the objects the code makes",
+     "Node 5 megabytes",
+     "when it grows over time without coming back"
+    ],
+    [
+     "the process count",
+     "how many processes serve the same route",
+     "one in the experiment",
+     "when it rises without limit under crowding"
+    ]
+   ],
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "And the practical test for a leak is not complicated: run the same load five times, and measure RSS after each time. If the number rises every time and does not settle, you have a leak. If it settled after the second load, that is the process's natural size and that is it.",
+   "text": "And the practical test for a leak is not complicated: run the same load five times, and measure RSS after each time. If the number rises every time and does not settle, you have a leak. If it settled after the second load, that is the process's natural size and that is it.",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The log: the line that tells what happened",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "When the server falls over or answers wrongly, nobody sees the screen. The log is the only witness. And the useful log is not “an error happened”: it is a line per request holding at least five things: the method, the path, the response code, the time, and an identifier for the request.",
+   "text": "When the server falls over or answers wrongly, nobody sees the screen. The log is the only witness. And the useful log is not “an error happened”: it is a line per request holding at least five things: the method, the path, the response code, the time, and an identifier for the request.",
+   "i": 134
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "{\"event\":\"listening\",\"port\":8020,\"startup_ms\":1}\n{\"req_id\":\"a91f\",\"method\":\"GET\",\"path\":\"/json\",\"status\":200,\"ms\":3}\n{\"req_id\":\"b02c\",\"method\":\"GET\",\"path\":\"/nope\",\"status\":404,\"ms\":1}\n{\"req_id\":\"b77e\",\"method\":\"POST\",\"path\":\"/orders\",\"status\":500,\"ms\":812,\"err\":\"db timeout\"}",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "These four lines tell a complete story: the server started on 8020, a JSON request succeeded in 3 milliseconds, a wrong route request returned 404 as it should, and a purchase request failed after 812 milliseconds because of the database timeout. Without the fourth line, whoever sees the problem is the customer, an hour later.",
+   "text": "These four lines tell a complete story: the server started on 8020, a JSON request succeeded in 3 milliseconds, a wrong route request returned 404 as it should, and a purchase request failed after 812 milliseconds because of the database timeout. Without the fourth line, whoever sees the problem is the customer, an hour later.",
+   "i": 136
+  },
+  {
+   "kind": "p",
+   "html": "And the request id is the thing that saves more time than anything else: the same id gets printed in the log, and sent in the response, and put in any internal call. When a customer says “request number such and such failed”, you look up the id and see the whole path in a second.",
+   "text": "And the request id is the thing that saves more time than anything else: the same id gets printed in the log, and sent in the response, and put in any internal call. When a customer says “request number such and such failed”, you look up the id and see the whole path in a second.",
+   "i": 137
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "State in memory: the thing that gets lost",
+   "id": "h138",
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "Anything you keep in a variable inside the process gets lost when the process stops. And that is not a fault, it is nature: the process's memory gets erased with it. The problem is that people put things in it that are supposed to stay: counters, and user sessions, and waiting lists.",
+   "text": "Anything you keep in a variable inside the process gets lost when the process stops. And that is not a fault, it is nature: the process's memory gets erased with it. The problem is that people put things in it that are supposed to stay: counters, and user sessions, and waiting lists.",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "And there is a more dangerous problem: if you run more than one process for the same server, each has its own memory. The user signs in on the first process, and the next request goes to the second, so they are told “not signed in”. And the answer in both cases is one: any state that must stay belongs in a store outside the process (a database or a shared cache), not a variable in the code.",
+   "text": "And there is a more dangerous problem: if you run more than one process for the same server, each has its own memory. The user signs in on the first process, and the next request goes to the second, so they are told “not signed in”. And the answer in both cases is one: any state that must stay belongs in a store outside the process (a database or a shared cache), not a variable in the code.",
+   "i": 140
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The proof: the counter that resets",
+   "id": "h141",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "So that state in memory becomes felt rather than theoretical, I made a small server holding one variable: a counter rising with every request on /count. I requested the route three times, then stopped the process and ran it again:",
+   "text": "So that state in memory becomes felt rather than theoretical, I made a small server holding one variable: a counter rising with every request on /count. I requested the route three times, then stopped the process and ran it again:",
+   "i": 142
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://127.0.0.1:8023/count   # the first request\ncount=1\n$ curl -s http://127.0.0.1:8023/count\ncount=2\n$ curl -s http://127.0.0.1:8023/count\ncount=3\n$ # I stopped the process and started it again\n$ curl -s http://127.0.0.1:8023/count\ncount=1",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "The counter went back to its first value. No error and no warning: the state was in the process's memory, and the memory got erased with it. And if that was a visit counter or a sign-in attempt count or an invoice number, the number is gone. And if there was more than one process running, each would have a different counter, and the user would see numbers jumping from one process to another.",
+   "text": "The counter went back to its first value. No error and no warning: the state was in the process's memory, and the memory got erased with it. And if that was a visit counter or a sign-in attempt count or an invoice number, the number is gone. And if there was more than one process running, each would have a different counter, and the user would see numbers jumping from one process to another.",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "And the answer is not “save the counter in a file”: the file gets locked the moment two processes write to it at the same time. The answer is that state that must stay goes to a store handling concurrency (a database or a shared cache), and the server becomes stateless: any process can serve any request.",
+   "text": "And the answer is not “save the counter in a file”: the file gets locked the moment two processes write to it at the same time. The answer is that state that must stay goes to a store handling concurrency (a database or a shared cache), and the server becomes stateless: any process can serve any request.",
+   "i": 145
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Reading a real log: what is not written",
+   "id": "h146",
+   "i": 146
+  },
+  {
+   "kind": "p",
+   "html": "On the same server I added a /crash route that closes the process immediately. The result from the client's side was that the request came back with no response at all (the code 000 means no response). And from the log's side, the most important thing is what is not there:",
+   "text": "On the same server I added a /crash route that closes the process immediately. The result from the client's side was that the request came back with no response at all (the code 000 means no response). And from the log's side, the most important thing is what is not there:",
+   "i": 147
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8023/crash\n000\n$ cat /tmp/c12b.log\n{\"event\":\"listening\",\"port\":8023,\"pid\":2621}",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The log holds the start-up line and nothing else. There is no line saying the request arrived, and no line saying the process exited, and no reason. Meaning whoever hunts the cause of the outage afterwards has no trace at all: they know the process stopped, and they do not know why or when. And that is exactly the difference between a server that gets diagnosed and a server that gets guessed at: a line before the request, and a line after it, and a line on exit, and code that receives the exit signal and shuts down calmly instead of vanishing.",
+   "text": "The log holds the start-up line and nothing else. There is no line saying the request arrived, and no line saying the process exited, and no reason. Meaning whoever hunts the cause of the outage afterwards has no trace at all: they know the process stopped, and they do not know why or when. And that is exactly the difference between a server that gets diagnosed and a server that gets guessed at: a line before the request, and a line after it, and a line on exit, and code that receives the exit signal and shuts down calmly instead of vanishing.",
+   "i": 149
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to read a log of a hundred lines",
+   "id": "h150",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "The log is not read from the first to the last. When you arrive at a pile of lines, this is the order that reaches the cause fastest:",
+   "text": "The log is not read from the first to the last. When you arrive at a pile of lines, this is the order that reaches the cause fastest:",
+   "i": 151
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Start from the end. The last 50 lines hold the moment it stopped. tail -50 app.log.",
+    "Look for 500 codes. grep \" 500 \" app.log: those are the requests that failed from the server, and they are the first suspects.",
+    "Look at the time. If there is a line with a time larger than the limit you set, that is the request slowing everyone down.",
+    "Pick one request id. Take the id of the first failed request, and look it up: you will find its whole journey, and from it know where it failed.",
+    "Look at what was there a minute before the fall. The log tells the cause before the result: retries, or a timeout, or memory near its limit."
+   ],
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "And if the log is not structured, this order will not work. One line per request with five fields is the least that makes the log useful, and it makes the difference between a diagnosis in a minute and a diagnosis in an hour.",
+   "text": "And if the log is not structured, this order will not work. One line per request with five fields is the least that makes the log useful, and it makes the difference between a diagnosis in a minute and a diagnosis in an hour.",
+   "i": 153
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you log a line per request with five fields, measure RSS after repeated load, and take any important state out of the process.",
+     "the log holds a line per request, and RSS is stable after the third load"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask for a structured log and a request id, and ask it to show you the log after running it, not a description of the log.",
+     "you run it yourself and see the lines, and look up one request id among them"
+    ],
+    [
+     "the agent's mistake here",
+     "it puts the sessions in a variable inside the process, or logs the errors only without the successful requests, so it cannot rebuild what happened.",
+     "the check: do a restart, and see whether the session stayed or not"
+    ]
+   ],
+   "i": 154
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Add a request id to every request, and print it in the log and in the response header.",
+    "Run a repeated load five times and measure RSS: ps -o rss= -p PID after each time.",
+    "Look in the code for any state stored in a variable: sessions, counters, queues. If it is supposed to stay, move it to an outside store."
+   ],
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "Source: Node's documentation for process.memoryUsage · Python's documentation for /proc/self/statm · the numbers from an actual run on 26 December 2026. The lines in the log example are written in the same shape as the structured log used in the experiment.",
+   "text": "Source: Node's documentation for process.memoryUsage · Python's documentation for /proc/self/statm · the numbers from an actual run on 26 December 2026. The lines in the log example are written in the same shape as the structured log used in the experiment.",
+   "i": 156
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 157
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request you give the agent",
+   "id": "h158",
+   "i": 158
+  },
+  {
+   "kind": "p",
+   "html": "A vague request produces a server that works and whose contents are unknown. This formula closes the doors that open later:",
+   "text": "A vague request produces a server that works and whose contents are unknown. This formula closes the doors that open later:",
+   "i": 159
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "A ready request",
+   "html": "Make a server in [Node / Python / the language] holding exactly these routes: [the list of routes]. Every route answers with the right status code, and any route not in the list answers 404. The port comes from an environment variable, and gets printed in the log at start-up. No synchronous operation inside a route. Every request gets logged in a line holding: the request id, the method, the path, the response code, and the time. And add a /health route answering ok. And when you are done, show me the curl output for every route, and the curl output on a route that does not exist.",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "The last sentence is the difference between a handoff holding evidence and a handoff holding words. Without it you will take a code file and a message saying “done”, and you will not know whether the wrong route answers 404 or 200.",
+   "text": "The last sentence is the difference between a handoff holding evidence and a handoff holding words. Without it you will take a code file and a message saying “done”, and you will not know whether the wrong route answers 404 or 200.",
+   "i": 161
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The check: six steps before you say done",
+   "id": "h162",
+   "i": 162
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Run the server and read the first line.</b> It must say which port it is listening on. If it does not, the log is incomplete from the first moment.",
+   "i": 163
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Request every route.</b> <code>curl -s -o /dev/null -w \"%{http_code}\"</code> for each one: the right status code for every route.",
+   "i": 164
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Request a route that does not exist.</b> It must be 404. If it returned 200, you have a route catching everything.",
+   "i": 165
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Look at the type header.</b> <code>curl -sI</code>: a JSON response must be <code>application/json</code>, and Arabic must have <code>charset=utf-8</code>.",
+   "i": 166
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Test the blocking.</b> Run a slow route, and request a fast route at the same moment, and compare its time alone.",
+   "i": 167
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Read the log after all that.</b> You must find a line per request, holding a request id. If the log holds only the errors, you will not be able to rebuild what happened.",
+   "i": 168
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A load test in five minutes",
+   "id": "h169",
+   "i": 169
+  },
+  {
+   "kind": "p",
+   "html": "You do not need a paid tool to know how much your server holds. The tool I used in the chapter is 40 lines: it opens a defined number of connections, sends a number of requests, records every request's time, and calculates the median and the slowest request. The whole idea is that you measure from the client's side, as the user sees it:",
+   "text": "You do not need a paid tool to know how much your server holds. The tool I used in the chapter is 40 lines: it opens a defined number of connections, sends a number of requests, records every request's time, and calculates the median and the slowest request. The whole idea is that you measure from the client's side, as the user sees it:",
+   "i": 170
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const agent = new http.Agent({keepAlive:true, maxSockets:conc});\nlet sent=0, done=0; const lat=[];\nfunction one(){\n  if (sent >= n) return;\n  sent++;\n  const s = process.hrtime.bigint();\n  http.get(url,{agent},res=>{ res.resume(); res.on('end',()=>{\n    lat.push(Number(process.hrtime.bigint()-s)/1e6);\n    if (++done >= n) finish(); else one();\n  });});\n}\nfor (let i=0;i<conc;i++) one();",
+   "i": 171
+  },
+  {
+   "kind": "p",
+   "html": "And what you read after running it is three numbers, not one: requests a second (how much the server answers), the median (the time half the requests are under), and the slowest request (what the user feels). The three numbers that came out of my server:",
+   "text": "And what you read after running it is three numbers, not one: requests a second (how much the server answers), the median (the time half the requests are under), and the slowest request (what the user feels). The three numbers that came out of my server:",
+   "i": 172
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The load",
+    "Requests a second",
+    "The median",
+    "The slowest request",
+    "The note"
+   ],
+   "rows": [
+    [
+     "500 requests, 20 concurrent, a JSON route",
+     "3497",
+     "4 ms",
+     "32 ms",
+     "an empty server, a small response"
+    ],
+    [
+     "1000 requests, 100 concurrent, a JSON route",
+     "4902",
+     "16 ms",
+     "54 ms",
+     "the concurrency rose, and the time rose a little"
+    ],
+    [
+     "100 requests, 50 concurrent, a route sleeping 100 ms",
+     "441",
+     "112 ms",
+     "120 ms",
+     "the time is the sleep itself, there is no queue"
+    ],
+    [
+     "500 requests, 200 concurrent, the same route",
+     "1333",
+     "119 ms",
+     "160 ms",
+     "four times the concurrency, and the time roughly the same"
+    ]
+   ],
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "And the last row is the most important lesson: when I raised the concurrency from 50 to 200, the time did not collapse. The reason is that the route sleeps, and sleeping does not consume the processor, so the server absorbs all the connections and each one gets its share. And if that route had been computing instead of sleeping, the time would rise with every increase in concurrency, and that is the difference between a stable server and a server that falls over under load.",
+   "text": "And the last row is the most important lesson: when I raised the concurrency from 50 to 200, the time did not collapse. The reason is that the route sleeps, and sleeping does not consume the processor, so the server absorbs all the connections and each one gets its share. And if that route had been computing instead of sleeping, the time would rise with every increase in concurrency, and that is the difference between a stable server and a server that falls over under load.",
+   "i": 174
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "These numbers are not your numbers",
+   "html": "Every number in this table was measured on my machine, with a simple server, on the local network. Your machine is faster or slower, and your network is faster or slower, and your server holds a database and other services. What travels between projects is not the number, it is the method: the same tool, the same shape of route, and the same three numbers. Measure at your end, and write your numbers, and compare them with yourself after every change.",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The servers faults table",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The likely cause",
+    "The check"
+   ],
+   "rows": [
+    [
+     "the server is running and does not answer",
+     "it listens on 127.0.0.1 only, or the port is closed",
+     "curl from the same machine, and then from another machine"
+    ],
+    [
+     "it answers 200 on everything",
+     "a general route catching any request",
+     "request a wrong route and read the status code"
+    ],
+    [
+     "the page stops under crowding",
+     "a synchronous operation inside a route, or a slow query",
+     "measuring a fast route while a slow route runs"
+    ],
+    [
+     "the response holds unreadable Arabic",
+     "the type header without charset=utf-8",
+     "curl -sI and look at content-type"
+    ],
+    [
+     "the server falls over after hours",
+     "a memory leak, or state growing in memory",
+     "RSS after every load, and see whether it settles or rises"
+    ],
+    [
+     "the user gets thrown out of their account",
+     "sessions in the process's memory with more than one process",
+     "run two processes and try signing in"
+    ],
+    [
+     "there is no trace of a failed request",
+     "the log records the errors only, or records nothing at all",
+     "count the lines in the log after 10 requests"
+    ],
+    [
+     "it works on your machine and not on the server",
+     "a relative file path, or a missing environment variable",
+     "run the production version on your machine, and read the server's log"
+    ]
+   ],
+   "i": 177
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A check list before deploy",
+   "id": "h178",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "Ten things, each with its command. If one of them is not verified, the deploy is postponed rather than gambled:",
+   "text": "Ten things, each with its command. If one of them is not verified, the deploy is postponed rather than gambled:",
+   "i": 179
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The thing",
+    "The command or the check"
+   ],
+   "rows": [
+    [
+     "1",
+     "the log says the port",
+     "read the first line after start-up"
+    ],
+    [
+     "2",
+     "every route answers with the right code",
+     "curl -s -o /dev/null -w \"%{http_code}\" for every route"
+    ],
+    [
+     "3",
+     "the wrong route is 404",
+     "curl on a route that does not exist"
+    ],
+    [
+     "4",
+     "the type and encoding header",
+     "curl -sI and look at content-type"
+    ],
+    [
+     "5",
+     "the request body limit works",
+     "send a body larger than the limit, it must be 413"
+    ],
+    [
+     "6",
+     "there is no blocking in the routes",
+     "a slow route + a fast route at the same moment"
+    ],
+    [
+     "7",
+     "the memory is stable",
+     "ps -o rss= -p PID after repeated load"
+    ],
+    [
+     "8",
+     "the rate limiting works",
+     "repeated requests quickly, it must be 429"
+    ],
+    [
+     "9",
+     "the secrets are outside the code",
+     "grep -r \"sk_\" . in the repository"
+    ],
+    [
+     "10",
+     "the orderly shutdown",
+     "send the stop signal while running a load, and see whether any requests failed"
+    ]
+   ],
+   "i": 180
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the route list before the code, check the six steps yourself, and make the log a line per request.",
+     "every route answers with the right code, and the wrong route is 404, and the log holds a line per request"
+    ],
+    [
+     "with an agent in 2026",
+     "you use the request formula, and ask for the curl outputs in the handoff, and compare them with what you ran.",
+     "the handoff holds real outputs, and you counted them"
+    ],
+    [
+     "the agent's mistake here",
+     "it hands over a server answering on everything, and logging one message at start-up, and leaving the blocking in the main route.",
+     "the check: a wrong route, and the log after 10 requests, and measuring the blocking"
+    ]
+   ],
+   "i": 181
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the route list in the project's description before any code, and make it a reference for the agent and for you.",
+    "Make the handoff hold curl outputs for every route, not a screenshot from the browser.",
+    "Check the six steps before handoff, and record the result in one place."
+   ],
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "Source: the HTTP status codes from RFC 9110 · Node's documentation for server.listen and the Content-Type header · these faults from running the experiment on 26 December 2026 and from common mistakes in real projects.",
+   "text": "Source: the HTTP status codes from RFC 9110 · Node's documentation for server.listen and the Content-Type header · these faults from running the experiment on 26 December 2026 and from common mistakes in real projects.",
+   "i": 183
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 184
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The limits: four numbers that must be known",
+   "id": "h185",
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "Every server has natural limits, and not knowing them means you learn them when someone crosses them. The four that matter in the first week:",
+   "text": "Every server has natural limits, and not knowing them means you learn them when someone crosses them. The four that matter in the first week:",
+   "i": 186
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The limit",
+    "If it is not defined",
+    "The usual limit in a small project"
+   ],
+   "rows": [
+    [
+     "the request body's size",
+     "one large request eats the process's whole memory",
+     "1 megabyte, and less in JSON routes"
+    ],
+    [
+     "the request's execution time",
+     "a slow request holds resources until it fails",
+     "10 seconds as a maximum, and less in simple routes"
+    ],
+    [
+     "the request count from one source",
+     "one script locks the server for everyone",
+     "60 requests a minute per source, and fewer at sign-in"
+    ],
+    [
+     "the concurrent connection count",
+     "the queue grows and the server slows for everyone",
+     "determined by your own measurement, not by a general number"
+    ]
+   ],
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "And the numbers in the last column are a starting point, not a verdict. What defines them is the measurement: the size of the real requests you have, the response time you accept, and the user count. What is not acceptable is not knowing them at all.",
+   "text": "And the numbers in the last column are a starting point, not a verdict. What defines them is the measurement: the size of the real requests you have, the response time you accept, and the user count. What is not acceptable is not knowing them at all.",
+   "i": 188
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The entry points that must be closed",
+   "id": "h189",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "There are things that open with every new server and get forgotten. Not all of them are dangerous, but all of them can be seen from outside:",
+   "text": "There are things that open with every new server and get forgotten. Not all of them are dangerous, but all of them can be seen from outside:",
+   "i": 190
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The entry point",
+    "The risk",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "detailed error messages",
+     "they reveal the file paths and the library versions",
+     "a general message to the user, and the details in the log only"
+    ],
+    [
+     "an admin route with no password",
+     "anyone does anything",
+     "it gets closed or covered with authentication before any deploy"
+    ],
+    [
+     "the directory listing",
+     "it reveals files that should not be visible",
+     "it gets closed in the server's settings"
+    ],
+    [
+     "the version headers",
+     "they tell the attacker to test a known vulnerability in that version",
+     "they get removed or reduced: server and x-powered-by"
+    ],
+    [
+     "requests from any source (open CORS)",
+     "any other site takes your users' data",
+     "a defined list of sources, not *"
+    ]
+   ],
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The protection done from the first day",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "Full security has a chapter of its own, but five things must be there before the first deploy, and all of them are settings rather than complex code:",
+   "text": "Full security has a chapter of its own, but five things must be there before the first deploy, and all of them are settings rather than complex code:",
+   "i": 193
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>HTTPS forced.</b> Any request on HTTP gets turned to HTTPS, with a <code>strict-transport-security</code> header.",
+   "i": 194
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The secrets outside the code.</b> The keys in environment variables on the server, and no key in the repository nor in the log.",
+   "i": 195
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>A limit on requests.</b> A number of requests a minute per source, and a 429 answer when it is crossed.",
+   "i": 196
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Checking the inputs.</b> Every field coming in gets checked for its type and size before any use, and no user text gets executed or put into a query as it is.",
+   "i": 197
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>A log for the important events.</b> Sign-in, permission change, repeated failure. Those events are what reveal the attempts before they succeed.",
+   "i": 198
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The server is not a place for trust",
+   "html": "Anything coming from outside the server gets treated as an untrusted input: the request body, and the headers, and the cookies, and the uploaded files, and any response from another service. Trust is not an assumption, it is the result of a check. And the first mistake that repeats: the code trusting a field coming from the browser because “we are the ones who put it there”.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The server that does not stop",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "Graceful shutdown is a thing that gets forgotten and hurts: when you deploy a new version, the old process gets closed while there are requests running. If the close is sudden, those requests fail and the user sees an error. Graceful shutdown means: stop receiving new requests, finish what is running, and then close. What verifies it is simple: send the stop signal while running a load, and see whether any requests failed.",
+   "text": "Graceful shutdown is a thing that gets forgotten and hurts: when you deploy a new version, the old process gets closed while there are requests running. If the close is sudden, those requests fail and the user sees an error. Graceful shutdown means: stop receiving new requests, finish what is running, and then close. What verifies it is simple: send the stop signal while running a load, and see whether any requests failed.",
+   "i": 201
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Who brings the server back when it falls",
+   "id": "h202",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "The process will fall. It is not a question of “if”, it is a question of “when”. And what brings it back is not your code, it is something watching it: a process manager in the system, or a container platform, or a hosting service. What they do is one: they run the process, and watch its exit, and restart it, and move its log to a place you can read from.",
+   "text": "The process will fall. It is not a question of “if”, it is a question of “when”. And what brings it back is not your code, it is something watching it: a process manager in the system, or a container platform, or a hosting service. What they do is one: they run the process, and watch its exit, and restart it, and move its log to a place you can read from.",
+   "i": 203
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "If it is not there",
+    "How you confirm it is there"
+   ],
+   "rows": [
+    [
+     "automatic restart",
+     "the server falls and stays down until someone notices",
+     "kill the process yourself: kill PID, and see whether it came back"
+    ],
+    [
+     "a health route",
+     "monitoring cannot tell a working server from a hanging one",
+     "curl -s /health must answer ok quickly"
+    ],
+    [
+     "a central log",
+     "the log is lost with the process that fell",
+     "look at the log after the restart: does it hold the lines from before the fall?"
+    ],
+    [
+     "an orderly restart",
+     "running requests fail with every deploy",
+     "deploy while running a load, and see whether any requests failed"
+    ]
+   ],
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "And the difference between “working” and “hanging” matters: the process may exist and be taking memory, but not answering. That is why the health route must test something real: answer quickly, and say the server can serve, not only that the process is alive. And if the health route itself asks the database, keep it a very light query or none, so it does not become the cause of the fall.",
+   "text": "And the difference between “working” and “hanging” matters: the process may exist and be taking memory, but not answering. That is why the health route must test something real: answer quickly, and say the server can serve, not only that the process is alive. And if the health route itself asks the database, keep it a very light query or none, so it does not become the cause of the fall.",
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Rate limiting in code: five requests a second",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "The request limit is not only a setting in the hosting, it is simple code. The version I tried keeps a counter and a time window for every source, and answers 429 when the limit is crossed, with a header telling the client how long to wait:",
+   "text": "The request limit is not only a setting in the hosting, it is simple code. The version I tried keeps a counter and a time window for every source, and answers 429 when the limit is crossed, with a header telling the client how long to wait:",
+   "i": 207
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const WINDOW = 1000, MAX = 5;      // 5 requests a second per source\nconst hits = new Map();\nconst now = Date.now();\nconst rec = hits.get(ip) || {start:now, n:0};\nif (now - rec.start > WINDOW) { rec.start = now; rec.n = 0; }\nrec.n++; hits.set(ip, rec);\nif (rec.n > MAX) {\n  res.writeHead(429, {'content-type':'text/plain; charset=utf-8', 'retry-after':'1'});\n  return res.end('too many requests');\n}",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "And the test: 8 requests one after another in less than a second, and then other requests after the window opens:",
+   "text": "And the test: 8 requests one after another in less than a second, and then other requests after the window opens:",
+   "i": 209
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for i in $(seq 1 8); do printf \"%s \" $(curl -s -o /dev/null -w \"%{http_code}\" URL); done\n200 200 200 200 200 429 429 429\n$ sleep 1.1; for i in 1 2; do printf \"%s \" $(curl -s -o /dev/null -w \"%{http_code}\" URL); done\n200 200\n\n$ curl -sI URL\nHTTP/1.1 429 Too Many Requests\ncontent-type: text/plain; charset=utf-8\nretry-after: 1",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "Five passed, and three were refused, and after a second the service came back. And the retry-after header is what separates a respectful limit from a blind one: the client knows how long to wait instead of keeping on knocking. And in production, this counter goes in a shared store if there is more than one process, otherwise every process will count on its own and the real limit will be multiples.",
+   "text": "Five passed, and three were refused, and after a second the service came back. And the retry-after header is what separates a respectful limit from a blind one: the client knows how long to wait instead of keeping on knocking. And in production, this counter goes in a shared store if there is more than one process, otherwise every process will count on its own and the real limit will be multiples.",
+   "i": 211
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Graceful shutdown in code",
+   "id": "h212",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "Graceful shutdown is written in ten lines: stop receiving, wait for the running requests to finish, and then close. And with it a safety timeout, because a request may hang and never finish:",
+   "text": "Graceful shutdown is written in ten lines: stop receiving, wait for the running requests to finish, and then close. And with it a safety timeout, because a request may hang and never finish:",
+   "i": 213
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "let closing = false;\nprocess.on('SIGTERM', () => {\n  closing = true;\n  server.close(() => { console.log('closed cleanly'); process.exit(0); });\n  setTimeout(() => { console.log('forced exit'); process.exit(1); }, 10000).unref();\n});\nserver.on('request', (req, res) => {\n  if (closing) { res.writeHead(503, {'connection':'close'}); return res.end('shutting down'); }\n});",
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "Three things in this code make the difference. server.close() lets the running requests finish and stops receiving new ones. And the timeout (10 seconds) stops the process from hanging forever if a request catches hold. And the 503 answer to new requests tells the balancer that this process is closing, so go to another. Without the three, the deploy has failed requests, and the reason is not in the new code, it is in the old code while it closes.",
+   "text": "Three things in this code make the difference. server.close() lets the running requests finish and stops receiving new ones. And the timeout (10 seconds) stops the process from hanging forever if a request catches hold. And the 503 answer to new requests tells the balancer that this process is closing, so go to another. Without the three, the deploy has failed requests, and the reason is not in the new code, it is in the old code while it closes.",
+   "i": 215
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you define the four limits, and close the five entry points, and add the five protections before the first deploy.",
+     "a large request answers 413, and many requests answer 429, and the error message is general"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask for the limits as explicit numbers, and ask it for the list of closed entry points, and ask for a test of the limits.",
+     "you try the limit yourself: a request larger than the limit, and repeated requests quickly"
+    ],
+    [
+     "the agent's mistake here",
+     "it leaves the error messages with the details, and puts cors: * “so it works”, and leaves an admin route open.",
+     "the check: request a wrong route and read the answer, and look at the CORS headers"
+    ]
+   ],
+   "i": 216
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the four limits in one settings file, and make them numbers not “as needed”.",
+    "Test the limit yourself: send a body larger than the limit, and send 100 requests in a minute, and look at the answers.",
+    "Read the error message that reaches the user: if it holds a file path or a library name, fix it before the deploy."
+   ],
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "Source: the 413 and 429 codes from RFC 9110 · MDN's documentation for the Strict-Transport-Security and Access-Control-Allow-Origin headers · OWASP's recommendations for checking inputs and safe configuration. The numbers in the limits table are a common starting point, and your measurement is what defines them.",
+   "text": "Source: the 413 and 429 codes from RFC 9110 · MDN's documentation for the Strict-Transport-Security and Access-Control-Allow-Origin headers · OWASP's recommendations for checking inputs and safe configuration. The numbers in the limits table are a common starting point, and your measurement is what defines them.",
+   "i": 218
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "The rule",
+    "What it solves",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "the server is a program listening on a port",
+     "it prevents the ambiguity from the first day",
+     "which port does the log say it is listening on?"
+    ],
+    [
+     "2",
+     "the wrong route answers 404",
+     "it reveals the routes that hide the faults",
+     "did you request a route that does not exist?"
+    ],
+    [
+     "3",
+     "the port from an environment variable",
+     "it prevents a server that does not start on the hosting",
+     "is the port written as a fixed number in the code?"
+    ],
+    [
+     "4",
+     "no synchronous operation in a route",
+     "it prevents a 400 millisecond wait for everyone",
+     "did you measure a fast route while a slow route runs?"
+    ],
+    [
+     "5",
+     "the language is not more important than the shape of the processing",
+     "it saves a rewrite that does not help",
+     "is the problem in the language or in the queries?"
+    ],
+    [
+     "6",
+     "a line per request in the log",
+     "it prevents guessing at what happened",
+     "is there a request id you can search by?"
+    ],
+    [
+     "7",
+     "the state outside the process",
+     "it prevents throwing users out and prevents restarts",
+     "does the session get lost when the server starts again?"
+    ],
+    [
+     "8",
+     "memory is measured not sensed",
+     "it reveals the leak early",
+     "is RSS stable after the third load?"
+    ],
+    [
+     "9",
+     "four limits and five protections",
+     "it prevents the first day on the internet from being the last",
+     "are the limits written as numbers?"
+    ],
+    [
+     "10",
+     "the handoff holds command outputs",
+     "it prevents “done” without evidence",
+     "did you see curl for every route yourself?"
+    ]
+   ],
+   "i": 219
+  },
+  {
+   "kind": "summary",
+   "num": "12",
+   "items": [],
+   "i": 220
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h221",
+   "i": 221
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "A server is a program: a route, and a function, and a response",
+    "Blocking is what brings sites down, not the language",
+    "The log and the memory and the limits are what protect the running"
+   ],
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "port · process · event loop · blocking · async · thread · RSS · graceful shutdown",
+   "text": "port · process · event loop · blocking · async · thread · RSS · graceful shutdown",
+   "i": 224
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h225",
+   "i": 225
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Why did a fast request wait 400 milliseconds? Because the loop was busy with a synchronous computation",
+    "What is the most dangerous thing about storing sessions in memory? They are lost on a restart and are not shared between processes"
+   ],
+   "i": 226
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h227",
+   "i": 227
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "The meaning in a line"
+   ],
+   "rows": [
+    [
+     "منفذ",
+     "port",
+     "a number that separates programs on the same machine"
+    ],
+    [
+     "عملية",
+     "process",
+     "the running program, with its memory and its ports"
+    ],
+    [
+     "مسار",
+     "route",
+     "an address inside the server that goes to a certain function"
+    ],
+    [
+     "كود الحالة",
+     "status code",
+     "a number saying the request's result: 200 succeeded, 404 not found"
+    ],
+    [
+     "حلقة الأحداث",
+     "event loop",
+     "a mechanism that runs the work and waits on the slow operations"
+    ],
+    [
+     "حجب",
+     "blocking",
+     "code that holds the processor and prevents others"
+    ],
+    [
+     "غير متزامن",
+     "async",
+     "code that lets the processor serve others until the result is ready"
+    ],
+    [
+     "خيط",
+     "thread",
+     "a path of execution inside the process"
+    ],
+    [
+     "قفل المفسر",
+     "GIL",
+     "a restriction in Python that makes one thread execute at a time"
+    ],
+    [
+     "ذاكرة العملية",
+     "RSS",
+     "the memory the system sees for the process"
+    ],
+    [
+     "إيقاف مرتب",
+     "graceful shutdown",
+     "stop receiving and finish the running and then close"
+    ],
+    [
+     "حد الطلبات",
+     "rate limit",
+     "the maximum number of requests from a source in a defined time"
+    ],
+    [
+     "معرف الطلب",
+     "request id",
+     "a number that travels with the request in the log and the response"
+    ],
+    [
+     "مسار الصحة",
+     "health check",
+     "a route answering ok so monitoring knows it is working"
+    ]
+   ],
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Eight mistakes that repeat",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "One route catching everything. The faults disappear from the log, and the code fails in silence.",
+    "A synchronous operation in a route. A 400 millisecond wait for everyone, and nobody knows the reason.",
+    "The port a fixed number. The server works on your machine and does not work after the deploy.",
+    "Sessions in memory. The user gets thrown out with every restart, or with every other process.",
+    "A log with errors only. When a successful request falls you will not be able to rebuild what happened.",
+    "No limits. One large request or one script locks the server for everyone.",
+    "Error messages with the details. They reveal paths and versions to anyone.",
+    "Choosing a language on a number from an article. A number not measured on your project nor on your routes."
+   ],
+   "i": 230
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h231",
+   "i": 231
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between RSS and the heap? RSS is the process's memory that the system sees, and the heap is the objects' memory that the code makes. The first is larger and it is natural for it to be larger.",
+    "Why does a route sleeping 100 milliseconds not block while a route computing 500 does block? Sleeping lets the loop serve others, and computing holds it.",
+    "What happens if you run two processes and the sessions are in memory? Every process has its own memory, and the user gets thrown out when their request goes to the other one.",
+    "Why is the start-up time equal in the two environments? Because nothing gets loaded before the running; the difference shows under load not at start-up.",
+    "What is the most dangerous number in the comparison table? The slowest request in the concurrency load: 4449 milliseconds, because it is the one the user feels."
+   ],
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises for home",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run a server from the two, and send it 20 requests at the same time, and record the three numbers: requests a second, the median, and the slowest request.",
+    "Add a slow route and a fast route, and measure the fast one's wait while the slow one runs. Write the number before the fix and after it.",
+    "Run the same load five times, and measure RSS after each time, and write whether it settles or rises.",
+    "Test the limits: a body larger than the limit, and 100 requests in a minute, and write the answer code in every case."
+   ],
+   "i": 234
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h235",
+   "i": 235
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The short answer"
+   ],
+   "rows": [
+    [
+     "What is the difference between blocking and non-blocking?",
+     "Blocking holds the processor until it finishes, and non-blocking lets it serve others"
+    ],
+    [
+     "Why does Node serve thousands of requests on one thread?",
+     "Because most of the time is waiting, and the loop uses the wait to serve others"
+    ],
+    [
+     "When does blocking become a problem?",
+     "When it is in a web route and consumes the processor, so all the requests wait"
+    ],
+    [
+     "What is the GIL?",
+     "A restriction in Python that makes one thread execute bytecode at a time"
+    ],
+    [
+     "Where do you store the sessions?",
+     "In a store outside the process, so they stay across a restart and are shared between processes"
+    ],
+    [
+     "What is graceful shutdown?",
+     "Stopping new receiving and finishing the running and closing, so the requests do not fail"
+    ],
+    [
+     "What is the first thing you log?",
+     "A line per request holding an id, and a method, and a path, and a code, and a time"
+    ],
+    [
+     "How do you know there is a memory leak?",
+     "RSS rises with every load and does not settle"
+    ]
+   ],
+   "i": 236
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A seven-day plan on your server",
+   "id": "h237",
+   "i": 237
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "The work",
+    "The evidence you produce"
+   ],
+   "rows": [
+    [
+     "1",
+     "write the route list and the expected status code for each one",
+     "a list written before the code"
+    ],
+    [
+     "2",
+     "check every route with curl and record the status code",
+     "a table of route and code"
+    ],
+    [
+     "3",
+     "add a request id and a line per request in the log",
+     "a log holding a line per request"
+    ],
+    [
+     "4",
+     "test the blocking: a slow route and a fast route",
+     "the wait number before and after"
+    ],
+    [
+     "5",
+     "measure the memory after five loads",
+     "an RSS number that is stable or rising"
+    ],
+    [
+     "6",
+     "define the four limits and try them",
+     "the answer code when the limit is crossed"
+    ],
+    [
+     "7",
+     "close the five entry points and add the five protections",
+     "a closed list and a general error message"
+    ]
+   ],
+   "i": 238
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Appendix: the experiment's commands",
+   "id": "h239",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "The two servers and the load tool in the folder demo12: a Node server and a Python server with the same routes, and a load tool that measures requests a second, the median and the slowest request.",
+   "text": "The two servers and the load tool in the folder demo12: a Node server and a Python server with the same routes, and a load tool that measures requests a second, the median and the slowest request.",
+   "i": 240
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "demo12/\n  node/server.js   routes: / and /json and /slow and /block and /mem\n  py/server.py     the same routes with Python threads\n  load.js          the load tool: request count and concurrency and time\n\nnode node/server.js 8020\npython3 py/server.py 8021\nnode load.js http://127.0.0.1:8020/json 500 20\nnode load.js http://127.0.0.1:8021/json 500 20\nnode load.js http://127.0.0.1:8020/slow 100 50\ncurl -s http://127.0.0.1:8020/mem",
+   "i": 241
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something important in the measurement",
+   "html": "Always compare on the same machine and the same moment. If you measured Node while doing something else on the machine, and measured Python while it was free, the numbers will lie. And every time, record the request count and the concurrency next to the number, because a number without the measuring condition is not a number.",
+   "i": 242
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's command dictionary",
+   "id": "h243",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "All the commands I used in the chapter, and what they mean, and what they produce:",
+   "text": "All the commands I used in the chapter, and what they mean, and what they produce:",
+   "i": 244
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it answers",
+    "The expected result"
+   ],
+   "rows": [
+    [
+     "node server.js 8020",
+     "running the server on a port",
+     "a line in the log saying it is listening"
+    ],
+    [
+     "curl -sv URL",
+     "the request and the response in detail",
+     "lines with &gt; and lines with &lt;"
+    ],
+    [
+     "curl -s -o /dev/null -w \"%{http_code}\" URL",
+     "the status code only",
+     "200 or 404 or 413"
+    ],
+    [
+     "curl -sI URL",
+     "the response headers",
+     "content-type and cache-control"
+    ],
+    [
+     "curl --path-as-is URL",
+     "testing the escape from the folder",
+     "403 if the protection is there"
+    ],
+    [
+     "curl -X POST -d 'x' URL",
+     "testing the request body",
+     "a response holding the byte count"
+    ],
+    [
+     "node load.js URL 500 20",
+     "a load: request count and concurrency",
+     "requests a second and the median"
+    ],
+    [
+     "ps -o rss= -p PID",
+     "the process's memory",
+     "a number in kilobytes"
+    ]
+   ],
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five questions before you choose a language or a hosting",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "Why it matters"
+   ],
+   "rows": [
+    [
+     "1",
+     "who on the team knows this language?",
+     "a fast language and a team that does not understand it slows the project rather than speeding it up"
+    ],
+    [
+     "2",
+     "are the libraries you need there and mature?",
+     "payment and authentication and email: if they are not there, you will write them yourself"
+    ],
+    [
+     "3",
+     "does the server stay running or stop with every request?",
+     "this is what defines whether you need restarts and monitoring or not"
+    ],
+    [
+     "4",
+     "what is the expected load, and what shape is the growth?",
+     "a server for ten users is not like a server for ten thousand, and the measurement is what says"
+    ],
+    [
+     "5",
+     "does the hosting allow what you need?",
+     "ports, background processes, files, execution time: all of them are limits that impose the code's shape"
+    ]
+   ],
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Questions that repeat about the port and the process",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "why does the server refuse to start and say the port is in use?",
+     "there is another process listening on the same port; close it or use another port"
+    ],
+    [
+     "how do I know who is listening on a port?",
+     "on Linux: ss -ltnp or lsof -i :PORT"
+    ],
+    [
+     "why does it work on 127.0.0.1 and not on the machine's address?",
+     "because it is bound to the local interface only; listen on 0.0.0.0 if you need others to reach it"
+    ],
+    [
+     "what is the difference between 404 and 403?",
+     "404 is not there, and 403 is there but you are not allowed"
+    ],
+    [
+     "why does the response come with no Content-Length?",
+     "because it is sent in parts; the size is not known in advance"
+    ],
+    [
+     "what is the first thing I do when the server falls?",
+     "read the last 50 lines in the log, and look at the last request before the fall"
+    ]
+   ],
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Solved exercises",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 1: a server answering 200 on any route. What is the problem and how do you fix it? The answer: there is a general route catching everything, so the wrong routes look successful and the faults disappear. The fix is to order the routes with the most specific first, and put one fallback route at the end answering 404. And the check: curl on a route that does not exist, it must return 404.",
+   "text": "Exercise 1: a server answering 200 on any route. What is the problem and how do you fix it? The answer: there is a general route catching everything, so the wrong routes look successful and the faults disappear. The fix is to order the routes with the most specific first, and put one fallback route at the end answering 404. And the check: curl on a route that does not exist, it must return 404.",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 2: a page taking 4 seconds under crowding, and the code holds a retry loop inside the route. What is the first thing you do? The answer: that loop blocks the whole loop, so all the requests wait with it. Move the retry out to a queue or to another process, and make the route answer quickly. And the check: measure a fast route at the same moment, and compare it with its time alone.",
+   "text": "Exercise 2: a page taking 4 seconds under crowding, and the code holds a retry loop inside the route. What is the first thing you do? The answer: that loop blocks the whole loop, so all the requests wait with it. Move the retry out to a queue or to another process, and make the route answer quickly. And the check: measure a fast route at the same moment, and compare it with its time alone.",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 3: users getting thrown out of their accounts after every deploy. What is the reason? The answer: the sessions are in the process's memory, and they get erased with every restart. The fix is that the session gets stored in a store outside the process. And the check: sign in, and restart, and see whether the session stayed or not.",
+   "text": "Exercise 3: users getting thrown out of their accounts after every deploy. What is the reason? The answer: the sessions are in the process's memory, and they get erased with every restart. The fix is that the session gets stored in a store outside the process. And the check: sign in, and restart, and see whether the session stayed or not.",
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercise 4: a full measurement",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 4: you have a simple server, and you want to know whether it holds the expected traffic. Make the measuring plan in five steps, and write the result in a table. The answer: (1) choose three routes: one fast, and one with large data, and one with a wait. (2) Define the expected concurrency from the user count a second, not from a general number. (3) Run the same tool on the three, and every time record requests a second and the median and the slowest request. (4) Raise the concurrency to double, and see how the time rises: if the time rose by a larger ratio than the rise in load, then the server came close to its ceiling. (5) Repeat the measurement after any change in the code, and compare with the same numbers.",
+   "text": "Exercise 4: you have a simple server, and you want to know whether it holds the expected traffic. Make the measuring plan in five steps, and write the result in a table. The answer: (1) choose three routes: one fast, and one with large data, and one with a wait. (2) Define the expected concurrency from the user count a second, not from a general number. (3) Run the same tool on the three, and every time record requests a second and the median and the slowest request. (4) Raise the concurrency to double, and see how the time rises: if the time rose by a larger ratio than the rise in load, then the server came close to its ceiling. (5) Repeat the measurement after any change in the code, and compare with the same numbers.",
+   "i": 255
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The table that protects you",
+   "html": "If you recorded three numbers for every route every time, you have a performance history, not a moment's number. And when someone says “the site became slow”, you open the table and see when the time started rising and which route, instead of re-measuring from scratch and guessing.",
+   "i": 256
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A tool for everything: a quick table",
+   "id": "h257",
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "Now that you have finished the chapter, this is the table you come back to when you need something quickly: everything done in a server, and the tool that does it, and the command that confirms it.",
+   "text": "Now that you have finished the chapter, this is the table you come back to when you need something quickly: everything done in a server, and the tool that does it, and the command that confirms it.",
+   "i": 258
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you want to do",
+    "The tool",
+    "The command or the check"
+   ],
+   "rows": [
+    [
+     "know whether your server is listening",
+     "the log + ss",
+     "the start-up line, and ss -ltnp"
+    ],
+    [
+     "confirm a route's response",
+     "curl",
+     "-w \"%{http_code}\" and -D-"
+    ],
+    [
+     "measure a load",
+     "a simple load tool",
+     "the request count and the concurrency, and three numbers"
+    ],
+    [
+     "find blocking",
+     "a slow route + a fast route",
+     "compare the fast one's time alone and with the slow one"
+    ],
+    [
+     "see the memory",
+     "ps or memoryUsage",
+     "ps -o rss= -p PID"
+    ],
+    [
+     "read a log",
+     "tail and grep",
+     "tail -50 and grep \" 500 \""
+    ],
+    [
+     "test the limits",
+     "curl with a large body or quick requests",
+     "413 and 429"
+    ],
+    [
+     "confirm the graceful shutdown",
+     "a SIGTERM signal under load",
+     "no requests failed"
+    ]
+   ],
+   "i": 259
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "This table is not a substitute for understanding",
+   "html": "Every row in it was built in the chapter on a measured experiment. When you need one of them in a real project, go back to the section that explained it, because the command alone without knowing the measuring condition produces an unhelpful number.",
+   "i": 260
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h261",
+   "i": 261
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "I used it in",
+    "The link"
+   ],
+   "rows": [
+    [
+     "Node.js 22 · http",
+     "building the server and the response routes",
+     "nodejs.org/api/http.html"
+    ],
+    [
+     "Node.js 22 · process",
+     "the port from the environment and the memory",
+     "nodejs.org/api/process.html"
+    ],
+    [
+     "Node.js · The Node.js Event Loop",
+     "blocking and the event loop",
+     "nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+    ],
+    [
+     "Python 3 · http.server",
+     "the Python server and the threads",
+     "docs.python.org/3/library/http.server.html"
+    ],
+    [
+     "RFC 9110 · HTTP Semantics",
+     "the status codes 404 and 413 and 429",
+     "rfc-editor.org/rfc/rfc9110"
+    ],
+    [
+     "MDN · Strict-Transport-Security",
+     "the first protection",
+     "developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+    ],
+    [
+     "OWASP · Input Validation Cheat Sheet",
+     "checking the inputs",
+     "cheatsheetseries.owasp.org"
+    ]
+   ],
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The topic",
+    "Why it is outside the chapter",
+    "Where you find it"
+   ],
+   "rows": [
+    [
+     "containers and deploy and CI/CD",
+     "this chapter builds the process and measures it, and the deploy and the production line have a chapter",
+     "the environments and containers chapter"
+    ],
+    [
+     "load balancing and a fleet of processes",
+     "the chapter explains one process; twenty processes with a balancer in front of them is another story",
+     "the hosting and CDN chapter"
+    ],
+    [
+     "databases and queries",
+     "the data here is in memory; the database and indexing and transactions have a full chapter",
+     "the databases chapter"
+    ],
+    [
+     "authentication and permissions",
+     "the protection here is basic (HTTPS and limits and checking the inputs), and full authentication is a chapter",
+     "the authentication and sessions chapter"
+    ],
+    [
+     "advanced security",
+     "the vulnerability classes and protecting against them need a chapter of their own",
+     "the security and OWASP chapter"
+    ]
+   ],
+   "i": 264
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The server is not a black box. It is a program listening on a port, and every number about it is measured: requests a second, and response time, and memory, and start-up time. What you measure you can improve, and what is not measured falls in production and the client learns from it before you do.",
+   "i": 265
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
