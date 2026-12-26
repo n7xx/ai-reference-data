@@ -1,0 +1,97 @@
+{
+ "305": {
+  "kind": "table",
+  "head": [
+   "The symptom",
+   "The command",
+   "The answer that proves the problem"
+  ],
+  "rows": [
+   [
+    "not sure the admin page is closed",
+    "curl -s -o /dev/null -w '%{http_code}' /admin",
+    "200 with no sign-in"
+   ],
+   [
+    "do not know whether someone else's data arrives",
+    "curl /users?id=2 with an ordinary session",
+    "200 and another user's data"
+   ],
+   [
+    "not sure about the security headers",
+    "curl -sI /",
+    "no CSP and no nosniff in the answer"
+   ],
+   [
+    "do the libraries have flaws?",
+    "npm audit",
+    "a line holding the count of vulnerabilities and their severities"
+   ],
+   [
+    "is the password stored right?",
+    "read the hash column in the database",
+    "exactly 32 or 64 characters"
+   ],
+   [
+    "is the query written with a parameter?",
+    "rg -n \"execute\\(.*\\+\"",
+    "a line holding a + inside the query"
+   ],
+   [
+    "is there a system command built from text?",
+    "rg -n \"shell=True\"",
+    "a line holding a file name pasted into a command"
+   ],
+   [
+    "is there dangerous unpacking?",
+    "rg -n \"pickle.loads|eval\\(\"",
+    "a line unpacking data from an outside source"
+   ],
+   [
+    "is the session signed?",
+    "curl -si -X POST /login | grep -i set-cookie",
+    "a cookie with no HttpOnly, or readable text"
+   ],
+   [
+    "is there a limit on sign-in attempts?",
+    "6 wrong attempts in a row",
+    "the sixth is 200 or 401, not 429"
+   ],
+   [
+    "is the log recording?",
+    "grep -c failed-login app.log",
+    "zero after a failed attempt"
+   ],
+   [
+    "are error details leaking?",
+    "curl /users?id=abc",
+    "a page holding a file path and a line number"
+   ]
+  ]
+ },
+ "312": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r348",
+    "html": "<b>The title</b> SQL injection in <code>/search</code> allowing every user and card number to be read with no sign-in (A05)."
+   },
+   {
+    "id": "r349",
+    "html": "<b>The steps</b> 1) open <code>http://127.0.0.1:8011/search?q=test</code>. 2) change the value to <code>' OR 1=1 --</code>. 3) the page returns every row. 4) use <code>UNION SELECT id,email,card FROM users --</code> for columns that are not displayed."
+   },
+   {
+    "id": "r350",
+    "html": "<b>The evidence</b> the output of the request in 21.1: three rows and card numbers, a response time of 8 milliseconds, and a page size of 81,852 bytes. And a screenshot from the same day."
+   },
+   {
+    "id": "r351",
+    "html": "<b>The impact</b> reading every user's data, including card numbers, with no account at all. No password needed."
+   },
+   {
+    "id": "r352",
+    "html": "<b>The fix</b> a parameterised query on line 139 instead of pasting the text. The check: the same request returns zero rows."
+   }
+  ]
+ }
+}

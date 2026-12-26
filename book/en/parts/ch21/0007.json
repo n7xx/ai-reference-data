@@ -1,0 +1,237 @@
+{
+ "265": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sG \".../convert\" --data-urlencode \"file=readme.txt\"\n34 /workspace/lab/files/readme.txt\n\n$ curl -sG \".../convert\" --data-urlencode \"file=readme.txt; id\"\n34 /workspace/lab/files/readme.txt\nuid=1000(sandbox) gid=1000(sandbox) groups=1000(sandbox)"
+ },
+ "266": {
+  "kind": "codecap",
+  "html": "The second line is the command I wrote inside the file name, and it ran on the server under the application's account. The name after it is what got printed: a user called sandbox."
+ },
+ "267": {
+  "kind": "p",
+  "html": "The fix here is not escaping the text, because escaping in system commands goes wrong in many cases. The fix is that the command runs with no shell at all: a function that takes a list of file names, not text."
+ },
+ "268": {
+  "kind": "code",
+  "lang": null,
+  "text": "out = subprocess.run([\"wc\", \"-c\", ROOT + \"/files/\" + name], capture_output=True, text=True).stdout"
+ },
+ "269": {
+  "kind": "codecap",
+  "html": "The same job, with no shell. The semicolon became part of the file name, and the file does not exist, so the answer is 400. The fixed copy returned 400 on the same request."
+ },
+ "270": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the command output and screenshots from the local application on <code>127.0.0.1</code>, 26 December 2026 · <code>npm audit</code> on a project holding axios 0.21.1, express 4.16.0, lodash 4.17.15 and minimist 1.2.0 · the speed numbers from a measurement on the same machine on the same day."
+ },
+ "271": {
+  "kind": "h",
+  "level": 2,
+  "text": "A06 · A missing rule, not missing code",
+  "id": "h271"
+ },
+ "272": {
+  "kind": "p",
+  "html": "A password reset token is supposed to be random, long, and expiring. Here the token = the first 8 characters of the md5 of the email. Meaning anyone who knows the email can compute the token themselves."
+ },
+ "273": {
+  "kind": "code",
+  "lang": null,
+  "text": "reset nashaat@example.test -> 944c1fef\nreset mona@example.test    -> a6d82274\nmd5(\"mona@example.test\") first 8 characters = a6d82274"
+ },
+ "274": {
+  "kind": "codecap",
+  "html": "The token that is supposed to be sent in an email is computed from the email itself. No randomness, and no expiry."
+ },
+ "275": {
+  "kind": "p",
+  "html": "And in the same category, the coupon. The discount works, and the rule “once per user” does not exist, so it repeats three times with the same request."
+ },
+ "276": {
+  "kind": "code",
+  "lang": null,
+  "text": "attempt 1 -> coupon SAVE50 applied\nattempt 2 -> coupon SAVE50 applied\nattempt 3 -> coupon SAVE50 applied"
+ },
+ "277": {
+  "kind": "codecap",
+  "html": "All three succeeded. The answer is not in the code, it is in the rule: a uses table for the coupon, and a unique key (coupon + user)."
+ },
+ "278": {
+  "kind": "h",
+  "level": 2,
+  "text": "A07 · An unsigned session, and an open door for attempts",
+  "id": "h278"
+ },
+ "279": {
+  "kind": "p",
+  "html": "The cookie here = base64 of the email. Meaning the cookie is not “proof from the server”, it is text you write. Anyone who base64s any user's email becomes them."
+ },
+ "280": {
+  "kind": "code",
+  "lang": null,
+  "text": "cookie: sid=bmFzaGFhdEBleGFtcGxlLnRlc3Q=\n$ curl -s \".../dashboard\" -H \"Cookie: sid=bmFzaGFhdEBleGFtcGxlLnRlc3Q=\"\nأهلا نشأت فتحي · الصلاحية: admin\n\n$ curl -si -X POST \".../login\" | grep -i set-cookie\nSet-Cookie: sid=bmFzaGFhdEBleGFtcGxlLnRlc3Q=; Path=/"
+ },
+ "281": {
+  "kind": "codecap",
+  "html": "The first line: the email base64-encoded, with no signature at all. The last line: the cookie the server itself returns, with no HttpOnly and no SameSite."
+ },
+ "282": {
+  "kind": "p",
+  "html": "And the door for attempts: 200 sign-in attempts with wrong passwords, and after them the right password works normally. No counter, no delay, and no lock."
+ },
+ "283": {
+  "kind": "code",
+  "lang": null,
+  "text": "200 attempts with a wrong password in 1272 milliseconds\nthen the right password -> 302\n\n# the fixed copy\nattempt 1 -> 401\nattempt 5 -> 401\nattempt 6 -> 429"
+ },
+ "284": {
+  "kind": "codecap",
+  "html": "1,272 milliseconds = 1.3 seconds for 200 attempts, which is 154 attempts a second. On the fixed copy, the sixth returns 429 (too many attempts)."
+ },
+ "285": {
+  "kind": "h",
+  "level": 2,
+  "text": "A08 · Data unpacked = code run",
+  "id": "h285"
+ },
+ "286": {
+  "kind": "p",
+  "html": "This path unpacks data arriving in the link in pickle format. That format is not “data storage”: it holds a way to tell Python “run this function with this parameter”. The data I sent ran on the server."
+ },
+ "287": {
+  "kind": "code",
+  "lang": null,
+  "text": "payload base64 76 characters long: gASVLQAAAAAAAACMBXBvc2l4lIwGc3lzdGVtlJOUjBJlY2...\n$ curl -sG \".../import\" --data-urlencode \"data=$PL\"\nHTTP 200\n\n# stdout on the server:\nPWNED\nsandbox"
+ },
+ "288": {
+  "kind": "codecap",
+  "html": "76 characters in the link, and a command ran on the server. No file was uploaded, no sign-in, and nothing complicated."
+ },
+ "289": {
+  "kind": "p",
+  "html": "And the same category in the browser: a script from a CDN with no verification. When I put a wrong integrity value in, the browser itself refused to run the script, and said why in the console."
+ },
+ "290": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ (opening the page in Chrome) console:\n  error: Failed to find a valid digest in the 'integrity' attribute for resource\n  'http://127.0.0.1:8011/s.js' with computed SHA-384 integrity\n  's6l3LmLaKPIcTIA3KwBRocyz40qfoX1dzZIuxODDFHC4MTiNh3T3PmRs9Mz08Ozm'.\n  The resource has been blocked."
+ },
+ "291": {
+  "kind": "codecap",
+  "html": "That is the browser's message exactly as it is. What protects here is not your code, it is the browser: if the file changed on the CDN, the fingerprint will not match, and the script will not run."
+ },
+ "292": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "An important point",
+  "html": "That message proves something else: whoever reads the console finds the exact reason for the failure. The tool in chapter five works on the same logic: a clear message instead of guessing."
+ },
+ "293": {
+  "kind": "h",
+  "level": 2,
+  "text": "A09 · 200 attempts, and zero lines",
+  "id": "h293"
+ },
+ "294": {
+  "kind": "p",
+  "html": "This is the easiest evidence in the chapter: count the lines. The log on the copy with the flaws holds two lines, and they are not sign-in attempts: they are from another command that ran. The fixed copy recorded every attempt."
+ },
+ "295": {
+  "kind": "code",
+  "lang": null,
+  "text": "vuln.log: 2 lines\nfixed.log: 6 lines\nlines of failed-login in vuln.log: 0\n\nfixed.log (first 3 lines):\nLOG failed-login nashaat@example.test\nLOG failed-login nashaat@example.test\nLOG failed-login nashaat@example.test"
+ },
+ "296": {
+  "kind": "codecap",
+  "html": "200 failed attempts, and zero lines. If that happened in production, nobody would know someone was trying, not that day and not a month later."
+ },
+ "297": {
+  "kind": "h",
+  "level": 2,
+  "text": "A10 · The error hands over details, and the check fails open",
+  "id": "h297"
+ },
+ "298": {
+  "kind": "p",
+  "html": "We saw in 21.1 that the error returns the file path and the line. And this is another kind: the place of the check fails and lets the request through. The /export path is supposed to confirm the user owns the data, and the code does the check inside a try, and if an exception happens it carries on."
+ },
+ "299": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s \".../export?id=abc\"\n1   نشأت فتحي   nashaat@example.test\n2   منى سامي    mona@example.test\n3   كريم علي    karim@example.test"
+ },
+ "300": {
+  "kind": "codecap",
+  "html": "The value <code>abc</code> is not a number, so the check threw an exception, the exception got caught, and the code carried on and returned all the data. The user did not need to do anything except send a wrong value."
+ },
+ "301": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the fixed copy\n$ curl -s \".../users?id=abc\"  ->  HTTP 403\n$ curl -s \".../export?id=abc\" ->  HTTP 403"
+ },
+ "302": {
+  "kind": "codecap",
+  "html": "The check that fails now refuses. That is called failing closed, and it is the right default for anything involving permissions."
+ },
+ "303": {
+  "kind": "h",
+  "level": 2,
+  "text": "The faults table: one symptom, one command",
+  "id": "h303"
+ },
+ "304": {
+  "kind": "p",
+  "html": "This table is for use at work: you have a symptom, you take the command, and you look at the answer. No command here needs anything installed, they are all tools present on any machine."
+ },
+ "306": {
+  "kind": "h",
+  "level": 2,
+  "text": "The verification list before the work reaches a client",
+  "id": "h306"
+ },
+ "307": {
+  "kind": "p",
+  "html": "Ten items, in order, each with an output. If you cannot verify an item, write it in the handoff as it is: “not verified”, instead of leaving it looking as if it is fine."
+ },
+ "308": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Open an ordinary user's session, and try to reach someone else's data: it has to be 403.",
+   "Send a wrong value in every place a number is expected: it has to be 400 or 403, and no file path in the page.",
+   "curl -sI on the home page and the sign-in page: the five headers are there.",
+   "npm audit: no critical, and every high has a written cause or a plan.",
+   "Open the database: the password column holds an algorithm name, iterations and a salt, not 32 characters.",
+   "Run rg over the three patterns (a query, shell, pickle): every result was read and decided.",
+   "Make one failed sign-in attempt: a line in the log, and no password in the line.",
+   "Try 6 sign-in attempts: the sixth is 429.",
+   "Open the console in the browser: no integrity errors and no 404s on essential files.",
+   "Try the operations that repeat (a coupon, a resend, a payment): each one once only."
+  ]
+ },
+ "309": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to write a flaw report someone else understands",
+  "id": "h309"
+ },
+ "310": {
+  "kind": "p",
+  "html": "A report with no reproduction is not a report, it is an opinion. The shape that works on any team: a title, the steps, the evidence, the impact, and a suggested fix. This is a complete example from this chapter."
+ },
+ "311": {
+  "kind": "aih",
+  "text": "Report · SQL injection in the search box"
+ },
+ "313": {
+  "kind": "p",
+  "html": "Note that the whole report is built on outputs, and it holds no “critical” without a number. When you write “critical” and someone asks “critical how?” and you have no answer, the whole report comes into doubt."
+ },
+ "314": {
+  "kind": "h",
+  "level": 2,
+  "text": "What I could not confirm in this chapter",
+  "id": "h314"
+ }
+}
