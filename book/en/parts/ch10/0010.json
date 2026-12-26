@@ -1,0 +1,202 @@
+{
+ "225": {
+  "head": [
+   "The way",
+   "When it wins",
+   "When it loses",
+   "The sign it is the right choice"
+  ],
+  "rows": [
+   [
+    "ordinary CSS in split files",
+    "a small or medium project, a small team, full control",
+    "a large project with repeated names, because the names collide",
+    "the page has fewer than 10 components"
+   ],
+   [
+    "CSS Modules or scoped",
+    "a project with many components, wanting the guarantee that a class does not leak",
+    "it needs a build (a bundler) and settings",
+    "there is a team sharing the code"
+   ],
+   [
+    "Tailwind and its like",
+    "fast building from an existing design, and consistent numbers",
+    "the HTML gets long, and a long class is hard to read in review",
+    "the shape is written with the markup at the same moment"
+   ]
+  ]
+ },
+ "226": {
+  "html": "And the thing there is no disagreement about: any way uses the logical properties. Tailwind has ms-* and me-* instead of ml-* and mr-*, and if you use the old one in an Arabic project you will redo all the work."
+ },
+ "227": {
+  "text": "The requests that produce measured work"
+ },
+ "228": {
+  "html": "A vague request produces vague work. These requests are written so that each of them ends with a number you can verify:"
+ },
+ "229": {
+  "text": "Request 1 · mobile"
+ },
+ "230": {
+  "items": [
+   {
+    "id": "r238",
+    "html": "<b>The text</b>Make this page responsive at 320, 390, 768 and 1280. Start with mobile, and add the conditions with <code>min-width</code> only. No fixed width for any card. At the end, print me a table holding: the width, the column count, the first card's width, and whether <code>scrollWidth</code> is larger than <code>clientWidth</code>."
+   },
+   {
+    "id": "r239",
+    "html": "<b>Why it works</b>Because it closes the guessing: it states the method, asks for the numbers, and defines the case that fails."
+   }
+  ]
+ },
+ "231": {
+  "text": "Request 2 · Arabic"
+ },
+ "232": {
+  "items": [
+   {
+    "id": "r241",
+    "html": "<b>The text</b>The page is Arabic, <code>dir=\"rtl\"</code>. Use logical properties only: no <code>left</code> and <code>right</code> and <code>margin-left</code> and <code>text-align:left</code>. Any number or Latin code inside an Arabic sentence must be isolated. After the work: open the page with <code>dir=ltr</code> and screenshot, and tell me what moved."
+   },
+   {
+    "id": "r242",
+    "html": "<b>Why it works</b>Because it gives you a banned list, and asks for the two-direction test, not only the shape in one direction."
+   }
+  ]
+ },
+ "233": {
+  "text": "Request 3 · accessibility"
+ },
+ "234": {
+  "items": [
+   {
+    "id": "r244",
+    "html": "<b>The text</b>Review the page: every element that gets pressed must be a real <code>button</code> or <code>a</code>. Remove any <code>outline:none</code>. Print me: the count of Tab stops, the contrast of every text colour against its background as a ratio, and the list of targets under 44 pixels. And do not say “it is fine now” without the numbers."
+   },
+   {
+    "id": "r245",
+    "html": "<b>Why it works</b>Because it prevents the famous “done” sentence: it asks for three numbers, and one of them is the contrast the automated tool sometimes leaves."
+   }
+  ]
+ },
+ "235": {
+  "text": "Reviewing the CSS that came back: six words to search for"
+ },
+ "236": {
+  "html": "Reviewing the CSS is not reading every line. There are six words, and if you find one of them in the agent's diff, there is work that must be fixed before handoff. This command catches them all in a second, on our page's files:"
+ },
+ "238": {
+  "text": "index-broken.html:13:nav{float:left}\nindex-broken.html:14:nav a{...margin-left:14px...}\nindex-broken.html:15:h1{font-size:22px;letter-spacing:.6px;...}\nindex-broken.html:17:.card{float:left;width:33.33%;...}\nindex-broken.html:18:.card .box{...text-align:left}\nindex-broken.html:20:.icon{float:left;margin-left:8px;...}\nindex-broken.html:23:.buy{...outline:none}\nindex-broken.html:24:nav a:focus,.buy:focus{outline:none}"
+ },
+ "239": {
+  "html": "Eight results in the first file, and zero in the fixed file. This table says what each word does, and what its alternative is:"
+ },
+ "240": {
+  "head": [
+   "The word",
+   "What it does",
+   "The alternative"
+  ],
+  "rows": [
+   [
+    "margin-left · margin-right",
+    "a fixed space on one side whatever the direction",
+    "margin-inline-start · margin-inline-end"
+   ],
+   [
+    "text-align:left",
+    "it leans Arabic text to the left",
+    "text-align:start"
+   ],
+   [
+    "float:left",
+    "it takes the element out of the line's flow, and parks it on the left",
+    "flex or grid with gap"
+   ],
+   [
+    "outline:none",
+    "it removes the focus marker from a keyboard user",
+    ":focus-visible with a clear outline"
+   ],
+   [
+    "letter-spacing",
+    "it pulls apart the joining of the letters in Arabic",
+    "normal, and width through the font size"
+   ],
+   [
+    "!important",
+    "it cuts the priority chain, and after it nobody knows who wins",
+    "the order of the files or a narrower specificity"
+   ]
+  ]
+ },
+ "241": {
+  "title": "Put it in your review",
+  "html": "This command is not a substitute for testing, it is a filter that saves time. If it comes out empty, you still need to measure on mobile and press Tab. If it comes out with results, you have guaranteed work before you even open the page."
+ },
+ "242": {
+  "text": "The verification loop after every edit"
+ },
+ "243": {
+  "html": "Not every edit is verified the same way. This table says what each kind of edit is verified with, and the condition that passes:"
+ },
+ "244": {
+  "head": [
+   "The edit",
+   "The command or the check",
+   "The condition"
+  ],
+  "rows": [
+   [
+    "spacing or dimensions",
+    "measuring getBoundingClientRect on the first element",
+    "the number = the theoretical calculation"
+   ],
+   [
+    "responsiveness",
+    "four widths, and measuring scrollWidth",
+    "scrollWidth = clientWidth in all four"
+   ],
+   [
+    "Arabic and direction",
+    "running in both directions and two screenshots",
+    "the two images are mirrors of each other"
+   ],
+   [
+    "text and font",
+    "font-family, line-height, letter-spacing",
+    "the project's font, 1.6 or more, normal"
+   ],
+   [
+    "keyboard",
+    "Tab from the top of the page to its end",
+    "every element that gets pressed is reachable, and has an outline"
+   ],
+   [
+    "contrast",
+    "the contrast formula or a tool",
+    "4.5 : 1 or more for ordinary text"
+   ],
+   [
+    "motion",
+    "getComputedStyle under reduce",
+    "animationName:none"
+   ]
+  ]
+ },
+ "245": {
+  "title": "One command that catches most problems",
+  "html": "Before any handoff, run one line in the console that prints every element whose content is wider than its box. That catches long tables, long words and large images in one go. The line is written in the first exercise below."
+ },
+ "246": {
+  "text": "Worked exercises"
+ },
+ "247": {
+  "html": "Every exercise here actually happened on the experiment page, and the solution is written with the command and the result, not with a description."
+ },
+ "248": {
+  "text": "Exercise 1: the page scrolls horizontally at 360 pixels"
+ }
+}
