@@ -1,0 +1,197 @@
+{
+ "151": {
+  "html": "The second number is what gets sent over the network when compression is on. Note the compression ratio: a page holding full Arabic content (1381 bytes) reaches 754, meaning roughly half the size. And a small JavaScript file (166 bytes), compression saves almost nothing on it, because compression needs repetition, and a small file does not hold enough repetition."
+ },
+ "152": {
+  "html": "And a practical lesson from these numbers: a small size does not always benefit from compression, and a large size benefits a lot. That is why in real projects the numbers are in kilobytes: a 200 kilobyte file reaches 60 to 70, and an HTML page holding real content reaches half its size. And what decides the page's speed is not the size alone, it is the round trip count and their order, as the next section shows."
+ },
+ "153": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you split the components: the one displaying data stays a server component, and the one holding interaction becomes a small client component, and you make the shared values arrive ready.",
+    "the bundle holds the interactive components only, and the console has no hydration warning."
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it to separate the components and show you the bundle size before and after, and you ask it to run the page and read the console and say whether there is a warning.",
+    "you open the console yourself on the final page, and compare the bundle size with the number it gave."
+   ],
+   [
+    "the agent's mistake here",
+    "it puts \"use client\" on every file “so it works”, so everything goes back to the browser, or it uses Date.now() in the render so a hydration warning appears and it ignores it.",
+    "the check: the count of files holding the client directive, and the bundle size, and the console warnings."
+   ]
+  ]
+ },
+ "154": {
+  "items": [
+   "Open the page in the browser and read the console: any warning holding “hydration” or “did not match” must be fixed before handoff.",
+   "Look at the JavaScript transferred in the Network panel: if the page holds no interaction and carries 200 kilobytes, there are components being sent for no reason.",
+   "Any date or number on the page: generated once on the server, and sent as ready text."
+  ]
+ },
+ "155": {
+  "html": "Source: React's documentation for server components and hydration (react.dev, read 26 December 2026) · the measurements from the experiment page in Chrome 159.0.8154.58 · the warning text in the example is from hand-written code simulating the same case, and not from a ready library."
+ },
+ "156": {
+  "html": "Second layer · at work"
+ },
+ "157": {
+  "text": "The table that settles the choice"
+ },
+ "158": {
+  "html": "Before you ask “what is the newest way”, ask three questions: is the content the same for everyone? Must it update in the same second? Do you need it to appear in search? The answers define the pattern, and the choice is not taste."
+ },
+ "159": {
+  "head": [
+   "The kind of page",
+   "The pattern",
+   "Why"
+  ],
+  "rows": [
+   [
+    "an article, a product page, an informational page",
+    "prebuilt or static",
+    "the content is the same for everyone, and it updates at intervals, and it is the fastest and cheapest thing"
+   ],
+   [
+    "a page displaying live data (prices, stock)",
+    "generated on the server",
+    "every visitor must see the current number, and the data is inside the HTML"
+   ],
+   [
+    "a long page waiting for slow data",
+    "generated and streamed",
+    "the ready part arrives immediately, and the rest continues without stopping the page"
+   ],
+   [
+    "a dashboard behind a sign-in",
+    "rendering in the browser",
+    "no search needs it, and interaction is the base, and the data belongs to the user"
+   ],
+   [
+    "a page holding one small interactive part",
+    "server + a client component",
+    "the whole page is ready from the server, and the interactive part alone gets sent"
+   ],
+   [
+    "content changing every minute for everyone",
+    "server + a short cache",
+    "the static file will not keep up, and the cache reduces the work on the server"
+   ]
+  ]
+ },
+ "160": {
+  "text": "One project holds more than one pattern"
+ },
+ "161": {
+  "html": "Most real projects are not one pattern. The home page may be static, and the product page generated, and the dashboard rendering in the browser, and all of them in the same project. The choice is page by page, and this table is an example of a medium project:"
+ },
+ "162": {
+  "head": [
+   "The page",
+   "The pattern",
+   "The cache",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the home and the informational pages",
+    "static or prebuilt",
+    "long, with a hash in the file name",
+    "its content changes with a campaign or an ad, not with every visit"
+   ],
+   [
+    "the products list",
+    "prebuilt with a periodic rebuild",
+    "minutes",
+    "it updates at intervals, and the periodic build is enough"
+   ],
+   [
+    "a product page holding stock",
+    "generated on the server",
+    "seconds or none",
+    "the stock must be right, and the content must appear in search"
+   ],
+   [
+    "the basket and order tracking",
+    "rendering in the browser",
+    "forbidden",
+    "the user's own data, and the interaction is the page"
+   ],
+   [
+    "the dashboard",
+    "rendering in the browser",
+    "forbidden",
+    "behind a sign-in, and there is no need for search"
+   ],
+   [
+    "articles and the blog",
+    "prebuilt",
+    "long, with a rebuild on publish",
+    "faster and cheaper, and the update at publish is not live"
+   ]
+  ]
+ },
+ "163": {
+  "html": "And in this project, the shared files (the font, the colours, the header) must stay one. What changes is the place of execution, not the appearance. And if you find yourself repeating the same component in two different patterns, that is not a fault: that is the right split, provided the component in the browser stays the smallest possible version."
+ },
+ "164": {
+  "text": "The request you give the agent"
+ },
+ "165": {
+  "html": "The agent will not ask you about the kind of execution if you do not say. A vague request produces a page that looks nice and whose kind you do not know. The formula that works with me is five sentences, and each sentence closes a door:"
+ },
+ "166": {
+  "title": "A ready request",
+  "html": "Make the products page in this pattern: [prebuilt / generated on the server / rendering in the browser]. The content must be present in the HTML that arrives from the server, not generated by JavaScript. The data comes from [the source] and updates [how often]. Do not put any key or database connection in any file sent to the browser. And when you are done, show me: the HTML transferred, the JavaScript size, and the curl result on the page."
+ },
+ "167": {
+  "html": "The last sentence is the most important. Without it the agent hands you a page and says “done”, and you do not know whether the content is in the HTML or not. When you ask for the numbers explicitly, the handoff holds evidence, and if the evidence is not there, something is not done."
+ },
+ "168": {
+  "text": "The check after handoff: five steps"
+ },
+ "169": {
+  "html": "<b>Look at the raw response.</b> <code>curl -s URL | head -40</code>: is the content written in the response, or is there an empty place? This is the first and fastest check, and it reveals 80% of pattern problems."
+ },
+ "170": {
+  "html": "<b>Read the headers.</b> <code>curl -sI URL</code>: is there <code>cache-control</code>? A page holding user data must be <code>no-store</code>, and a static page must carry <code>max-age</code>."
+ },
+ "171": {
+  "html": "<b>Count the round trips.</b> Open the Network panel and count the requests before the content appears. One or two is fine, three or more means you have a delay repeating for every visitor."
+ },
+ "172": {
+  "html": "<b>Turn JavaScript off.</b> From the browser's settings, turn JavaScript off and open the page. If the content disappeared, that content is not documented and will not appear in search."
+ },
+ "173": {
+  "html": "<b>Open the console.</b> Any hydration warning, failed request, or error preventing the render must be fixed before handoff, not after it."
+ },
+ "174": {
+  "text": "The page is slow: where do you start"
+ },
+ "175": {
+  "html": "If you have a slow page and do not know the cause, this order reaches the responsible pattern in six steps, and every step has a command:"
+ },
+ "176": {
+  "html": "<b>Look at the raw response.</b> Is the content present in the HTML or not? If it is not present, the problem is in the pattern, not the server."
+ },
+ "177": {
+  "html": "<b>Count the requests before the content.</b> One or two is fine. Three or more: you have an extra round trip you pay on every visit."
+ },
+ "178": {
+  "html": "<b>Look at the JavaScript size.</b> If it is much larger than the HTML, there are components being sent that are not needed."
+ },
+ "179": {
+  "html": "<b>Check the cache.</b> <code>curl -sI</code>: if there is no <code>cache-control</code>, every visit starts from scratch."
+ },
+ "180": {
+  "html": "<b>Measure on a slow network.</b> Fast network numbers hide the delay, and that is what hits the user on mobile."
+ }
+}
