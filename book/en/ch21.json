@@ -1,0 +1,3137 @@
+{
+ "number": 21,
+ "slug": "21",
+ "title_ar": "OWASP: العشـــر مخاطـــر وكيف بتحصـــل فعلا",
+ "title_en": "OWASP: The Top Ten Risks and How They Really Happen",
+ "running_head": "Chapter 21 · OWASP: The Top Ten Risks and How They Really Happen",
+ "opener": {
+  "kicker": "الأمان · من أول ثغرة لحد التسليم",
+  "title": "OWASP: العشـــر مخاطـــر وكيف بتحصـــل فعلا",
+  "lead": "الفصل ده مش قايمة تتحفظ. ده عشر مخاطر، كل واحدة هتشوفها بتحصل قدامك على تطبيق حقيقي شغال على جهازك، وبعدها تشوف السطر اللي سببها والسطر اللي بيقفلها. مفيش هنا كلام عام عن إن الأمان مهم: فيه أوامر، ومخرجاتها، وصور من الشاشة، وأرقام وقت اتقاست في نفس اليوم."
+ },
+ "words": 8981,
+ "minutes": 47,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it stops",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "The whole book is built on one rule: every subject is learned twice, once by hand and once with the agent, and then you see where the agent goes wrong and how you check before the work reaches a client. This chapter applies the rule to security, and it is the chapter in the book where one question repeats most: what is your evidence?",
+   "text": "The whole book is built on one rule: every subject is learned twice, once by hand and once with the agent, and then you see where the agent goes wrong and how you check before the work reaches a client. This chapter applies the rule to security, and it is the chapter in the book where one question repeats most: what is your evidence?",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "Everything here was done on a small application, 330 lines of Python, running on 127.0.0.1. One copy with the flaws, and another copy of the same code with them fixed, and you move between them with one variable. The numbers you see in the tables are the output of real commands run on 26 December 2026, and the screenshots carry the same date.",
+   "text": "Everything here was done on a small application, 330 lines of Python, running on 127.0.0.1. One copy with the flaws, and another copy of the same code with them fixed, and you move between them with one variable. The numbers you see in the tables are the output of real commands run on 26 December 2026, and the screenshots carry the same date.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "A flaw is not magic",
+   "html": "Every flaw in the chapter is one place: text coming in from outside, and a program treating it as an instruction. Know the place, know the flaw.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Evidence is not opinion",
+   "html": "“This code is secure” is not an answer. The answer is a line of output: a page that returned data it had no right to, or a command refused with code 403, or a line in the log.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The fix is usually one line",
+   "html": "The overwhelming majority of the fixes here are one line or two. The hard part is not the fix, the hard part is finding the place.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you have never heard of these flaws, read 21.1 in full and in order: it holds the first flaw from beginning to end while you do it with your own hands. If you are already working and have a project, go to 21.2 and take the ten in the work-with-the-agent table, then 21.3 for the checking. And if you are responsible for a client's code, 21.3 is what will protect you in review.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The section",
+    "What is in it",
+    "What you come out with"
+   ],
+   "rows": [
+    [
+     "21.1 From zero",
+     "one flaw from beginning to end: running the application, the request that leaks data, its cause in the code, and fixing it with one line. And then the 2025 ten and the difference from 2021.",
+     "you can explain any flaw in the same shape: an input, an interpreter, a missing check."
+    ],
+    [
+     "21.2 At work",
+     "each of the ten in three lines: by hand, with the agent in 2026, and where the agent goes wrong. With the checking commands and exercises with their answers.",
+     "a request ready to copy, and a check list you run before handoff."
+    ],
+    [
+     "21.3 Under the lid",
+     "the evidence: the broken code beside the output proving it is broken, a faults table with a diagnosis command for each line, and a verification list before the work reaches a client.",
+     "a written piece of evidence for each flaw, and a plain statement of what you cannot confirm."
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Before you start",
+   "html": "The application in this chapter is deliberately broken. It cannot be run on a public server or on a network where anyone else is. All the commands here are on 127.0.0.1 and on a fake database with names and emails that are not real.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What security means, in plain words",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a building with twenty flats, and one key that opens every door, and “the key is under the mat” written on the door outside. The problem is not that there is a key, the problem is that nothing asks: do you live here? A flaw in programming is the same story: there is a place that takes words from anyone, and the program does something with those words, and there is no place asking “who are these words from, and what are they allowed to do”.",
+   "text": "Imagine a building with twenty flats, and one key that opens every door, and “the key is under the mat” written on the door outside. The problem is not that there is a key, the problem is that nothing asks: do you live here? A flaw in programming is the same story: there is a place that takes words from anyone, and the program does something with those words, and there is no place asking “who are these words from, and what are they allowed to do”.",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "The words coming in are called the input: what you type in a search box, or in a page's link, or in a form, or in a request header. And the program that takes the input and executes it is called the interpreter: the database interprets SQL commands, the browser interprets HTML and JavaScript, and the terminal interprets system commands. The flaw happens when the input passes from the first to the second with no check.",
+   "text": "The words coming in are called the input: what you type in a search box, or in a page's link, or in a form, or in a request header. And the program that takes the input and executes it is called the interpreter: the database interprets SQL commands, the browser interprets HTML and JavaScript, and the terminal interprets system commands. The flaw happens when the input passes from the first to the second with no check.",
+   "i": 13
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Something you do every day",
+    "Its technical name",
+    "When the flaw happens"
+   ],
+   "rows": [
+    [
+     "you type your name in a comment box",
+     "user input",
+     "if the page shows the name as it is, and the browser executes it as code"
+    ],
+    [
+     "you open a link holding ?id=5",
+     "a parameter in the link",
+     "if the server fetches user number 5's data without asking who you are"
+    ],
+    [
+     "you press “search”",
+     "a request to the database",
+     "if the search text gets pasted into the database command instead of being placed as a value"
+    ],
+    [
+     "you paste a link in a “show an image from a link” box",
+     "a fetch from a server",
+     "if the server fetches any link you give it, even one inside your own network"
+    ]
+   ],
+   "i": 14
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "One rule is enough for the whole chapter",
+   "html": "Any place in the program that takes words from outside has to pass at least one check: a conversion to the right type, or escaping the characters, or the question “who owns this data”. The flaw is the missing check.",
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The application we will work on",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "A small articles application: sign-in, a user profile, search, comments, files, and fetching content from a link. Written in Python with no outside library, 330 lines, and it runs with one command. There are two copies of the same file: a copy with the flaws and a fixed copy, and the difference between them is an environment variable called FIXED.",
+   "text": "A small articles application: sign-in, a user profile, search, comments, files, and fetching content from a link. Written in Python with no outside library, 330 lines, and it runs with one command. There are two copies of the same file: a copy with the flaws and a fixed copy, and the difference between them is an environment variable called FIXED.",
+   "i": 17
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The browser</b> sends a request holding words from the user",
+     "text": "The browser sends a request holding words from the user"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The server</b> takes the words and puts them into a command",
+     "text": "The server takes the words and puts them into a command"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The database</b> executes the command as it is",
+     "text": "The database executes the command as it is"
+    },
+    {
+     "k": "dnote",
+     "html": "The gap between the first box and the third is where every flaw in the chapter lives. If the words pass with no check, the database will execute them.",
+     "text": "The gap between the first box and the third is where every flaw in the chapter lives. If the words pass with no check, the database will execute them."
+    }
+   ],
+   "i": 18
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# vulnerable copy - port 8011\nFIXED=0 DBPATH=/workspace/lab/vuln.db python3 app.py 8011\n\n# fixed copy - port 8012, same file\nFIXED=1 DBPATH=/workspace/lab/fixed.db python3 app.py 8012",
+   "i": 19
+  },
+  {
+   "kind": "codecap",
+   "html": "Two commands, the same file. The whole difference between the two copies is whether the check runs or not.",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "A real measurement: from the moment of the command to the server answering its first request, 508 milliseconds. The application is small enough that you can run it and try things on it while you read, and that is the point: a flaw is not something you read about, it is something you do.",
+   "text": "A real measurement: from the moment of the command to the server answering its first request, 508 milliseconds. The application is small enough that you can run it and try things on it while you read, and that is the point: a flaw is not something you read about, it is something you do.",
+   "i": 21
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-home.png",
+   "alt": "The application's home page",
+   "caption": "Screenshot 26-12-2026 — the home page on 127.0.0.1:8011. Four links only: sign in, my profile, search, comments. The application is deliberately simple so you can see every place words come in through.",
+   "i": 22
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The flaw step by step",
+   "id": "h23",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "These steps were run in order, with the times written beside them. If you are doing it with me, open a second terminal and follow the same order.",
+   "text": "These steps were run in order, with the times written beside them. If you are doing it with me, open a second terminal and follow the same order.",
+   "i": 24
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · Run the application",
+   "id": "h25",
+   "i": 25
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# from the project folder\npython3 app.py 8011\n# second terminal: check it answers\ncurl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8011/\n200",
+   "i": 26
+  },
+  {
+   "kind": "codecap",
+   "html": "Code 200 means “fine, the page is there”. Any other number means something is wrong with the running, not with the flaw.",
+   "i": 27
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · Open the search box",
+   "id": "h28",
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "The search takes a word from the link: /search?q=article. Meaning the word you type reaches the server in the link itself, with no encryption and no check. That is the first place in the application that takes words from outside.",
+   "text": "The search takes a word from the link: /search?q=article. Meaning the word you type reaches the server in the link itself, with no encryption and no check. That is the first place in the application that takes words from outside.",
+   "i": 29
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -s 'http://127.0.0.1:8011/search?q=مقال' | grep -o '<td>[^<]*</td>' | wc -l\n0\ncurl -s -o /dev/null -w '%{time_total}\\n' 'http://127.0.0.1:8011/search?q=مقال'\n0.004536",
+   "i": 30
+  },
+  {
+   "kind": "codecap",
+   "html": "An ordinary search for the word “مقال”: zero results in 4.5 milliseconds. The page works, and there is no error. That is the normal state.",
+   "i": 31
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · Change the word with one line",
+   "id": "h32",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "Instead of a word, you will type something the database itself understands: a quote mark that closes the text the code opened, then a condition that is always true, then -- which cancels the rest of the command. You do not need to know SQL to do it; you need to know that the code builds the command out of text.",
+   "text": "Instead of a word, you will type something the database itself understands: a quote mark that closes the text the code opened, then a condition that is always true, then -- which cancels the rest of the command. You do not need to know SQL to do it; you need to know that the code builds the command out of text.",
+   "i": 33
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the value sent in q\n' OR 1=1 --",
+   "i": 34
+  },
+  {
+   "kind": "codecap",
+   "html": "One quote mark, a true condition, and a comment. Three things that cancel every condition in the command.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · Look at what came back",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -sG 'http://127.0.0.1:8011/search' --data-urlencode \"q=' OR 1=1 --\"\n# actual output:\n1   نشأت فتحي   nashaat@example.test\n2   منى سامي    mona@example.test\n3   كريم علي    karim@example.test",
+   "i": 37
+  },
+  {
+   "kind": "codecap",
+   "html": "The response time: 0.008 seconds. The page size: 81,852 bytes. The page returned every user instead of returning search results.",
+   "i": 38
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-sqli.png",
+   "alt": "The search result after the injection",
+   "caption": "Screenshot 26-12-2026 — the same link after the injection. The table that was supposed to show one search result shows every user row: the name and the email. The number on the right is the user's number in the database.",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "What happened is not “the search got better”. What happened is that the search condition that was supposed to narrow the results was cancelled, and the page returned the whole table. And that is not the most dangerous part: the more dangerous part is that you can ask for other columns that do not even show on the page.",
+   "text": "What happened is not “the search got better”. What happened is that the search condition that was supposed to narrow the results was cancelled, and the page returned the whole table. And that is not the most dangerous part: the more dangerous part is that you can ask for other columns that do not even show on the page.",
+   "i": 40
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5 · Ask for something that is not yours",
+   "id": "h41",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "The word UNION in SQL means “join the result of another query onto the same table”. The page shows three columns, so you ask for three columns from somewhere else: the number, the email and the card number.",
+   "text": "The word UNION in SQL means “join the result of another query onto the same table”. The page shows three columns, so you ask for three columns from somewhere else: the number, the email and the card number.",
+   "i": 42
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -sG 'http://127.0.0.1:8011/search' --data-urlencode \"q=x' UNION SELECT id,email,card FROM users --\"\n1   nashaat@example.test   4111-1111-1111-1111\n2   mona@example.test      4000-0000-0000-0002\n3   karim@example.test     5555-0000-0000-0003",
+   "i": 43
+  },
+  {
+   "kind": "codecap",
+   "html": "Card numbers, from the same search box, with no sign-in and no password.",
+   "i": 44
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-union.png",
+   "alt": "The card numbers appeared in the search result",
+   "caption": "Screenshot 26-12-2026 — the same page after asking for the other columns. The column that used to show the email now shows the card number.",
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 6 · Find the cause in the code",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "The fastest way to learn the cause of any error in a running application: make it fail. If you send a value that is not a number where a number is expected, the server throws an exception, and if the application returns the exception details to the user, you will find the line itself written out.",
+   "text": "The fastest way to learn the cause of any error in a running application: make it fail. If you send a value that is not a number where a number is expected, the server throws an exception, and if the application returns the exception details to the user, you will find the line itself written out.",
+   "i": 47
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -s 'http://127.0.0.1:8011/users?id=abc'\n# what the page actually returned:\nTraceback (most recent call last):\n  File \"/workspace/lab/app.py\", line 130, in do_GET\n    r = c.execute(\"SELECT id,name,email,role,card FROM users WHERE id=\" + uid).fetchall()\nsqlite3.OperationalError: no such column: abc",
+   "i": 48
+  },
+  {
+   "kind": "codecap",
+   "html": "The last line before the error is the cause: the column name was placed inside the command text itself. Meaning <code>uid</code> is not a value, it is part of the command.",
+   "i": 49
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-traceback.png",
+   "alt": "The error page with the exception details",
+   "caption": "Screenshot 26-12-2026 — the error page in the browser. The file path, the line number and the command text are all visible to any visitor. That alone is another flaw (A10) we will see later.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 7 · Close it",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "p",
+   "html": "The fix is not “clean the quote marks out of the text”. Cleaning goes wrong, because there are endless ways to write the same thing. The right fix is that the command gets written so the input stays a value, not part of the text: a question mark goes where the value belongs, and the value goes to the server as a parameter of its own.",
+   "text": "The fix is not “clean the quote marks out of the text”. Cleaning goes wrong, because there are endless ways to write the same thing. The right fix is that the command gets written so the input stays a value, not part of the text: a question mark goes where the value belongs, and the value goes to the server as a parameter of its own.",
+   "i": 52
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# before\nsql = \"SELECT id,name,email FROM users WHERE name LIKE '%\" + term + \"%'\"\nr = c.execute(sql)\n\n# after\nr = c.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",))",
+   "i": 53
+  },
+  {
+   "kind": "codecap",
+   "html": "The exact same query. The difference is that the database now knows “term” is a value, not code.",
+   "i": 54
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# same request against the fixed copy\ncurl -sG 'http://127.0.0.1:8012/search' --data-urlencode \"q=' OR 1=1 --\" | grep -c '<td>'\n0",
+   "i": 55
+  },
+  {
+   "kind": "codecap",
+   "html": "Zero rows. Not because the page refused the request, but because the database searched for a name literally holding that text and did not find it.",
+   "i": 56
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Notice the difference in behaviour",
+   "html": "The fixed copy returns an ordinary page saying “no results”, not an error page. That is required: the legitimate user searching for a word holding a quote mark has to get an ordinary result, and the attacker gets the same answer. Any answer that differs between the two tells the attacker they found something.",
+   "i": 57
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The real time for each step",
+   "id": "h58",
+   "i": 58
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The measured time",
+    "What makes it take that long"
+   ],
+   "rows": [
+    [
+     "1",
+     "running the application up to the first answer",
+     "508 milliseconds",
+     "loading Python and building the fake database"
+    ],
+    [
+     "2",
+     "an ordinary search",
+     "4.5 milliseconds",
+     "one query over 3 rows"
+    ],
+    [
+     "3",
+     "writing the injection",
+     "one second",
+     "three symbols, no tools"
+    ],
+    [
+     "4",
+     "the injection request",
+     "8 milliseconds",
+     "the same query, with a wider condition"
+    ],
+    [
+     "5",
+     "the UNION request",
+     "8 milliseconds",
+     "a second query over the same table"
+    ],
+    [
+     "6",
+     "reading the exception",
+     "5 seconds",
+     "reading the line before the error"
+    ],
+    [
+     "7",
+     "the fix",
+     "one line",
+     "changing how the command is built, not cleaning the text"
+    ]
+   ],
+   "i": 59
+  },
+  {
+   "kind": "p",
+   "html": "Read that last column carefully: every one of these steps is fast. A flaw is not made in an hour; it is made in one line written quickly, and found in a second. That is why security is not a phase at the end of the project, it is a decision taken while you are writing the line.",
+   "text": "Read that last column carefully: every one of these steps is fast. A flaw is not made in an hour; it is made in one line written quickly, and found in a second. That is why security is not a phase at the end of the project, it is a decision taken while you are writing the line.",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "From one flaw to the ten",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "An organisation called OWASP (short for Open Worldwide Application Security Project, an open project that tracks the risks of web applications) publishes, every so often, a list of the ten most repeated risks. The list is not law, and it is not complete, but it is the reference almost every team works from. The current edition is 2025, and the order has changed from what you will find in most older explanations.",
+   "text": "An organisation called OWASP (short for Open Worldwide Application Security Project, an open project that tracks the risks of web applications) publishes, every so often, a list of the ten most repeated risks. The list is not law, and it is not complete, but it is the reference almost every team works from. The current edition is 2025, and the order has changed from what you will find in most older explanations.",
+   "i": 62
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The code",
+    "The name",
+    "How it happens in one line",
+    "The evidence in this chapter"
+   ],
+   "rows": [
+    [
+     "A01",
+     "Broken Access Control",
+     "someone else's data arrives with no question of “who are you”",
+     "21.3: /users?id=2 and /admin and SSRF"
+    ],
+    [
+     "A02",
+     "Security Misconfiguration",
+     "a default setting, or an open admin page, or missing headers",
+     "21.3: headers before and after"
+    ],
+    [
+     "A03",
+     "Software Supply Chain Failures",
+     "an old or untrusted library entering your project",
+     "21.3: npm audit"
+    ],
+    [
+     "A04",
+     "Cryptographic Failures",
+     "a password stored in a way that falls in a second",
+     "21.3: md5 against pbkdf2"
+    ],
+    [
+     "A05",
+     "Injection",
+     "an input executed as a command: SQL, or HTML, or a system command",
+     "21.1 in full, and /convert"
+    ],
+    [
+     "A06",
+     "Insecure Design",
+     "the rule itself is missing, not the code",
+     "21.3: a coupon that repeats and a predictable reset token"
+    ],
+    [
+     "A07",
+     "Authentication Failures",
+     "an unsigned session, or no limit on sign-in attempts",
+     "21.3: 200 attempts in 1.2 seconds"
+    ],
+    [
+     "A08",
+     "Software or Data Integrity Failures",
+     "serialised data unpacked with no verification, or a file from a CDN with no signature",
+     "21.3: pickle and SRI"
+    ],
+    [
+     "A09",
+     "Security Logging &amp; Alerting Failures",
+     "200 failed sign-ins and not one line in the log",
+     "21.3: counting the lines"
+    ],
+    [
+     "A10",
+     "Mishandling of Exceptional Conditions",
+     "error details reaching the user, or a check failing open",
+     "21.3: the traceback and /export"
+    ]
+   ],
+   "i": 63
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What changed from 2021 to 2025",
+   "id": "h64",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "If you search the internet you will find most articles and videos still explaining the 2021 order. That is not a lie, it is old. And the difference is not cosmetic: there is a whole new category, a category that got wider, and a category that got merged. Whoever learns from an old source leaves out the new A10 without knowing it exists.",
+   "text": "If you search the internet you will find most articles and videos still explaining the 2021 order. That is not a lie, it is old. And the difference is not cosmetic: there is a whole new category, a category that got wider, and a category that got merged. Whoever learns from an old source leaves out the new A10 without knowing it exists.",
+   "i": 65
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "In 2021",
+    "In 2025",
+    "What happened"
+   ],
+   "rows": [
+    [
+     "A01 Broken Access Control",
+     "A01 as it is",
+     "it stayed first, and SSRF, which was a category of its own (A10 in 2021), got merged into it"
+    ],
+    [
+     "A05 Security Misconfiguration",
+     "A02",
+     "it moved from fifth to second"
+    ],
+    [
+     "A06 Vulnerable and Outdated Components",
+     "A03 Supply Chain Failures",
+     "it got wider: not only a component with a flaw, but also the component that does not update itself and the one coming from an untrusted source"
+    ],
+    [
+     "A02 Cryptographic Failures",
+     "A04",
+     "it moved down to third"
+    ],
+    [
+     "A03 Injection",
+     "A05",
+     "it moved down to fifth"
+    ],
+    [
+     "A04 Insecure Design",
+     "A06",
+     "it moved down to sixth"
+    ],
+    [
+     "A07 Identification and Authentication Failures",
+     "A07 Authentication Failures",
+     "the same place, a shorter name"
+    ],
+    [
+     "A08 Software and Data Integrity Failures",
+     "A08 as it is",
+     "the same place"
+    ],
+    [
+     "A09 Security Logging and Monitoring Failures",
+     "A09 Logging &amp; Alerting Failures",
+     "the name now holds “alerting”: a log with no alert is no use"
+    ],
+    [
+     "A10 SSRF",
+     "A10 Mishandling of Exceptional Conditions",
+     "a completely new category, and SSRF moved to A01"
+    ]
+   ],
+   "i": 66
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A quick test of the source",
+   "html": "If you find an article saying A03 is Injection, then the article is explaining 2021. Do not rely on it for the order, and rely on it only for explaining the idea. The idea itself does not change much, the order does.",
+   "i": 67
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms you will hear in every review",
+   "id": "h68",
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "These four get said in any security meeting, and if you do not know the difference between them you will agree on one thing while understanding another.",
+   "text": "These four get said in any security meeting, and if you do not know the difference between them you will agree on one thing while understanding another.",
+   "i": 69
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means",
+    "An example from the chapter"
+   ],
+   "rows": [
+    [
+     "CWE",
+     "the kind of flaw itself, a general classification that repeats across projects",
+     "CWE-89 = SQL injection"
+    ],
+    [
+     "CVE",
+     "a specific flaw in a specific product at a specific version, with a number",
+     "a flaw in the axios library at a particular version"
+    ],
+    [
+     "CVSS",
+     "a number out of 10 trying to measure the flaw's severity: how easy, and how much impact",
+     "9.8 means very critical, but the number is not a final verdict"
+    ],
+    [
+     "Payload",
+     "the text you send to exploit the flaw",
+     "' OR 1=1 --"
+    ],
+    [
+     "Mitigation",
+     "the measure that closes the flaw or reduces its impact",
+     "a parameterised query instead of text"
+    ]
+   ],
+   "i": 70
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note on the numbers",
+   "html": "CWE and CVE are official numbers taken from public databases. What is in this chapter is written by name and kind, and there is no invented CVE number in it: any CVE number you find here came from the output of a real tool such as npm audit.",
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "And notice something about CVSS: the number measures the flaw's severity in general, not in your project. A flaw numbered 7.5 in an internal system that is not reachable from the internet is far less dangerous than a flaw numbered 6.1 on a sign-in page. The number helps you rank, and does not decide for you.",
+   "text": "And notice something about CVSS: the number measures the flaw's severity in general, not in your project. A flaw numbered 7.5 in an internal system that is not reachable from the internet is far less dangerous than a flaw numbered 6.1 on a sign-in page. The number helps you rank, and does not decide for you.",
+   "i": 72
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the OWASP Top 10:2025 page and the list of categories (owasp.org/Top10, read on 26 December 2026) · the 2025 edition introduction page (the “what changed” section) · the A01, A02, A03, A05, A09 and A10 pages from the same edition · the command output above from a local application on <code>127.0.0.1</code>, 26 December 2026.",
+   "i": 73
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1 · Write an ordinary comment",
+   "id": "h74",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "The comments page takes text from any visitor, stores it, and shows it under the form. First we try the natural way: a text comment, like anyone would.",
+   "text": "The comments page takes text from any visitor, stores it, and shows it under the form. First we try the natural way: a text comment, like anyone would.",
+   "i": 75
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -s -o /dev/null -w '%{http_code} · %{time_total}s\\n' \\\n  -X POST 'http://127.0.0.1:8011/comments' \\\n  --data-urlencode 'body=تعليق عادي على المقال'\n302 · 0.002789s",
+   "i": 76
+  },
+  {
+   "kind": "codecap",
+   "html": "Code 302 means “stored, go back to the page”. The comment appeared on the page, and there is no problem at all. That is the normal path.",
+   "i": 77
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2 · Change the kind of text",
+   "id": "h78",
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "The page shows the comment inside HTML. So instead of ordinary text, send an HTML tag: an image whose source does not exist, and if loading it fails, the browser runs the code in onerror. That tag will not break the page, and it will be stored like any comment.",
+   "text": "The page shows the comment inside HTML. So instead of ordinary text, send an HTML tag: an image whose source does not exist, and if loading it fails, the browser runs the code in onerror. That tag will not break the page, and it will be stored like any comment.",
+   "i": 79
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<img src=x onerror=\"document.body.insertAdjacentHTML('afterbegin','<div style=background:#b00020;color:#fff;padding:12px 16px;font-size:21px>XSS worked - stolen cookie: ' + document.cookie + '</div>')\">",
+   "i": 80
+  },
+  {
+   "kind": "codecap",
+   "html": "There is nothing secret in it and no tool. Three lines of HTML, and anyone can type them in a comment box.",
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3 · Look at what happened",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "The moment the page opens, the browser reads the comment as if it were part of the page itself, and runs what is in it. The result is that the page you wrote is now running someone else's code.",
+   "text": "The moment the page opens, the browser reads the comment as if it were part of the page itself, and runs what is in it. The result is that the page you wrote is now running someone else's code.",
+   "i": 83
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-xss.png",
+   "alt": "A red banner appeared above the page",
+   "caption": "Screenshot 26-12-2026 — the comments page after opening it as a signed-in user. The red bar at the top is not part of the design: that is what the comment did. And beside it the full session cookie, which any code running on the page can read.",
+   "i": 84
+  },
+  {
+   "kind": "p",
+   "html": "That bar is only a proof. What actually counts is the line after it: document.cookie. The cookie is what proves to the server that you are signed in. Whoever takes it takes your session, and signs in with it without a password. This code ran in a real browser, and the user who opened the page was signed in with admin rights.",
+   "text": "That bar is only a proof. What actually counts is the line after it: document.cookie. The cookie is what proves to the server that you are signed in. Whoever takes it takes your session, and signs in with it without a password. This code ran in a real browser, and the user who opened the page was signed in with admin rights.",
+   "i": 85
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The difference between two kinds of XSS",
+   "html": "What we did here is called stored XSS: the code gets stored in the database, and runs for everyone who opens the page. The other kind is reflected XSS: the code comes in the link and runs once for whoever clicks the link. Both have the same cause and the same fix, and the difference is in who gets affected.",
+   "i": 86
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4 · Why it happened",
+   "id": "h87",
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "The code takes the comment text and puts it into an HTML page with no escaping at all. And the browser cannot tell the difference between text written by the site's owner and text written by a visitor: what reaches it is treated as HTML.",
+   "text": "The code takes the comment text and puts it into an HTML page with no escaping at all. And the browser cannot tell the difference between text written by the site's owner and text written by a visitor: what reaches it is treated as HTML.",
+   "i": 88
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the responsible line - text goes into the page as-is\nitems = \"\".join(f\"<div class='card'><b>{x['who']}</b><div>{x['body']}</div></div>\" for x in r)",
+   "i": 89
+  },
+  {
+   "kind": "codecap",
+   "html": "There is no language mistake in it: the code does exactly what it says. The problem is that what it says allows the text to become code.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 5 · Close it",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "The answer is that the characters that mean something in HTML get turned into text entities before they enter the page: &lt; becomes &amp;lt;, and the quote becomes &amp;quot;. After that conversion, the browser sees them as text and shows them as they are, and does not run them.",
+   "text": "The answer is that the characters that mean something in HTML get turned into text entities before they enter the page: &lt; becomes &amp;lt;, and the quote becomes &amp;quot;. After that conversion, the browser sees them as text and shows them as they are, and does not run them.",
+   "i": 92
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# after the fix - text is escaped before storage\nbody = html.escape(body)\nc.execute(\"INSERT INTO comments(body,who) VALUES(?,?)\", (body, \"زائر\"))",
+   "i": 93
+  },
+  {
+   "kind": "codecap",
+   "html": "One function from Python's standard library. No new library, and no settings.",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "And to confirm, the same idea on another comment holding a script directly: on the fixed copy, the browser showed it as text and did not run it.",
+   "text": "And to confirm, the same idea on another comment holding a script directly: on the fixed copy, the browser showed it as text and did not run it.",
+   "i": 95
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-xss-fixed.png",
+   "alt": "A script shown as text",
+   "caption": "Screenshot 26-12-2026 — a comment holding <script>alert(1)</script> on the fixed copy. It appeared exactly as written, with all its characters visible. The user sees what was sent, and the browser runs nothing.",
+   "i": 96
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A real disagreement between practitioners",
+   "id": "h97",
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "There are two schools on where to escape, and both find support in the literature:",
+   "text": "There are two schools on where to escape, and both find support in the literature:",
+   "i": 98
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Escaping at display: you store the text as it is, and convert it at display time. This is what the OWASP guides prefer, because the original data stays intact for any other use.",
+    "Escaping at storage: you convert the text before storing it. Simpler in a small application, but it breaks any other use of the data: if the same comment is sent through an API as JSON, it will arrive holding &amp;lt; instead of &lt;."
+   ],
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "In our application we chose escaping at storage because it is simpler, and it is written here so you know it is a choice with a price. If the application has an API or a search, escaping at display is the right one.",
+   "text": "In our application we chose escaping at storage because it is simpler, and it is written here so you know it is a choice with a price. If the application has an API or a search, escaping at display is the right one.",
+   "i": 100
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The suitable escaping"
+   ],
+   "rows": [
+    [
+     "an HTML page only, whose data is not used anywhere else",
+     "at storage is acceptable"
+    ],
+    [
+     "the same data goes out in an API or a mobile application",
+     "at display, for each kind of output separately"
+    ],
+    [
+     "the data goes out inside a script or a style",
+     "not HTML escaping: it needs completely different handling"
+    ]
+   ],
+   "i": 101
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The times of the second example",
+   "id": "h102",
+   "i": 102
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The measured time",
+    "A note"
+   ],
+   "rows": [
+    [
+     "1",
+     "opening the comments page",
+     "1.7 to 2.4 milliseconds",
+     "three measurements in a row"
+    ],
+    [
+     "2",
+     "posting an ordinary comment",
+     "2.8 milliseconds",
+     "code 302, storage only"
+    ],
+    [
+     "3",
+     "posting the malicious comment",
+     "2.8 milliseconds",
+     "the same time: the server does not tell the difference"
+    ],
+    [
+     "4",
+     "opening the page after the injection",
+     "1.7 milliseconds · 82,229 bytes",
+     "the same page, with the running in the browser"
+    ]
+   ],
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "The last note on that table is the important one: the server does not notice the difference. The time is the same, the size is the same, and the response code is the same. The flaw happens in a third place (the browser) after the request finished successfully. That is why watching the server alone will not catch it, and the check has to be on the output that reaches the user.",
+   "text": "The last note on that table is the important one: the server does not notice the difference. The time is the same, the size is the same, and the response code is the same. The flaw happens in a third place (the browser) after the request finished successfully. That is why watching the server alone will not catch it, and the check has to be on the output that reaches the user.",
+   "i": 104
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the OWASP guides for preventing XSS (the principle of escaping the output) · MDN's documentation of HTML tags and event attributes · the command output and screenshots from the local application, 26 December 2026.",
+   "i": 105
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A01 · Broken access control",
+   "id": "h106",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a hospital where every door is open and the curtain is what separates. Anyone walking the corridor sees everything, not because they broke a door, because there is no door. In programming: the user asks for data by number, and the server returns it without asking “do you own it?”.",
+   "text": "Imagine a hospital where every door is open and the curtain is what separates. Anyone walking the corridor sees everything, not because they broke a door, because there is no door. In programming: the user asks for data by number, and the server returns it without asking “do you own it?”.",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "In the code: SELECT ... WHERE id = 2 and the number comes from the link. Whoever changes 2 to 3 sees someone else's data. That is what happens in our application on /users?id=2, with no sign-in at all.",
+   "text": "In the code: SELECT ... WHERE id = 2 and the number comes from the link. Whoever changes 2 to 3 sees someone else's data. That is what happens in our application on /users?id=2, with no sign-in at all.",
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A02 · Misconfiguration",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a new flat whose keys you have just received, with a master key in it from the day it was built, and nobody changed it. That is not a flaw in the design, it is a flaw in the handover. In programming: an open admin page, or a default account named admin/admin, or security headers not turned on, or development mode running in production.",
+   "text": "Imagine a new flat whose keys you have just received, with a master key in it from the day it was built, and nobody changed it. That is not a flaw in the design, it is a flaw in the handover. In programming: an open admin page, or a default account named admin/admin, or security headers not turned on, or development mode running in production.",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "In the code: there is no line. That is the important difference: A02 is not a mistake in the code, it is a mistake in what surrounds the code. That is why checking for it is not reading lines, it is sending requests and looking at the answers.",
+   "text": "In the code: there is no line. That is the important difference: A02 is not a mistake in the code, it is a mistake in what surrounds the code. That is why checking for it is not reading lines, it is sending requests and looking at the answers.",
+   "i": 111
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A03 · Supply chain failures",
+   "id": "h112",
+   "i": 112
+  },
+  {
+   "kind": "p",
+   "html": "Imagine buying bread from a famous bakery, and the bakery takes its flour from an unknown supplier, and that supplier changed its source without telling anyone. The bread itself looks like bread. In programming: your project holds ready-made libraries, and those libraries hold other libraries, and one old or breached library leaves the whole project exposed.",
+   "text": "Imagine buying bread from a famous bakery, and the bakery takes its flour from an unknown supplier, and that supplier changed its source without telling anyone. The bread itself looks like bread. In programming: your project holds ready-made libraries, and those libraries hold other libraries, and one old or breached library leaves the whole project exposed.",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "In the code: there is no line you wrote. The tool that finds it is npm audit, and you read its output line by line. In a small project with four old libraries, the output was 10 vulnerabilities: 3 low, 6 high, and one critical.",
+   "text": "In the code: there is no line you wrote. The tool that finds it is npm audit, and you read its output line by line. In a small project with four old libraries, the output was 10 vulnerabilities: 3 low, 6 high, and one critical.",
+   "i": 114
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A04 · Cryptographic failures",
+   "id": "h115",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a door with a respectable-looking lock, whose key is a six-digit number, and the number is written on the door. The look gives a feeling of security, and the reality is that it opens in a second. In programming: a password stored with md5, or going out in the link, or a token that is not signed, or sensitive data in the log.",
+   "text": "Imagine a door with a respectable-looking lock, whose key is a six-digit number, and the number is written on the door. The look gives a feeling of security, and the reality is that it opens in a second. In programming: a password stored with md5, or going out in the link, or a token that is not signed, or sensitive data in the log.",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "In the code: hashlib.md5(pw). The thing that makes a value unreversible is a deliberately slow function (such as pbkdf2 or argon2) with a salt per user.",
+   "text": "In the code: hashlib.md5(pw). The thing that makes a value unreversible is a deliberately slow function (such as pbkdf2 or argon2) with a salt per user.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A05 · Injection",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "Imagine telling an employee: “go to room number such and such”. And someone writes you a note: “number 5, and then open the safe and bring what is in it”. If the employee executes the note as it is, the problem is not in them, the problem is that nobody told them the note is data, not instructions. That is exactly injection: an input interpreted as a command.",
+   "text": "Imagine telling an employee: “go to room number such and such”. And someone writes you a note: “number 5, and then open the safe and bring what is in it”. If the employee executes the note as it is, the problem is not in them, the problem is that nobody told them the note is data, not instructions. That is exactly injection: an input interpreted as a command.",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "In the code: text pasted into a SQL command, or HTML placed into a page with no escaping, or a file name placed into a terminal command. All three you saw in this chapter on the same application.",
+   "text": "In the code: text pasted into a SQL command, or HTML placed into a page with no escaping, or a file name placed into a terminal command. All three you saw in this chapter on the same application.",
+   "i": 120
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A06 · Insecure design",
+   "id": "h121",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a safe with a respectable door, but a copy of the key is made for everyone who comes in, and nobody records those copies. The lock works, and the rule itself is wrong. In programming: a discount coupon usable unlimited times, or a password reset token that is easy to guess, or no limit on the number of attempts, or a reset that asks a question anyone could know.",
+   "text": "Imagine a safe with a respectable door, but a copy of the key is made for everyone who comes in, and nobody records those copies. The lock works, and the rule itself is wrong. In programming: a discount coupon usable unlimited times, or a password reset token that is easy to guess, or no limit on the number of attempts, or a reset that asks a question anyone could know.",
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "In the code: everything is written correctly, but there is no rule. And fixing it is not one line: fixing it is a decision in the design before any code gets written.",
+   "text": "In the code: everything is written correctly, but there is no rule. And fixing it is not one line: fixing it is a decision in the design before any code gets written.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A07 · Authentication failures",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a hotel handing you a room card with nothing on it but your room number, and no mark that it came from the hotel. Anyone can make a card like it and get in. In programming: a session cookie that is not signed, or a session that never expires, or a weak password allowed, or no limit on sign-in attempts.",
+   "text": "Imagine a hotel handing you a room card with nothing on it but your room number, and no mark that it came from the hotel. Anyone can make a card like it and get in. In programming: a session cookie that is not signed, or a session that never expires, or a weak password allowed, or no limit on sign-in attempts.",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "In the code: Set-Cookie: sid=base64(email). What is needed is a cookie signed with a secret key on the server, and not editable from the browser.",
+   "text": "In the code: Set-Cookie: sid=base64(email). What is needed is a cookie signed with a secret key on the server, and not editable from the browser.",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A08 · Data integrity failures",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "Imagine receiving a parcel with a well-known company's name on it, and nobody confirming it actually came from them before opening it. In programming: serialised data unpacked with no verification (such as pickle), or a JavaScript file from a CDN with no signature, or an update downloaded with no signature.",
+   "text": "Imagine receiving a parcel with a well-known company's name on it, and nobody confirming it actually came from them before opening it. In programming: serialised data unpacked with no verification (such as pickle), or a JavaScript file from a CDN with no signature, or an update downloaded with no signature.",
+   "i": 128
+  },
+  {
+   "kind": "p",
+   "html": "In the code: pickle.loads(base64.b64decode(data)). That is not “data being read”, it is code being run. Whoever sends you the data is the one deciding what runs on your server.",
+   "text": "In the code: pickle.loads(base64.b64decode(data)). That is not “data being read”, it is code being run. Whoever sends you the data is the one deciding what runs on your server.",
+   "i": 129
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A09 · Logging and alerting failures",
+   "id": "h130",
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a building with cameras, and nobody watching the screen, and the recording erased every day. The camera exists, and the benefit is zero. In programming: no log of failed sign-in attempts, or a log that exists and nobody reads, or no alert when something strange happens.",
+   "text": "Imagine a building with cameras, and nobody watching the screen, and the recording erased every day. The camera exists, and the benefit is zero. In programming: no log of failed sign-in attempts, or a log that exists and nobody reads, or no alert when something strange happens.",
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "In the code: there is no line. That is what makes A09 hard: the flaw is the absence of something. The evidence for it is making 200 failed sign-in attempts and finding zero lines in the log.",
+   "text": "In the code: there is no line. That is what makes A09 hard: the flaw is the absence of something. The evidence for it is making 200 failed sign-in attempts and finding zero lines in the log.",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A10 · Mishandling of exceptional conditions",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a security guard who, when the device errors, leaves the door open until it is fixed. Or takes a sheet holding every detail of the problem and hands it to the visitor. In programming: the exception reaching the user with the file and line details, or the check failing and letting the request through.",
+   "text": "Imagine a security guard who, when the device errors, leaves the door open until it is fixed. Or takes a sheet holding every detail of the problem and hands it to the visitor. In programming: the exception reaching the user with the file and line details, or the check failing and letting the request through.",
+   "i": 134
+  },
+  {
+   "kind": "p",
+   "html": "In the code: except Exception: pass around the permission check. If the check throws, the code carries on as if everything is fine. That is called failing open, and it is more dangerous than failing and closing.",
+   "text": "In the code: except Exception: pass around the permission check. If the check throws, the code carries on as if everything is fine. That is called failing open, and it is more dangerous than failing and closing.",
+   "i": 135
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The ten are not separate",
+   "html": "In our application, the injection flaw in search (A05) produced card numbers; and those card numbers were already in the same users table that gets read with no check (A01); and the error that exposed the responsible line (A10) is what made the fix easy. One flaw opens a door to another, and the classification helps you find, it does not tell you each one is a thing on its own.",
+   "i": 136
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the ten category pages in OWASP Top 10:2025 (owasp.org/Top10, read on 26 December 2026) · the CWE descriptions named on each page · the local application in this chapter, 26 December 2026.",
+   "i": 137
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The complete code",
+   "id": "h138",
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "Save the file as mini.py in an empty folder, and run it with python3 mini.py. This is the same code that ran in the chapter, and its output is under the code.",
+   "text": "Save the file as mini.py in an empty folder, and run it with python3 mini.py. This is the same code that ran in the chapter, and its output is under the code.",
+   "i": 139
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "import sqlite3, urllib.parse\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\ndb = sqlite3.connect(\":memory:\", check_same_thread=False)\ndb.executescript(\"\"\"\nCREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT, email TEXT, card TEXT);\nCREATE TABLE notes(id INTEGER PRIMARY KEY, body TEXT);\nINSERT INTO users VALUES (1,'Nashaat','nashaat@example.test','4111-1111-1111-1111');\nINSERT INTO users VALUES (2,'Mona','mona@example.test','4000-0000-0000-0002');\n\"\"\")\ndb.commit()\n\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        u = urllib.parse.urlparse(self.path)\n        q = urllib.parse.parse_qs(u.query)\n        if u.path == \"/search\":\n            term = q.get(\"q\", [\"\"])[0]\n            rows = db.execute(\"SELECT id,name,email FROM users WHERE name LIKE '%\" + term + \"%'\").fetchall()\n            out = \"<h1>search</h1>\" + \"\".join(\"<p>%s - %s</p>\" % (r[1], r[2]) for r in rows)\n        elif u.path == \"/user\":\n            uid = q.get(\"id\", [\"1\"])[0]\n            rows = db.execute(\"SELECT id,name,email,card FROM users WHERE id=\" + uid).fetchall()\n            out = \"<h1>user</h1>\" + \"\".join(\"<p>%s - %s - %s</p>\" % (r[1], r[2], r[3]) for r in rows)\n        elif u.path == \"/note\":\n            body = q.get(\"body\", [\"\"])[0]\n            db.execute(\"INSERT INTO notes(body) VALUES (?)\", (body,)); db.commit()\n            out = \"<h1>notes</h1>\" + \"\".join(\"<div>%s</div>\" % r[0] for r in db.execute(\"SELECT body FROM notes\"))\n        else:\n            out = \"<h1>mini app</h1>\"\n        b = (\"<html><meta charset=utf-8>\" + out).encode()\n        self.send_response(200); self.send_header(\"Content-Type\", \"text/html; charset=utf-8\")\n        self.send_header(\"Content-Length\", str(len(b))); self.end_headers(); self.wfile.write(b)\n    def log_message(self, *a): pass\n\nHTTPServer((\"127.0.0.1\", 8013), H).serve_forever()",
+   "i": 140
+  },
+  {
+   "kind": "codecap",
+   "html": "36 lines: a database in memory, three paths, and a server. Everything is erased when you stop the program, so there is no trace left after the experiment.",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "The engineering idea I want you to take from this code: the application builds an HTML page as text, and puts into it values coming from the link. Two places in the code do that: one in /search, and one in /note. And a third puts a number coming from the link inside a query in /user.",
+   "text": "The engineering idea I want you to take from this code: the application builds an HTML page as text, and puts into it values coming from the link. Two places in the code do that: one in /search, and one in /note. And a third puts a number coming from the link inside a query in /user.",
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Try the three",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "After you run it, open a second terminal. First an ordinary search, then the injection. The command holds sed to strip the page's preamble so the output is clearer, and it does not change what came back from the server.",
+   "text": "After you run it, open a second terminal. First an ordinary search, then the injection. The command holds sed to strip the page's preamble so the output is clearer, and it does not change what came back from the server.",
+   "i": 144
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s \"http://127.0.0.1:8013/search?q=Mona\" | sed \"s/.*<h1>/<h1>/\"\n<h1>search</h1><p>Mona - mona@example.test</p>\n\n$ curl -s \"http://127.0.0.1:8013/search?q=%27%20OR%201%3D1%20--\" | sed \"s/.*<h1>/<h1>/\"\n<h1>search</h1><p>Nashaat - nashaat@example.test</p><p>Mona - mona@example.test</p>",
+   "i": 145
+  },
+  {
+   "kind": "codecap",
+   "html": "The same request, and only the value changed. The first returned one row, and the second returned the whole table. The <code>%27</code> in the link is the quote mark after encoding.",
+   "i": 146
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s \"http://127.0.0.1:8013/user?id=2\" | sed \"s/.*<h1>/<h1>/\"\n<h1>user</h1><p>Mona - mona@example.test - 4000-0000-0000-0002</p>",
+   "i": 147
+  },
+  {
+   "kind": "codecap",
+   "html": "The card number. Change 2 to 1 and see someone else's data. There is no sign-in in the application at all, and that shows A01 does not require an application with accounts.",
+   "i": 148
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -G \"http://127.0.0.1:8013/note\" --data-urlencode \"body=<b>hi</b>\" | sed \"s/.*<h1>/<h1>/\"\n<h1>notes</h1><div><b>hi</b></div>",
+   "i": 149
+  },
+  {
+   "kind": "codecap",
+   "html": "The tag was stored as it is, and appeared on the page as it is. Try putting <code>&lt;img src=x onerror=alert(1)&gt;</code> instead of <code>&lt;b&gt;</code>, and see what the browser does.",
+   "i": 150
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Fix it yourself in three steps",
+   "id": "h151",
+   "i": 151
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "In /search: instead of the line pasting term in, use db.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",)). Run the same injection request: it has to return zero results.",
+    "In /user: the same story, WHERE id=? with the value in a tuple. Then send id=abc: it has to return 500 with no details, or 400 if you add a type check.",
+    "In /note: add import html at the top of the file, and wrap the value with html.escape(body) before putting it on the page."
+   ],
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "After those three, you have a very small application holding the same things that repeat in big projects: a query, an HTML output, and a number from the link. The difference between you and a big project is not the idea, it is the number of places that have to be checked.",
+   "text": "After those three, you have a very small application holding the same things that repeat in big projects: a query, an HTML output, and a number from the link. The difference between you and a big project is not the idea, it is the number of places that have to be checked.",
+   "i": 153
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The exercise after it",
+   "html": "Change this application so it has a sign-in with a cookie. Leave it broken first (the cookie = base64 of the email), try signing in as someone else's account, and then close it with an HMAC signature. If you do that exercise, you have written A07 with your own hands twice: once broken and once closed.",
+   "i": 154
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the code and output from the file <code>mini.py</code> run on <code>127.0.0.1:8013</code>, 26 December 2026 · the standard Python documentation for <code>sqlite3</code>, <code>http.server</code> and <code>html.escape</code>.",
+   "i": 155
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · At work",
+   "i": 156
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The cycle that protects the work",
+   "id": "h157",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "Security is not a step at the end of the project. If you leave it to the last day, you will find yourself choosing between shipping while knowing there are flaws, or stopping the handoff. This cycle makes the check something that happens every time, the way you commit every time.",
+   "text": "Security is not a step at the end of the project. If you leave it to the last day, you will find yourself choosing between shipping while knowing there are flaws, or stopping the handoff. This cycle makes the check something that happens every time, the way you commit every time.",
+   "i": 158
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram",
+   "atoms": [],
+   "i": 159
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write the rule before the code.</b> “Who can see what” and “what gets stored and how” in two lines. That rule is what you will check against later.",
+   "i": 160
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Ask the agent for a design first.</b> Not code: a table, the paths, and who reaches what. A wrong design is fixed in a minute, and wrong code is fixed in a day.",
+   "i": 161
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Let it write, and ask for the acceptance criteria with the code.</b> “What does done mean” in the same request, not after it.",
+   "i": 162
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Check with an output, not with a question.</b> A command printing a number, or a request returning a status code, or a page showing data. The agent can say “secure” when it is not sure.",
+   "i": 163
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Record what you checked.</b> One line in the PR: what was checked, what was not checked, and why.",
+   "i": 164
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "The fourth step is what separates a team working properly from a team lying to itself. Everything before it is opinion, and everything after it is evidence.",
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request that produces code with fewer flaws",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "One request covers the three that break most: permissions, outputs, and errors. This version is written in Arabic and puts the rules before the details, and names what is forbidden outright.",
+   "text": "One request covers the three that break most: permissions, outputs, and errors. This version is written in Arabic and puts the rules before the details, and names what is forbidden outright.",
+   "i": 167
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Build an API path for reading one invoice: GET /api/invoices/:id\n\nThe rule: the invoice is returned to its owner only. If the user is not the owner, the answer is 403\n  and the same general message returned for any other error.\nThe check: on the server, not in the interface. Hiding the button is not a check.\nOutputs: any text coming from the user that gets displayed in HTML has to be escaped.\nErrors: no exception details in the answer. The details in the log only.\nAcceptance criteria: I request another user's invoice with an ordinary session and see 403,\n  and I send an id that is not a number and see 400 not 500.\nForbidden: any query written as text. No new library.",
+   "i": 168
+  },
+  {
+   "kind": "codecap",
+   "html": "Four things in the request: the rule, where the check happens, the shape of the output, and the acceptance criteria. The agent sticks to what is written, so write what matters.",
+   "i": 169
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The ten at work",
+   "id": "h170",
+   "i": 170
+  },
+  {
+   "kind": "p",
+   "html": "Each category has four lines in the same order: how it is done by hand, how it is done with the agent, the mistake it repeats in, and what you verify. Read them in that order, because the verification is what turns words into evidence.",
+   "text": "Each category has four lines in the same order: how it is done by hand, how it is done with the agent, the mistake it repeats in, and what you verify. Read them in that order, because the verification is what turns words into evidence.",
+   "i": 171
+  },
+  {
+   "kind": "aih",
+   "text": "A01 · Broken access control",
+   "i": 172
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r179",
+     "html": "<b>By hand</b> before any data, one question: who are you, and who owns this row. If they are not the same, and you are not an admin, answer 403. The check is on the server inside one function called on every path."
+    },
+    {
+     "id": "r180",
+     "html": "<b>With the agent in 2026</b> ask for one permission function with a clear name (such as <code>can_read(user, invoice)</code>) that every path calls. The agent writes it well if you say it is a requirement, and will not write it if you do not."
+    },
+    {
+     "id": "r181",
+     "html": "<b>Where the agent goes wrong here</b> it puts the check in the interface: it hides the “edit” button and leaves the path open. And that is not recklessness, it is the simplest thing: the interface in front of it. A check in the browser is not a check, anyone sending the request directly gets past it."
+    },
+    {
+     "id": "r182",
+     "html": "<b>The check before handoff</b> open an ordinary user's session, and send someone else's number: <code>curl -b cookies.txt /api/invoices/7</code>. It has to be 403. And then send a number that does not exist: it has to be 404, not 500."
+    }
+   ],
+   "i": 173
+  },
+  {
+   "kind": "aih",
+   "text": "A02 · Misconfiguration",
+   "i": 174
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r184",
+     "html": "<b>By hand</b> a short list checked before every deploy: no exposed admin page, development mode off, default accounts changed, security headers present, keys in environment variables and not in the code."
+    },
+    {
+     "id": "r185",
+     "html": "<b>With the agent in 2026</b> ask for the headers in one place (middleware or the server settings), not on every page. And ask it to show you a real answer holding the headers, not to tell you it added them."
+    },
+    {
+     "id": "r186",
+     "html": "<b>Where the agent goes wrong here</b> it adds the headers to one page, or makes a beautiful settings file that nobody wires up. And the most dangerous mistake: it says “done” without sending a single request."
+    },
+    {
+     "id": "r187",
+     "html": "<b>The check before handoff</b> <code>curl -sI http://127.0.0.1:8012/</code> and read the headers yourself. A header that is not in the answer is not there, however it is written in the code."
+    }
+   ],
+   "i": 175
+  },
+  {
+   "kind": "aih",
+   "text": "A03 · Supply chain failures",
+   "i": 176
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r189",
+     "html": "<b>By hand</b> a lockfile committed to the repo, pinned versions, and <code>npm audit</code> before every deploy. And a library unmaintained for a year gets removed, even if it has no known flaw."
+    },
+    {
+     "id": "r190",
+     "html": "<b>With the agent in 2026</b> ask it to run the check and sort the output: what gets fixed by a small upgrade, what needs a big one (breaking), and what has no fix. The decision after that is yours."
+    },
+    {
+     "id": "r191",
+     "html": "<b>Where the agent goes wrong here</b> it runs <code>npm audit fix --force</code>, upgrades big versions and breaks the project, or it says “all fine” without running anything. Both happen, and the second is more dangerous because it does not show."
+    },
+    {
+     "id": "r192",
+     "html": "<b>The check before handoff</b> run <code>npm audit</code> yourself before and after, and compare the numbers. The difference has to be written in the PR."
+    }
+   ],
+   "i": 177
+  },
+  {
+   "kind": "aih",
+   "text": "A04 · Cryptographic failures",
+   "i": 178
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r194",
+     "html": "<b>By hand</b> passwords through a deliberately slow function (pbkdf2 or argon2 or bcrypt) with a salt per user, and a constant-time comparison. And sensitive data does not show in the log or in links."
+    },
+    {
+     "id": "r195",
+     "html": "<b>With the agent in 2026</b> name the algorithm and the iteration count in the request. If you leave it open, it picks the easiest, and the easiest is usually sha256 once."
+    },
+    {
+     "id": "r196",
+     "html": "<b>Where the agent goes wrong here</b> it writes <code>sha256(password)</code> and calls it “encryption”, or it uses md5 because it found it in an old example. Neither is encryption at all: they are hashes, and the difference is that a hash is computed in a microsecond."
+    },
+    {
+     "id": "r197",
+     "html": "<b>The check before handoff</b> open a user row in the database: if the hash is exactly 32 or 64 characters, that is a sign it is md5 or sha256. The right hash is longer and has the algorithm, the iterations and the salt written in it."
+    }
+   ],
+   "i": 179
+  },
+  {
+   "kind": "aih",
+   "text": "A05 · Injection",
+   "i": 180
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r199",
+     "html": "<b>By hand</b> three rules: every query is written with a parameter, every HTML output is escaped, and no system command is written as text. Those rules go into the project's instruction file once."
+    },
+    {
+     "id": "r200",
+     "html": "<b>With the agent in 2026</b> put the rules in the instruction file, and ask in every task: “if you need to write a query, use a parameter”. And ask for an acceptance criterion: one payload for every place text comes in."
+    },
+    {
+     "id": "r201",
+     "html": "<b>Where the agent goes wrong here</b> it “cleans” the text instead of parameterising: it strips the quote marks and leaves the rest. That works against simple injection and lets through injection written with no quote marks. And another mistake: it builds the command with an f-string because it is shorter."
+    },
+    {
+     "id": "r202",
+     "html": "<b>The check before handoff</b> search the code for exactly the line pasting text into a command: <code>rg -n \"execute\\(.*\\+\"</code>. And look at the output: if a line holds a <code>+</code> inside the query, that is a place needing reading."
+    }
+   ],
+   "i": 181
+  },
+  {
+   "kind": "aih",
+   "text": "A06 · Insecure design",
+   "i": 182
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r204",
+     "html": "<b>By hand</b> the rule gets written before the code: the coupon once per user, the reset token random 32 bytes and valid 15 minutes, and any financial operation has a ceiling."
+    },
+    {
+     "id": "r205",
+     "html": "<b>With the agent in 2026</b> ask it to write the rule as a test before the implementation. The test is a description of the rule in the language of code, and the agent sticks to it more than to any words."
+    },
+    {
+     "id": "r206",
+     "html": "<b>Where the agent goes wrong here</b> it implements exactly what you asked and leaves the edge cases: pressing twice in the same second, a retry, the same coupon used from two tabs. Those cases are not in the request, so they are not in the code."
+    },
+    {
+     "id": "r207",
+     "html": "<b>The check before handoff</b> try the coupon twice with the same user, and try two requests at the same moment. If both succeed, the rule does not exist."
+    }
+   ],
+   "i": 183
+  },
+  {
+   "kind": "aih",
+   "text": "A07 · Authentication failures",
+   "i": 184
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r209",
+     "html": "<b>By hand</b> a session cookie signed with a key on the server, <code>HttpOnly</code> and <code>SameSite</code>, an expiry, and a limit on sign-in attempts per email and per IP."
+    },
+    {
+     "id": "r210",
+     "html": "<b>With the agent in 2026</b> ask for a test of the limit: “6 wrong attempts in a row, the sixth returns 429”. And ask it to show the <code>Set-Cookie</code> it returns."
+    },
+    {
+     "id": "r211",
+     "html": "<b>Where the agent goes wrong here</b> it puts the token in <code>localStorage</code> or in the link, or it limits the attempts in server memory only (which goes with the first restart, and does not work with more than one copy)."
+    },
+    {
+     "id": "r212",
+     "html": "<b>The check before handoff</b> edit the cookie by hand in the browser and try to get in. If you get in, the session is not signed. And then try 6 sign-in attempts and look at the response code."
+    }
+   ],
+   "i": 185
+  },
+  {
+   "kind": "aih",
+   "text": "A08 · Data integrity failures",
+   "i": 186
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r214",
+     "html": "<b>By hand</b> no unpacking of data from an outside source in a format that allows running code. JSON instead. And any script from a CDN has <code>integrity</code> and <code>crossorigin</code>."
+    },
+    {
+     "id": "r215",
+     "html": "<b>With the agent in 2026</b> ask it to review every place that unpacks data, and write in the report: the format, the source, and who sends it. If there is no clear answer, that place needs changing."
+    },
+    {
+     "id": "r216",
+     "html": "<b>Where the agent goes wrong here</b> it uses pickle because it is the shortest line, or it puts an invented value in <code>integrity</code> so “the shape looks complete”. An invented value blocks the script entirely, and that shows in the console as an error."
+    },
+    {
+     "id": "r217",
+     "html": "<b>The check before handoff</b> open the page in the browser and read the console. A script that did not load = a red message saying <code>integrity</code>. A script that loaded = the script works, and the function is present in the page."
+    }
+   ],
+   "i": 187
+  },
+  {
+   "kind": "aih",
+   "text": "A09 · Logging and alerting failures",
+   "i": 188
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r219",
+     "html": "<b>By hand</b> a log line for every sign-in attempt (successful and failed) holding the time, the email and the IP, and an alert when 10 failed attempts happen in a minute, and no passwords or tokens in the log."
+    },
+    {
+     "id": "r220",
+     "html": "<b>With the agent in 2026</b> ask for the log plus one simple alert (an email or a message). The alert is what makes the difference: a log nobody reads is not protection."
+    },
+    {
+     "id": "r221",
+     "html": "<b>Where the agent goes wrong here</b> it logs the whole request, which puts the password and the token in the log. Or it logs everything with no alert, so the logs turn into noise nobody opens."
+    },
+    {
+     "id": "r222",
+     "html": "<b>The check before handoff</b> make one failed sign-in attempt, then <code>grep -c failed-login</code> in the log: it has to be 1. And then <code>grep</code> for the password itself: it has to be 0."
+    }
+   ],
+   "i": 189
+  },
+  {
+   "kind": "aih",
+   "text": "A10 · Mishandling of exceptional conditions",
+   "i": 190
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r224",
+     "html": "<b>By hand</b> a general message for the user, and the details in the log only. And any permission check that fails, the result is “refused”, not “carry on”."
+    },
+    {
+     "id": "r225",
+     "html": "<b>With the agent in 2026</b> ask it to produce a list of every <code>except</code> in the project with what happens after it beside it. That list exposes failing open faster than any review."
+    },
+    {
+     "id": "r226",
+     "html": "<b>Where the agent goes wrong here</b> <code>except Exception: pass</code> around the check, or <code>return True</code> at the end of a permission function “just in case”. Both mean the error opens the door."
+    },
+    {
+     "id": "r227",
+     "html": "<b>The check before handoff</b> send a wrong value where a number is expected: <code>/users?id=abc</code>. If a page comes back holding a file path and a line, the details are leaking. If it comes back 400 or 403, that is fine."
+    }
+   ],
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The check you run before every handoff",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "Three commands only, taking a minute, and they catch most of what the agent leaves. The first looks at the libraries, the second at what actually answers, and the third searches the code for the dangerous patterns.",
+   "text": "Three commands only, taking a minute, and they catch most of what the agent leaves. The first looks at the libraries, the second at what actually answers, and the third searches the code for the dangerous patterns.",
+   "i": 193
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ npm audit\n10 vulnerabilities (3 low, 6 high, 1 critical)\n\n$ curl -sI http://127.0.0.1:8012/\nContent-Security-Policy: default-src 'self'; script-src 'self'\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: no-referrer\nStrict-Transport-Security: max-age=31536000\n\n$ rg -n \"execute\\(.*\\+\" app.py\n130: r = c.execute(\"SELECT id,name,email,role,card FROM users WHERE id=\" + uid).fetchall()\n139: r = c.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",)).fetchall()",
+   "i": 194
+  },
+  {
+   "kind": "codecap",
+   "html": "Line 130 pastes the input into the command, and line 139 uses a parameter. The same file, the same day, and two different results. The search catches the place, and the reading tells you which one is right.",
+   "i": 195
+  },
+  {
+   "kind": "p",
+   "html": "Note that the third command returned both lines: one broken and one sound. That is deliberate: any pattern search returns noise, and your job is to read the line and decide. The tool narrows the place, it does not take the decision.",
+   "text": "Note that the third command returned both lines: one broken and one sound. That is deliberate: any pattern search returns noise, and your job is to read the line and decide. The tool narrows the place, it does not take the decision.",
+   "i": 196
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, with their answers",
+   "id": "h197",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1 · What is wrong in these two lines?",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "sql = \"SELECT * FROM orders WHERE user_id = \" + user_id\ncur.execute(sql)\nresp = f\"<h1>order {order_id}</h1>\"",
+   "i": 199
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The first line: user_id gets pasted into the query. If it comes from the link, that is injection. The answer: cur.execute(\"SELECT * FROM orders WHERE user_id = ?\", (user_id,)).",
+    "The third line: order_id goes into HTML with no escaping. If it comes from the user, that is XSS. The answer: html.escape(order_id).",
+    "And a third thing that does not show: SELECT * returns every column, including the ones you do not need. Ask for the columns you will display only."
+   ],
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2 · Read this output and say what you will do",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ npm audit\n1 critical severity vulnerability\n  lodash  <4.17.21\n  Prototype Pollution - https://github.com/advisories/GHSA-xxxx\n  fix available via `npm audit fix`",
+   "i": 202
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The fix is available with an ordinary command, not --force: meaning the upgrade stays within the same range. Run npm audit fix.",
+    "Then run npm audit again, and compare: the number has to drop or reach zero. If it does not drop, then another library depends on the same old version.",
+    "Run the tests and the build after the upgrade. An upgrade that breaks the project is worse than a flaw that is not exploited.",
+    "Record in the PR: what was updated, and the count before and after."
+   ],
+   "i": 203
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3 · Write acceptance criteria for a “change password” box",
+   "id": "h204",
+   "i": 204
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The old password is required, and if it is wrong the answer is 401 with no change.",
+    "A new password under 12 characters is refused with a clear message, and the length is not a secret.",
+    "After the change, every other session is closed, and the current session keeps working.",
+    "The log holds a line for the change (who and when), and holds neither the old password nor the new one.",
+    "If the user is not signed in, the answer is 401 and not 500."
+   ],
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "Note that all five are testable with one command or one request. Acceptance criteria that cannot be tested are not criteria, they are a wish.",
+   "text": "Note that all five are testable with one command or one request. Acceptance criteria that cannot be tested are not criteria, they are a wish.",
+   "i": 206
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> OWASP Top 10:2025 (the ten categories, read on 26 December 2026) · the OWASP Cheat Sheets for parameterised queries and output escaping · the output of <code>npm audit</code>, <code>curl</code> and <code>rg</code> from the test project, 26 December 2026.",
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tool finds the pattern, and you find the meaning",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "When I ran the search for the query pattern, it returned two lines. One broken and one sound. The tool did not tell them apart, because both hold the same shape: a query with a + in it.",
+   "text": "When I ran the search for the query pattern, it returned two lines. One broken and one sound. The tool did not tell them apart, because both hold the same shape: a query with a + in it.",
+   "i": 209
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ rg -n \"execute\\(.*\\+\" app.py\n130: c.execute(\"SELECT id,name,email,role,card FROM users WHERE id=\" + uid).fetchall()\n139: c.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",)).fetchall()",
+   "i": 210
+  },
+  {
+   "kind": "codecap",
+   "html": "Line 130 pastes the input into the command. Line 139 pastes <code>%</code> around the value, and the value itself goes in a parameter. Both hold a <code>+</code>, and only one of them holds a flaw.",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "And that is not a defect in the tool: it works on shape, and shape is not enough. What makes the difference is you reading the line and knowing: does this value go to the database as a value, or as part of the text? That question needs understanding, not search.",
+   "text": "And that is not a defect in the tool: it works on shape, and shape is not enough. What makes the difference is you reading the line and knowing: does this value go to the database as a value, or as part of the text? That question needs understanding, not search.",
+   "i": 212
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of problem",
+    "Does the tool find it?",
+    "What actually finds it"
+   ],
+   "rows": [
+    [
+     "a query written as text",
+     "often yes",
+     "the tool finds the shape, and the review says whether the input comes from outside"
+    ],
+    [
+     "an HTML output with no escaping",
+     "often yes",
+     "the tool, if it knows the template"
+    ],
+    [
+     "a path returning data with no ownership check",
+     "no",
+     "review: who can reach this path, and what it returns"
+    ],
+    [
+     "a coupon that repeats",
+     "no",
+     "reviewing the rule itself: what should happen the second time"
+    ],
+    [
+     "an unsigned cookie",
+     "sometimes",
+     "reading the session code, or editing the cookie yourself"
+    ],
+    [
+     "a check that fails open",
+     "sometimes",
+     "reviewing every except: what happens after it"
+    ],
+    [
+     "a missing log",
+     "no",
+     "trying it: a failed attempt, and looking for the line"
+    ]
+   ],
+   "i": 213
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The work order that prevents surprises",
+   "id": "h214",
+   "i": 214
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run the tool first. Take its list, and do not fix anything from it straight away.",
+    "Read every result in its context: where the input comes from, and where it goes. A result you cannot settle is open until you know.",
+    "After the tool, walk the list it does not find: the paths, the rules, the permissions, and the errors. Those are most of the flaws that reach production.",
+    "Write in the PR: what the tool said, what you decided, and why. That line makes the difference when someone reviews after you."
+   ],
+   "i": 215
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The empty-list trap",
+   "html": "A tool returning “zero problems” does not mean the code is secure. It means the tool did not find the patterns it knows. In our application, three flaws (the coupon, the export, and the permissions) have no pattern at all, and no tool in the world will find them without someone understanding the rule.",
+   "i": 216
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>rg</code> over the application file, 26 December 2026 · OWASP Top 10:2025, categories A01, A06 and A09 (which depend on the rule and the log rather than on a pattern) · the guides of static code analysis tools (SAST) on the principle of false positives.",
+   "i": 217
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The file, in full",
+   "id": "h218",
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "The names differ by tool (AGENTS.md or CLAUDE.md or a rules folder in the editor), and the idea is one: a file at the root that gets read automatically. The part that matters to us is the security section, because it is the one that gets forgotten.",
+   "text": "The names differ by tool (AGENTS.md or CLAUDE.md or a rules folder in the editor), and the idea is one: a file at the root that gets read automatically. The part that matters to us is the security section, because it is the one that gets forgotten.",
+   "i": 219
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# project rules\n\n## Commands\nnpm run dev · npm run build · npm test\n\n## Security\n1. Parameterised queries only. Pasting text into SQL is banned.\n2. Any text from the user displayed in HTML: escape it before display.\n3. shell=True is banned. Commands are built as a list.\n4. Every path returning data: an ownership check on the server.\n5. Every except: we know what happens after it.\n6. No password, token or card in the log.\n7. A new library: ask first.\n\n## Handoff\n- Every change passes npm run build and npm test.\n- In the PR: what was checked for security, and what was not.",
+   "i": 220
+  },
+  {
+   "kind": "codecap",
+   "html": "17 lines. It needs no more: the rules that repeat, the ones that get broken most, and the ones that get forgotten in the request.",
+   "i": 221
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Why this file works",
+   "id": "h222",
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "The agent follows what is in front of it. When the rule is in every request, it gets read as a request, and a request gets executed or ignored. When it is in a file in the project, it gets read as permanent context, and it stays there for the next task and the one after it. And that is the difference between instructions repeated every day and a file written once.",
+   "text": "The agent follows what is in front of it. When the rule is in every request, it gets read as a request, and a request gets executed or ignored. When it is in a file in the project, it gets read as permanent context, and it stays there for the next task and the one after it. And that is the difference between instructions repeated every day and a file written once.",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "And there is a second benefit that matters more: the file becomes the reference for review. When you review code a week later, the question is not “what was in my head?” — the question is “does this code respect the written rules?”. And if the rule itself is wrong, you fix it in one place.",
+   "text": "And there is a second benefit that matters more: the file becomes the reference for review. When you review code a week later, the question is not “what was in my head?” — the question is “does this code respect the written rules?”. And if the rule itself is wrong, you fix it in one place.",
+   "i": 224
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to know the file actually works",
+   "html": "Ask the agent in a new task: “read the rules file, and tell me the seven security rules in your own words”. If the count is right, the file is reaching it. If it forgot one, the file is probably long or the rule is buried inside a paragraph. Test the file the way you test the code.",
+   "i": 225
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the file does not do",
+   "id": "h226",
+   "i": 226
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "It is not a substitute for checking. The agent can read the rule and write code that breaks it. The file lowers the chance, it does not remove it.",
+    "It does not know the project's intent. “The invoice is returned to its owner only” is a rule you have to write; it will not know it from the code.",
+    "It does not prevent a wrong decision in the design. If the design itself allows a coupon that repeats, the file will not save it."
+   ],
+   "i": 227
+  },
+  {
+   "kind": "p",
+   "html": "That is why the file gets written together with a check. The file says “what is right”, and the check proves “that it happened”. Both together, not one instead of the other.",
+   "text": "That is why the file gets written together with a check. The file says “what is right”, and the check proves “that it happened”. Both together, not one instead of the other.",
+   "i": 228
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the practice of agent instruction files in projects (a file at the root read automatically) · OWASP Top 10:2025, categories A01, A05 and A10 as the basis for the seven rules · the chapter's experiment: the same rules applied to the local application, 26 December 2026.",
+   "i": 229
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 230
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A01 · The data arrives with no question",
+   "id": "h231",
+   "i": 231
+  },
+  {
+   "kind": "p",
+   "html": "The page takes a number from the link and fetches the row. There is no place asking: who is asking, and do they own this row? The result is that any visitor, with no sign-in, sees any user's data.",
+   "text": "The page takes a number from the link and fetches the row. There is no place asking: who is asking, and do they own this row? The result is that any visitor, with no sign-in, sees any user's data.",
+   "i": 232
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s \"http://127.0.0.1:8011/users?id=2\"\n2   منى سامي   mona@example.test   user   4000-0000-0000-0002\n\n$ curl -s -o /dev/null -w \"%{http_code}\" \"http://127.0.0.1:8011/admin\"\n200",
+   "i": 233
+  },
+  {
+   "kind": "codecap",
+   "html": "A complete row, holding the email, the role and the card number. And the second line: the admin page answers 200 with no sign-in at all.",
+   "i": 234
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-idor.png",
+   "alt": "Another user's data showing",
+   "caption": "Screenshot 26-12-2026 — the same request in the browser. I changed the number from 1 to 2, and the page showed another user's data: the name, the email, the role and the card number.",
+   "i": 235
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch21/ch01-admin.png",
+   "alt": "The admin panel, open",
+   "caption": "Screenshot 26-12-2026 — the admin page, every email and card number, with no sign-in at all. On the fixed copy the same link answers 404, not 403: the page does not exist at all for a visitor.",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "And the same category holds another kind of open door: the server fetches any link it is given. That request is called SSRF (fetching from the server itself), and it is now part of A01 in the 2025 classification, after being a category of its own in 2021.",
+   "text": "And the same category holds another kind of open door: the server fetches any link it is given. That request is called SSRF (fetching from the server itself), and it is now part of A01 in the 2025 classification, after being a category of its own in 2021.",
+   "i": 237
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sG \".../fetch\" --data-urlencode \"url=file:///workspace/lab/secret.txt\"\nDB_PASSWORD=hunter2\nAPI_KEY=sk-live-9f2b\n\n$ curl -sG \".../fetch\" --data-urlencode \"url=http://127.0.0.1:8011/admin\"\nHTTP 200 · 82978 bytes",
+   "i": 238
+  },
+  {
+   "kind": "codecap",
+   "html": "The first line read a file from the server itself. The second fetched an internal page that is not supposed to be reachable from outside. Both from the same “show content from a link” box.",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "And a third kind in the same family: the file name. The code pastes the name into a path, so you can climb out of the folder with ../.",
+   "text": "And a third kind in the same family: the file name. The code pastes the name into a path, so you can climb out of the folder with ../.",
+   "i": 240
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sG \".../file\" --data-urlencode \"name=../secret.txt\"\nDB_PASSWORD=hunter2\nAPI_KEY=sk-live-9f2b",
+   "i": 241
+  },
+  {
+   "kind": "codecap",
+   "html": "The file name that was supposed to be inside <code>files/</code> climbed out two steps. The file that got read holds the database password and an API key, and it is from this same family that production keys leak.",
+   "i": 242
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A02 · The settings that are not there",
+   "id": "h243",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "The easiest check in the whole chapter: one request shows the whole answer. The headers are not decoration, each one closes a door: CSP blocks running a script from a foreign source, X-Content-Type-Options stops the browser guessing a file's type, and X-Frame-Options stops someone putting your site inside a frame and deceiving the user.",
+   "text": "The easiest check in the whole chapter: one request shows the whole answer. The headers are not decoration, each one closes a door: CSP blocks running a script from a foreign source, X-Content-Type-Options stops the browser guessing a file's type, and X-Frame-Options stops someone putting your site inside a frame and deceiving the user.",
+   "i": 244
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI \"http://127.0.0.1:8011/\"\nHTTP/1.0 200 OK\nServer: LabApp/1.0\nContent-Type: text/html; charset=utf-8\nContent-Length: 81914\n\n$ curl -sI \"http://127.0.0.1:8012/\"\nHTTP/1.0 200 OK\nServer: LabApp/1.0\nContent-Type: text/html; charset=utf-8\nContent-Length: 81907\nContent-Security-Policy: default-src 'self'; script-src 'self'\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: no-referrer\nStrict-Transport-Security: max-age=31536000",
+   "i": 245
+  },
+  {
+   "kind": "codecap",
+   "html": "The same application, the same day. The difference between the two answers is five lines. The first answer shows no security header at all, and the second holds all five.",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "Notice something important in the last line of the first copy: Server: LabApp/1.0. The server tells every visitor its name and version. That information alone is not a flaw, but it saves whoever is looking half the way.",
+   "text": "Notice something important in the last line of the first copy: Server: LabApp/1.0. The server tells every visitor its name and version. That information alone is not a flaw, but it saves whoever is looking half the way.",
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A03 · The libraries you did not write",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "A small project with four libraries, each on a slightly old version. One command, and the output reads like any report.",
+   "text": "A small project with four libraries, each on a slightly old version. One command, and the output reads like any report.",
+   "i": 249
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ npm audit\naxios  <=0.35.0\nSeverity: high\naxios Requests Vulnerable To Possible SSRF and Credential Leakage via Absolute URL\naxios: Authentication Bypass via Prototype Pollution Gadget ...\n\n10 vulnerabilities (3 low, 6 high, 1 critical)\n\n$ npm ls --depth=0\nshop-demo@1.0.0 /workspace/lab/deps\n+-- axios@0.21.1\n+-- express@4.16.0\n+-- lodash@4.17.15\n`-- minimist@1.2.0",
+   "i": 250
+  },
+  {
+   "kind": "codecap",
+   "html": "Ten vulnerabilities in four libraries. Not one of them is a line you wrote. And that is what makes A03 hard: the problem is not in your code, and it reaches you with the update.",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "The right reading of this output is not “ten means disaster”. The right reading is that you ask three questions: what gets fixed by a small upgrade? what needs a big upgrade? and what has no fix at all (so you look for a replacement)? The tool tells you the kinds, and the decision is yours.",
+   "text": "The right reading of this output is not “ten means disaster”. The right reading is that you ask three questions: what gets fixed by a small upgrade? what needs a big upgrade? and what has no fix at all (so you look for a replacement)? The tool tells you the kinds, and the decision is yours.",
+   "i": 252
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A common mistake when upgrading",
+   "html": "npm audit fix --force upgrades big versions without asking. If the project is running, try the small upgrade first, run the tests, and then look at the big ones one at a time. An upgrade that breaks the project makes the team revert it, and after that nobody tries upgrading again.",
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A04 · The hash that comes back in a second",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "The password is stored as an md5 hash: 32 characters. That shape gives a feeling of protection, and the truth is that it is computed at a staggering speed. This measurement was taken on the same machine the application runs on.",
+   "text": "The password is stored as an md5 hash: 32 characters. That shape gives a feeling of protection, and the truth is that it is computed at a staggering speed. This measurement was taken on the same machine the application runs on.",
+   "i": 255
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "md5: 200000 hashes in 0.08 s = 2437217 hashes/s\npbkdf2 (260000 iters): 20 hashes in 0.914 s = 45.7 ms/hash\nratio: 111334x",
+   "i": 256
+  },
+  {
+   "kind": "codecap",
+   "html": "The same machine, the same language, the same library function. The difference is that pbkdf2 is slow on purpose: that is what it is for, not a defect in it.",
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "And the evidence that the hash gives you the password back: take the stored hash, compute the hash of a guessed password, and compare.",
+   "text": "And the evidence that the hash gives you the password back: take the stored hash, compute the hash of a guessed password, and compare.",
+   "i": 258
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "vuln.db:\n  نشأت فتحي  e10adc3949ba59abbe56e057f20f883e  (32 حرف)\n  منى سامي   7a4e76ddc681c3c13fb1fe1de0063f57  (32 حرف)\n\n$ python3 -c \"import hashlib;print(hashlib.md5(b'123456').hexdigest())\"\ne10adc3949ba59abbe56e057f20f883e",
+   "i": 259
+  },
+  {
+   "kind": "codecap",
+   "html": "The stored hash for the first user is exactly the hash of 123456. There is no decryption: there is a fast guess and a comparison.",
+   "i": 260
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "fixed.db:\n  نشأت فتحي  pbkdf2$260000$4123830c129ea501f9883d4920bdd91e...  (111 حرف)",
+   "i": 261
+  },
+  {
+   "kind": "codecap",
+   "html": "On the fixed copy: the algorithm name, the iteration count, the salt, and the hash. Every user has a different salt, so even two identical passwords produce different hashes.",
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A05 · The input that turns into a system command",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "p",
+   "html": "This page tells you a file's size. The code builds a terminal command and runs it. The difference between a parameterised query and this command is that the terminal understands more than a file name: it understands ; as a separator between two commands.",
+   "text": "This page tells you a file's size. The code builds a terminal command and runs it. The difference between a parameterised query and this command is that the terminal understands more than a file name: it understands ; as a separator between two commands.",
+   "i": 264
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sG \".../convert\" --data-urlencode \"file=readme.txt\"\n34 /workspace/lab/files/readme.txt\n\n$ curl -sG \".../convert\" --data-urlencode \"file=readme.txt; id\"\n34 /workspace/lab/files/readme.txt\nuid=1000(sandbox) gid=1000(sandbox) groups=1000(sandbox)",
+   "i": 265
+  },
+  {
+   "kind": "codecap",
+   "html": "The second line is the command I wrote inside the file name, and it ran on the server under the application's account. The name after it is what got printed: a user called sandbox.",
+   "i": 266
+  },
+  {
+   "kind": "p",
+   "html": "The fix here is not escaping the text, because escaping in system commands goes wrong in many cases. The fix is that the command runs with no shell at all: a function that takes a list of file names, not text.",
+   "text": "The fix here is not escaping the text, because escaping in system commands goes wrong in many cases. The fix is that the command runs with no shell at all: a function that takes a list of file names, not text.",
+   "i": 267
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "out = subprocess.run([\"wc\", \"-c\", ROOT + \"/files/\" + name], capture_output=True, text=True).stdout",
+   "i": 268
+  },
+  {
+   "kind": "codecap",
+   "html": "The same job, with no shell. The semicolon became part of the file name, and the file does not exist, so the answer is 400. The fixed copy returned 400 on the same request.",
+   "i": 269
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the command output and screenshots from the local application on <code>127.0.0.1</code>, 26 December 2026 · <code>npm audit</code> on a project holding axios 0.21.1, express 4.16.0, lodash 4.17.15 and minimist 1.2.0 · the speed numbers from a measurement on the same machine on the same day.",
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A06 · A missing rule, not missing code",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "A password reset token is supposed to be random, long, and expiring. Here the token = the first 8 characters of the md5 of the email. Meaning anyone who knows the email can compute the token themselves.",
+   "text": "A password reset token is supposed to be random, long, and expiring. Here the token = the first 8 characters of the md5 of the email. Meaning anyone who knows the email can compute the token themselves.",
+   "i": 272
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "reset nashaat@example.test -> 944c1fef\nreset mona@example.test    -> a6d82274\nmd5(\"mona@example.test\") first 8 characters = a6d82274",
+   "i": 273
+  },
+  {
+   "kind": "codecap",
+   "html": "The token that is supposed to be sent in an email is computed from the email itself. No randomness, and no expiry.",
+   "i": 274
+  },
+  {
+   "kind": "p",
+   "html": "And in the same category, the coupon. The discount works, and the rule “once per user” does not exist, so it repeats three times with the same request.",
+   "text": "And in the same category, the coupon. The discount works, and the rule “once per user” does not exist, so it repeats three times with the same request.",
+   "i": 275
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "attempt 1 -> coupon SAVE50 applied\nattempt 2 -> coupon SAVE50 applied\nattempt 3 -> coupon SAVE50 applied",
+   "i": 276
+  },
+  {
+   "kind": "codecap",
+   "html": "All three succeeded. The answer is not in the code, it is in the rule: a uses table for the coupon, and a unique key (coupon + user).",
+   "i": 277
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A07 · An unsigned session, and an open door for attempts",
+   "id": "h278",
+   "i": 278
+  },
+  {
+   "kind": "p",
+   "html": "The cookie here = base64 of the email. Meaning the cookie is not “proof from the server”, it is text you write. Anyone who base64s any user's email becomes them.",
+   "text": "The cookie here = base64 of the email. Meaning the cookie is not “proof from the server”, it is text you write. Anyone who base64s any user's email becomes them.",
+   "i": 279
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "cookie: sid=bmFzaGFhdEBleGFtcGxlLnRlc3Q=\n$ curl -s \".../dashboard\" -H \"Cookie: sid=bmFzaGFhdEBleGFtcGxlLnRlc3Q=\"\nأهلا نشأت فتحي · الصلاحية: admin\n\n$ curl -si -X POST \".../login\" | grep -i set-cookie\nSet-Cookie: sid=bmFzaGFhdEBleGFtcGxlLnRlc3Q=; Path=/",
+   "i": 280
+  },
+  {
+   "kind": "codecap",
+   "html": "The first line: the email base64-encoded, with no signature at all. The last line: the cookie the server itself returns, with no HttpOnly and no SameSite.",
+   "i": 281
+  },
+  {
+   "kind": "p",
+   "html": "And the door for attempts: 200 sign-in attempts with wrong passwords, and after them the right password works normally. No counter, no delay, and no lock.",
+   "text": "And the door for attempts: 200 sign-in attempts with wrong passwords, and after them the right password works normally. No counter, no delay, and no lock.",
+   "i": 282
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "200 attempts with a wrong password in 1272 milliseconds\nthen the right password -> 302\n\n# the fixed copy\nattempt 1 -> 401\nattempt 5 -> 401\nattempt 6 -> 429",
+   "i": 283
+  },
+  {
+   "kind": "codecap",
+   "html": "1,272 milliseconds = 1.3 seconds for 200 attempts, which is 154 attempts a second. On the fixed copy, the sixth returns 429 (too many attempts).",
+   "i": 284
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A08 · Data unpacked = code run",
+   "id": "h285",
+   "i": 285
+  },
+  {
+   "kind": "p",
+   "html": "This path unpacks data arriving in the link in pickle format. That format is not “data storage”: it holds a way to tell Python “run this function with this parameter”. The data I sent ran on the server.",
+   "text": "This path unpacks data arriving in the link in pickle format. That format is not “data storage”: it holds a way to tell Python “run this function with this parameter”. The data I sent ran on the server.",
+   "i": 286
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "payload base64 76 characters long: gASVLQAAAAAAAACMBXBvc2l4lIwGc3lzdGVtlJOUjBJlY2...\n$ curl -sG \".../import\" --data-urlencode \"data=$PL\"\nHTTP 200\n\n# stdout on the server:\nPWNED\nsandbox",
+   "i": 287
+  },
+  {
+   "kind": "codecap",
+   "html": "76 characters in the link, and a command ran on the server. No file was uploaded, no sign-in, and nothing complicated.",
+   "i": 288
+  },
+  {
+   "kind": "p",
+   "html": "And the same category in the browser: a script from a CDN with no verification. When I put a wrong integrity value in, the browser itself refused to run the script, and said why in the console.",
+   "text": "And the same category in the browser: a script from a CDN with no verification. When I put a wrong integrity value in, the browser itself refused to run the script, and said why in the console.",
+   "i": 289
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ (opening the page in Chrome) console:\n  error: Failed to find a valid digest in the 'integrity' attribute for resource\n  'http://127.0.0.1:8011/s.js' with computed SHA-384 integrity\n  's6l3LmLaKPIcTIA3KwBRocyz40qfoX1dzZIuxODDFHC4MTiNh3T3PmRs9Mz08Ozm'.\n  The resource has been blocked.",
+   "i": 290
+  },
+  {
+   "kind": "codecap",
+   "html": "That is the browser's message exactly as it is. What protects here is not your code, it is the browser: if the file changed on the CDN, the fingerprint will not match, and the script will not run.",
+   "i": 291
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "An important point",
+   "html": "That message proves something else: whoever reads the console finds the exact reason for the failure. The tool in chapter five works on the same logic: a clear message instead of guessing.",
+   "i": 292
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A09 · 200 attempts, and zero lines",
+   "id": "h293",
+   "i": 293
+  },
+  {
+   "kind": "p",
+   "html": "This is the easiest evidence in the chapter: count the lines. The log on the copy with the flaws holds two lines, and they are not sign-in attempts: they are from another command that ran. The fixed copy recorded every attempt.",
+   "text": "This is the easiest evidence in the chapter: count the lines. The log on the copy with the flaws holds two lines, and they are not sign-in attempts: they are from another command that ran. The fixed copy recorded every attempt.",
+   "i": 294
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "vuln.log: 2 lines\nfixed.log: 6 lines\nlines of failed-login in vuln.log: 0\n\nfixed.log (first 3 lines):\nLOG failed-login nashaat@example.test\nLOG failed-login nashaat@example.test\nLOG failed-login nashaat@example.test",
+   "i": 295
+  },
+  {
+   "kind": "codecap",
+   "html": "200 failed attempts, and zero lines. If that happened in production, nobody would know someone was trying, not that day and not a month later.",
+   "i": 296
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A10 · The error hands over details, and the check fails open",
+   "id": "h297",
+   "i": 297
+  },
+  {
+   "kind": "p",
+   "html": "We saw in 21.1 that the error returns the file path and the line. And this is another kind: the place of the check fails and lets the request through. The /export path is supposed to confirm the user owns the data, and the code does the check inside a try, and if an exception happens it carries on.",
+   "text": "We saw in 21.1 that the error returns the file path and the line. And this is another kind: the place of the check fails and lets the request through. The /export path is supposed to confirm the user owns the data, and the code does the check inside a try, and if an exception happens it carries on.",
+   "i": 298
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s \".../export?id=abc\"\n1   نشأت فتحي   nashaat@example.test\n2   منى سامي    mona@example.test\n3   كريم علي    karim@example.test",
+   "i": 299
+  },
+  {
+   "kind": "codecap",
+   "html": "The value <code>abc</code> is not a number, so the check threw an exception, the exception got caught, and the code carried on and returned all the data. The user did not need to do anything except send a wrong value.",
+   "i": 300
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the fixed copy\n$ curl -s \".../users?id=abc\"  ->  HTTP 403\n$ curl -s \".../export?id=abc\" ->  HTTP 403",
+   "i": 301
+  },
+  {
+   "kind": "codecap",
+   "html": "The check that fails now refuses. That is called failing closed, and it is the right default for anything involving permissions.",
+   "i": 302
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The faults table: one symptom, one command",
+   "id": "h303",
+   "i": 303
+  },
+  {
+   "kind": "p",
+   "html": "This table is for use at work: you have a symptom, you take the command, and you look at the answer. No command here needs anything installed, they are all tools present on any machine.",
+   "text": "This table is for use at work: you have a symptom, you take the command, and you look at the answer. No command here needs anything installed, they are all tools present on any machine.",
+   "i": 304
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The command",
+    "The answer that proves the problem"
+   ],
+   "rows": [
+    [
+     "not sure the admin page is closed",
+     "curl -s -o /dev/null -w '%{http_code}' /admin",
+     "200 with no sign-in"
+    ],
+    [
+     "do not know whether someone else's data arrives",
+     "curl /users?id=2 with an ordinary session",
+     "200 and another user's data"
+    ],
+    [
+     "not sure about the security headers",
+     "curl -sI /",
+     "no CSP and no nosniff in the answer"
+    ],
+    [
+     "do the libraries have flaws?",
+     "npm audit",
+     "a line holding the count of vulnerabilities and their severities"
+    ],
+    [
+     "is the password stored right?",
+     "read the hash column in the database",
+     "exactly 32 or 64 characters"
+    ],
+    [
+     "is the query written with a parameter?",
+     "rg -n \"execute\\(.*\\+\"",
+     "a line holding a + inside the query"
+    ],
+    [
+     "is there a system command built from text?",
+     "rg -n \"shell=True\"",
+     "a line holding a file name pasted into a command"
+    ],
+    [
+     "is there dangerous unpacking?",
+     "rg -n \"pickle.loads|eval\\(\"",
+     "a line unpacking data from an outside source"
+    ],
+    [
+     "is the session signed?",
+     "curl -si -X POST /login | grep -i set-cookie",
+     "a cookie with no HttpOnly, or readable text"
+    ],
+    [
+     "is there a limit on sign-in attempts?",
+     "6 wrong attempts in a row",
+     "the sixth is 200 or 401, not 429"
+    ],
+    [
+     "is the log recording?",
+     "grep -c failed-login app.log",
+     "zero after a failed attempt"
+    ],
+    [
+     "are error details leaking?",
+     "curl /users?id=abc",
+     "a page holding a file path and a line number"
+    ]
+   ],
+   "i": 305
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The verification list before the work reaches a client",
+   "id": "h306",
+   "i": 306
+  },
+  {
+   "kind": "p",
+   "html": "Ten items, in order, each with an output. If you cannot verify an item, write it in the handoff as it is: “not verified”, instead of leaving it looking as if it is fine.",
+   "text": "Ten items, in order, each with an output. If you cannot verify an item, write it in the handoff as it is: “not verified”, instead of leaving it looking as if it is fine.",
+   "i": 307
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open an ordinary user's session, and try to reach someone else's data: it has to be 403.",
+    "Send a wrong value in every place a number is expected: it has to be 400 or 403, and no file path in the page.",
+    "curl -sI on the home page and the sign-in page: the five headers are there.",
+    "npm audit: no critical, and every high has a written cause or a plan.",
+    "Open the database: the password column holds an algorithm name, iterations and a salt, not 32 characters.",
+    "Run rg over the three patterns (a query, shell, pickle): every result was read and decided.",
+    "Make one failed sign-in attempt: a line in the log, and no password in the line.",
+    "Try 6 sign-in attempts: the sixth is 429.",
+    "Open the console in the browser: no integrity errors and no 404s on essential files.",
+    "Try the operations that repeat (a coupon, a resend, a payment): each one once only."
+   ],
+   "i": 308
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to write a flaw report someone else understands",
+   "id": "h309",
+   "i": 309
+  },
+  {
+   "kind": "p",
+   "html": "A report with no reproduction is not a report, it is an opinion. The shape that works on any team: a title, the steps, the evidence, the impact, and a suggested fix. This is a complete example from this chapter.",
+   "text": "A report with no reproduction is not a report, it is an opinion. The shape that works on any team: a title, the steps, the evidence, the impact, and a suggested fix. This is a complete example from this chapter.",
+   "i": 310
+  },
+  {
+   "kind": "aih",
+   "text": "Report · SQL injection in the search box",
+   "i": 311
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r348",
+     "html": "<b>The title</b> SQL injection in <code>/search</code> allowing every user and card number to be read with no sign-in (A05)."
+    },
+    {
+     "id": "r349",
+     "html": "<b>The steps</b> 1) open <code>http://127.0.0.1:8011/search?q=test</code>. 2) change the value to <code>' OR 1=1 --</code>. 3) the page returns every row. 4) use <code>UNION SELECT id,email,card FROM users --</code> for columns that are not displayed."
+    },
+    {
+     "id": "r350",
+     "html": "<b>The evidence</b> the output of the request in 21.1: three rows and card numbers, a response time of 8 milliseconds, and a page size of 81,852 bytes. And a screenshot from the same day."
+    },
+    {
+     "id": "r351",
+     "html": "<b>The impact</b> reading every user's data, including card numbers, with no account at all. No password needed."
+    },
+    {
+     "id": "r352",
+     "html": "<b>The fix</b> a parameterised query on line 139 instead of pasting the text. The check: the same request returns zero rows."
+    }
+   ],
+   "i": 312
+  },
+  {
+   "kind": "p",
+   "html": "Note that the whole report is built on outputs, and it holds no “critical” without a number. When you write “critical” and someone asks “critical how?” and you have no answer, the whole report comes into doubt.",
+   "text": "Note that the whole report is built on outputs, and it holds no “critical” without a number. When you write “critical” and someone asks “critical how?” and you have no answer, the whole report comes into doubt.",
+   "i": 313
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What I could not confirm in this chapter",
+   "id": "h314",
+   "i": 314
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Every category's numbers in OWASP (prevalence rates and CWE counts) are written as they are published on the site, and I could not review the raw data they were built on.",
+    "There was no testing on a real production server, and none against a WAF or a CDN. Every number is from a local application on 127.0.0.1.",
+    "I could not test a real exploit against the A03 libraries: what I have is the <code>npm audit</code> output, not an exploit. The vulnerabilities in the output are documented in public databases, and I did not try them myself.",
+    "The 2025 ordering is what was on the OWASP site at the time of writing (26 December 2026). If the next version has come out, the ordering may have changed, and the categories themselves will probably still be there under different names.",
+    "There is no discussion here of advanced penetration testing (getting past a WAF, advanced supply-chain attacks, exploiting memory bugs). Those are topics with their own path."
+   ],
+   "i": 315
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the command outputs and screenshots from the local application, 26 December 2026 · the <code>integrity</code> message from the Chrome console on the same page · <code>npm audit</code> on the test project · OWASP Top 10:2025 for the classification of the categories (read 26 December 2026).",
+   "i": 316
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The six, with their real outputs",
+   "id": "h317",
+   "i": 317
+  },
+  {
+   "kind": "p",
+   "html": "These requests were run against the local application on 26 December 2026. The output is under each one, and under that its meaning.",
+   "text": "These requests were run against the local application on 26 December 2026. The output is under each one, and under that its meaning.",
+   "i": 318
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI http://127.0.0.1:8011/ | grep -i server\nServer: LabApp/1.0\n\n$ curl -s -i -X OPTIONS http://127.0.0.1:8011/ | head -3\nHTTP/1.0 501 Unsupported method ('OPTIONS')\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X TRACE http://127.0.0.1:8011/\n501",
+   "i": 319
+  },
+  {
+   "kind": "codecap",
+   "html": "The server says its name and version. And unsupported commands return 501, meaning no unknown method gets executed. Both are useful information: the first tells whoever is looking where to start, and the second tells them this door is closed.",
+   "i": 320
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8011/robots.txt\n404\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8011/.git/config\n404\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8011/.env\n404",
+   "i": 321
+  },
+  {
+   "kind": "codecap",
+   "html": "Three files that should not be available. The 404 answer means \"not found\", and that is fine. A 200 on <code>/.env</code> means the keys are available to anyone who knows the link, and nothing is more serious than that.",
+   "i": 322
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://127.0.0.1:8011/nope | grep -o \"<h1>[^<]*\"\n<h1>404",
+   "i": 323
+  },
+  {
+   "kind": "codecap",
+   "html": "The error page is generic, with no file path, no version and no exception in it. That is the difference between A10 being there or not, and it shows from a single request.",
+   "i": 324
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to read the six",
+   "id": "h325",
+   "i": 325
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The request",
+    "If the answer is this",
+    "Then what"
+   ],
+   "rows": [
+    [
+     "the Server header",
+     "a full name and version",
+     "free information for an attacker, not a vulnerability, but worth trimming the detail"
+    ],
+    [
+     "OPTIONS",
+     "200 with a list of commands",
+     "the server is saying everything it accepts, which makes the work easier for whoever is looking"
+    ],
+    [
+     "TRACE",
+     "200",
+     "an old problem, but it is still checked; it should be 405 or 501"
+    ],
+    [
+     "/.git/config",
+     "200",
+     "the whole history of the project is available, with names and emails in it and possibly secrets"
+    ],
+    [
+     "/.env",
+     "200",
+     "production keys are available. Change them immediately, do not move them."
+    ],
+    [
+     "the 404 page",
+     "it holds a file path or a version",
+     "a leak of detail, and that is A10 exactly"
+    ]
+   ],
+   "i": 326
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Before you try it on someone's site",
+   "html": "These requests against a site that is not yours count as an attempted attack in most countries, even when they are simple requests. Try them on your own application, or on a local application like the one in this chapter, or with written permission.",
+   "i": 327
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the six do not say",
+   "id": "h328",
+   "i": 328
+  },
+  {
+   "kind": "p",
+   "html": "These six check the door, not what is inside. They will not tell you that there is injection in the search, or that the session is not signed, or that the coupon repeats. Those things need either the code, or a studied test of every path. And that is why a check from outside is a beginning, not an end.",
+   "text": "These six check the door, not what is inside. They will not tell you that there is injection in the search, or that the session is not signed, or that the coupon repeats. Those things need either the code, or a studied test of every path. And that is why a check from outside is a beginning, not an end.",
+   "i": 329
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run the six against any application before you start on it, and write the answers down in a file.",
+    "Any 200 on a file that should not be there: treat it as an incident, not a note.",
+    "Follow them with the code: the routes, the permissions, and the queries. That is where the real work is."
+   ],
+   "i": 330
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the outputs of the six <code>curl</code> commands against the local application, 26 December 2026 · MDN's documentation for the HTTP commands and <code>HEAD</code>/<code>OPTIONS</code> · OWASP Top 10:2025, A02 (configuration) and A10 (error details).",
+   "i": 331
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The rule",
+    "What it does",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "every input has to pass a check",
+     "closes A05 before it is written",
+     "where does this text come from, and where does it end up?"
+    ],
+    [
+     "2",
+     "the check is on the server, not in the interface",
+     "closes A01",
+     "if someone sent the request directly, would it stop?"
+    ],
+    [
+     "3",
+     "a value stays a value, not command text",
+     "closes injection in SQL and the terminal",
+     "is this input part of the command, or a parameter?"
+    ],
+    [
+     "4",
+     "the error fails closed",
+     "closes A10",
+     "if the check threw an exception, what happens after it?"
+    ],
+    [
+     "5",
+     "the password with a slow function and a salt",
+     "closes A04",
+     "a 32-character hash? Then it needs changing."
+    ],
+    [
+     "6",
+     "the session is signed, and attempts are limited",
+     "closes A07",
+     "can I edit the cookie and get in?"
+    ],
+    [
+     "7",
+     "the rule is written before the code",
+     "closes A06",
+     "who said the coupon is once only? Where is it written?"
+    ],
+    [
+     "8",
+     "everything is logged, and the strange gets an alert",
+     "closes A09",
+     "if a failed attempt happened, who would know?"
+    ],
+    [
+     "9",
+     "evidence is output, not words",
+     "prevents the lying handoff",
+     "what do I have right now: a number, or a promise?"
+    ],
+    [
+     "10",
+     "the tool narrows, and you decide",
+     "prevents relying on an empty list",
+     "what did this list cover, and what did it leave out?"
+    ]
+   ],
+   "i": 332
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "The last line",
+   "html": "A vulnerability is not born from the attacker's cleverness, it is born from a line you wrote quickly while it looked right to you. That is why this whole chapter was about one question: what is your evidence that this line does what you think it does?",
+   "i": 333
+  },
+  {
+   "kind": "glossary",
+   "items": [
+    {
+     "html": "<b>مدخل</b> <span class=\"en\">Input</span><br>أي كلام جاي من بره البرنامج: رابط، فورم، هيدر، ملف."
+    },
+    {
+     "html": "<b>مفسر</b> <span class=\"en\">Interpreter</span><br>اللي بينفذ: الداتابيز، المتصفح، الترمنال."
+    },
+    {
+     "html": "<b>حقن</b> <span class=\"en\">Injection</span><br>مدخل بيتفسر كأمر بدل ما يتعامل كقيمة."
+    },
+    {
+     "html": "<b>استعلام بباراميتر</b> <span class=\"en\">Parameterized query</span><br>أمر فيه مكان للقيمة، والقيمة بتروح لوحدها."
+    },
+    {
+     "html": "<b>تهريب</b> <span class=\"en\">Escaping / Encoding</span><br>تحويل رموز ليها معنى لرموز نصية قبل العرض."
+    },
+    {
+     "html": "<b>XSS مخزن</b> <span class=\"en\">Stored XSS</span><br>كود بيتخزن في السيرفر وبيتنفذ عند كل زائر."
+    },
+    {
+     "html": "<b>IDOR</b> <span class=\"en\">Insecure Direct Object Reference</span><br>بيانات بتوصل بتغيير رقم في الرابط."
+    },
+    {
+     "html": "<b>SSRF</b> <span class=\"en\">Server-Side Request Forgery</span><br>السيرفر بيجلب رابط تحدده إنت، حتى لو داخلي."
+    },
+    {
+     "html": "<b>كوكي جلسة</b> <span class=\"en\">Session cookie</span><br>نص بيثبت للسيرفر إنك مسجل دخول."
+    },
+    {
+     "html": "<b>توقيع</b> <span class=\"en\">HMAC / Signature</span><br>بصمة بمفتاح سري، بتثبت إن النص متعدلش."
+    },
+    {
+     "html": "<b>ملح</b> <span class=\"en\">Salt</span><br>قيمة عشوائية لكل مستخدم، بتخلي نفس كلمة السر ببصمة مختلفة."
+    },
+    {
+     "html": "<b>فشل مفتوح</b> <span class=\"en\">Fail open</span><br>الفحص بيفشل، والطلب بيكمل كأنه نجح."
+    },
+    {
+     "html": "<b>سلسلة توريد</b> <span class=\"en\">Supply chain</span><br>كل المكتبات والخطوات اللي بتوصل الكود للإنتاج."
+    },
+    {
+     "html": "<b>ملف قفل</b> <span class=\"en\">Lockfile</span><br>ملف بيثبت الإصدارات بالظبط لكل مكتبة."
+    },
+    {
+     "html": "<b>SRI</b> <span class=\"en\">Subresource Integrity</span><br>بصمة مكتوبة في الوسام، بتتأكد إن الملف متغيرش."
+    },
+    {
+     "html": "<b>هيدر أمان</b> <span class=\"en\">Security header</span><br>سطر في رد السيرفر بيمنع سلوك خطير في المتصفح."
+    },
+    {
+     "html": "<b>لوج</b> <span class=\"en\">Log</span><br>سطر مسجل لحدث، بوقته وتفاصيله."
+    },
+    {
+     "html": "<b>CWE / CVE</b><br>نوع الثغرة / ثغرة محددة في منتج بإصدار."
+    }
+   ],
+   "i": 334
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "Section",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "what is the difference between \"escaping\" and \"cleaning\" input?",
+     "21.1",
+     "Escaping turns the symbol into its text form and leaves it in the data, so the meaning stays. Cleaning removes the symbol, and that goes wrong because there are endless ways to write the same thing."
+    ],
+    [
+     "why does a parameterised query close injection, even when the text holds quote marks?",
+     "21.1",
+     "Because the command itself is fixed, and the value goes separately. The database treats it as data, not as part of the text it reads."
+    ],
+    [
+     "why is a check in the interface not a check?",
+     "21.2",
+     "Because the interface runs on the user's machine. Anyone sending the request directly goes around the whole interface. The check has to be where the data lives."
+    ],
+    [
+     "what is the most dangerous thing about md5 for a password?",
+     "21.3",
+     "Its speed: a measurement here of 2.4 million hashes a second. Meaning a dictionary of common passwords gets tried in seconds, and with no salt the same hash repeats."
+    ],
+    [
+     "what prevents pickle being exploited?",
+     "21.3",
+     "Not using it for data from outside in the first place. If you must, a format that only reads data (JSON) with a check on shape and size."
+    ],
+    [
+     "why does the cookie have to be signed?",
+     "21.3",
+     "Because the browser can edit it. With no signature from a key on the server, the cookie is text the user writes, not proof from the server."
+    ],
+    [
+     "what is the difference between failing open and failing closed?",
+     "21.3",
+     "Open: the check fails and the request carries on. Closed: the check fails and the request is refused. The second is the right one for anything involving permission."
+    ],
+    [
+     "the checking tool returned zero results. Are you reassured?",
+     "21.2",
+     "No. The tool finds the patterns it knows. Permissions, rules and the log have no pattern, and they are checked by reading and trying."
+    ]
+   ],
+   "i": 335
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What a good answer holds"
+   ],
+   "rows": [
+    [
+     "what is the most common vulnerability you see in new code?",
+     "They name one category and explain it with an example from their work, and say how they find it. A weak answer is a list of names with no example."
+    ],
+    [
+     "how do you make sure an API path is safe?",
+     "They talk about the check on the server, about testing with another user's session, and about the status code to expect (403, 404, 400)."
+    ],
+    [
+     "what is the difference between authentication and permissions?",
+     "Authentication: who you are. Permissions: what you are allowed to do. And they explain that permission bugs happen even after a valid sign-in."
+    ],
+    [
+     "how is a password stored?",
+     "A slow function, a salt per user, a comparison in constant time, and no mention of \"encrypting\" the password."
+    ],
+    [
+     "how do you deal with a library holding a critical vulnerability?",
+     "They assess: does the code use the affected part? Is there a fix? An alternative? And they say the upgrade is tested before release, not done immediately."
+    ],
+    [
+     "what does the log record, and what must not be recorded?",
+     "Record: sign-in attempts, permission changes, errors. Must not: passwords, tokens, full card data."
+    ],
+    [
+     "how do you review code you did not write?",
+     "They start from the diff, ask about the inputs, look at the files outside the plan, and ask \"what is the worst thing that happens if this is wrong?\""
+    ],
+    [
+     "a client asks: is this code secure? What do you answer?",
+     "They tell the truth: secure against what, what was checked, and what was not. There is no absolute \"secure\", there is a scope and limits."
+    ],
+    [
+     "what is the worst vulnerability you have made yourself?",
+     "A real example, what made them find it, and what changed in their way of working after it. The answer that says \"none\" says they do not review."
+    ],
+    [
+     "if you had one day before delivery, what would you check?",
+     "They choose by impact: permissions, secrets, and the inputs that reach a database or a terminal. They do not say \"run a tool and be done\"."
+    ]
+   ],
+   "i": 336
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "OWASP Top 10:2025 — the home page and the list",
+     "the ordering of the ten categories, and the official 2025 names"
+    ],
+    [
+     "OWASP Top 10:2025 — the introduction (\"what changed\")",
+     "the new categories, the merging, and the difference from 2021"
+    ],
+    [
+     "the pages for A01, A02, A03, A04, A05, A09 and A10",
+     "the description of each category, the CWEs linked to it, and the published prevalence rates"
+    ],
+    [
+     "OWASP Top 10:2021 — the previous ordering",
+     "comparing the old ordering with the new, and where SSRF sits"
+    ],
+    [
+     "OWASP Cheat Sheets (parameterised queries, XSS, session management)",
+     "the principle of escaping at display time, and signing sessions"
+    ],
+    [
+     "MDN's documentation for HTML tags, event attributes and integrity",
+     "why the tag runs, and the message refusing the fingerprint"
+    ],
+    [
+     "Python's documentation: sqlite3 · http.server · hashlib · html",
+     "the code used in the application and the workshop"
+    ],
+    [
+     "the npm audit output on the test project",
+     "the A03 numbers, and the names and versions of the libraries"
+    ],
+    [
+     "the outputs of curl, rg and grep, and the speed measurements",
+     "every number in the chapter: 508 milliseconds, 8 milliseconds, 1,272 milliseconds, 2.4 million hashes a second, 45.7 milliseconds for a hash"
+    ]
+   ],
+   "i": 337
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "One thing to take with you",
+   "html": "If you forget everything in the chapter, remember that a vulnerability is one line letting words from outside into a program that interprets them. When you see a line doing that, ask: what check is missing?",
+   "i": 338
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What to do in your project this week",
+   "id": "h339",
+   "i": 339
+  },
+  {
+   "kind": "p",
+   "html": "This chapter will not help you if you read it and forget it. Five small things, each taking less than half an hour, and you will feel the difference at the first review after them.",
+   "text": "This chapter will not help you if you read it and forget it. Five small things, each taking less than half an hour, and you will feel the difference at the first review after them.",
+   "i": 340
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run npm audit on your real project, and write the result in a file. That is the first time you know your own number.",
+    "Look in the code for execute( with a + next to it, and read every line you find. One of those lines can be a whole vulnerability.",
+    "Run curl -sI against your site, and look at the headers. If they are missing, add them in one place.",
+    "Make one failed sign-in attempt on your system, and see whether there is a line in the log. If there is not, start with the log before anything else.",
+    "Write the file of the seven rules at the root of the project. Seven lines that save you months of fixing."
+   ],
+   "i": 341
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten questions about any code before you accept it",
+   "id": "h342",
+   "i": 342
+  },
+  {
+   "kind": "p",
+   "html": "These questions do not need years of experience. They need you to ask them, and to not accept \"it's all fine\" as an answer.",
+   "text": "These questions do not need years of experience. They need you to ask them, and to not accept \"it's all fine\" as an answer.",
+   "i": 343
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "If the answer is \"I don't know\""
+   ],
+   "rows": [
+    [
+     "where does this input come from?",
+     "you cannot pin down the risk, so treat it as open until you know"
+    ],
+    [
+     "if I send a wrong value, what happens?",
+     "try it. The wrong case is what exposes A10"
+    ],
+    [
+     "who is allowed to see this data?",
+     "the check is missing, or it is not written down anywhere"
+    ],
+    [
+     "what gets stored, and how?",
+     "you do not know whether a secret is stored wrong"
+    ],
+    [
+     "are all the changed files in the plan?",
+     "there is a change that is not accounted for, and it has to be read first"
+    ],
+    [
+     "what is the worst thing that happens if this is wrong?",
+     "you cannot judge the severity, so you cannot order your work"
+    ],
+    [
+     "what is the evidence that it works?",
+     "no evidence, so it is words only"
+    ],
+    [
+     "can I revert it in one command?",
+     "the change is not safe, and it has to be split"
+    ],
+    [
+     "is anything logged when this happens?",
+     "you will not know when it happens in production"
+    ],
+    [
+     "who reviews this after me?",
+     "there is no safety net, and the review will be for show"
+    ]
+   ],
+   "i": 344
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A last practical piece of advice",
+   "html": "Start with the log. Any team that does not log will not know it was hit, and will not know what to fix. The log is the cheapest thing you can do, and the one that saves the most time later.",
+   "i": 345
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}

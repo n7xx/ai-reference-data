@@ -1,0 +1,278 @@
+{
+ "332": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The rule",
+   "What it does",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "every input has to pass a check",
+    "closes A05 before it is written",
+    "where does this text come from, and where does it end up?"
+   ],
+   [
+    "2",
+    "the check is on the server, not in the interface",
+    "closes A01",
+    "if someone sent the request directly, would it stop?"
+   ],
+   [
+    "3",
+    "a value stays a value, not command text",
+    "closes injection in SQL and the terminal",
+    "is this input part of the command, or a parameter?"
+   ],
+   [
+    "4",
+    "the error fails closed",
+    "closes A10",
+    "if the check threw an exception, what happens after it?"
+   ],
+   [
+    "5",
+    "the password with a slow function and a salt",
+    "closes A04",
+    "a 32-character hash? Then it needs changing."
+   ],
+   [
+    "6",
+    "the session is signed, and attempts are limited",
+    "closes A07",
+    "can I edit the cookie and get in?"
+   ],
+   [
+    "7",
+    "the rule is written before the code",
+    "closes A06",
+    "who said the coupon is once only? Where is it written?"
+   ],
+   [
+    "8",
+    "everything is logged, and the strange gets an alert",
+    "closes A09",
+    "if a failed attempt happened, who would know?"
+   ],
+   [
+    "9",
+    "evidence is output, not words",
+    "prevents the lying handoff",
+    "what do I have right now: a number, or a promise?"
+   ],
+   [
+    "10",
+    "the tool narrows, and you decide",
+    "prevents relying on an empty list",
+    "what did this list cover, and what did it leave out?"
+   ]
+  ]
+ },
+ "334": {
+  "kind": "glossary",
+  "items": [
+   {
+    "html": "<b>مدخل</b> <span class=\"en\">Input</span><br>أي كلام جاي من بره البرنامج: رابط، فورم، هيدر، ملف."
+   },
+   {
+    "html": "<b>مفسر</b> <span class=\"en\">Interpreter</span><br>اللي بينفذ: الداتابيز، المتصفح، الترمنال."
+   },
+   {
+    "html": "<b>حقن</b> <span class=\"en\">Injection</span><br>مدخل بيتفسر كأمر بدل ما يتعامل كقيمة."
+   },
+   {
+    "html": "<b>استعلام بباراميتر</b> <span class=\"en\">Parameterized query</span><br>أمر فيه مكان للقيمة، والقيمة بتروح لوحدها."
+   },
+   {
+    "html": "<b>تهريب</b> <span class=\"en\">Escaping / Encoding</span><br>تحويل رموز ليها معنى لرموز نصية قبل العرض."
+   },
+   {
+    "html": "<b>XSS مخزن</b> <span class=\"en\">Stored XSS</span><br>كود بيتخزن في السيرفر وبيتنفذ عند كل زائر."
+   },
+   {
+    "html": "<b>IDOR</b> <span class=\"en\">Insecure Direct Object Reference</span><br>بيانات بتوصل بتغيير رقم في الرابط."
+   },
+   {
+    "html": "<b>SSRF</b> <span class=\"en\">Server-Side Request Forgery</span><br>السيرفر بيجلب رابط تحدده إنت، حتى لو داخلي."
+   },
+   {
+    "html": "<b>كوكي جلسة</b> <span class=\"en\">Session cookie</span><br>نص بيثبت للسيرفر إنك مسجل دخول."
+   },
+   {
+    "html": "<b>توقيع</b> <span class=\"en\">HMAC / Signature</span><br>بصمة بمفتاح سري، بتثبت إن النص متعدلش."
+   },
+   {
+    "html": "<b>ملح</b> <span class=\"en\">Salt</span><br>قيمة عشوائية لكل مستخدم، بتخلي نفس كلمة السر ببصمة مختلفة."
+   },
+   {
+    "html": "<b>فشل مفتوح</b> <span class=\"en\">Fail open</span><br>الفحص بيفشل، والطلب بيكمل كأنه نجح."
+   },
+   {
+    "html": "<b>سلسلة توريد</b> <span class=\"en\">Supply chain</span><br>كل المكتبات والخطوات اللي بتوصل الكود للإنتاج."
+   },
+   {
+    "html": "<b>ملف قفل</b> <span class=\"en\">Lockfile</span><br>ملف بيثبت الإصدارات بالظبط لكل مكتبة."
+   },
+   {
+    "html": "<b>SRI</b> <span class=\"en\">Subresource Integrity</span><br>بصمة مكتوبة في الوسام، بتتأكد إن الملف متغيرش."
+   },
+   {
+    "html": "<b>هيدر أمان</b> <span class=\"en\">Security header</span><br>سطر في رد السيرفر بيمنع سلوك خطير في المتصفح."
+   },
+   {
+    "html": "<b>لوج</b> <span class=\"en\">Log</span><br>سطر مسجل لحدث، بوقته وتفاصيله."
+   },
+   {
+    "html": "<b>CWE / CVE</b><br>نوع الثغرة / ثغرة محددة في منتج بإصدار."
+   }
+  ],
+  "i": 334
+ },
+ "335": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "Section",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "what is the difference between \"escaping\" and \"cleaning\" input?",
+    "21.1",
+    "Escaping turns the symbol into its text form and leaves it in the data, so the meaning stays. Cleaning removes the symbol, and that goes wrong because there are endless ways to write the same thing."
+   ],
+   [
+    "why does a parameterised query close injection, even when the text holds quote marks?",
+    "21.1",
+    "Because the command itself is fixed, and the value goes separately. The database treats it as data, not as part of the text it reads."
+   ],
+   [
+    "why is a check in the interface not a check?",
+    "21.2",
+    "Because the interface runs on the user's machine. Anyone sending the request directly goes around the whole interface. The check has to be where the data lives."
+   ],
+   [
+    "what is the most dangerous thing about md5 for a password?",
+    "21.3",
+    "Its speed: a measurement here of 2.4 million hashes a second. Meaning a dictionary of common passwords gets tried in seconds, and with no salt the same hash repeats."
+   ],
+   [
+    "what prevents pickle being exploited?",
+    "21.3",
+    "Not using it for data from outside in the first place. If you must, a format that only reads data (JSON) with a check on shape and size."
+   ],
+   [
+    "why does the cookie have to be signed?",
+    "21.3",
+    "Because the browser can edit it. With no signature from a key on the server, the cookie is text the user writes, not proof from the server."
+   ],
+   [
+    "what is the difference between failing open and failing closed?",
+    "21.3",
+    "Open: the check fails and the request carries on. Closed: the check fails and the request is refused. The second is the right one for anything involving permission."
+   ],
+   [
+    "the checking tool returned zero results. Are you reassured?",
+    "21.2",
+    "No. The tool finds the patterns it knows. Permissions, rules and the log have no pattern, and they are checked by reading and trying."
+   ]
+  ]
+ },
+ "336": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "What a good answer holds"
+  ],
+  "rows": [
+   [
+    "what is the most common vulnerability you see in new code?",
+    "They name one category and explain it with an example from their work, and say how they find it. A weak answer is a list of names with no example."
+   ],
+   [
+    "how do you make sure an API path is safe?",
+    "They talk about the check on the server, about testing with another user's session, and about the status code to expect (403, 404, 400)."
+   ],
+   [
+    "what is the difference between authentication and permissions?",
+    "Authentication: who you are. Permissions: what you are allowed to do. And they explain that permission bugs happen even after a valid sign-in."
+   ],
+   [
+    "how is a password stored?",
+    "A slow function, a salt per user, a comparison in constant time, and no mention of \"encrypting\" the password."
+   ],
+   [
+    "how do you deal with a library holding a critical vulnerability?",
+    "They assess: does the code use the affected part? Is there a fix? An alternative? And they say the upgrade is tested before release, not done immediately."
+   ],
+   [
+    "what does the log record, and what must not be recorded?",
+    "Record: sign-in attempts, permission changes, errors. Must not: passwords, tokens, full card data."
+   ],
+   [
+    "how do you review code you did not write?",
+    "They start from the diff, ask about the inputs, look at the files outside the plan, and ask \"what is the worst thing that happens if this is wrong?\""
+   ],
+   [
+    "a client asks: is this code secure? What do you answer?",
+    "They tell the truth: secure against what, what was checked, and what was not. There is no absolute \"secure\", there is a scope and limits."
+   ],
+   [
+    "what is the worst vulnerability you have made yourself?",
+    "A real example, what made them find it, and what changed in their way of working after it. The answer that says \"none\" says they do not review."
+   ],
+   [
+    "if you had one day before delivery, what would you check?",
+    "They choose by impact: permissions, secrets, and the inputs that reach a database or a terminal. They do not say \"run a tool and be done\"."
+   ]
+  ]
+ },
+ "337": {
+  "kind": "table",
+  "variant": "terms",
+  "head": [
+   "The source",
+   "What it covers in the chapter"
+  ],
+  "rows": [
+   [
+    "OWASP Top 10:2025 — the home page and the list",
+    "the ordering of the ten categories, and the official 2025 names"
+   ],
+   [
+    "OWASP Top 10:2025 — the introduction (\"what changed\")",
+    "the new categories, the merging, and the difference from 2021"
+   ],
+   [
+    "the pages for A01, A02, A03, A04, A05, A09 and A10",
+    "the description of each category, the CWEs linked to it, and the published prevalence rates"
+   ],
+   [
+    "OWASP Top 10:2021 — the previous ordering",
+    "comparing the old ordering with the new, and where SSRF sits"
+   ],
+   [
+    "OWASP Cheat Sheets (parameterised queries, XSS, session management)",
+    "the principle of escaping at display time, and signing sessions"
+   ],
+   [
+    "MDN's documentation for HTML tags, event attributes and integrity",
+    "why the tag runs, and the message refusing the fingerprint"
+   ],
+   [
+    "Python's documentation: sqlite3 · http.server · hashlib · html",
+    "the code used in the application and the workshop"
+   ],
+   [
+    "the npm audit output on the test project",
+    "the A03 numbers, and the names and versions of the libraries"
+   ],
+   [
+    "the outputs of curl, rg and grep, and the speed measurements",
+    "every number in the chapter: 508 milliseconds, 8 milliseconds, 1,272 milliseconds, 2.4 million hashes a second, 45.7 milliseconds for a hash"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "315": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "Every category's numbers in OWASP (prevalence rates and CWE counts) are written as they are published on the site, and I could not review the raw data they were built on.",
+   "There was no testing on a real production server, and none against a WAF or a CDN. Every number is from a local application on 127.0.0.1.",
+   "I could not test a real exploit against the A03 libraries: what I have is the <code>npm audit</code> output, not an exploit. The vulnerabilities in the output are documented in public databases, and I did not try them myself.",
+   "The 2025 ordering is what was on the OWASP site at the time of writing (26 December 2026). If the next version has come out, the ordering may have changed, and the categories themselves will probably still be there under different names.",
+   "There is no discussion here of advanced penetration testing (getting past a WAF, advanced supply-chain attacks, exploiting memory bugs). Those are topics with their own path."
+  ]
+ },
+ "316": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the command outputs and screenshots from the local application, 26 December 2026 · the <code>integrity</code> message from the Chrome console on the same page · <code>npm audit</code> on the test project · OWASP Top 10:2025 for the classification of the categories (read 26 December 2026)."
+ },
+ "317": {
+  "kind": "h",
+  "level": 2,
+  "text": "The six, with their real outputs",
+  "id": "h317"
+ },
+ "318": {
+  "kind": "p",
+  "html": "These requests were run against the local application on 26 December 2026. The output is under each one, and under that its meaning."
+ },
+ "319": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sI http://127.0.0.1:8011/ | grep -i server\nServer: LabApp/1.0\n\n$ curl -s -i -X OPTIONS http://127.0.0.1:8011/ | head -3\nHTTP/1.0 501 Unsupported method ('OPTIONS')\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X TRACE http://127.0.0.1:8011/\n501"
+ },
+ "320": {
+  "kind": "codecap",
+  "html": "The server says its name and version. And unsupported commands return 501, meaning no unknown method gets executed. Both are useful information: the first tells whoever is looking where to start, and the second tells them this door is closed."
+ },
+ "321": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8011/robots.txt\n404\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8011/.git/config\n404\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8011/.env\n404"
+ },
+ "322": {
+  "kind": "codecap",
+  "html": "Three files that should not be available. The 404 answer means \"not found\", and that is fine. A 200 on <code>/.env</code> means the keys are available to anyone who knows the link, and nothing is more serious than that."
+ },
+ "323": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s http://127.0.0.1:8011/nope | grep -o \"<h1>[^<]*\"\n<h1>404"
+ },
+ "324": {
+  "kind": "codecap",
+  "html": "The error page is generic, with no file path, no version and no exception in it. That is the difference between A10 being there or not, and it shows from a single request."
+ },
+ "325": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to read the six",
+  "id": "h325"
+ },
+ "326": {
+  "kind": "table",
+  "head": [
+   "The request",
+   "If the answer is this",
+   "Then what"
+  ],
+  "rows": [
+   [
+    "the Server header",
+    "a full name and version",
+    "free information for an attacker, not a vulnerability, but worth trimming the detail"
+   ],
+   [
+    "OPTIONS",
+    "200 with a list of commands",
+    "the server is saying everything it accepts, which makes the work easier for whoever is looking"
+   ],
+   [
+    "TRACE",
+    "200",
+    "an old problem, but it is still checked; it should be 405 or 501"
+   ],
+   [
+    "/.git/config",
+    "200",
+    "the whole history of the project is available, with names and emails in it and possibly secrets"
+   ],
+   [
+    "/.env",
+    "200",
+    "production keys are available. Change them immediately, do not move them."
+   ],
+   [
+    "the 404 page",
+    "it holds a file path or a version",
+    "a leak of detail, and that is A10 exactly"
+   ]
+  ]
+ },
+ "327": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Before you try it on someone's site",
+  "html": "These requests against a site that is not yours count as an attempted attack in most countries, even when they are simple requests. Try them on your own application, or on a local application like the one in this chapter, or with written permission."
+ },
+ "328": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the six do not say",
+  "id": "h328"
+ },
+ "329": {
+  "kind": "p",
+  "html": "These six check the door, not what is inside. They will not tell you that there is injection in the search, or that the session is not signed, or that the coupon repeats. Those things need either the code, or a studied test of every path. And that is why a check from outside is a beginning, not an end."
+ },
+ "330": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Run the six against any application before you start on it, and write the answers down in a file.",
+   "Any 200 on a file that should not be there: treat it as an incident, not a note.",
+   "Follow them with the code: the routes, the permissions, and the queries. That is where the real work is."
+  ]
+ },
+ "331": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the outputs of the six <code>curl</code> commands against the local application, 26 December 2026 · MDN's documentation for the HTTP commands and <code>HEAD</code>/<code>OPTIONS</code> · OWASP Top 10:2025, A02 (configuration) and A10 (error details)."
+ },
+ "333": {
+  "kind": "callout",
+  "variant": "quote",
+  "title": "The last line",
+  "html": "A vulnerability is not born from the attacker's cleverness, it is born from a line you wrote quickly while it looked right to you. That is why this whole chapter was about one question: what is your evidence that this line does what you think it does?"
+ },
+ "338": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "One thing to take with you",
+  "html": "If you forget everything in the chapter, remember that a vulnerability is one line letting words from outside into a program that interprets them. When you see a line doing that, ask: what check is missing?"
+ },
+ "339": {
+  "kind": "h",
+  "level": 2,
+  "text": "What to do in your project this week",
+  "id": "h339"
+ },
+ "340": {
+  "kind": "p",
+  "html": "This chapter will not help you if you read it and forget it. Five small things, each taking less than half an hour, and you will feel the difference at the first review after them."
+ },
+ "341": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Run npm audit on your real project, and write the result in a file. That is the first time you know your own number.",
+   "Look in the code for execute( with a + next to it, and read every line you find. One of those lines can be a whole vulnerability.",
+   "Run curl -sI against your site, and look at the headers. If they are missing, add them in one place.",
+   "Make one failed sign-in attempt on your system, and see whether there is a line in the log. If there is not, start with the log before anything else.",
+   "Write the file of the seven rules at the root of the project. Seven lines that save you months of fixing."
+  ]
+ },
+ "342": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten questions about any code before you accept it",
+  "id": "h342"
+ },
+ "343": {
+  "kind": "p",
+  "html": "These questions do not need years of experience. They need you to ask them, and to not accept \"it's all fine\" as an answer."
+ },
+ "344": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "If the answer is \"I don't know\""
+  ],
+  "rows": [
+   [
+    "where does this input come from?",
+    "you cannot pin down the risk, so treat it as open until you know"
+   ],
+   [
+    "if I send a wrong value, what happens?",
+    "try it. The wrong case is what exposes A10"
+   ],
+   [
+    "who is allowed to see this data?",
+    "the check is missing, or it is not written down anywhere"
+   ],
+   [
+    "what gets stored, and how?",
+    "you do not know whether a secret is stored wrong"
+   ],
+   [
+    "are all the changed files in the plan?",
+    "there is a change that is not accounted for, and it has to be read first"
+   ],
+   [
+    "what is the worst thing that happens if this is wrong?",
+    "you cannot judge the severity, so you cannot order your work"
+   ],
+   [
+    "what is the evidence that it works?",
+    "no evidence, so it is words only"
+   ],
+   [
+    "can I revert it in one command?",
+    "the change is not safe, and it has to be split"
+   ],
+   [
+    "is anything logged when this happens?",
+    "you will not know when it happens in production"
+   ],
+   [
+    "who reviews this after me?",
+    "there is no safety net, and the review will be for show"
+   ]
+  ]
+ },
+ "345": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "A last practical piece of advice",
+  "html": "Start with the log. Any team that does not log will not know it was hit, and will not know what to fix. The log is the cheapest thing you can do, and the one that saves the most time later."
+ }
+}
