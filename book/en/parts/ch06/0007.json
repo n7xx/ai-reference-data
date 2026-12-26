@@ -1,0 +1,310 @@
+{
+ "206": {
+  "text": "When painting looks bad to the user"
+ },
+ "207": {
+  "head": [
+   "What the user sees",
+   "The usual cause"
+  ],
+  "rows": [
+   [
+    "the page shakes while you scroll",
+    "painting or layout calculation repeating with every scroll movement"
+   ],
+   [
+    "motion stutters every so often",
+    "long JavaScript work on the main thread stopping the painting"
+   ],
+   [
+    "the page is empty for a moment and then appears",
+    "a CSS or JS file stopping the painting, or a font loading late"
+   ],
+   [
+    "something moves and then goes back to its place",
+    "measurements not reserved, or an image loading and shifting what is beside it"
+   ]
+  ]
+ },
+ "208": {
+  "items": [
+   "Use Paint flashing at least once in every project, while hovering, scrolling and opening a menu.",
+   "Any motion in the project: transform and opacity. Not left, top and width.",
+   "Remove will-change from any element that does not really move.",
+   "If the screen stutters, open the Performance tab, record 5 seconds of use, and look for long work on the main thread."
+  ]
+ },
+ "209": {
+  "html": "And the question that makes the difference at work: where does this change happen? In the compositor, or does the browser have to paint again? That table is what decides whether your animation runs smoothly on an old phone or not."
+ },
+ "210": {
+  "head": [
+   "The change",
+   "Rebuilds?",
+   "Touches layers?",
+   "The cost"
+  ],
+  "rows": [
+   [
+    "transform",
+    "no",
+    "yes, the layer moves",
+    "cheap, and this is what you use for motion"
+   ],
+   [
+    "opacity",
+    "no",
+    "yes, the transparency changes",
+    "cheap, exactly like transform"
+   ],
+   [
+    "background-color",
+    "yes, in the layer",
+    "no",
+    "medium, and better when the layer is small"
+   ],
+   [
+    "box-shadow",
+    "yes, in the layer",
+    "no",
+    "expensive, and a large shadow makes it more so"
+   ],
+   [
+    "filter",
+    "yes, in the layer",
+    "maybe",
+    "expensive, and calculated on every pixel in the element"
+   ],
+   [
+    "width and height",
+    "yes, with layout too",
+    "no",
+    "the most expensive, because it recalculates what is around it"
+   ]
+  ]
+ },
+ "211": {
+  "html": "<b>The rule that resolves it:</b> if the motion repeats a lot, do it with <code>transform</code> and <code>opacity</code> only. Everything else, leave it for changes that happen once, like pressing a button or loading a page."
+ },
+ "212": {
+  "html": "And there is something else that matters: an extra layer is not free. Every layer means more memory, and an old browser can fall over when the layers pile up. The sign of too many layers is finding in the list elements you cannot explain being a layer on their own."
+ },
+ "213": {
+  "head": [
+   "The reason",
+   "An example",
+   "What you do"
+  ],
+  "rows": [
+   [
+    "will-change on an element that does not move",
+    "a card in a long list",
+    "remove it, or set it only during the motion"
+   ],
+   [
+    "translateZ(0) to “speed up” something",
+    "a shadow on an image",
+    "remove it; speed comes from the work, not the layer"
+   ],
+   [
+    "a moving opacity on a large element",
+    "a whole section appearing",
+    "move the small element inside it instead"
+   ]
+  ]
+ },
+ "214": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">web.dev · Inside the browser: paint, layers and compositing</span> · <span class=\"ltr\" dir=\"ltr\">MDN · CSS transforms</span> and <span class=\"ltr\" dir=\"ltr\">will-change</span> (read 26 December 2026) · screenshot 5 and the comparison numbers from a local run in Chrome 159, 26 December 2026."
+ },
+ "215": {
+  "text": "What this tree actually is"
+ },
+ "216": {
+  "html": "The accessibility tree is a copy of the DOM, but with different information: each node describes the thing for assistive technologies. Those technologies are not only screen readers. They include screen magnification, voice control, single-switch devices, and programs that turn text into speech. All of them read from the same tree."
+ },
+ "217": {
+  "head": [
+   "The property",
+   "What it means",
+   "An example from our page"
+  ],
+  "rows": [
+   [
+    "the role",
+    "what this thing is in the user's eyes",
+    "heading · button · link"
+   ],
+   [
+    "the name",
+    "what is said when you land on it",
+    "“confirm the order” · “all orders”"
+   ],
+   [
+    "the state",
+    "open, closed, selected, disabled",
+    "the button is not disabled right now"
+   ],
+   [
+    "keyboard reach",
+    "whether Tab reaches it or not",
+    "focusable: true on the button and the link"
+   ]
+  ]
+ },
+ "218": {
+  "alt": "The accessibility tree in the Accessibility panel",
+  "caption": "Screenshot 6 — 26 December 2026: the Accessibility tab in the Elements panel, holding the whole tree. Read it from the top: RootWebArea named “today's orders”, below it banner (that is the header), below that a heading named “today's orders”, then a paragraph, then main, below it two headings and two buttons, and at the end contentinfo (that is the footer) with a link named “all orders” and the address it leads to. Below, in the Accessibility tab: the name, the role heading, and level 2."
+ },
+ "219": {
+  "html": "Notice something important in the image: there is no div and no span in the tree. The roles showing (banner, main, contentinfo) come from the tags themselves: header, main, footer. So you do not need to add anything to have a tree; you need to use the right tag. Tags are what build the tree, and that is what makes semantic HTML not a luxury."
+ },
+ "220": {
+  "text": "A real experiment: what enters the tree and what does not"
+ },
+ "221": {
+  "html": "I made a small page with four boxes: one visible, one display:none, one visibility:hidden, and one opacity:0. With them a button made from a div with onclick, a real button, and two images, one with no description and one with. And I pulled the tree out of the browser itself:"
+ },
+ "223": {
+  "html": "Real output from Chrome 159, 26 December 2026. The tree is shortened here to the important lines."
+ },
+ "224": {
+  "html": "Read that result carefully, it holds four facts that will save you hours:"
+ },
+ "225": {
+  "items": [
+   "display:none leaves the tree entirely. The box is not there, and is not read, and that is right: what is really hidden is not for the user.",
+   "visibility:hidden also leaves the tree. The box takes its place in the layout but is not read. Many people use it to “hide visually and let the screen reader read”, and that is wrong.",
+   "opacity:0 stays in the tree. The box is fully transparent, and a screen reader reads it normally. That cuts both ways: it helps when you want to hide something visually and leave it readable, and hurts when you hid something “with transparency” and think it is hidden.",
+   "The button made from a div is not a button. It appeared in the tree as ordinary text, with no button role, and it is not focusable. So someone using a keyboard cannot reach it, and someone using a screen reader hears words without knowing they can be pressed."
+  ]
+ },
+ "226": {
+  "title": "And the image with no description",
+  "html": "The image with no alt appeared in the tree with the role image and an empty name. A screen reader stops on it and says “image” and nothing more. The command that finds them in a second: document.querySelectorAll('img:not([alt])').length, and the result on my page was 1."
+ },
+ "227": {
+  "text": "What the screen reader actually says"
+ },
+ "228": {
+  "html": "The tree is not an abstraction, it is sentences said in order. Walk our page from top to bottom in the tree's order and the listener hears something like this:"
+ },
+ "229": {
+  "head": [
+   "#",
+   "What is said",
+   "Where it comes from"
+  ],
+  "rows": [
+   [
+    "1",
+    "“web page, today's orders”",
+    "the page title in title"
+   ],
+   [
+    "2",
+    "“region, heading level one, today's orders”",
+    "header and h1"
+   ],
+   [
+    "3",
+    "“last update: 26 December 2026”",
+    "p inside header"
+   ],
+   [
+    "4",
+    "“main region”",
+    "main"
+   ],
+   [
+    "5",
+    "“heading level two, order 124”",
+    "h2 in the first card"
+   ],
+   [
+    "6",
+    "“client: al-Nour company, 3 items, 480 pounds”",
+    "p inside the card"
+   ],
+   [
+    "7",
+    "“button, confirm the order”",
+    "button"
+   ],
+   [
+    "8",
+    "“heading level two, order 125” …",
+    "the second card in the same order"
+   ],
+   [
+    "9",
+    "“information region, link, all orders”",
+    "footer and a"
+   ]
+  ]
+ },
+ "230": {
+  "html": "That order is the real tree order of our page, not an imagined one. The roles come from the tags, and the names come from the text inside them."
+ },
+ "231": {
+  "html": "Notice three things. The first is that the words “region” and “heading level two” are not text on the page, they are information the screen reader knows from the role. The second is that the button's name is said, because it holds text. The third is that the link's name is said, and it is known to be a link from the tag, not from its colour."
+ },
+ "232": {
+  "html": "Which is why when you turn the button into a div, sentence seven is no longer “button, confirm the order”, it becomes “confirm the order” and nothing more. The listener does not know it can be pressed, and cannot reach it with the keyboard. The change in the tree is not a detail, it is the difference between something that works and something that looks like it works."
+ },
+ "233": {
+  "html": "Before contrast, there is something more important: colour alone is not a means. If the only thing making something a link is a different colour, and green and red look nearly the same to you, that link is ordinary text for you. Which is why a link must be underlined or shaped differently, and colour must be an extra factor rather than the only one."
+ },
+ "234": {
+  "html": "<b>A quick colour test</b> Take a screenshot of the page, and turn it black and white. If two things that were different look the same, the difference between them was colour alone, and it needs another mark: an underline, a shape, or a word."
+ },
+ "235": {
+  "text": "Contrast: a number, not a taste"
+ },
+ "236": {
+  "html": "Before we talk about the keyboard, there is something set by a number: how clearly the text reads on its background. The international standard (WCAG) requires a contrast ratio of 4.5 to 1 for ordinary text, and 3 to 1 for large text. That ratio is calculated by a fixed formula from the text colour and the background colour, not by eye."
+ },
+ "237": {
+  "html": "I calculated the ratios for our page's colours with the same formula, and this is what came out:"
+ },
+ "238": {
+  "head": [
+   "The text on the background",
+   "The ratio",
+   "The verdict"
+  ],
+  "rows": [
+   [
+    "main text #15111a on #faf7fc",
+    "17.55",
+    "passes with room to spare"
+   ],
+   [
+    "secondary text #6b6472 on #faf7fc",
+    "5.36",
+    "passes"
+   ],
+   [
+    "white on #743E87",
+    "7.55",
+    "passes"
+   ],
+   [
+    "white on #B949D0",
+    "4.26",
+    "for large text only"
+   ],
+   [
+    "#B949D0 on white",
+    "4.26",
+    "for large text only"
+   ]
+  ]
+ },
+ "239": {
+  "html": "Ratios calculated with the WCAG contrast formula, 26 December 2026. The required minimum is 4.5 for ordinary text and 3 for large text."
+ },
+ "240": {
+  "title": "The result on our page",
+  "html": "The page's button has white text on #B949D0 at 16 pixels. The ratio is 4.26, and the requirement is 4.5, so the button falls short in the ordinary-text test by a small margin. The fix is not changing the brand, the fix is a darker colour for the button like #743E87 (ratio 7.55), or a larger, heavier font that makes it “large text” and 3 becomes enough."
+ }
+}
