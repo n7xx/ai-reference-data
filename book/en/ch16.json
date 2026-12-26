@@ -1,0 +1,3488 @@
+{
+ "number": 16,
+ "slug": "16",
+ "title_ar": "الكاش والوظائـــف الخلفيـــة والملفـــات والزمـــن الحقيقـــي",
+ "title_en": "Caching, Background Jobs, Files and Real Time",
+ "running_head": "Chapter 16 · Caching, Background Jobs, Files and Real Time",
+ "opener": {
+  "kicker": "السرعة · الحاجة اللي مش موجودة، واللي بيحصل بعد ما ترد",
+  "title": "الكاش والوظائـــف الخلفيـــة والملفـــات والزمـــن الحقيقـــي",
+  "lead": "أربع حاجات بتخلي الموقع يبان سريع وهو مش سريع، وبتخليه يكمل شغل بعد ما العميل قفل الصفحة. الأربعة دول هما اللي بيفرقوا بين موقع بيقع أول يوم زحمة، وموقع بيعدي. الفصل ده بيبني الأربعة بكود حقيقي، وبيقيس كل واحد قدامك."
+ },
+ "words": 10923,
+ "minutes": 57,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "If you built a site reading straight from a database, the first time a thousand visitors come in the same minute you will discover that the slowest thing on the site is the thing computed from scratch every time. And if you make everything happen before you answer the client, they will sit waiting a minute to see a thank-you page. And if you accept files with no size limit, someone will upload a film and lock your server. And if you make the page ask the server every second “anything new?”, you will spend bandwidth on a question whose answer is “no”.",
+   "text": "If you built a site reading straight from a database, the first time a thousand visitors come in the same minute you will discover that the slowest thing on the site is the thing computed from scratch every time. And if you make everything happen before you answer the client, they will sit waiting a minute to see a thank-you page. And if you accept files with no size limit, someone will upload a film and lock your server. And if you make the page ask the server every second “anything new?”, you will spend bandwidth on a question whose answer is “no”.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "The four tools in this chapter solve these four problems in order: the cache makes the ready answer arrive without being computed again, and the background job does the heavy work after you answered the client, and the files have storage and checking rules before they enter the server, and real time makes the server the one calling the browser when something new happens. Every one of them you will build with your own hands in the first layer, and see how the agent does it in the second, and see under the hood in the third.",
+   "text": "The four tools in this chapter solve these four problems in order: the cache makes the ready answer arrive without being computed again, and the background job does the heavy work after you answered the client, and the files have storage and checking rules before they enter the server, and real time makes the server the one calling the browser when something new happens. Every one of them you will build with your own hands in the first layer, and see how the agent does it in the second, and see under the hood in the third.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The shape is fixed",
+   "html": "Three layers in order: from scratch, at work, under the hood. And every subject holds a “by hand” line, and an “with the agent” line, and a line for “where the agent gets it wrong and how you verify”.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The evidence is real",
+   "html": "Every number in this chapter was measured on 26 December 2026 on a running local server: real headers, and times in milliseconds, and a screenshot from the browser itself.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "No magic library",
+   "html": "The server in the example is one file in Node.js with no external library. The cache and the queue and the file upload and the real time are all written with http and crypto and zlib, which are there in any install.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If it is your first time hearing about caches and queues, read the whole first layer in order and do the steps on your machine. If you are a working developer and you have a site with a cache already, go to the third layer: it holds the cache-key fault that leaks one user's data to another, and the faults table, and the handoff list. If you are reviewing an agent's work, the second layer is what protects you.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "Six sections. The section beside “from scratch” you read in order, and the one beside “under the hood” you open when you need it.",
+   "text": "Six sections. The section beside “from scratch” you read in order, and the one beside “under the hood” you open when you need it.",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "What it answers",
+    "The layer"
+   ],
+   "rows": [
+    [
+     "16.1",
+     "What is the difference between the thing that gets computed, and the one that gets stored, and the one that runs later?",
+     "from scratch"
+    ],
+    [
+     "16.2",
+     "The eight terms that will repeat through the chapter, before any code.",
+     "from scratch"
+    ],
+    [
+     "16.3",
+     "The practical example: nine steps from an empty server to a cache and a queue and files and a live stream, with evidence for every step.",
+     "from scratch"
+    ],
+    [
+     "16.4",
+     "The same four in 2026 with the agent: the request, and the check, and the expected mistake, and the verification.",
+     "at work"
+    ],
+    [
+     "16.5",
+     "The review table, and the tests, and exercises with their answers.",
+     "at work"
+    ],
+    [
+     "16.6",
+     "Under the hood: the meaning of the headers, and the cache-key fault, and retrying, and the files, and the live stream.",
+     "under the hood"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Numbers from the example in the chapter",
+   "id": "h10",
+   "i": 10
+  },
+  {
+   "kind": "p",
+   "html": "These numbers are measured on the server you will build in section 16.3, not from a book nor an article. Every number has where it was measured next to it.",
+   "text": "These numbers are measured on the server you will build in section 16.3, not from a book nor an article. Every number has where it was measured next to it.",
+   "i": 11
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "36",
+     "l": "milliseconds for the first page request, with the cache empty"
+    },
+    {
+     "v": "0",
+     "l": "bytes downloaded in the conditional request returning 304"
+    },
+    {
+     "v": "340",
+     "l": "milliseconds the client waits in the synchronous request"
+    },
+    {
+     "v": "415",
+     "l": "the response that came back for an HTML file uploaded named as an image"
+    }
+   ],
+   "i": 12
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Before you start",
+   "html": "The example needs on your machine: node (version 20 or newer) and curl. You do not need a database nor an account nor the internet. The server runs on http://localhost:3555, and all the commands in the chapter are written complete so you copy them as they are.",
+   "i": 13
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you will do with your own hands, step by step",
+   "id": "h14",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "Section 16.3 is nine steps, and every step has an output you see with your own eyes before moving to the one after it. This table is the road map, and the time next to every step is the time it actually took me while doing it, not an estimate.",
+   "text": "Section 16.3 is nine steps, and every step has an output you see with your own eyes before moving to the one after it. This table is the road map, and the time next to every step is the time it actually took me while doing it, not an estimate.",
+   "i": 15
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The time",
+    "What you will see at its end"
+   ],
+   "rows": [
+    [
+     "1",
+     "running the server",
+     "2 minutes",
+     "a line in the terminal: the server running on 3555"
+    ],
+    [
+     "2",
+     "the first request with the cache empty",
+     "3 minutes",
+     "the ETag and Cache-Control and X-Cache: MISS headers"
+    ],
+    [
+     "3",
+     "a second request from the copy",
+     "3 minutes",
+     "HIT, and the time dropped from 22 to 0.8 milliseconds"
+    ],
+    [
+     "4",
+     "the conditional request",
+     "4 minutes",
+     "a 304 response with zero bytes, and a hundred requests with zero bytes"
+    ],
+    [
+     "5",
+     "changing the price and invalidating the cache",
+     "3 minutes",
+     "a new fingerprint, and MISS after the write"
+    ],
+    [
+     "6",
+     "synchronous and asynchronous",
+     "4 minutes",
+     "340 milliseconds with the client waiting, or 202 in 1 millisecond"
+    ],
+    [
+     "7",
+     "the failure and the retry",
+     "5 minutes",
+     "200 then 400 then a success, or a dead state"
+    ],
+    [
+     "8",
+     "uploading the files",
+     "4 minutes",
+     "201 with the fingerprint, and 413, and 415, and 206 for a part"
+    ],
+    [
+     "9",
+     "the live stream",
+     "3 minutes",
+     "events every 400 milliseconds without the page asking"
+    ]
+   ],
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "The order is not random: steps 2 to 5 are all cache, and 6 and 7 the queue, and 8 the files, and 9 the streaming. If your time is tight, do 1 and 2 and 6 only, and you will understand 80 percent of the chapter. The rest shows you the cases that make the difference in real work.",
+   "text": "The order is not random: steps 2 to 5 are all cache, and 6 and 7 the queue, and 8 the files, and 9 the streaming. If your time is tight, do 1 and 2 and 6 only, and you will understand 80 percent of the chapter. The rest shows you the cases that make the difference in real work.",
+   "i": 17
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "On your machine",
+   "html": "Node.js 20 or newer, and curl, and jq if you like reading JSON responses. You do not need a database nor an account nor the internet.",
+   "i": 18
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "On paper",
+   "html": "One paper holding the four routes: the product page, and the order, and the upload, and the events. Next to every one write what reads it, and what changes it.",
+   "i": 19
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "In your head",
+   "html": "One question will repeat: what happens if this runs twice? The cache and the queue and the files all have an answer, and every answer has a number in the chapter.",
+   "i": 20
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The example's files, and what every file does",
+   "id": "h21",
+   "i": 21
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The file",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "server.js",
+     "the whole server in one file: a cache, and a queue, and file upload, and a live stream"
+    ],
+    [
+     "test16.sh",
+     "19 tests comparing the responses with numbers, and their output is what is in 16.5"
+    ]
+   ],
+   "i": 22
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · from scratch",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "The first answer: the dishes ordered a lot stay ready on the shelf. The order comes out in a second instead of ten minutes. That is the cache: a copy of the answer kept aside, delivered without being made again. And its problem is that the ready food ages, so you must know when to change it.",
+   "text": "The first answer: the dishes ordered a lot stay ready on the shelf. The order comes out in a second instead of ten minutes. That is the cache: a copy of the answer kept aside, delivered without being made again. And its problem is that the ready food ages, so you must know when to change it.",
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "The second answer: the orders that take time (like an occasion cake) get taken from the customer, and they are told “it will reach you in an hour”, and the customer leaves. That is the background job: the work runs after the response is done. And its problem is that the work may fail while you are not looking, so it needs a log and retries.",
+   "text": "The second answer: the orders that take time (like an occasion cake) get taken from the customer, and they are told “it will reach you in an hour”, and the customer leaves. That is the background job: the work runs after the response is done. And its problem is that the work may fail while you are not looking, so it needs a log and retries.",
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "The third answer: the restaurant does not store the meat in the kitchen, it stores it in a big fridge outside. That is the files: the heavy things get stored in a dedicated place, and the code keeps only an address at them. And its problem is that anyone could put a poisoned thing in the fridge if there is no checking.",
+   "text": "The third answer: the restaurant does not store the meat in the kitchen, it stores it in a big fridge outside. That is the files: the heavy things get stored in a dedicated place, and the code keeps only an address at them. And its problem is that anyone could put a poisoned thing in the fridge if there is no checking.",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "The fourth answer: the waiter tells the customer “your order is ready” instead of the customer asking every minute. That is real time: the server talks to the browser when something new happens. And its problem is that this open connection costs, and you must know how to close it.",
+   "text": "The fourth answer: the waiter tells the customer “your order is ready” instead of the customer asking every minute. That is real time: the server talks to the browser when something new happens. And its problem is that this open connection costs, and you must know how to close it.",
+   "i": 27
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "The complete journey of one request: the browser asks, the cache decides to answer from the ready copy or to compute, and the heavy work goes to a queue, and the files get stored outside, and the new thing reaches the browser without it asking.",
+   "i": 28
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1 · The browser</b>sends the page request, with “do I have a copy with such-and-such?”",
+   "i": 29
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 30
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2 · The cache</b>if the copy is there and fresh, it answers right away without computing",
+   "i": 31
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 32
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3 · The queue</b>the heavy work gets written to the queue and an immediate response comes back",
+   "i": 33
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 34
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>4 · The files and the stream</b>the files in a dedicated place, and the new thing sent to the browser by itself",
+   "i": 35
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "The point that gets missed: the four are not alternatives to each other, and their jobs differ. The cache saves computing time, and the queue saves waiting time, and the files protect the server from heavy storage, and the stream saves the repeated questions. Every one has its place, and the common mistake is for someone to use one in the other's place.",
+   "i": 36
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The difference that decides everything",
+   "html": "The cache stores a result, and the queue stores an intention to execute. This difference is what makes you choose one of them: if your work only reads, a cache. If it changes something (sends an email, makes an invoice, transfers money), a queue. And there is no caching of something that changes per user without a key separating them, and that is the fault we will see with evidence in 16.6.2.",
+   "i": 37
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.2 · The eight terms",
+   "id": "h38",
+   "i": 38
+  },
+  {
+   "kind": "p",
+   "html": "These terms will repeat through the chapter. Read them once here, and come back to this table when you need. Every term has next to it the sentence you would say if someone asked you in an interview.",
+   "text": "These terms will repeat through the chapter. Read them once here, and come back to this table when you need. Every term has next to it the sentence you would say if someone asked you in an interview.",
+   "i": 39
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means in a line"
+   ],
+   "rows": [
+    [
+     "Cache-Control",
+     "the server's header telling the browser and the middlebox: store this copy how long, and who is allowed to store it."
+    ],
+    [
+     "ETag",
+     "a short fingerprint of the version. The browser sends it in the next request, and if it is the same the server answers 304 with no body."
+    ],
+    [
+     "TTL",
+     "the period the copy stays fresh. After it, it becomes “stale” and needs confirming with the server before being delivered."
+    ],
+    [
+     "invalidation",
+     "you deleting the old copy when the data changes, instead of waiting for the TTL to run out."
+    ],
+    [
+     "queue",
+     "a list of work waiting. The request enters it and returns an immediate response, and the worker takes from it one by one."
+    ],
+    [
+     "worker",
+     "a separate program reading from the queue and executing. If it falls, the work stays in the queue until it comes back up."
+    ],
+    [
+     "idempotency",
+     "that running the same operation twice gives the same result as once. Its key is that background work repeats, so it must not do something twice."
+    ],
+    [
+     "SSE",
+     "a one-way channel from the server to the browser over ordinary HTTP. The server sends events, and the browser listens without asking."
+    ]
+   ],
+   "i": 40
+  },
+  {
+   "kind": "codecap",
+   "html": "These terms are not theory definitions: every one of them will be measured in front of you in the coming section, in milliseconds and in bytes.",
+   "i": 41
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When to use what: ten decisions",
+   "id": "h42",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "After you understood the four, the decision goes back to two questions: does this response hold someone's data? and does this work change something or only read? This table is ten real situations, and the decision a respectable team takes in every one, and the reason in a line.",
+   "text": "After you understood the four, the decision goes back to two questions: does this response hold someone's data? and does this work change something or only read? This table is ten real situations, and the decision a respectable team takes in every one, and the reason in a line.",
+   "i": 43
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "The decision",
+    "Why"
+   ],
+   "rows": [
+    [
+     "an informational page changing every week",
+     "an hour of cache + invalidation on deploy",
+     "an old copy of it is not a disaster"
+    ],
+    [
+     "a product page holding a price",
+     "60 seconds of cache + a fingerprint + must-revalidate",
+     "a wrong price loses money and trust"
+    ],
+    [
+     "a user's basket",
+     "private + Vary + a short cache",
+     "personal data, and the mistake in it is a scandal"
+    ],
+    [
+     "an account balance or a statement",
+     "no-store",
+     "any old copy here is wrong, even by a minute"
+    ],
+    [
+     "a JS or CSS file whose name holds a fingerprint",
+     "a year + immutable",
+     "the name changes with every build, so the old copy will not be requested"
+    ],
+    [
+     "a product image with the same name",
+     "a week + invalidation on change",
+     "the name is fixed, so the invalidation is what protects you"
+    ],
+    [
+     "sending a welcome email",
+     "a queue",
+     "it changes something outside the server, and the response does not need to wait for it"
+    ],
+    [
+     "generating a PDF invoice",
+     "a queue + a state + a link to the result",
+     "it takes seconds, and the client does not have to wait"
+    ],
+    [
+     "a notification inside the page",
+     "SSE",
+     "the new thing goes from the server to the page, and no response is needed"
+    ],
+    [
+     "stock in an admin panel",
+     "SSE or a poll every 5 seconds",
+     "urgent, but not instant to the degree of an open connection"
+    ]
+   ],
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "And if you do not know what to choose, start with the simplest: no cache. Then add a cache on the slowest route, and measure before and after. A cache added without measuring becomes complexity, and a cache added after measuring becomes a number in the report.",
+   "text": "And if you do not know what to choose, start with the simplest: no cache. Then add a cache on the slowest route, and measure before and after. A cache added without measuring becomes complexity, and a cache added after measuring becomes a number in the report.",
+   "i": 45
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Where this decision gets written",
+   "html": "Not in your head. Write it in a table in the project, or in a comment above every route in the code. The benefit is not for reading, the benefit is that anyone editing after you knows this decision was taken and is not an oversight. And in review, the question becomes “why did you change this policy?” instead of “why did you forget to add a cache?”.",
+   "i": 46
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Headers you will see in the commands and not in the table",
+   "id": "h47",
+   "i": 47
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header",
+    "Where it comes from",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "X-Cache",
+     "the server, in the example",
+     "HIT or MISS: was the copy delivered or computed"
+    ],
+    [
+     "X-Response-Ms",
+     "the server, in the example",
+     "the processing time inside the server, without the network"
+    ],
+    [
+     "Location",
+     "a 202 and a 302 response",
+     "where to go: the status page or the page after sign-in"
+    ],
+    [
+     "Retry-After",
+     "a 429 and a 503 response",
+     "wait how long before trying again"
+    ],
+    [
+     "Content-Range",
+     "a 206 response",
+     "this part is of a total of what"
+    ]
+   ],
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "These things are not an official specification like Cache-Control, but they are what you will see in every command in the chapter, and it matters to know who sends them: the headers starting with X- in this example are written in the code so you see the server's decision, and are not part of HTTP itself.",
+   "text": "These things are not an official specification like Cache-Control, but they are what you will see in every command in the chapter, and it matters to know who sends them: the headers starting with X- in this example are written in the code so you see the server's decision, and are not part of HTTP itself.",
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "Before you start, prepare two things: a terminal for the server to stay open, and a second terminal for all the commands. And if you have jq installed, you will use it in two steps only, and any command holding jq will have the alternative without it next to it.",
+   "text": "Before you start, prepare two things: a terminal for the server to stay open, and a second terminal for all the commands. And if you have jq installed, you will use it in two steps only, and any command holding jq will have the alternative without it next to it.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · Running the server (2 minutes)",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "p",
+   "html": "The server uses http and crypto and zlib only, and all of them are inside Node with no install. Open the demo16 folder and run it:",
+   "text": "The server uses http and crypto and zlib only, and all of them are inside Node with no install. Open the demo16 folder and run it:",
+   "i": 52
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node server.js\ndemo16 on http://localhost:3555",
+   "i": 53
+  },
+  {
+   "kind": "p",
+   "html": "Leave this terminal open, and open a second terminal for all the coming commands. The server writes every request into an access.log file, with one line per request holding the route and the code and the time in milliseconds. This line is what you will come back to in every step.",
+   "text": "Leave this terminal open, and open a second terminal for all the coming commands. The server writes every request into an access.log file, with one line per request holding the route and the code and the time in milliseconds. This line is what you will come back to in every step.",
+   "i": 54
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · Node 22.24.0 on the same machine all the measurements in the chapter were taken on.",
+   "i": 55
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · The first request: the cache empty (3 minutes)",
+   "id": "h56",
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "The product page reads the buyers' reviews from a function simulating a slow database, taking 18 milliseconds every time it is called. The first request will not find a stored copy, so it will compute the page from scratch:",
+   "text": "The product page reads the buyers' reviews from a function simulating a slow database, taking 18 milliseconds every time it is called. The first request will not find a stored copy, so it will compute the page from scratch:",
+   "i": 57
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D h1.txt -o b1.html -w 'code=%{http_code} time=%{time_total}s bytes=%{size_download}\\n' \\\n    http://localhost:3555/product/1\ncode=200 time=0.022279s bytes=5374\n\n$ grep -iE '^(etag|cache-control|x-cache|x-body-bytes)' h1.txt\nETag: \"3845b75563ce9753\"\nCache-Control: public, max-age=60, must-revalidate\nX-Cache: MISS\nX-Body-Bytes: 5374",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "Read these three lines well, because they are the whole cache in two lines: ETag is the version's fingerprint, and Cache-Control tells the browser and the middlebox that this copy is allowed to be stored for 60 seconds, and X-Cache: MISS means the server found no copy so it computed it. The 22 milliseconds: 18 of them the slow computation, and the rest the server's ordinary work.",
+   "text": "Read these three lines well, because they are the whole cache in two lines: ETag is the version's fingerprint, and Cache-Control tells the browser and the middlebox that this copy is allowed to be stored for 60 seconds, and X-Cache: MISS means the server found no copy so it computed it. The 22 milliseconds: 18 of them the slow computation, and the rest the server's ordinary work.",
+   "i": 59
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch16/shot-s1.png",
+   "alt": "Three ways of answering",
+   "caption": "A screenshot · 26 December 2026. The same page, three requests from the browser: the first 200 with the cache empty, and the second 200 with the copy there, and the third 304 with no body. The number next to every one is what the server itself said in the X-Response-Ms header, and what is under it is the browser's time.",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · A second request: the copy is there (3 minutes)",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D h2.txt -o b2.html -w 'code=%{http_code} time=%{time_total}s bytes=%{size_download}\\n' \\\n    http://localhost:3555/product/1\ncode=200 time=0.000862s bytes=5374\n\n$ grep -iE '^(etag|x-cache)' h2.txt\nETag: \"3845b75563ce9753\"\nX-Cache: HIT",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "The exact same body, but HIT, and the time dropped from 22 milliseconds to 0.8. This difference is the cache: the slow computation did not get done again, and the copy was delivered as it is.",
+   "text": "The exact same body, but HIT, and the time dropped from 22 milliseconds to 0.8. This difference is the cache: the slow computation did not get done again, and the copy was delivered as it is.",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "And there is another thing happening in the same request that no one notices: compression. The page is 5374 bytes before compression, and after it it shrinks a lot. Measure it yourself with the same command and a changed header:",
+   "text": "And there is another thing happening in the same request that no one notices: compression. The page is 5374 bytes before compression, and after it it shrinks a lot. Measure it yourself with the same command and a changed header:",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for e in identity gzip br; do curl -s -o /dev/null -H \"Accept-Encoding: $e\" \\\n    -w \"enc=$e bytes=%{size_download}\\n\" http://localhost:3555/product/1; done\nenc=identity bytes=5374\nenc=gzip bytes=717\nenc=br bytes=501",
+   "i": 65
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A real trap that showed in the measurement",
+   "html": "In the browser, the second request brought by the cache took 16 milliseconds, not one. The reason is that the server compresses the page again on every request, and compression with br takes about 14 milliseconds. Meaning the cache saved 18 milliseconds and the compression wasted 14 of them. The right answer is that you store the compressed copy itself in the cache, not the raw text, and that is what any respectable CDN does. If you saw a fast cache on paper and a slow one in the browser, look for the thing being done after the cache.",
+   "i": 66
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to read a line in the log",
+   "id": "h67",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "The server writes every request into access.log, one JSON line per request. These lines are the evidence you come back to when someone says “the site is slow” or “the cache is not working”. These are the last lines from the log after the whole experiment:",
+   "text": "The server writes every request into access.log, one JSON line per request. These lines are the evidence you come back to when someone says “the site is slow” or “the cache is not working”. These are the last lines from the log after the whole experiment:",
+   "i": 68
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "{\"t\":\"2026-12-26T00:57:17.786Z\",\"m\":\"GET\",\"p\":\"/product/1\",\"code\":200,\"ms\":0,\"user\":\"-\"}\n{\"t\":\"2026-12-26T00:57:17.791Z\",\"m\":\"GET\",\"p\":\"/product/1\",\"code\":200,\"ms\":0,\"user\":\"-\"}\n{\"t\":\"2026-12-26T00:57:17.794Z\",\"m\":\"GET\",\"p\":\"/product/1\",\"code\":200,\"ms\":0,\"user\":\"-\"}\n{\"t\":\"2026-12-26T00:57:17.812Z\",\"m\":\"GET\",\"p\":\"/stats\",\"code\":200,\"ms\":0,\"user\":\"-\"}",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "Every line holds six fields, and every field answers a question:",
+   "text": "Every line holds six fields, and every field answers a question:",
+   "i": 70
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The field",
+    "What it says",
+    "What question it answers"
+   ],
+   "rows": [
+    [
+     "t",
+     "the request's time in UTC",
+     "when it happened, and that is the base of any ordering of events"
+    ],
+    [
+     "m",
+     "the request's kind: GET a read, POST a write",
+     "is this request changing something or only reading"
+    ],
+    [
+     "p",
+     "the route complete with the parameters",
+     "which route repeats, and which one is slow"
+    ],
+    [
+     "code",
+     "the response code",
+     "did it succeed, or was it refused, or is there a problem at the server"
+    ],
+    [
+     "ms",
+     "the processing time in milliseconds",
+     "is the slowness from the server or from the network"
+    ],
+    [
+     "user",
+     "the user from the header",
+     "whose request is this, and it must be mentioned in the cache"
+    ]
+   ],
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "And the lines above are all ms: 0 because they are requests from the cache. If you looked at a MISS line in the same log, you would find the time 22 milliseconds or more. That is the difference you look for in any performance investigation: the same route, the same code, a different time, and the reason one line in the log.",
+   "text": "And the lines above are all ms: 0 because they are requests from the cache. If you looked at a MISS line in the same log, you would find the time 22 milliseconds or more. That is the difference you look for in any performance investigation: the same route, the same code, a different time, and the reason one line in the log.",
+   "i": 72
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Three commands are enough in any investigation",
+   "html": "grep '\"code\":5' access.log shows you all the responses holding a problem at the server. sort -t'\"' -k12 -n access.log | tail shows you the slowest requests. grep -c '\"p\":\"/product/1\"' access.log tells you how many times this route was requested. These three answer most “what happened” questions in a minute, with no monitoring tool at all.",
+   "i": 73
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The browser's cache and the server's cache: who serves whom",
+   "id": "h74",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "When you see HIT in the response, that is the server's cache. And when the browser sends no request at all, that is the browser's cache. The two work at the same time, and every one has a different duration and a different control, and the difference between them is the first thing that gets confused in investigations.",
+   "text": "When you see HIT in the response, that is the server's cache. And when the browser sends no request at all, that is the browser's cache. The two work at the same time, and every one has a different duration and a different control, and the difference between them is the first thing that gets confused in investigations.",
+   "i": 75
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "Where",
+    "How long it lives",
+    "Who controls it"
+   ],
+   "rows": [
+    [
+     "the browser's cache",
+     "on the visitor's machine",
+     "by max-age",
+     "the header you sent, and a user can clear it"
+    ],
+    [
+     "the server's cache",
+     "in your server's memory",
+     "by what you wrote in the code",
+     "you, and no one outside can clear it"
+    ],
+    [
+     "the middlebox's cache (CDN)",
+     "on the network's edges",
+     "by s-maxage or max-age",
+     "Vary and private, and purge commands from the provider's panel"
+    ],
+    [
+     "the DNS cache",
+     "at the internet provider",
+     "by the domain's TTL",
+     "the domain's records, and that has nothing to do with the page"
+    ]
+   ],
+   "i": 76
+  },
+  {
+   "kind": "p",
+   "html": "And in the experiment in the chapter, the second request came back HIT in 0.8 milliseconds. That is the server's cache. But in the browser, the same request took 16 milliseconds, because the compression gets done again on the output before it is sent. Meaning the two layers worked, and one of them saved and the second wasted part of what was saved.",
+   "text": "And in the experiment in the chapter, the second request came back HIT in 0.8 milliseconds. That is the server's cache. But in the browser, the same request took 16 milliseconds, because the compression gets done again on the output before it is sent. Meaning the two layers worked, and one of them saved and the second wasted part of what was saved.",
+   "i": 77
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<span>A diagram</span> the request's journey from the tab to the server: four layers, and every one can answer on its own.",
+   "i": 78
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1 · The tab</b>has a copy? it answers with it with no network",
+   "i": 79
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 80
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2 · The middlebox</b>has a copy for this key? it answers",
+   "i": 81
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 82
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3 · The server</b>has a copy? it answers <code>HIT</code>",
+   "i": 83
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 84
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>4 · Computing</b>no copy: it computes and stores and answers <code>MISS</code>",
+   "i": 85
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "This order is the cause of most surprises: you change something on the server, and see the new thing on your machine, and the client still sees the old. Not because your server is wrong, because the first or second layer holds a copy, and this copy does not know you changed something.",
+   "i": 86
+  },
+  {
+   "kind": "p",
+   "html": "That is why the cache policy gets written per layer separately: a short cache on HTML so the layers outside do not keep storing an old copy, and a long cache on files whose name holds a fingerprint because the name changes with every build. And if you need to clear the middlebox's cache right away, that is a command in the provider's panel, and not something happening from the code.",
+   "text": "That is why the cache policy gets written per layer separately: a short cache on HTML so the layers outside do not keep storing an old copy, and a long cache on files whose name holds a fingerprint because the name changes with every build. And if you need to clear the middlebox's cache right away, that is a command in the provider's panel, and not something happening from the code.",
+   "i": 87
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Try it yourself",
+   "html": "Open the product page in the browser, and then change the price with the command in step 5. If the page does not open again, you will see the old price. Press refresh with the button that ignores the cache (or open the page in a private window), and you will see the new one. What happened is that the browser served you from its copy, and that is exactly what happens to any visitor you have.",
+   "i": 88
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fingerprint or the last-modified date?",
+   "id": "h89",
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "There are two ways to confirm the version: the last-modified date (Last-Modified), or a content fingerprint (ETag). Both work, and the difference between them shows in one case: when the file changes twice in the same second. The date's precision is one second, so the second change will not show, and the browser will stay seeing the old copy and reassured it is new. And in the example, the fingerprint is from the content itself, so when the price returns to its old value the old fingerprint returns, and the 304 response.",
+   "text": "There are two ways to confirm the version: the last-modified date (Last-Modified), or a content fingerprint (ETag). Both work, and the difference between them shows in one case: when the file changes twice in the same second. The date's precision is one second, so the second change will not show, and the browser will stay seeing the old copy and reassured it is new. And in the example, the fingerprint is from the content itself, so when the price returns to its old value the old fingerprint returns, and the 304 response.",
+   "i": 90
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The comparison",
+    "the last-modified date",
+    "the content fingerprint"
+   ],
+   "rows": [
+    [
+     "the precision",
+     "one second",
+     "it changes with any byte"
+    ],
+    [
+     "if the content returned as it was",
+     "the date changes, and the copy gets counted as new",
+     "the fingerprint returns as it was, and the 304 response"
+    ],
+    [
+     "the cost on the server",
+     "cheap, from the file's information",
+     "needs a computation on the content, or storing the fingerprint with it"
+    ]
+   ],
+   "i": 91
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · The conditional request: the response with no body (4 minutes)",
+   "id": "h92",
+   "i": 92
+  },
+  {
+   "kind": "p",
+   "html": "The cache in the server saves the computing, but the browser still downloads the page complete every time. The answer is that the browser says “I have a copy with this fingerprint”, and the server answers “it is the same, nothing new” without sending a body at all. This is called a conditional request, and the response is called 304.",
+   "text": "The cache in the server saves the computing, but the browser still downloads the page complete every time. The answer is that the browser says “I have a copy with this fingerprint”, and the server answers “it is the same, nothing new” without sending a body at all. This is called a conditional request, and the response is called 304.",
+   "i": 93
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ ETAG=$(grep -i '^etag:' h1.txt | tr -d '\\r' | cut -d' ' -f2)\n$ curl -s -o /dev/null -w 'code=%{http_code} time=%{time_total}s bytes=%{size_download}\\n' \\\n    -H \"If-None-Match: $ETAG\" http://localhost:3555/product/1\ncode=304 time=0.000692s bytes=0\ncode=304 time=0.000520s bytes=0\ncode=304 time=0.000512s bytes=0",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "Three requests, zero bytes, and less than a millisecond. This is the most important number in the chapter: zero bytes. And the difference is not small when you count it over a hundred requests. I tried this question myself twice: once with the current version's fingerprint, and once with an old fingerprint after the price changed:",
+   "text": "Three requests, zero bytes, and less than a millisecond. This is the most important number in the chapter: zero bytes. And the difference is not small when you count it over a hundred requests. I tried this question myself twice: once with the current version's fingerprint, and once with an old fingerprint after the price changed:",
+   "i": 95
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for i in $(seq 1 100); do curl -s -o /dev/null -w '%{size_download}' \\\n    -H \"If-None-Match: $ETAG\" http://localhost:3555/product/1; done | paste -sd+ | bc\n0\n\n$ body_bytes_200=$(stat -c%s b1.html); echo $((body_bytes_200 * 100))\n537400",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "A hundred requests with a right fingerprint: 0 bytes. A hundred requests with an old fingerprint: 537400 bytes, because the server answers 200 with the page complete every time. Meaning the wrong fingerprint protects nothing, and makes every request download the page from scratch. That is why the fingerprint must be generated from the content itself, not from a fixed number in the code.",
+   "text": "A hundred requests with a right fingerprint: 0 bytes. A hundred requests with an old fingerprint: 537400 bytes, because the server answers 200 with the page complete every time. Meaning the wrong fingerprint protects nothing, and makes every request download the page from scratch. That is why the fingerprint must be generated from the content itself, not from a fixed number in the code.",
+   "i": 97
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5 · Changing the price: invalidating the cache (3 minutes)",
+   "id": "h98",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "Now change the price, and see what the cache does:",
+   "text": "Now change the price, and see what the cache does:",
+   "i": 99
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X POST -H 'Content-Type: application/json' -d '{\"price\":699}' \\\n    http://localhost:3555/admin/price\n{\"price\":699,\"version\":2}\n\n$ curl -s -D h3.txt -o b3.html -w 'code=%{http_code} time=%{time_total}s\\n' \\\n    http://localhost:3555/product/1\ncode=200 time=0.018723s\nETag: \"633f0c762693a013\"\nX-Cache: MISS",
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "The price changed, and the fingerprint changed from 3845b75563ce9753 to 633f0c762693a013, and the cache came back MISS because the invalidation deleted the old copy. If we had not deleted it, the client would stay seeing 749 for a full 60 seconds after the price became 699. These sixty seconds are acceptable on a product page, and not acceptable in a price, and completely refused in an account balance.",
+   "text": "The price changed, and the fingerprint changed from 3845b75563ce9753 to 633f0c762693a013, and the cache came back MISS because the invalidation deleted the old copy. If we had not deleted it, the client would stay seeing 749 for a full 60 seconds after the price became 699. These sixty seconds are acceptable on a product page, and not acceptable in a price, and completely refused in an account balance.",
+   "i": 101
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The rule you choose the TTL with",
+   "html": "Ask one question: if this number stayed old for such a period, what is the worst that happens? An informational page: an hour is fine. A price: minutes. A balance or a permission: zero, meaning no cache or instant invalidation. And the TTL is not a substitute for invalidation, it is the maximum error you can live with.",
+   "i": 102
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch16/shot-s5.png",
+   "alt": "The headers as the browser saw them",
+   "caption": "A screenshot · 26 December 2026. The headers as the browser actually received them: above, a 304 response with no body, and below, a 200 response with the fingerprint and the compression's type and the compressed body's size (501 bytes).",
+   "i": 103
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 6 · Synchronous and asynchronous (4 minutes)",
+   "id": "h104",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "This is the most important decision in the chapter. The request makes an invoice, and invoices take time. There are two routes in the server: one doing the work while the client waits, and one throwing the work into a queue and answering right away:",
+   "text": "This is the most important decision in the chapter. The request makes an invoice, and invoices take time. There are two routes in the server: one doing the work while the client waits, and one throwing the work into a queue and answering right away:",
+   "i": 105
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X POST -w '\\ncode=%{http_code} time=%{time_total}s\\n' \\\n    http://localhost:3555/order-sync\n{\"ok\":true,\"invoice\":\"sync-1798246614733.invoice.txt\",\"waitedMs\":340}\ncode=200 time=0.340463s\n\n$ curl -s -D h4.txt -X POST -H 'Content-Type: application/json' -d '{}' \\\n    http://localhost:3555/order -w '\\ncode=%{http_code} time=%{time_total}s\\n'\n{\"job\":\"job-1a885f96\",\"state\":\"queued\"}\ncode=202 time=0.001059s\nLocation: /job/job-1a885f96\nX-Response-Ms: 1",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "The same work, and two completely different responses: 340 milliseconds with the client waiting, or 1 millisecond with the client gone and the work in the queue. The code 202 means “received, and will execute”, and with it a Location going to a place you can ask about the work's state from. And the difference is not cosmetic: in 340 milliseconds, the server is not able to serve another request, and if the crowding is 100 requests a second, the queue will grow until the memory falls.",
+   "text": "The same work, and two completely different responses: 340 milliseconds with the client waiting, or 1 millisecond with the client gone and the work in the queue. The code 202 means “received, and will execute”, and with it a Location going to a place you can ask about the work's state from. And the difference is not cosmetic: in 340 milliseconds, the server is not able to serve another request, and if the crowding is 100 requests a second, the queue will grow until the memory falls.",
+   "i": 107
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch16/shot-s2.png",
+   "alt": "Synchronous and asynchronous",
+   "caption": "A screenshot · 26 December 2026. Left: a 202 response in 1 millisecond from the server, and the client takes the invoice from the status page later. Right: the same work the synchronous way, 340 milliseconds with the server busy. Below: the status log the page reads, from “waiting” to “done”.",
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When 202 and when 200",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "The 202 response is not a substitute for 200, it is a promise. 200 means “the work finished, this is the result”. 202 means “I received the request, and it will execute, and this is a way you know what happened”. And this difference makes a difference in the interface: with 200, the client sees the invoice right away. With 202, the client goes to a status page, and this page asks about the work's number.",
+   "text": "The 202 response is not a substitute for 200, it is a promise. 200 means “the work finished, this is the result”. 202 means “I received the request, and it will execute, and this is a way you know what happened”. And this difference makes a difference in the interface: with 200, the client sees the invoice right away. With 202, the client goes to a status page, and this page asks about the work's number.",
+   "i": 110
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The synchronous response",
+    "The asynchronous response"
+   ],
+   "rows": [
+    [
+     "what comes back to the client",
+     "the result itself",
+     "the work's number and a Location"
+    ],
+    [
+     "if the work fails",
+     "the request itself fails, and the client retries",
+     "the work retries by itself, and the client asks about the state"
+    ],
+    [
+     "if the server closes midway",
+     "the client sees an error, and does not know what happened",
+     "the work is still in the queue, and continues"
+    ],
+    [
+     "suitable for",
+     "work under half a second, and a result needed right away",
+     "work taking seconds, or talking to an outside service"
+    ]
+   ],
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "And the rule that settles it: if the operation takes more than 300 milliseconds and does not need an instant result, turn it into a queue. Under the 300 milliseconds, the synchronous is simpler and less code, and all the queue's complexity is not deserved. And in between, between 300 milliseconds and a second, the decision depends on the crowding: if the server serves many requests at the same time, the queue protects you, and if the load is light, the synchronous is enough.",
+   "text": "And the rule that settles it: if the operation takes more than 300 milliseconds and does not need an instant result, turn it into a queue. Under the 300 milliseconds, the synchronous is simpler and less code, and all the queue's complexity is not deserved. And in between, between 300 milliseconds and a second, the decision depends on the crowding: if the server serves many requests at the same time, the queue protects you, and if the load is light, the synchronous is enough.",
+   "i": 112
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The queue under pressure: the depth and the workers and the timeout",
+   "id": "h113",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "The queue keeps working as long as the work finishes faster than what enters it. The moment the incoming becomes faster than the outgoing, the queue lengthens, and this length is the first sign there is a problem, and the first thing that gets forgotten because it does not show on the screen.",
+   "text": "The queue keeps working as long as the work finishes faster than what enters it. The moment the incoming becomes faster than the outgoing, the queue lengthens, and this length is the first sign there is a problem, and the first thing that gets forgotten because it does not show on the screen.",
+   "i": 114
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "Its meaning",
+    "If it grows"
+   ],
+   "rows": [
+    [
+     "the queue's depth",
+     "the work waiting right now",
+     "the work became taking longer than what you promised the client"
+    ],
+    [
+     "the worker count",
+     "the work executing at this moment",
+     "pressure on the database or on the outside service"
+    ],
+    [
+     "the work's timeout",
+     "the maximum time for one piece of work before it counts as failed",
+     "work holding a worker forever and no one knows"
+    ],
+    [
+     "the oldest work's age",
+     "the difference between now and the entry time of the oldest work",
+     "this is the real number the client feels, not the work count"
+    ]
+   ],
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "In the example, these numbers are all on one route. These are its outputs after the experiment:",
+   "text": "In the example, these numbers are all on one route. These are its outputs after the experiment:",
+   "i": 116
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://localhost:3555/stats | jq '{jobs, queue}'\n{\n  \"jobs\": 3,\n  \"queue\": 0\n}",
+   "i": 117
+  },
+  {
+   "kind": "p",
+   "html": "Three pieces of work executed, and zero waiting. At this moment the queue is sound: no late work, and no stuck work. And in a real system, these two numbers are what an alert gets put on: if queue grew above a certain limit for five minutes, someone must look, and if the oldest work's age crossed a minute, then the client is waiting longer than what you promised, and this promise is what breaks.",
+   "text": "Three pieces of work executed, and zero waiting. At this moment the queue is sound: no late work, and no stuck work. And in a real system, these two numbers are what an alert gets put on: if queue grew above a certain limit for five minutes, someone must look, and if the oldest work's age crossed a minute, then the client is waiting longer than what you promised, and this promise is what breaks.",
+   "i": 118
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The limit that prevents the collapse",
+   "html": "Put a maximum on the number of work entering the queue a minute. When you reach the limit, refuse quickly with a clear message instead of accepting and delaying everyone. The fast refusal lets the client retry or see a message, and the delay with no limit makes all the requests fail at the same time, and no one knows who was accepted and who was not.",
+   "i": 119
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How many workers do you open?",
+   "id": "h120",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "A question forgotten until the first day of crowding. The rule is not a magic number, it is a simple calculation: the work count a minute × the single work's time = the worker count you need. If you have 60 pieces of work a minute, and every one takes two seconds, you need two workers at least, and three so there is a margin.",
+   "text": "A question forgotten until the first day of crowding. The rule is not a magic number, it is a simple calculation: the work count a minute × the single work's time = the worker count you need. If you have 60 pieces of work a minute, and every one takes two seconds, you need two workers at least, and three so there is a margin.",
+   "i": 121
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The worker count",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "light work, and everything internal",
+     "2",
+     "one working, and one covering the maintenance time"
+    ],
+    [
+     "work calling a slow outside service",
+     "4 to 6",
+     "the worker spends most of its time waiting, not working"
+    ]
+   ],
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "And increasing the workers is not a lasting answer: ten workers hitting one database ten times at the same moment.",
+   "text": "And increasing the workers is not a lasting answer: ten workers hitting one database ten times at the same moment.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 7 · When the work fails: retrying and dying (5 minutes)",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "Background work fails. The email provider falls, and the payment refuses, and the network cuts. The difference between a calm system and a system spending money is that the first retries with a growing interval, and after a number of attempts stops and puts the work in a place named dead letter, not trying forever.",
+   "text": "Background work fails. The email provider falls, and the payment refuses, and the network cuts. The difference between a calm system and a system spending money is that the first retries with a growing interval, and after a number of attempts stops and puts the work in a place named dead letter, not trying forever.",
+   "i": 125
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ JOB=$(curl -s -X POST -H 'Content-Type: application/json' -d '{\"failUntil\":2}' \\\n    http://localhost:3555/order | jq -r .job)\n$ curl -s http://localhost:3555/job/$JOB\n{\"id\":\"job-...\",\"state\":\"running\",\"attempts\":1,...}\n{\"state\":\"retrying\",\"attempts\":1,\"waitMs\":200}\n{\"state\":\"running\",\"attempts\":2,\"waitMs\":200}\n{\"state\":\"retrying\",\"attempts\":2,\"waitMs\":400}\n{\"state\":\"running\",\"attempts\":3,\"waitMs\":400}\n{\"state\":\"done\",\"attempts\":3}",
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "The work failed twice and succeeded on the third. The interval between attempts: 200 milliseconds after the first, and 400 after the second. This is called exponential backoff, and its purpose is that you do not hit a fallen service with requests every 100 milliseconds and make it fall more. In real systems the intervals are counted in seconds and start from a second and reach minutes, and a small random amount gets added so all the workers do not retry at the same moment.",
+   "text": "The work failed twice and succeeded on the third. The interval between attempts: 200 milliseconds after the first, and 400 after the second. This is called exponential backoff, and its purpose is that you do not hit a fallen service with requests every 100 milliseconds and make it fall more. In real systems the intervals are counted in seconds and start from a second and reach minutes, and a small random amount gets added so all the workers do not retry at the same moment.",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "And if the failure is permanent? After three attempts the work moves to a dead state, with the last error:",
+   "text": "And if the failure is permanent? After three attempts the work moves to a dead state, with the last error:",
+   "i": 128
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://localhost:3555/job/$JOB3\n{\"state\":\"dead\",\"attempts\":3,\"lastError\":\"ETIMEDOUT: the email provider did not answer in 340 milliseconds\"}",
+   "i": 129
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that turns into a disaster",
+   "html": "If the background work charges money or sends an email, and the retry does the operation from the start, the client may get charged twice. The answer is called an operation key: every request takes a unique number, and the worker asks “did I execute this request before?” before executing. This is what we call idempotency, and we will see it in code in 16.6.4.",
+   "i": 130
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 8 · The files: a limit, a type, and a fingerprint (4 minutes)",
+   "id": "h131",
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "Any route receiving a file from the internet must answer three questions before writing one byte: what is the largest size allowed? what is the real type of the file (not the name)? and what is its fingerprint so you know it arrived complete?",
+   "text": "Any route receiving a file from the internet must answer three questions before writing one byte: what is the largest size allowed? what is the real type of the file (not the name)? and what is its fingerprint so you know it arrived complete?",
+   "i": 132
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X PUT --data-binary @s3-account.png http://localhost:3555/upload/s3-account.png\n{\"name\":\"s3-account.png\",\"bytes\":47382,\"sha256\":\"b2de7348...301bd6\",\"type\":\"image/png\"}\ncode=201\n\n$ curl -s -X PUT --data-binary @big.bin http://localhost:3555/upload/big.bin\n{\"error\":\"too_large\",\"limit\":2097152}\ncode=413\n\n$ curl -s -X PUT --data-binary @x.html http://localhost:3555/upload/x.png\n{\"error\":\"bad_type\",\"sniffed\":\"html\"}\ncode=415",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "The third file was named x.png and it is HTML holding a script. The name is not evidence, and the server reads the file's first bytes to know its real type. If it had been stored and served from the same domain, the script would execute in the browser of anyone opening the link, and that is one of the most famous doors of site breaking.",
+   "text": "The third file was named x.png and it is HTML holding a script. The name is not evidence, and the server reads the file's first bytes to know its real type. If it had been stored and served from the same domain, the script would execute in the browser of anyone opening the link, and that is one of the most famous doors of site breaking.",
+   "i": 134
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch16/shot-s3.png",
+   "alt": "The upload's limits",
+   "caption": "A screenshot · 26 December 2026. The three cases from the same page: a sound file 201 with the fingerprint, and a 2.5 megabyte file refused 413, and HTML disguised as an image refused 415 with the server saying the type it detected.",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "And there is a fourth question that gets forgotten: how does the file download? If the client plays a video or resumes a download, the server needs to understand the part request:",
+   "text": "And there is a fourth question that gets forgotten: how does the file download? If the client plays a video or resumes a download, the server needs to understand the part request:",
+   "i": 136
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D hr.txt -H 'Range: bytes=0-99' http://localhost:3555/files/s3-account.png -o part.bin \\\n    -w 'code=%{http_code} bytes=%{size_download}\\n'\ncode=206 bytes=100\nContent-Range: bytes 0-99/47382",
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "The 206 response means “a part of the file”, and the header says which part of what total. Without these two lines, the video player will not be able to skip forward, and the download will keep starting from the beginning every time.",
+   "text": "The 206 response means “a part of the file”, and the header says which part of what total. Without these two lines, the video player will not be able to skip forward, and the download will keep starting from the beginning every time.",
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 9 · Real time: the server talking to the page (3 minutes)",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "In the last step, the page will not ask “anything new?” every so often. It opens a channel, and the server sends on it when something new happens:",
+   "text": "In the last step, the page will not ask “anything new?” every so often. It opens a channel, and the server sends on it when something new happens:",
+   "i": 140
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sN --max-time 2 http://localhost:3555/events\nretry: 3000\nid: 1\nevent: stock\ndata: {\"n\":1,\"stock\":11,\"t\":\"2026-12-26T00:57:16.646Z\"}\n\nid: 2\nevent: stock\ndata: {\"n\":2,\"stock\":10,\"t\":\"2026-12-26T00:57:17.046Z\"}",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "The events came every 400 milliseconds, and the difference between the two times in the response itself shows you the server is the one sending. The word retry: 3000 tells the browser: if the connection cuts, wait 3 seconds and try again. And that is what keeps the page working if the network blinks.",
+   "text": "The events came every 400 milliseconds, and the difference between the two times in the response itself shows you the server is the one sending. The word retry: 3000 tells the browser: if the connection cuts, wait 3 seconds and try again. And that is what keeps the page working if the network blinks.",
+   "i": 142
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch16/shot-s4.png",
+   "alt": "The live stream",
+   "caption": "A screenshot · 26 December 2026. The page receives three events without asking, and the stock updates by itself from 12 to 9. The times are in UTC as the server sends them.",
+   "i": 143
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The part that gets forgotten: the state",
+   "id": "h144",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "The background job has states, and every state has a meaning in the screen you will show the client. This table is the same one applied in the example:",
+   "text": "The background job has states, and every state has a meaning in the screen you will show the client. This table is the same one applied in the example:",
+   "i": 145
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The state",
+    "What it means",
+    "What you tell the client"
+   ],
+   "rows": [
+    [
+     "queued",
+     "the work is registered and waiting its turn",
+     "“your request arrived, and is being executed”"
+    ],
+    [
+     "running",
+     "a worker is working on it right now",
+     "“it is executing now”"
+    ],
+    [
+     "retrying",
+     "it failed once, and is waiting the next attempt",
+     "“it is trying again” + do not state the technical reason"
+    ],
+    [
+     "done",
+     "it finished and produced a result",
+     "the result itself (the invoice's link)"
+    ],
+    [
+     "dead",
+     "it failed the maximum and will not continue by itself",
+     "“needs the team to step in” + a reference number"
+    ]
+   ],
+   "i": 146
+  },
+  {
+   "kind": "codecap",
+   "html": "Any other state than these five in your interface means someone on the team invented a new word and no one knows its meaning. Fix the five, and turn everything into them.",
+   "i": 147
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · at work",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The agent in these subjects does not write wrong code. It writes code passing the happy path, and the cache and the queues and the files and the streaming are the places where the happy path becomes the only case tried. That is why the check here is not “does it work?”, the check is “does it work when the thing not in the experiment happens?”: another user, and a server closing, and a file named as an image while it is not an image, and a client closing the tab.",
+   "text": "The agent in these subjects does not write wrong code. It writes code passing the happy path, and the cache and the queues and the files and the streaming are the places where the happy path becomes the only case tried. That is why the check here is not “does it work?”, the check is “does it work when the thing not in the experiment happens?”: another user, and a server closing, and a file named as an image while it is not an image, and a client closing the tab.",
+   "i": 149
+  },
+  {
+   "kind": "aih",
+   "text": "The cache",
+   "i": 150
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r154",
+     "html": "<b>By hand</b>three decisions before any code: the fingerprint is generated from the page's content itself, and <code>Cache-Control</code> is set per route kind by its sensitivity, and the invalidation happens on any write. And with them a fourth decision that gets forgotten: <code>Vary</code>, which tells the cache what thing makes the difference in the key."
+    },
+    {
+     "id": "r155",
+     "html": "<b>With an agent in 2026</b>you give it this request and it comes back with a cache in minutes: “Add a cache on the read routes in <code>server.js</code>. The fingerprint with <code>sha256</code> of the response's content. <code>Cache-Control</code> per route separately, and no cache on any response holding user data without <code>private</code> and <code>Vary</code>. Any <code>POST</code> deletes the cache of the route it changes in. Write one <code>curl</code> command proving the second request is not computed from scratch.”"
+    },
+    {
+     "id": "r156",
+     "html": "<b>Where the agent gets it wrong here</b>it puts <code>max-age=31536000</code> on everything, because this number is the most famous number in any article about site speed, so all the pages get stored a full year and the client sees no new deploy. And it generates the <code>ETag</code> from <code>Date.now()</code> instead of the content, so the fingerprint changes every request and the 304 response never happens. And it stores the key by the route only, without the user, and that is what you will see with your own eyes in the next line."
+    }
+   ],
+   "i": 151
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Request the same route with different users, and compare the body: curl -s -H 'X-User: mona@shop.test' /cart and then with karim@shop.test. If the two bodies are one, the cache is leaking one user's data to another.",
+    "curl -sI / | grep -i cache-control on an HTML page. Any max-age larger than minutes on a page that changes means the new deploy will not reach people.",
+    "Change something in the content and request twice: the ETag must change once, not every request. And if it does not change at all after the change, the fingerprint is from something fixed.",
+    "Measure the same request twice with -H 'Accept-Encoding: br': if the second still takes as long as the first, the compressed copy is not stored, and the compression gets done every time."
+   ],
+   "i": 152
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The evidence: a user's basket came out to another user",
+   "html": "The example holds a route named /cart-bug doing the same mistake above: it stores the basket by the route's key without the user. I requested it as mona, so it computed and returned MISS. And then I requested it as karim, so it returned HIT with a body holding \"owner\":\"mona@shop.test\" and Mona's own basket. The second user did nothing strange: they opened the basket page. The copy after it (/cart-fixed) returns Cache-Control: private, max-age=60 and Vary: X-User, and in it every user sees their own basket. The difference between the two routes is two lines in the code, and the result is one user's data in another user's browser, and that is the most dangerous kind of data on a site.",
+   "i": 153
+  },
+  {
+   "kind": "aih",
+   "text": "The background job",
+   "i": 154
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r160",
+     "html": "<b>By hand</b>the queue gets stored on a disk or in a table, and the worker is a second process reading from it, and every piece of work has a row holding five fields at least: the state, and the attempt count, and the next attempt's time, and the operation key, and the last error. Failure retries with a doubling interval, and after a known limit goes to a <code>dead</code> state and does not keep trying forever."
+    },
+    {
+     "id": "r161",
+     "html": "<b>With an agent in 2026</b>if you said “send a welcome email after sign-up”, the most famous answer coming back is that it puts <code>await sendEmail()</code> inside the sign-up route itself. And that actually works: sign-up answers after the email is sent. The problem is that if the email takes 8 seconds, the client waits 8 seconds, and if the provider is down, the sign-up itself fails."
+    },
+    {
+     "id": "r162",
+     "html": "<b>Where the agent gets it wrong here</b>three things repeat: a queue in memory in the shape of an array, so when the server closes all the work is lost and no one knows it was there. And a retry without an operation key, so the work that charges or sends gets executed twice. And no recorded state, so the client asks “did my request arrive?” and no one has an answer."
+    }
+   ],
+   "i": 155
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run the server, and send work, and kill the server with kill -9 before the work finishes, and run it again. The work must still be there and continue. If it vanished, the queue is in memory.",
+    "Send the same request twice, and look at the invoice or email count. In the example you will find two, and that is deliberate and written in 16.6.4. In a project holding money, the protection is called an operation key, and the test is that the result comes out one.",
+    "curl -s /job/$ID and read the state: you must find queued and running and done, and if it failed retrying with the attempt count, and after it dead.",
+    "grep -n \"await sendEmail\\|await send(\" server.js: any await of outside work inside the response route means the client is waiting for work there is no point waiting for."
+   ],
+   "i": 156
+  },
+  {
+   "kind": "aih",
+   "text": "The files",
+   "i": 157
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r165",
+     "html": "<b>By hand</b>four gates before one byte gets written: a size limit, and a real type from the file's first bytes not from the name nor from the header, and a name generated by the server, and storage outside the site's own folder. And after storage: a <code>sha256</code> fingerprint, and serving the file with <code>Content-Disposition</code> making clear it is a download not a page."
+    },
+    {
+     "id": "r166",
+     "html": "<b>With an agent in 2026</b>it comes back with a working upload in minutes: a <code>POST</code> route taking the file and writing it in <code>public/uploads</code> with the same name coming from the client, and serving it from the same domain. And that works with the images, and that is what you will see in the experiment."
+    },
+    {
+     "id": "r167",
+     "html": "<b>Where the agent gets it wrong here</b>it trusts the <code>Content-Type</code> and the extension, and both come from the client and can be anything. And it writes the file inside the site's folder, so the file becomes executable or displayable from the same domain. And it puts no size limit, so one large file locks the server. And the name, if it comes from the client, may hold <code>../</code> so it writes outside the folder you meant."
+    }
+   ],
+   "i": 158
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Make an HTML file holding a script line, and name it x.png, and upload it. It must be refused 415, and the server must say the type it detected. If it was accepted, you have a files vulnerability.",
+    "Upload a file larger than the limit. It must be refused 413, with the limit itself written in it.",
+    "curl -sI /files/&lt;name&gt; and look at Content-Type and Content-Disposition. The file must download, not display as a page from the same domain.",
+    "Upload a file named holding ../../x.txt. If it got written outside the upload folder, the problem is in the name."
+   ],
+   "i": 159
+  },
+  {
+   "kind": "aih",
+   "text": "Real time",
+   "i": 160
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r170",
+     "html": "<b>By hand</b>one route staying open, and sending a <code>retry</code> line first so the browser knows how long to wait if the connection cuts, and sending a heartbeat every so often so any middlebox on the way does not decide the connection is dead, and cleaning up the moment the client closes."
+    },
+    {
+     "id": "r171",
+     "html": "<b>With an agent in 2026</b>it will often come back with a completely different answer: <code>setInterval</code> in the page asking the server every second “anything new?”. And that is the simplest answer and the easiest to write, and it works in the experiment, because it does not differentiate between 5 users and 5000."
+    },
+    {
+     "id": "r172",
+     "html": "<b>Where the agent gets it wrong here</b>the question every second means a complete request for every user every second, and all of them come back “no”. And if it went to SSE, it forgets the heartbeat, so the proxy or the hosting provider cuts the connection after a minute, and the page stays silent without knowing. And it forgets the cleanup on close, so every tab closing leaves an open connection in memory."
+    }
+   ],
+   "i": 161
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open the page, and look at the network tab in the browser: if there is a request every second, that is polling not streaming.",
+    "curl -sN --max-time 3 /events: you must see retry: and events, and the connection must not close by itself.",
+    "Open 10 tabs and close them, and then look at /stats or at the connection count in the server: it must return to zero. If it stays high, there is no cleanup.",
+    "Read the close code: it must hold req.on('close') or its equivalent removing the client from the list."
+   ],
+   "i": 162
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four things you confirm after any upload",
+   "id": "h163",
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "Accepting is half the work. The second half is that the file gets stored and served right, otherwise you opened a door you did not close.",
+   "text": "Accepting is half the work. The second half is that the file gets stored and served right, otherwise you opened a door you did not close.",
+   "i": 164
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The common mistake",
+    "The check"
+   ],
+   "rows": [
+    [
+     "the file's name on the server",
+     "the name coming from the user",
+     "a fingerprint of the content, and one extension only"
+    ],
+    [
+     "the storage place",
+     "inside the site's folder",
+     "a folder outside the root, and the link passing through the server"
+    ],
+    [
+     "the way it is served",
+     "the browser opens the file",
+     "Content-Disposition: attachment"
+    ],
+    [
+     "the execution permission",
+     "the file is executable",
+     "permissions 644, and the owner not the web user"
+    ],
+    [
+     "the size after unpacking",
+     "a limit on the compressed file only",
+     "a limit on the output after decompression"
+    ]
+   ],
+   "i": 165
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9111 (HTTP Caching) · MDN HTTP caching · MDN Cache-Control · MDN Vary · MDN ETag · RFC 9110 §9.2.2 (idempotent methods) · OWASP File Upload Cheat Sheet · MDN Using server-sent events · and measurements from a local server on 26 December 2026.",
+   "i": 166
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.5 The ready request, and the review table, and the tests",
+   "id": "h167",
+   "i": 167
+  },
+  {
+   "kind": "p",
+   "html": "The difference between an agent returning a working cache and queue and files and stream, and an agent returning four things that look working, is the request. The request below is written to prevent the four mistakes in the section before it, and every line in it is there for a reason: the limits, and the state, and the verification, and the acceptance criteria that get run not stated.",
+   "text": "The difference between an agent returning a working cache and queue and files and stream, and an agent returning four things that look working, is the request. The request below is written to prevent the four mistakes in the section before it, and every line in it is there for a reason: the limits, and the state, and the verification, and the acceptance criteria that get run not stated.",
+   "i": 168
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The request you give the agent",
+   "id": "h169",
+   "i": 169
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Add a cache and a queue and file upload and a live stream to an existing Node.js server in server.js,\nwith no external library.\n\nThe cache:\n- the fingerprint sha256 of the response's content itself, not of the time.\n- Cache-Control per route separately: public pages minutes, any response holding\n  user data private with Vary on the key that makes the difference.\n- any POST deletes the cache of the route it changes in.\n- the compressed copy is the one stored, not the raw text.\n\nThe queue:\n- the work stored on a disk or in a table, not in an array in memory.\n- every piece of work has: a state, an attempt count, the next attempt's time, an operation key, the last error.\n- the retry with a doubling interval, and after 3 attempts the state dead.\n- the response route returns 202 and a Location, and does not wait for the work.\n\nThe files:\n- a size limit, and the type from the file's first bytes not from the name nor from Content-Type.\n- the name generated in the server, and the storage outside the site's folder.\n- the download with Content-Disposition, and a Range part request returning 206.\n\nThe stream:\n- SSE with a retry line first, and a heartbeat every 15 seconds.\n- the client removed from the list the moment the connection closes.\n\nAcceptance criteria (run it and tell me the real result):\n- test16.sh holding 19 tests, all of them PASS.\n- the output of curl -sI / holding Cache-Control and ETag.\n- two requests with different users on a route holding user data returning two different bodies.\n\nHand me: the files, and the complete test16.sh output, and anything you did outside the plan.",
+   "i": 170
+  },
+  {
+   "kind": "codecap",
+   "html": "A request template. The last line is the important one: “and anything you did outside the plan”. The biggest problem in agents' work is not the wrong code, it is editing files no one asked for, and this question reveals it before you discover it a week later.",
+   "i": 171
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The review table: ten questions before handoff",
+   "id": "h172",
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "You will not read every line. You will ask ten questions, every one has a command or an experiment behind it, and the order is built on risk: the first loses a user's data, and the last consumes memory.",
+   "text": "You will not read every line. You will ask ten questions, every one has a command or an experiment behind it, and the order is built on risk: the first loses a user's data, and the last consumes memory.",
+   "i": 173
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "How you answer it",
+    "If it is wrong"
+   ],
+   "rows": [
+    [
+     "1",
+     "does the cache key hold the user?",
+     "two requests with different users on the same route",
+     "one user's data to another"
+    ],
+    [
+     "2",
+     "is there a max-age on HTML?",
+     "curl -sI / | grep -i cache-control",
+     "the new deploy does not reach"
+    ],
+    [
+     "3",
+     "is the fingerprint from the content or from the time?",
+     "change the content and compare the ETag",
+     "no 304 at all"
+    ],
+    [
+     "4",
+     "is the compressed copy stored?",
+     "measure the same request twice with br",
+     "a fast cache on paper, a slow one in the browser"
+    ],
+    [
+     "5",
+     "is the queue on a disk?",
+     "kill -9 midway through the work",
+     "work lost and no one knows"
+    ],
+    [
+     "6",
+     "does the retry have a limit?",
+     "work failing permanently, and look at the state",
+     "attempts forever and pressure on a fallen service"
+    ],
+    [
+     "7",
+     "is the operation key there?",
+     "send the same request twice",
+     "a charge or an email twice"
+    ],
+    [
+     "8",
+     "does the upload have a limit and a real type?",
+     "a 3 megabyte file, and an HTML file named as an image",
+     "a server locking, or a file executing"
+    ],
+    [
+     "9",
+     "how is the file served?",
+     "curl -sI /files/name",
+     "a stored XSS from the same domain"
+    ],
+    [
+     "10",
+     "is the connection cleaned up?",
+     "open 10 tabs and close them, and look at /stats",
+     "memory growing with every visitor"
+    ]
+   ],
+   "i": 174
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The tests, as a file you run",
+   "id": "h175",
+   "i": 175
+  },
+  {
+   "kind": "p",
+   "html": "This file is the same one we asked for in the acceptance criteria. Every line asks the server and compares what came back, and no line says “works” without a number.",
+   "text": "This file is the same one we asked for in the acceptance criteria. Every line asks the server and compares what came back, and no line says “works” without a number.",
+   "i": 176
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "#!/bin/bash\nB=http://localhost:3555\nchk(){ if [ \"$2\" = \"$3\" ]; then echo \"PASS  $1 ($2)\"; else echo \"FAIL  $1 · expected $3 and got $2\"; fi; }\nhdr(){ grep -i \"^$2:\" \"$1\" | tr -d '\\r' | cut -d' ' -f2- ; }\n\ncurl -s -D h1.txt -o b1.html $B/product/1\nchk \"first request with an empty cache\" \"$(hdr h1.txt X-Cache)\" \"MISS\"\ncurl -s -D h2.txt -o b2.html $B/product/1\nchk \"second request from the copy\" \"$(hdr h2.txt X-Cache)\" \"HIT\"\n\nET=$(hdr h1.txt ETag | tr -d '\"')\nchk \"conditional request with code 304\" \"$(curl -s -o /dev/null -w '%{http_code}' -H \"If-None-Match: \\\"$ET\\\"\" $B/product/1)\" \"304\"\nchk \"the conditional request with zero bytes\" \"$(curl -s -o /dev/null -w '%{size_download}' -H \"If-None-Match: \\\"$ET\\\"\" $B/product/1)\" \"0\"\n\nchk \"a large file refused 413\" \"$(curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @big.bin $B/upload/big.bin)\" \"413\"\nchk \"HTML disguised refused 415\" \"$(curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @x.png $B/upload/x.png)\" \"415\"\nchk \"a part request returning 206\" \"$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' $B/files/shot-s1.png)\" \"206\"",
+   "i": 177
+  },
+  {
+   "kind": "p",
+   "html": "And the complete file holds 19 tests. This is the result of running it on the example, on the same server I built in 16.3:",
+   "text": "And the complete file holds 19 tests. This is the result of running it on the example, on the same server I built in 16.3:",
+   "i": 178
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ bash test16.sh\nPASS  first request with an empty cache (MISS)\nPASS  second request from the copy (HIT)\nPASS  conditional request with code 304 (304)\nPASS  the conditional request with zero bytes (0)\nPASS  compression shrinks the body (5374 ← 501)\nPASS  the fingerprint changed after the price change (yes)\nPASS  the cache was invalidated after the write (MISS)\nPASS  the synchronous takes more than 300 milliseconds (yes)\nPASS  the asynchronous request returns 202 (202)\nPASS  and holds a Location for the work (yes)\nPASS  the work finished (done)\nPASS  uploading a sound file 201 (201)\nPASS  the file came back with a fingerprint (1)\nPASS  a large file refused 413 (413)\nPASS  HTML disguised refused 415 (415)\nPASS  a part request returning 206 (206)\nPASS  the part's length 100 bytes (100)\nPASS  Mona's basket for Mona (mona@shop.test)\nPASS  Karim's basket for Karim (karim@shop.test)\nBAD   a deliberate fault · Karim received: {\"owner\":\"mona@shop.test\",...}\n-----\nThe result: 19 passed · 0 failed",
+   "i": 179
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · 19 out of 19. The line written beside it <code>BAD</code> is not a failed test: it is the fault route in the example, and its job is to keep failing in front of you until you understand it. The test that prevents the handoff is number 18 and 19: the same route with two users returning two different bodies.",
+   "i": 180
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercises with their answers",
+   "id": "h181",
+   "i": 181
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Exercise 1 · A cache for the reviews page",
+   "html": "Add a route /product/1/reviews read from a file, and make it store for 30 seconds, and clear the moment someone adds a new review. The answer: (1) the cache key becomes reviews:1, and the TTL 30 seconds. (2) The route POST /product/1/reviews clears this key before answering. (3) The fingerprint from the reviews' text itself, not from the response's time. (4) The test: request twice and see HIT, add a review, and request again: it must be MISS and the fingerprint must change. (5) Ask yourself the question in 16.3: if the new review stayed hidden 30 seconds, is that acceptable? On a reviews page yes, in a review count showing in an ad no.",
+   "i": 182
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Exercise 2 · A queue that survives the restart",
+   "html": "Make the queue stay there after the server closes and opens, with no database. The answer: every change in any work's state gets written into a queue.json file (the file's name, and the state, and the attempt count, and the next attempt's time). The moment the server comes up, it reads the file and returns the work whose state is queued or running to the queue. The work that was running at the close returns queued with an extra attempt, because it most likely got cut midway. The test: send long work, kill the server with kill -9, run it again, and look at the state: it must continue without sending the request from the start.",
+   "i": 183
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Exercise 3 · A list of allowed types",
+   "html": "Make the upload accept PDF and PNG images only, and refuse anything else by the real type. The answer: a function reading the first 8 bytes and returning the type: 89 50 4E 47 for PNG, and 25 50 44 46 for PDF. Anything else 415, and the list of allowed types in the settings not in the code. And after accepting, the name gets generated in the server (the content's fingerprint + the right extension), and the file gets stored outside the site's folder. The test: upload the same HTML file with four different names (x.png, x.pdf, x.txt, x): it must be refused in all four, because the check is on the bytes not on the name.",
+   "i": 184
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 §15.3.3 (202 Accepted) and §15.3.7 (206 Partial Content) · RFC 9111 (HTTP Caching) · OWASP File Upload Cheat Sheet · MDN Cache-Control · and the results of <code>test16.sh</code> on a local server on 26 December 2026.",
+   "i": 185
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · under the hood",
+   "i": 186
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.1 The headers: who reads what, and how they act",
+   "id": "h187",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "The cache is not one thing. There is a cache in the browser, and a cache in a middlebox between you and the server (a CDN or the company's proxy), and a cache in the server itself. The three read the same headers, and every one of them does a different thing with them. What always gets forgotten is the middlebox: the code works perfectly on localhost because there is no middlebox, and the moment you put a CDN in front of it a fault shows that was not there.",
+   "text": "The cache is not one thing. There is a cache in the browser, and a cache in a middlebox between you and the server (a CDN or the company's proxy), and a cache in the server itself. The three read the same headers, and every one of them does a different thing with them. What always gets forgotten is the middlebox: the code works perfectly on localhost because there is no middlebox, and the moment you put a CDN in front of it a fault shows that was not there.",
+   "i": 188
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header",
+    "What it controls",
+    "When you use it"
+   ],
+   "rows": [
+    [
+     "max-age",
+     "the freshness period in the browser, in seconds",
+     "public pages changing every minutes or hours"
+    ],
+    [
+     "s-maxage",
+     "the freshness period in the shared middlebox, and it overrides max-age there",
+     "when you want the CDN to store longer than the browser"
+    ],
+    [
+     "public",
+     "any cache is allowed to store, even the shared one",
+     "one response for everyone, holding no one's data"
+    ],
+    [
+     "private",
+     "the browser's cache only, the shared middlebox forbidden",
+     "any response holding user data"
+    ],
+    [
+     "no-cache",
+     "it gets stored, but must be confirmed with the server before every use",
+     "content that changes and is not allowed to be delivered stale"
+    ],
+    [
+     "no-store",
+     "it does not get stored at all, neither in a browser nor a middlebox",
+     "payment pages and sensitive data"
+    ],
+    [
+     "must-revalidate",
+     "forbidden to deliver an old copy if the server is not answering",
+     "prices and stock, where the old is wrong"
+    ],
+    [
+     "immutable",
+     "this file will never change, do not ask about it again",
+     "files holding a fingerprint in their name (app.a1b2c3.js)"
+    ]
+   ],
+   "i": 189
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The difference that drops people",
+   "html": "no-cache does not mean “do not store”. It means “store it, but ask me before using it”. What prevents storing at all is no-store. The difference between them is a line in the header and a big difference in behaviour: the first saves the download and confirms, and the second prevents any copy in the first place.",
+   "i": 190
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<span>A diagram</span> the conditional request from beginning to end: the browser sends the fingerprint it has, and the server compares it with the current fingerprint, and one response of two comes back.",
+   "i": 191
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1 · At the browser</b>an old copy stored, with the fingerprint <code>3845b755</code>",
+   "i": 192
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 193
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2 · The request</b><code>If-None-Match: \"3845b755\"</code> and the rest of the headers",
+   "i": 194
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 195
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3 · The comparison</b>the server computes the current response's fingerprint and compares",
+   "i": 196
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 197
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>4 · The response</b>the same? <code>304</code> and zero bytes. Changed? <code>200</code> with the new body",
+   "i": 198
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "The point that gets missed: the fingerprint is not a random number. If it got generated from the time, every request would be different, and the server answers 200 every time, and the 304 never happens. The measurement in 16.3 proved the difference: a hundred requests with a right fingerprint = 0 bytes, and a hundred requests with an old fingerprint = 537400 bytes.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.2 The cache-key fault: how one user's data reaches another",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "The cache knows nothing about users. It takes a key, and looks it up, and returns what is stored. If the key does not hold the thing that makes the difference between one user and another, the cache will return someone's copy to someone else, while seeing itself as working right. The cache key is made of: the route, and the host, and any header mentioned in Vary. Nothing else.",
+   "text": "The cache knows nothing about users. It takes a key, and looks it up, and returns what is stored. If the key does not hold the thing that makes the difference between one user and another, the cache will return someone's copy to someone else, while seeing itself as working right. The cache key is made of: the route, and the host, and any header mentioned in Vary. Nothing else.",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "In the example, the route /cart-bug stores with the key cart only, and the user comes in an X-User header and is not in the key. The result that came out of the server:",
+   "text": "In the example, the route /cart-bug stores with the key cart only, and the user comes in an X-User header and is not in the key. The result that came out of the server:",
+   "i": 202
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -H 'X-User: mona@shop.test' http://localhost:3555/cart-bug\n{\"owner\":\"mona@shop.test\",\"items\":[\"a wireless charger\"],\"total\":749}\nX-Cache: MISS\n\n$ curl -s -H 'X-User: karim@shop.test' http://localhost:3555/cart-bug\n{\"owner\":\"mona@shop.test\",\"items\":[\"a wireless charger\"],\"total\":749}\nX-Cache: HIT",
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "Karim opened a basket, and saw Mona's basket, and what is written next to it HIT means the cache served him from the copy at Mona's. There is no wrong line of code in the route: the code does exactly what you asked of it. The mistake is in the decision taken before the code: what makes the difference in the key.",
+   "text": "Karim opened a basket, and saw Mona's basket, and what is written next to it HIT means the cache served him from the copy at Mona's. There is no wrong line of code in the route: the code does exactly what you asked of it. The mistake is in the decision taken before the code: what makes the difference in the key.",
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "And the fix is not that you prevent the cache, the fix is that you enter the thing that makes the difference into the key, and tell the middlebox this response is for one person:",
+   "text": "And the fix is not that you prevent the cache, the fix is that you enter the thing that makes the difference into the key, and tell the middlebox this response is for one person:",
+   "i": 205
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -D- -H 'X-User: karim@shop.test' http://localhost:3555/cart-fixed\n{\"owner\":\"karim@shop.test\",\"items\":[\"a wireless charger\"],\"total\":749}\nCache-Control: private, max-age=60\nVary: X-User",
+   "i": 206
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The second kind of the same fault: cache poisoning",
+   "html": "In the leak, the attacker takes someone else's copy. In the poisoning, they plant their own copy in the cache so it shows to everyone. The way: if the application reads a header that is not present in the cache key (like X-Forwarded-Host or a parameter in the link) and returns it inside the response, then one request poisons the copy that will be delivered to all the visitors after it. The rule: everything affecting the response, either goes in the key, or goes in Vary, or this route is forbidden from caching.",
+   "i": 207
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing in the response",
+    "Must it be in the key",
+    "The safe alternative"
+   ],
+   "rows": [
+    [
+     "the user's name or number",
+     "yes, in the key or Vary",
+     "private + a short cache"
+    ],
+    [
+     "the language or the country",
+     "yes",
+     "Vary: Accept-Language"
+    ],
+    [
+     "the client's device (mobile/desktop)",
+     "yes",
+     "Vary: User-Agent"
+    ],
+    [
+     "the user's permission (admin/ordinary)",
+     "yes, and this is the most dangerous one",
+     "private or no cache at all"
+    ],
+    [
+     "the request's own time",
+     "no",
+     "do not put it in the response in the first place"
+    ]
+   ],
+   "i": 208
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9111 §4 (constructing responses from caches) and §4.1 (calculating cache keys) · MDN Cache-Control · MDN Vary · MDN ETag · PortSwigger Research · Practical Web Cache Poisoning · and the local server's outputs on 26 December 2026.",
+   "i": 209
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.3 Retrying: the calculation that prevents two disasters",
+   "id": "h210",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "Retrying looks like the easiest thing in the chapter: it failed, try again. And it is the thing that most turns into a disaster, for one reason: the attempt itself puts load on the service that is already down. If every client retries every second, the fallen service receives the same request count every second, and it will never come up.",
+   "text": "Retrying looks like the easiest thing in the chapter: it failed, try again. And it is the thing that most turns into a disaster, for one reason: the attempt itself puts load on the service that is already down. If every client retries every second, the fallen service receives the same request count every second, and it will never come up.",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "The answer is called exponential backoff: the interval between attempts doubles. And the first question before the calculation: what deserves a second attempt?",
+   "text": "The answer is called exponential backoff: the interval between attempts doubles. And the first question before the calculation: what deserves a second attempt?",
+   "i": 212
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The response or the state",
+    "Does it retry?",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "500 · 502 · 503 · 504",
+     "yes",
+     "a problem at the other side, and it may solve itself"
+    ],
+    [
+     "a connection cut or a timeout",
+     "yes",
+     "it does not know whether the work happened or not, and that is exactly the reason for an operation key"
+    ],
+    [
+     "429",
+     "yes, after the Retry-After",
+     "the service is telling you how long to wait, listen to it"
+    ],
+    [
+     "400 · 422",
+     "no",
+     "the request itself is wrong, and the retry will be wrong the same way"
+    ],
+    [
+     "401 · 403",
+     "no",
+     "a permissions problem, and the retry will not fix it"
+    ],
+    [
+     "404",
+     "no",
+     "the thing is not there, and the retry will not create it"
+    ]
+   ],
+   "i": 213
+  },
+  {
+   "kind": "p",
+   "html": "And after you know what retries, you compute the interval. The interval starts from a base value, doubles with every attempt, and stops at a maximum. And this table shows you the calculation if the base interval is 200 milliseconds and the maximum 30 seconds:",
+   "text": "And after you know what retries, you compute the interval. The interval starts from a base value, doubles with every attempt, and stops at a maximum. And this table shows you the calculation if the base interval is 200 milliseconds and the maximum 30 seconds:",
+   "i": 214
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The attempt",
+    "The interval",
+    "The cumulative time",
+    "A note"
+   ],
+   "rows": [
+    [
+     "1",
+     "200 milliseconds",
+     "0.2 seconds",
+     "a fast failure, likely a passing problem"
+    ],
+    [
+     "2",
+     "400 milliseconds",
+     "0.6 seconds",
+     ""
+    ],
+    [
+     "3",
+     "800 milliseconds",
+     "1.4 seconds",
+     ""
+    ],
+    [
+     "4",
+     "1.6 seconds",
+     "3 seconds",
+     ""
+    ],
+    [
+     "5",
+     "3.2 seconds",
+     "6.2 seconds",
+     ""
+    ],
+    [
+     "6",
+     "6.4 seconds",
+     "12.6 seconds",
+     "about a quarter of a minute over 10 attempts"
+    ],
+    [
+     "7",
+     "12.8 seconds",
+     "25.4 seconds",
+     ""
+    ],
+    [
+     "8",
+     "30 seconds (the limit)",
+     "55.4 seconds",
+     "from here the interval is fixed"
+    ]
+   ],
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "And the measurement in the example matches this calculation to the millisecond: it failed twice, and the interval was 200 milliseconds after the first and 400 after the second, and it succeeded on the third. And when the failure continued, it stopped at three attempts and turned the work to a dead state:",
+   "text": "And the measurement in the example matches this calculation to the millisecond: it failed twice, and the interval was 200 milliseconds after the first and 400 after the second, and it succeeded on the third. And when the failure continued, it stopped at three attempts and turned the work to a dead state:",
+   "i": 216
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s http://localhost:3555/job/$JOB3\n{\"state\":\"dead\",\"attempts\":3,\"lastError\":\"ETIMEDOUT: the email provider did not answer in 340 milliseconds\"}",
+   "i": 217
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The part that gets forgotten: the randomness",
+   "html": "If all your workers retry at the same moment, the growing interval makes no difference: all of them will hit the fallen service at the same moment, and after it all of them will hit again at the same moment. The answer is that you add a small random number to every interval, so the attempts spread out. The famous method makes the interval a random number between zero and the computed limit, and the result is that a hundred clients competing reduce the request count to less than half, and finish faster than without randomness. The source is at the end of the section.",
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "And the last thing in the calculation: the ceiling. There must be a maximum time for the whole work, and after it a final state and someone to act. Work that keeps retrying forever is not work trying, it is work buried in the queue consuming workers forever, and no one knows about it.",
+   "text": "And the last thing in the calculation: the ceiling. There must be a maximum time for the whole work, and after it a final state and someone to act. Work that keeps retrying forever is not work trying, it is work buried in the queue consuming workers forever, and no one knows about it.",
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.4 The operation key: how you prevent executing twice",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "Every retry holds a chance that the operation actually happened and the response is what got lost. If this operation charges money or sends an email, this chance means a client got charged twice, or a client received two emails, or stock got reduced twice. The answer is not that you cancel the retry, the answer is that you make the second execution have no effect.",
+   "text": "Every retry holds a chance that the operation actually happened and the response is what got lost. If this operation charges money or sends an email, this chance means a client got charged twice, or a client received two emails, or stock got reduced twice. The answer is not that you cancel the retry, the answer is that you make the second execution have no effect.",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "The way: the client generates a unique number per operation (not per attempt), and the server records it with the operation's result. Any new request with the same number returns the recorded result, without executing. These numbers are in a table, and get cleaned after a reasonable period:",
+   "text": "The way: the client generates a unique number per operation (not per attempt), and the server records it with the operation's result. Any new request with the same number returns the recorded result, without executing. These numbers are in a table, and get cleaned after a reasonable period:",
+   "i": 222
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The field",
+    "An example",
+    "Why it is there"
+   ],
+   "rows": [
+    [
+     "key",
+     "order-7f3a9c21",
+     "the number the client generated for the operation"
+    ],
+    [
+     "state",
+     "running / done",
+     "so the second request arriving midway does not execute again"
+    ],
+    [
+     "result",
+     "the invoice's number",
+     "the response returned to the repeated request"
+    ],
+    [
+     "created_at",
+     "the first request's time",
+     "the base of the cleaning after 24 hours for example"
+    ]
+   ],
+   "i": 223
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Honesty before sweetness",
+   "html": "The example in this chapter does not protect from repetition, deliberately. If you sent the same request twice, it gets done twice, and you will see two invoices. This is not an oversight in the example, it is the limit we stopped at so the chapter stays honest: the example shows you the queue and the retry, and the operation key is a second step above them. If you will move the example to a real project holding money, this step is not optional, and it is the first thing put before anything that charges.",
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "And in the code, the whole idea becomes two lines at the start of the worker: if the key is there and its state is done, return the recorded result and stop. And if it is there and its state is running, refuse the second request instead of executing. These two cases are what prevent the repeated charge, and not the check in the interface preventing the button from being pressed twice, because the button does not control the network.",
+   "text": "And in the code, the whole idea becomes two lines at the start of the worker: if the key is there and its state is done, return the recorded result and stop. And if it is there and its state is running, refuse the second request instead of executing. These two cases are what prevent the repeated charge, and not the check in the interface preventing the button from being pressed twice, because the button does not control the network.",
+   "i": 225
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// inside the worker, before any work\nconst seen = store.get(job.key);\nif (seen && seen.state === 'done') return seen.result;\nif (seen && seen.state === 'running') throw new Error('already_running');\nstore.set(job.key, { state: 'running', startedAt: Date.now() });\n// ... the actual work, and after it finishes:\nstore.set(job.key, { state: 'done', result, finishedAt: Date.now() });",
+   "i": 226
+  },
+  {
+   "kind": "codecap",
+   "html": "This code is not complete: it lacks the writing to the store being in the same transaction as the execution, or at least their order being right. If you executed and then wrote, and the lock happened midway, the next request would find the state “not there” and execute again. The right order: record “started” before the execution, and record “finished” after it.",
+   "i": 227
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9110 §9.2.2 (idempotent methods) · AWS Architecture Blog · Exponential Backoff and Jitter · RFC 9110 §15.5.29 (Retry-After) · and the local server's outputs on 26 December 2026.",
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.5 The files under the hood: the first eight bytes",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "p",
+   "html": "Every real file type starts with a fixed fingerprint. A PNG image starts with 89 50 4E 47, and a JPEG with FF D8 FF, and a PDF with 25 50 44 46 (which is the text %PDF), and a compressed ZIP file with 50 4B 03 04. These things cannot be changed by the client, because they are part of the file's own format. That is why the right check reads the first bytes and decides, not asks the client “what is the file's type?”.",
+   "text": "Every real file type starts with a fixed fingerprint. A PNG image starts with 89 50 4E 47, and a JPEG with FF D8 FF, and a PDF with 25 50 44 46 (which is the text %PDF), and a compressed ZIP file with 50 4B 03 04. These things cannot be changed by the client, because they are part of the file's own format. That is why the right check reads the first bytes and decides, not asks the client “what is the file's type?”.",
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "In the example, the checking function is 8 lines only, and reads what it needs:",
+   "text": "In the example, the checking function is 8 lines only, and reads what it needs:",
+   "i": 231
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function sniff(b){\n  if(b.length>8 && b[0]===0x89 && b[1]===0x50 && b[2]===0x4e && b[3]===0x47) return 'image/png';\n  if(b.length>3 && b[0]===0xff && b[1]===0xd8) return 'image/jpeg';\n  if(b.slice(0,4).toString()==='%PDF') return 'application/pdf';\n  const head=b.slice(0,300).toString('utf8').toLowerCase();\n  if(head.includes('<svg')) return 'svg';\n  if(head.includes('<html')||head.includes('<!doctype')||head.includes('<script')) return 'html';\n  return 'unknown';\n}",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "And note that html and svg and unknown all get refused with 415, because these three are what the server cannot guarantee will not run as code if they were displayed. And the file named x.png whose content is HTML, the check returns html and the response says the type it detected, not a general message:",
+   "text": "And note that html and svg and unknown all get refused with 415, because these three are what the server cannot guarantee will not run as code if they were displayed. And the file named x.png whose content is HTML, the check returns html and the response says the type it detected, not a general message:",
+   "i": 233
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -X PUT --data-binary @x.png http://localhost:3555/upload/x.png\n{\"error\":\"bad_type\",\"sniffed\":\"html\"}",
+   "i": 234
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "When",
+    "If it is late"
+   ],
+   "rows": [
+    [
+     "the size",
+     "while you are reading, before continuing",
+     "a 2 gigabyte file gets carried in memory and the server falls"
+    ],
+    [
+     "the type from the bytes",
+     "after reading and before writing to the disk",
+     "an executable file in your folder"
+    ],
+    [
+     "the name",
+     "before writing, and the name generated in the server",
+     "../../x writes outside the folder"
+    ],
+    [
+     "the place",
+     "a decision in the settings",
+     "a file in the site's folder, and it may execute"
+    ],
+    [
+     "the fingerprint",
+     "after accepting, and before the response",
+     "you do not know whether the file arrived complete or short"
+    ]
+   ],
+   "i": 235
+  },
+  {
+   "kind": "p",
+   "html": "The size specifically gets put in the reading path itself, not after the file finishes. The code in the example gathers the work while it arrives, and the moment it crosses the limit it closes the request and answers 413 and cuts the connection. The difference between the two ways is not a performance improvement: the wrong way carries the whole file in memory first and then measures it, and one large file locks the server before you reach the measuring.",
+   "text": "The size specifically gets put in the reading path itself, not after the file finishes. The code in the example gathers the work while it arrives, and the moment it crosses the limit it closes the request and answers 413 and cuts the connection. The difference between the two ways is not a performance improvement: the wrong way carries the whole file in memory first and then measures it, and one large file locks the server before you reach the measuring.",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "And the name: the server takes the name coming from the client and deletes everything that is not a letter or a number or a dot or a hyphen, replacing it with an underscore. That prevents ../ and separators and spaces, but it is not enough alone, which is why the real name gets generated in the server, and the original name gets stored in the database for display only.",
+   "text": "And the name: the server takes the name coming from the client and deletes everything that is not a letter or a number or a dot or a hyphen, replacing it with an underscore. That prevents ../ and separators and spaces, but it is not enough alone, which is why the real name gets generated in the server, and the original name gets stored in the database for display only.",
+   "i": 237
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Why the files get served with a general type",
+   "html": "If you looked at curl -sI /files/shot-s1.png you would find Content-Type: application/octet-stream. That is not an oversight: the server does not serve the file with its real type, so that even if the check got beaten by something, the browser does not display it as a page or a running image. And with it Content-Disposition turns the display into a download. The second layer of defence is called X-Content-Type-Options: nosniff, and it stops the browser guessing the type by itself. And the strongest answer in big projects: the users' files on a completely different domain, so even if something executed, it would not run on the same domain holding your cookie.",
+   "i": 238
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.6 Real time: four ways, and one that suits you",
+   "id": "h239",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "“Let the page know the new thing the moment it happens” has four ways, and the choice between them is not a preference, it is a calculation. This table compares them on the things that make the difference in real work:",
+   "text": "“Let the page know the new thing the moment it happens” has four ways, and the choice between them is not a preference, it is a calculation. This table compares them on the things that make the difference in real work:",
+   "i": 240
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "The direction",
+    "Reconnecting",
+    "When you choose it"
+   ],
+   "rows": [
+    [
+     "polling",
+     "the browser asks",
+     "not needed",
+     "the update is not urgent, and a few seconds' difference is not a problem"
+    ],
+    [
+     "long polling",
+     "the browser asks and the server waits",
+     "every response",
+     "an old environment not supporting anything but ordinary HTTP"
+    ],
+    [
+     "SSE",
+     "the server sends only",
+     "the browser retries by itself after retry",
+     "updates from the server to the page, like stock or a notification or work progress"
+    ],
+    [
+     "WebSocket",
+     "both",
+     "you are the one writing it",
+     "both must send, like a chat or a game"
+    ]
+   ],
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "And SSE is the one in the example, because it is the simplest one covering the case we have: the server holds the new thing, and the page shows it. Over ordinary HTTP, with no library, and it returns automatically if the connection cuts. And the response itself tells the browser how long to wait:",
+   "text": "And SSE is the one in the example, because it is the simplest one covering the case we have: the server holds the new thing, and the page shows it. Over ordinary HTTP, with no library, and it returns automatically if the connection cuts. And the response itself tells the browser how long to wait:",
+   "i": 242
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sN --max-time 2 http://localhost:3555/events\nretry: 3000\nid: 1\nevent: stock\ndata: {\"n\":1,\"stock\":11,\"t\":\"2026-12-26T00:57:16.646Z\"}",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "These four lines are not a display format. retry tells the browser the interval before reconnecting, and id makes the browser send the last number it reached in a Last-Event-ID header when it comes back, and that is what lets the server send only what passed instead of sending from the start. And event is the type's name the page listens to, and data the content. Any line not of these gets ignored, and an empty line means “this event is done”.",
+   "text": "These four lines are not a display format. retry tells the browser the interval before reconnecting, and id makes the browser send the last number it reached in a Last-Event-ID header when it comes back, and that is what lets the server send only what passed instead of sending from the start. And event is the type's name the page listens to, and data the content. Any line not of these gets ignored, and an empty line means “this event is done”.",
+   "i": 244
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Three things that drop SSE in production",
+   "html": "1) No heartbeat: the middlebox cuts the silent connection after 30 to 60 seconds, and the page stays waiting without knowing. The answer is a comment line every 15 seconds (a line starting with :) preventing the cut without occupying the page. 2) No cleanup: every tab closing must get removed from the list, otherwise the memory grows with every visitor. The example does this with one line at the request's close. 3) The slow client: if the page is slow reading and the server sends fast, the data accumulates in memory. There must be a maximum for the buffer, and the client falling behind the limit gets closed.",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "And this example goes silent after three events deliberately, so you can see it and close it with your own hands. In a real project the connection stays open, and the talk above about the heartbeat and the cleanup becomes mandatory, not an improvement.",
+   "text": "And this example goes silent after three events deliberately, so you can see it and close it with your own hands. In a real project the connection stays open, and the talk above about the heartbeat and the cleanup becomes mandatory, not an improvement.",
+   "i": 246
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> OWASP File Upload Cheat Sheet · MDN Using server-sent events · RFC 9110 §14 (Range Requests) · HTML Living Standard · Server-sent events · and the local server's outputs on 26 December 2026.",
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.7 The cost: the small numbers that turn into an invoice",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "In this whole chapter, the numbers were in milliseconds and bytes, and all of them small numbers. The problem is that the invoice gets counted by multiplication, not by addition. The difference between 345 bytes and 5764 bytes does not matter for one request, and becomes the whole difference when you multiply it by millions of requests.",
+   "text": "In this whole chapter, the numbers were in milliseconds and bytes, and all of them small numbers. The problem is that the invoice gets counted by multiplication, not by addition. The difference between 345 bytes and 5764 bytes does not matter for one request, and becomes the whole difference when you multiply it by millions of requests.",
+   "i": 249
+  },
+  {
+   "kind": "p",
+   "html": "We measured the request's and the response's size on the example itself, in bytes, and this result is not an estimate:",
+   "text": "We measured the request's and the response's size on the example itself, in bytes, and this result is not an estimate:",
+   "i": 250
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -s -o /dev/null -w 'req=%{size_request} hdr=%{size_header} body=%{size_download}\\n' \\\n    http://localhost:3555/product/1\nreq=87 hdr=303 body=5374\n\n$ curl -s -o /dev/null -w 'req=%{size_request} hdr=%{size_header} body=%{size_download}\\n' \\\n    -H \"If-None-Match: $ET\" http://localhost:3555/product/1\ncond_req=122 cond_hdr=223 body=0",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "Meaning the full request costs 5764 bytes on the network, and the conditional request 345 bytes. Sixteen times the difference, and that is what makes the difference in the monthly transfer invoice, and in the experience of someone opening the site from a mobile on a weak network.",
+   "text": "Meaning the full request costs 5764 bytes on the network, and the conditional request 345 bytes. Sixteen times the difference, and that is what makes the difference in the monthly transfer invoice, and in the experience of someone opening the site from a mobile on a weak network.",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "And the same calculation on polling. If a page asks the server every second, for one user in one hour:",
+   "text": "And the same calculation on polling. If a page asks the server every second, for one user in one hour:",
+   "i": 253
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The requests in the hour",
+    "The bytes in the hour (one user)"
+   ],
+   "rows": [
+    [
+     "a poll every second",
+     "3600",
+     "3600 × 400 bytes ≈ 1.4 megabytes"
+    ],
+    [
+     "a poll every 10 seconds",
+     "360",
+     "≈ 144 kilobytes"
+    ],
+    [
+     "SSE with a heartbeat every 15 seconds",
+     "one connection + 240 heartbeats",
+     "≈ 14 kilobytes"
+    ]
+   ],
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "And the multiplication: a thousand users with the page open a full hour, with the poll every second, means 3.6 million requests and about 1.4 gigabytes, all of them responses whose answer is “nothing new”. The same case on SSE: 14 megabytes. The difference is not an improvement, it is a hundred times difference in bandwidth and in the request count the server processes.",
+   "text": "And the multiplication: a thousand users with the page open a full hour, with the poll every second, means 3.6 million requests and about 1.4 gigabytes, all of them responses whose answer is “nothing new”. The same case on SSE: 14 megabytes. The difference is not an improvement, it is a hundred times difference in bandwidth and in the request count the server processes.",
+   "i": 255
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "This calculation is a calculation, not a measurement",
+   "html": "The numbers above are built on a header size measured on the example (87 and 303 bytes), and on the assumption that every request returns a small body. Your numbers will differ by the headers' length (cookies make the size bigger), and the connection's type, and whether a CDN in front of you serves part of the requests. The order between them stays fixed: the poll every second is about twice as expensive as the poll every 10 seconds, and the two are far more expensive than one connection with a heartbeat. What changes is the number, not the direction.",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "And in the cache, the real cost is not the bandwidth, it is the memory. Every key takes space, and every copy not cleaned is memory that will not come back. The example records the key count in /stats, and in the chapter's experiment it was 4 keys and 107 hits and 2 misses, meaning the cache is working right and not growing for no reason. If this number grows every hour while the page count does not grow, then you have keys being generated from something changing, and that is the first cause of a server falling a week after the deploy.",
+   "text": "And in the cache, the real cost is not the bandwidth, it is the memory. Every key takes space, and every copy not cleaned is memory that will not come back. The example records the key count in /stats, and in the chapter's experiment it was 4 keys and 107 hits and 2 misses, meaning the cache is working right and not growing for no reason. If this number grows every hour while the page count does not grow, then you have keys being generated from something changing, and that is the first cause of a server falling a week after the deploy.",
+   "i": 257
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> measurements of <code>curl -w size_request/size_header</code> on the local server on 26 December 2026 · <code>/stats</code> from the same experiment · RFC 9111 (HTTP Caching) · MDN Using server-sent events.",
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.8 Four mistakes in the code, and the right thing beside them",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "The four coming mistakes are what repeat in most projects written with an agent, and every one has two lines: what gets written, and what should be written. The difference between them is not a style, it is a difference between a thing working in the experiment and a thing working with people.",
+   "text": "The four coming mistakes are what repeat in most projects written with an agent, and every one has two lines: what gets written, and what should be written. The difference between them is not a style, it is a difference between a thing working in the experiment and a thing working with people.",
+   "i": 260
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · The cache with the route's key",
+   "id": "h261",
+   "i": 261
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// what gets written\nconst key = url.pathname;\n\n// what should be written\nconst key = url.pathname + '|' + (req.headers['x-user'] || 'guest');",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "The first line works perfectly on any public page, and makes a disaster on any page holding user data. What happens after a month: a client opens their basket and finds someone else's basket, and the team says “impossible, we do not share data”, and the code in front of them says the opposite. The key must hold everything that makes a difference in the response, and Vary must tell the middlebox the same story.",
+   "text": "The first line works perfectly on any public page, and makes a disaster on any page holding user data. What happens after a month: a client opens their basket and finds someone else's basket, and the team says “impossible, we do not share data”, and the code in front of them says the opposite. The key must hold everything that makes a difference in the response, and Vary must tell the middlebox the same story.",
+   "i": 263
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · The work inside the response route",
+   "id": "h264",
+   "i": 264
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// what gets written\napp.post('/signup', async (req, res) => {\n  await db.insert(user); await sendEmail(user.email);\n  res.json({ ok: true });\n});\n\n// what should be written\napp.post('/signup', async (req, res) => {\n  await db.insert(user);\n  const id = enqueue({ type: 'welcome', to: user.email });\n  res.status(202).json({ job: id });\n});",
+   "i": 265
+  },
+  {
+   "kind": "p",
+   "html": "The first ties the sign-up's success to the email's success. The email provider falls once a month, and on that day the whole sign-up stops, and the client sees “an error happened” and does not know they were registered at all. The second separates the two: the sign-up happened, and the email is in the queue, and the client has a number to follow it with.",
+   "text": "The first ties the sign-up's success to the email's success. The email provider falls once a month, and on that day the whole sign-up stops, and the client sees “an error happened” and does not know they were registered at all. The second separates the two: the sign-up happened, and the email is in the queue, and the client has a number to follow it with.",
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · Checking the file's type from the header",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// what gets written\nif (req.headers['content-type'] === 'image/png') saveToDisk(buffer);\n\n// what should be written\nconst type = sniff(buffer);\nif (!ALLOWED.includes(type)) return res.writeHead(415).end();",
+   "i": 268
+  },
+  {
+   "kind": "p",
+   "html": "The header comes from the client, and anyone can send it with any value, even without a browser. The first line accepts an HTML file if the client wrote image/png in the header, and if this file got displayed from the same domain, you now have a script running in your page. The check is on the bytes not on the words the client says about itself.",
+   "text": "The header comes from the client, and anyone can send it with any value, even without a browser. The first line accepts an HTML file if the client wrote image/png in the header, and if this file got displayed from the same domain, you now have a script running in your page. The check is on the bytes not on the words the client says about itself.",
+   "i": 269
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · Events with no cleanup",
+   "id": "h270",
+   "i": 270
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// what gets written\nsetInterval(() => clients.forEach(c => c.write(payload)), 400);\n\n// what should be written\nconst timer = setInterval(() => clients.forEach(c => c.write(payload)), 400);\nreq.on('close', () => { clearInterval(timer); clients.delete(res); });",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "The first version works in the experiment: you open the page, and the events arrive. What happens after a month: every tab closed leaves a connection in the list, and writing to a closed connection throws an exception, and the server grows in memory a little every day until it falls in the middle of the night. The cleanup is not an improvement, it is part of the code.",
+   "text": "The first version works in the experiment: you open the page, and the events arrive. What happens after a month: every tab closed leaves a connection in the list, and writing to a closed connection throws an exception, and the server grows in memory a little every day until it falls in the middle of the night. The cleanup is not an improvement, it is part of the code.",
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.9 The faults table: the symptom and the cause and the first command",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "p",
+   "html": "This table is for the time someone says “something is wrong” and does not know where to start. Start from the symptom, look at the likely cause, and run the first command. The command is not a final diagnosis, it is the first step splitting the problem into two halves.",
+   "text": "This table is for the time someone says “something is wrong” and does not know where to start. Start from the symptom, look at the likely cause, and run the first command. The command is not a final diagnosis, it is the first step splitting the problem into two halves.",
+   "i": 274
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The likely cause",
+    "The first command"
+   ],
+   "rows": [
+    [
+     "a user saw another user's data",
+     "a cache key missing or a Vary absent",
+     "two requests with different users, and compare the two bodies"
+    ],
+    [
+     "the new deploy does not reach people",
+     "a long max-age on HTML",
+     "curl -sI / | grep -i cache-control"
+    ],
+    [
+     "the cache does not make a difference in speed",
+     "the compression gets done on every request",
+     "measure the same request twice with br"
+    ],
+    [
+     "the 304 response never happens",
+     "the fingerprint generated from the time",
+     "compare the ETag in two consecutive requests"
+    ],
+    [
+     "work vanished after the restart",
+     "a queue in memory",
+     "kill -9 and see whether the work came back or not"
+    ],
+    [
+     "a client got charged twice",
+     "a retry with no operation key",
+     "count the invoices for the same operation"
+    ],
+    [
+     "work stuck on running forever",
+     "a fallen worker and no timeout for the work",
+     "look at attempts and the last update's time"
+    ],
+    [
+     "an upload returns 400 for no reason",
+     "the size limit in the middlebox smaller than the server's",
+     "curl -v and see who answered"
+    ],
+    [
+     "the file displays instead of downloading",
+     "the type coming from the client",
+     "curl -sI /files/name"
+    ],
+    [
+     "the page goes silent after a minute",
+     "an SSE connection with no heartbeat",
+     "curl -sN --max-time 90 /events"
+    ],
+    [
+     "the memory grows with every visitor",
+     "connections not getting closed",
+     "open 10 tabs, close them, and look at the count"
+    ]
+   ],
+   "i": 275
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The ordering rule",
+   "html": "Start from the symptom that loses data, then the one that loses money, then the one that loses time. The table above is ordered that way, and not ordered by the cause's prevalence. The most famous cause is not always first, and its harm is what sets the priority.",
+   "i": 276
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.10 The file's life: from upload to archive",
+   "id": "h277",
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "The file does not stop at the upload moment. It enters, and gets checked, and gets processed, and gets served, and after a period gets archived or deleted. Every stage has a decision, and the decision that gets forgotten is the last one, and that is what makes the storage grow with no ceiling and the invoice grow with it.",
+   "text": "The file does not stop at the upload moment. It enters, and gets checked, and gets processed, and gets served, and after a period gets archived or deleted. Every stage has a decision, and the decision that gets forgotten is the last one, and that is what makes the storage grow with no ceiling and the invoice grow with it.",
+   "i": 278
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The stage",
+    "What happens in it",
+    "The decision that must be taken"
+   ],
+   "rows": [
+    [
+     "receiving",
+     "the file arrives, and the size gets measured while you read",
+     "a maximum size, and a maximum file count per user"
+    ],
+    [
+     "checking",
+     "the type from the bytes, and the name gets generated",
+     "the list of allowed types, and who can upload"
+    ],
+    [
+     "processing",
+     "shrinking the image or extracting the text",
+     "in a queue, not in the response route, and with a state for it"
+    ],
+    [
+     "serving",
+     "the file gets delivered to the user",
+     "a download with a safe type, or a temporary link for the private things"
+    ],
+    [
+     "archiving",
+     "the old file gets moved or deleted",
+     "the retention period, and the delete executed automatically, not on request"
+    ]
+   ],
+   "i": 279
+  },
+  {
+   "kind": "p",
+   "html": "And in the third stage exactly, the file and the processing meet the queue you built in the same chapter. Shrinking an image takes time, and if you did it in the upload route, the client waits, and the server locks on itself if twenty people uploaded at the same moment. The right thing is for the upload to answer 201 with the original file, and the shrinking to be work in the queue, and the page to ask about the state like any other work.",
+   "text": "And in the third stage exactly, the file and the processing meet the queue you built in the same chapter. Shrinking an image takes time, and if you did it in the upload route, the client waits, and the server locks on itself if twenty people uploaded at the same moment. The right thing is for the upload to answer 201 with the original file, and the shrinking to be work in the queue, and the page to ask about the state like any other work.",
+   "i": 280
+  },
+  {
+   "kind": "p",
+   "html": "And the private things (like an identity document or an invoice) do not go behind an open fixed link. They go behind a signed temporary link, working for a short period and tied to the user, and after it it becomes just text useless to anyone. The difference between the fixed link and the temporary one is the difference between a file leaking once and a file staying available forever.",
+   "text": "And the private things (like an identity document or an invoice) do not go behind an open fixed link. They go behind a signed temporary link, working for a short period and tied to the user, and after it it becomes just text useless to anyone. The difference between the fixed link and the temporary one is the difference between a file leaking once and a file staying available forever.",
+   "i": 281
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The invoice question",
+   "html": "Before you deploy any upload route, ask: who pays the storage cost, and what stops one user from uploading 10 gigabytes? The answer to these two questions is the quota and deletion policy. And the cheapest time to write it is before the deploy, because after the deploy it becomes a decision on data that already exists, and no one likes deleting data.",
+   "i": 282
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "16.6.11 The handoff list",
+   "id": "h283",
+   "i": 283
+  },
+  {
+   "kind": "p",
+   "html": "This list is what you walk through before you say “done”. Every item has evidence, and the evidence is something that runs or is seen, not a promise.",
+   "text": "This list is what you walk through before you say “done”. Every item has evidence, and the evidence is something that runs or is seen, not a promise.",
+   "i": 284
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The item",
+    "The evidence"
+   ],
+   "rows": [
+    [
+     "1",
+     "every route holding user data has private and Vary",
+     "two requests with two users, and two different bodies"
+    ],
+    [
+     "2",
+     "the fingerprint from the content, and the invalidation on write",
+     "the ETag changes after a change, and MISS after the write"
+    ],
+    [
+     "3",
+     "HTML pages with a short cache",
+     "curl -sI / shows a max-age in minutes"
+    ],
+    [
+     "4",
+     "the compressed copy is the one stored",
+     "two requests with br taking the same fast time"
+    ],
+    [
+     "5",
+     "the queue stored on a disk",
+     "kill -9 and the work continues"
+    ],
+    [
+     "6",
+     "a retry with a growing interval and a maximum",
+     "a dead state after 3 attempts with the last error"
+    ],
+    [
+     "7",
+     "an operation key before any work that costs money",
+     "two requests with the same key = one result"
+    ],
+    [
+     "8",
+     "a size limit applied while reading",
+     "413 with the limit written in the response"
+    ],
+    [
+     "9",
+     "the type from the bytes, and the name from the server",
+     "HTML named as an image returns 415"
+    ],
+    [
+     "10",
+     "the files served as a download from a separate domain",
+     "Content-Disposition and nosniff"
+    ],
+    [
+     "11",
+     "SSE holding retry and a heartbeat and cleanup on close",
+     "10 tabs closed, and the count returning to zero"
+    ],
+    [
+     "12",
+     "tests that fail if the protection is removed",
+     "test16.sh all PASS"
+    ]
+   ],
+   "i": 285
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The test of item number 12",
+   "html": "A test that always passes is not a test. So you know your tests work, break the protection on purpose once: remove Vary from the route, and run the test. It must fail. If it passed, then the test is testing something other than what you think, and that is worse than having no test.",
+   "i": 286
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 9111 (HTTP Caching) · OWASP File Upload Cheat Sheet · AWS Exponential Backoff and Jitter · MDN Using server-sent events · and the results of <code>test16.sh</code> on a local server on 26 December 2026.",
+   "i": 287
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "RFC 9111 · HTTP Caching rfc-editor.org/rfc/rfc9111.html",
+     "the cache key, and the fresh and stale copy, and how the middlebox builds a response from a stored copy (16.6.1 and 16.6.2)"
+    ],
+    [
+     "RFC 9110 · HTTP Semantics rfc-editor.org/rfc/rfc9110.html",
+     "202 and 206 and 413 and 415, and the conditional request, and Range, and that POST is not of the operations repeating safely (16.3 and 16.6.3 and 16.6.4)"
+    ],
+    [
+     "MDN · HTTP caching developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+     "the three cache kinds, and the difference between the browser's cache and the shared middlebox (16.6.1)"
+    ],
+    [
+     "MDN · Cache-Control developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+     "the meaning of every directive, and the difference between no-cache and no-store (16.6.1)"
+    ],
+    [
+     "MDN · Vary and ETag developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary",
+     "that Vary widens the key, and the fingerprint and how the browser sends it in If-None-Match"
+    ],
+    [
+     "MDN · Using server-sent events developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+     "the event's format, and retry, and Last-Event-ID, and reconnecting (16.3 step 9 and 16.6.6)"
+    ],
+    [
+     "OWASP · File Upload Cheat Sheet cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+     "the size limit, and checking the real type, and the generated name, and storage outside the site's folder (16.6.5)"
+    ],
+    [
+     "AWS Architecture Blog · Exponential Backoff and Jitter aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+     "the growing interval, and the maximum, and the randomness spreading the attempts (16.6.3)"
+    ],
+    [
+     "PortSwigger Research · Practical Web Cache Poisoning portswigger.net/research/practical-web-cache-poisoning",
+     "cache poisoning: how a header or parameter not in the key poisons the copy of all the visitors (16.6.2)"
+    ],
+    [
+     "an actual experiment on a local server 26 December 2026 · Node.js 22.24.0 · curl 7.81.0",
+     "all the command outputs: 36 and 16 and 0.8 milliseconds, and zero bytes, and 340 milliseconds, and 413 and 415 and 206, and Mona's basket showing up to Karim, and test16.sh"
+    ]
+   ],
+   "i": 288
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to confirm any number, the whole measurement takes two minutes: run the server in the example, and run the same command next to the number in the section covering it. The numbers in the chapter were measured on one machine, and yours will differ in the milliseconds by the processor and the memory, but the order between them stays fixed on any machine: the HIT is faster than the MISS by two to twenty times, and the compression shrinks the page about ten times, and the conditional request downloads zero bytes.",
+   "text": "And if you want to confirm any number, the whole measurement takes two minutes: run the server in the example, and run the same command next to the number in the section covering it. The numbers in the chapter were measured on one machine, and yours will differ in the milliseconds by the processor and the memory, but the order between them stays fixed on any machine: the HIT is faster than the MISS by two to twenty times, and the compression shrinks the page about ten times, and the conditional request downloads zero bytes.",
+   "i": 289
+  },
+  {
+   "kind": "p",
+   "html": "And note that all this is on localhost, meaning with no network and no middlebox. On the internet the difference is bigger: the request downloading 5374 bytes passes over the client's network, and the one downloading zero bytes passes with headers only. And the moment you put a CDN in front of the server, a new item shows that is not in this measurement at all: the shared middlebox stores its own copy, with its own key, and what defines the key is the Vary you wrote. That is why the rule in 16.6.2 is the most important line in the whole chapter.",
+   "text": "And note that all this is on localhost, meaning with no network and no middlebox. On the internet the difference is bigger: the request downloading 5374 bytes passes over the client's network, and the one downloading zero bytes passes with headers only. And the moment you put a CDN in front of the server, a new item shows that is not in this measurement at all: the shared middlebox stores its own copy, with its own key, and what defines the key is the Vary you wrote. That is why the rule in 16.6.2 is the most important line in the whole chapter.",
+   "i": 290
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h291",
+   "i": 291
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The shared cache (Redis and Memcached)",
+   "html": "This chapter is a cache in one server's memory. If you have more than one server copy, the cache must be in a shared place, and at that point the question of invalidation between the copies shows, and that is a subject of its own.",
+   "i": 292
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "WebSocket",
+   "html": "It was mentioned in the comparison only. Its details (the handshake, and both sides' messages, and the manual reconnecting) need a chapter, and it is not a substitute for SSE, it is an answer to another case.",
+   "i": 293
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The ready queues",
+   "html": "RabbitMQ and SQS and Redis Queue provide the retry and the distribution over workers. This chapter built the queue from scratch so you understand what is inside them, and moving to them after that becomes a decision not a mystery.",
+   "i": 294
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Pre-compressing at build time",
+   "html": "Static files get compressed once at build time and stored compressed, instead of being compressed with every request. That solves the same 14 millisecond problem from 16.3, but at the build's level not the server's.",
+   "i": 295
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h296",
+   "i": 296
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "What it means in a line"
+   ],
+   "rows": [
+    [
+     "كاش",
+     "Cache",
+     "a copy of the answer kept, delivered without computing"
+    ],
+    [
+     "مفتاح الكاش",
+     "Cache key",
+     "the thing the cache looks up by: the route and the host and Vary"
+    ],
+    [
+     "طزاجة",
+     "Freshness",
+     "the copy is still valid to deliver without asking the server"
+    ],
+    [
+     "إبطال",
+     "Invalidation",
+     "deleting the copy when the data changes, before the TTL runs out"
+    ],
+    [
+     "بصمة",
+     "ETag",
+     "a short number representing the response's content, compared in the conditional request"
+    ],
+    [
+     "طلب شرطي",
+     "Conditional request",
+     "a request saying “I have this copy”, and its response may be 304"
+    ],
+    [
+     "طابور",
+     "Queue",
+     "a list of work waiting, stored so it stays after the restart"
+    ],
+    [
+     "عامل",
+     "Worker",
+     "a program taking from the queue and executing, separate from the server"
+    ],
+    [
+     "فاصل متصاعد",
+     "Backoff",
+     "the interval between attempts doubles, and stops at a limit"
+    ],
+    [
+     "عشوائية",
+     "Jitter",
+     "a random number on the interval, so the attempts spread out"
+    ],
+    [
+     "رسائل ميتة",
+     "Dead letter",
+     "the work that failed the maximum, put aside until someone looks at it"
+    ],
+    [
+     "مفتاح العملية",
+     "Idempotency key",
+     "a unique number for the operation, preventing it executing twice"
+    ],
+    [
+     "بث من السيرفر",
+     "SSE",
+     "a one-way channel over HTTP, the server sends and the page listens"
+    ],
+    [
+     "حد الطلب",
+     "Payload limit",
+     "the maximum size the server is allowed to receive, applied while you read"
+    ]
+   ],
+   "i": 297
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h298",
+   "i": 298
+  },
+  {
+   "kind": "p",
+   "html": "Six questions. Answer first, and then look at the answer. The one you get wrong, the section next to it explains it.",
+   "text": "Six questions. Answer first, and then look at the answer. The one you get wrong, the section next to it explains it.",
+   "i": 299
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "1. What is the difference between no-cache and no-store?",
+     "no-cache: it gets stored but confirmed before every use. no-store: it does not get stored at all. (16.6.1)"
+    ],
+    [
+     "2. Why does a cache key without the user leak data?",
+     "because the cache returns the first copy it found for this key, so a user sees another user's copy. (16.6.2)"
+    ],
+    [
+     "3. Why is POST not like PUT in retrying?",
+     "because PUT executed twice gives one result, and POST may make two operations. (16.6.4)"
+    ],
+    [
+     "4. What is the most dangerous mistake in file upload?",
+     "trusting the Content-Type or the extension, and the file getting stored in the site's folder and displayed from the same domain. (16.6.5)"
+    ],
+    [
+     "5. Why does SSE need a heartbeat?",
+     "because the middleboxes cut the silent connection, and the page stays waiting without knowing. (16.6.6)"
+    ],
+    [
+     "6. What is the first number you look at if the cache makes no difference?",
+     "the headers' size and the request count: the conditional request 345 bytes, and the full one 5764 bytes. (16.6.7)"
+    ]
+   ],
+   "i": 300
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions, with short answers",
+   "id": "h301",
+   "i": 301
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer that makes the difference"
+   ],
+   "rows": [
+    [
+     "how do you make a page fast without adding a server?",
+     "a correct cache: a fingerprint from the content, and a short cache on HTML, and a long cache on files whose name holds a fingerprint, and invalidation on write."
+    ],
+    [
+     "how do you guarantee the background work is not executed twice?",
+     "an operation key recorded before the execution, and the repeated request returns the recorded result. The test: send the same request twice and count the results."
+    ],
+    [
+     "work failing continuously, what do you do?",
+     "a growing interval with randomness, and a maximum on the attempts, and a final state with an alert, and reviewing the error itself not retrying more."
+    ],
+    [
+     "how do you secure file upload?",
+     "a size limit in the reading path, and a type from the bytes, and a name generated in the server, and storage outside the site, and serving as a download from a separate domain."
+    ],
+    [
+     "a live stream or a poll?",
+     "if the update goes from the server to the page only, SSE is simpler and cheaper. If both send, WebSocket. If it is not urgent, a poll every 10 seconds is enough."
+    ]
+   ],
+   "i": 302
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A first-week plan, if you will do this thing in a real project",
+   "id": "h303",
+   "i": 303
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "What you do",
+    "Evidence that it is done"
+   ],
+   "rows": [
+    [
+     "1",
+     "write the routes table: what gets read, and what gets changed, and who sees it",
+     "a written table, with a suggested cache policy next to every route"
+    ],
+    [
+     "2",
+     "the cache on one route with the fingerprint and the invalidation",
+     "MISS then HIT then 304 with zero bytes"
+    ],
+    [
+     "3",
+     "the routes holding user data: private and Vary",
+     "two requests with two users, and two different bodies"
+    ],
+    [
+     "4",
+     "the queue on a disk, with the state and the attempts",
+     "kill -9 and the work continues"
+    ],
+    [
+     "5",
+     "the retry with a growing interval, and a dead state with an alert",
+     "a final state after 3 attempts, and a line in the log"
+    ],
+    [
+     "6",
+     "the upload: a limit, and a type, and a name, and a storage place",
+     "413 and 415 in the test, and the file served as a download"
+    ],
+    [
+     "7",
+     "the stream or the poll, by what was decided on the first day, and the complete tests",
+     "test16.sh all PASS, and the handoff list item by item"
+    ]
+   ],
+   "i": 304
+  },
+  {
+   "kind": "p",
+   "html": "And this plan is not mandatory in order. If your project has a cache already, start from the third day, and go back to the first when you find a route delivering user data without Vary. The order here is built on risk, and the days adding protection deserve to come before the days adding speed.",
+   "text": "And this plan is not mandatory in order. If your project has a cache already, start from the third day, and go back to the first when you find a route delivering user data without Vary. The order here is built on risk, and the days adding protection deserve to come before the days adding speed.",
+   "i": 305
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Common mistakes, and their cure in one line",
+   "id": "h306",
+   "i": 306
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The cure"
+   ],
+   "rows": [
+    [
+     "a cache with the route's key only on user data",
+     "add the thing that makes the difference to the key, with private"
+    ],
+    [
+     "a year of max-age on HTML pages",
+     "minutes for the HTML, and a year for files whose name holds a fingerprint"
+    ],
+    [
+     "the fingerprint from Date.now()",
+     "the fingerprint from the response's content, otherwise no 304 ever"
+    ],
+    [
+     "a queue in an array in memory",
+     "store it on a disk or in a table, otherwise the restart loses the work"
+    ],
+    [
+     "a retry with no limit",
+     "a maximum, and a final state, and an alert for someone to look"
+    ],
+    [
+     "trusting the file's extension",
+     "read the first bytes, and generate the name in the server"
+    ]
+   ],
+   "i": 307
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten commands you come back to in any review",
+   "id": "h308",
+   "i": 308
+  },
+  {
+   "kind": "p",
+   "html": "Every command here was run in this chapter on the example, and every one answers one question. Take them with you to the first review of any cache or queue.",
+   "text": "Every command here was run in this chapter on the example, and every one answers one question. Take them with you to the first review of any cache or queue.",
+   "i": 309
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it proves"
+   ],
+   "rows": [
+    [
+     "curl -s -D- /product/1 | grep -i x-cache",
+     "is the cache serving from a copy or computing (HIT/MISS)"
+    ],
+    [
+     "curl -s -o /dev/null -w '%{size_download}' -H \"If-None-Match: $ET\" /product/1",
+     "the conditional request downloads zero bytes"
+    ],
+    [
+     "curl -s -o /dev/null -w '%{size_request} %{size_header}' /product/1",
+     "the headers' size, and that is the base of the cost calculation"
+    ],
+    [
+     "curl -s -H 'X-User: a' /cart and -H 'X-User: b' /cart",
+     "that every user sees their own data"
+    ],
+    [
+     "curl -s -X POST /admin/price -d '{\"price\":699}' and then a request",
+     "the invalidation works after the write"
+    ],
+    [
+     "curl -s -X POST /order and then curl -s /job/$ID",
+     "the work's state changes to done"
+    ],
+    [
+     "curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @big.bin /upload/big.bin",
+     "the size limit is applied (413)"
+    ],
+    [
+     "curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @x.png /upload/x.png",
+     "the real type gets checked (415)"
+    ],
+    [
+     "curl -sI /files/name | grep -i 'content-'",
+     "the file is served as a download with a safe type"
+    ],
+    [
+     "curl -sN --max-time 3 /events",
+     "the stream holds retry and real events"
+    ]
+   ],
+   "i": 310
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "If you take one thing from the chapter",
+   "id": "h311",
+   "i": 311
+  },
+  {
+   "kind": "p",
+   "html": "Take this: speed is not a thing added at the end, it is a decision taken on every route separately. The same server that answered in 22 milliseconds answered in 0.8 milliseconds, not because it is faster, because the second time it did not do the work. And the same server that answered in 340 milliseconds answered in 1 millisecond, not because the operation became faster, because it became happening in another place. And the same server accepting any file leaks data and turns into a breaking door, not because it changed, because someone opened the route no one remembered.",
+   "text": "Take this: speed is not a thing added at the end, it is a decision taken on every route separately. The same server that answered in 22 milliseconds answered in 0.8 milliseconds, not because it is faster, because the second time it did not do the work. And the same server that answered in 340 milliseconds answered in 1 millisecond, not because the operation became faster, because it became happening in another place. And the same server accepting any file leaks data and turns into a breaking door, not because it changed, because someone opened the route no one remembered.",
+   "i": 312
+  },
+  {
+   "kind": "p",
+   "html": "And if you will do one thing tomorrow morning: open your cache, and request the same route with different users, and look at the two bodies. If they are one, then you have work, and this work's line is exactly in 16.6.2, and before you sleep tonight you can close it.",
+   "text": "And if you will do one thing tomorrow morning: open your cache, and request the same route with different users, and look at the two bodies. If they are one, then you have work, and this work's line is exactly in 16.6.2, and before you sleep tonight you can close it.",
+   "i": 313
+  },
+  {
+   "kind": "p",
+   "html": "And the last thing, and it is what separates a calm team from a team putting out fires: every number in this chapter could have been an opinion. “The cache is faster” is an opinion, “the cache saved 21 milliseconds on the second request” is a number. The first gets argued about, and the second gets measured and fixed. Make it a habit to measure before you improve, because improving without measuring adds complexity and removes something you are not sure was the problem.",
+   "text": "And the last thing, and it is what separates a calm team from a team putting out fires: every number in this chapter could have been an opinion. “The cache is faster” is an opinion, “the cache saved 21 milliseconds on the second request” is a number. The first gets argued about, and the second gets measured and fixed. Make it a habit to measure before you improve, because improving without measuring adds complexity and removes something you are not sure was the problem.",
+   "i": 314
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Frequent questions",
+   "id": "h315",
+   "i": 315
+  },
+  {
+   "kind": "p",
+   "html": "These questions repeat in the first review of any cache or queue code, and every one has a short answer tied to a section in the chapter.",
+   "text": "These questions repeat in the first review of any cache or queue code, and every one has a short answer tied to a section in the chapter.",
+   "i": 316
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The short answer"
+   ],
+   "rows": [
+    [
+     "why do I not cache everything and be done?",
+     "because any old copy on user data or a price is a mistake reaching people, and a cache not measured becomes a postponed fault. (16.2)"
+    ],
+    [
+     "how do I know the cache is leaking?",
+     "two requests with different users on the same route. If the two bodies are one, it is leaking. (16.6.2)"
+    ],
+    [
+     "is the queue in memory not faster?",
+     "it is faster indeed, and it loses the work with the first restart or deploy. (16.6.4)"
+    ],
+    [
+     "why does the background work execute twice?",
+     "because the retry after a timeout does not know whether the operation happened or not. The answer is an operation key. (16.6.4)"
+    ],
+    [
+     "how do I make the upload safe without a library?",
+     "a size limit while you read, and a type from the bytes, and a name from the server, and serving as a download. (16.6.5)"
+    ],
+    [
+     "SSE or WebSocket?",
+     "if the new thing goes from the server to the page only, SSE is simpler and cheaper. If both send, WebSocket. (16.6.6)"
+    ]
+   ],
+   "i": 317
+  },
+  {
+   "kind": "p",
+   "html": "And there is a question that repeats more than all of these: “do we need all this from the first day?” The answer is no. The cache is the first thing that deserves it, because it is the cheapest improvement and the least code. After it the file upload, because any open upload route is a danger. The queue and the stream come when you have work taking time or users asking a lot. This order makes you add the thing that solves a problem that exists, not the thing that shows in an article.",
+   "text": "And there is a question that repeats more than all of these: “do we need all this from the first day?” The answer is no. The cache is the first thing that deserves it, because it is the cheapest improvement and the least code. After it the file upload, because any open upload route is a danger. The queue and the stream come when you have work taking time or users asking a lot. This order makes you add the thing that solves a problem that exists, not the thing that shows in an article.",
+   "i": 318
+  },
+  {
+   "kind": "p",
+   "html": "And another question that repeats: “how do I test that the cache works right while I am not seeing the server?” The answer is that you do not test it by looking. The server writes its decision in a header, and the test compares the header with the expected. All the tests in this chapter do one thing: they take a response, and compare it with a number. No test says “the response's shape is nice”.",
+   "text": "And another question that repeats: “how do I test that the cache works right while I am not seeing the server?” The answer is that you do not test it by looking. The server writes its decision in a header, and the test compares the header with the expected. All the tests in this chapter do one thing: they take a response, and compare it with a number. No test says “the response's shape is nice”.",
+   "i": 319
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The last thing before you close the chapter",
+   "html": "If you will remember one line from this chapter, let it be: the work that does not happen is the fastest work. The cache prevents the computing, and the conditional request prevents the download, and the queue prevents the waiting, and the stream prevents the question. The four prevent work, and every one has its place, and every one has a known mistake making it do the opposite.",
+   "i": 320
+  },
+  {
+   "kind": "p",
+   "html": "And if you would like to test yourself after a week, go back to the faults table in 16.6.9, and cover the “first command” column with your hand, and try to write it from your head. The one you can write without looking, that is what will stay with you in the first real problem.",
+   "text": "And if you would like to test yourself after a week, go back to the faults table in 16.6.9, and cover the “first command” column with your hand, and try to write it from your head. The one you can write without looking, that is what will stay with you in the first real problem.",
+   "i": 321
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A quick check before you hand this work over",
+   "id": "h322",
+   "i": 322
+  },
+  {
+   "kind": "p",
+   "html": "This whole chapter is settings that get forgotten after a week. This table reads in five minutes, and saves you a call with a client asking why the page opens slowly for them only.",
+   "text": "This whole chapter is settings that get forgotten after a week. This table reads in five minutes, and saves you a call with a client asking why the page opens slowly for them only.",
+   "i": 323
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "How you confirm it in a minute"
+   ],
+   "rows": [
+    [
+     "the cache headers on the response",
+     "curl -sI on the link, and read Cache-Control and ETag"
+    ],
+    [
+     "the responses that must not be cached",
+     "Vary is there if the response differs by Accept or the language"
+    ],
+    [
+     "the uploaded files",
+     "upload a file with a wrong extension, and it must be refused before storage"
+    ],
+    [
+     "the real time",
+     "close the tab, and see the connection count returning to zero"
+    ],
+    [
+     "the retry",
+     "the client does backoff with jitter, and the server sends Retry-After"
+    ]
+   ],
+   "i": 324
+  },
+  {
+   "kind": "summary",
+   "num": "16",
+   "items": [],
+   "i": 325
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h326",
+   "i": 326
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The cache saves the computing, and the queue saves the waiting",
+    "the cache key must hold everything that makes a difference in the response",
+    "background work needs a state, and a retry, and an operation key"
+   ],
+   "i": 327
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h328",
+   "i": 328
+  },
+  {
+   "kind": "p",
+   "html": "cache key · ETag · TTL · queue · worker · backoff · idempotency · SSE",
+   "text": "cache key · ETag · TTL · queue · worker · backoff · idempotency · SSE",
+   "i": 329
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h330",
+   "i": 330
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What makes the difference between HIT and MISS? the presence of a valid copy for the same key",
+    "When do you use a queue instead of a cache? when the work changes something, not only reads"
+   ],
+   "i": 331
+  },
+  {
+   "kind": "sources",
+   "html": "<b>The chapter's sources:</b> RFC 9111 · RFC 9110 · MDN HTTP caching and Cache-Control and Vary and ETag and Using server-sent events · OWASP File Upload Cheat Sheet · AWS Exponential Backoff and Jitter · PortSwigger Practical Web Cache Poisoning · and measurements and commands from a local server on 26 December 2026.",
+   "i": 332
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
