@@ -1,0 +1,148 @@
+{
+ "121": {
+  "html": "All three have the content in the HTML, and none of them has an empty &lt;div id=\"root\"&gt;&lt;/div&gt;. That is not a coincidence: sites that want to appear in search and receive large traffic do not let their content be generated in the browser. What differs between them is the size and the script count: 355 kilobytes and 7 scripts on a documentation page, against 1.37 megabytes and 27 scripts on a company's home page."
+ },
+ "122": {
+  "html": "And there is a small detail in the first row: the address I requested is not the address that arrived. curl followed a redirect (301) to a new path, and the final response came from the second path. That shows you something important in diagnosis: you must look at the final address, not the one you typed, because redirects change what you are measuring."
+ },
+ "124": {
+  "html": "Four commands: the first measures the size and the time, the second reveals the empty structure, the third confirms the content is written in the response, and the fourth reads the cache and the side that answered. The four together tell you the site's pattern without opening a panel or asking anyone."
+ },
+ "125": {
+  "text": "Four measures, and each hides something"
+ },
+ "126": {
+  "html": "The numbers in the table above do not all have the same meaning. There are four measures said in the same sentence and measured in different ways, and each of them hides something:"
+ },
+ "127": {
+  "head": [
+   "The measure",
+   "What it measures",
+   "Numbers from the experiment",
+   "What it hides"
+  ],
+  "rows": [
+   [
+    "time to first byte (TTFB)",
+    "from the request to the first byte of the response",
+    "3 – 6 ms locally",
+    "that the page itself may be empty"
+   ],
+   [
+    "first contentful paint (FCP)",
+    "the first moment any content appeared",
+    "436 – 840 ms",
+    "that what appeared is the word «بيجهز…»"
+   ],
+   [
+    "largest contentful paint (LCP)",
+    "the appearance of the largest visible element",
+    "436 – 1256 ms",
+    "that the rest of the content is still coming"
+   ],
+   [
+    "the time the important content appeared",
+    "the moment the product itself is on screen",
+    "431 – 1256 ms",
+    "nothing, but nobody measures it by default"
+   ]
+  ]
+ },
+ "128": {
+  "html": "The last measure is the only one that measures what the user came for, and it is the only one not present in any ready tool. That is why in this experiment I measured it myself: a loop checking the page's text on every frame, and the first moment the product's name appears gets recorded. Four lines of code, and a number that tells the truth."
+ },
+ "130": {
+  "items": [
+   "Before choosing a way, count the network round trips happening before the content appears: one is excellent, three means you have 800 extra milliseconds on any slow network.",
+   "If your content must appear in search or show for a visitor on a slow network, keep it in the HTML.",
+   "Measure “the content's first appearance”, not “the first paint”: the latter passes while it is looking at an empty place."
+  ]
+ },
+ "131": {
+  "html": "Source: all the numbers from running the experiment page on 26 December 2026, with PerformanceObserver and performance.getEntriesByType in Chrome 159.0.8154.58, and network control through Network.emulateNetworkConditions. The definition of first contentful paint from MDN's documentation."
+ },
+ "132": {
+  "text": "The idea from zero: a cook and a waiter"
+ },
+ "133": {
+  "html": "In a restaurant, there is work that must happen in the kitchen (cutting and cooking), and work that must happen in front of the customer (serving and adjusting). If you tried to move the cutting to the table, you would have to hand the customer a knife and teach them, and it would take time and space. The cleverer way: the kitchen finishes what it finishes, and the table receives it ready."
+ },
+ "134": {
+  "html": "The component that only displays data is the kitchen's work: the server runs it, it produces HTML, and it does not send the browser any code from it. And the component holding interaction is the table's work: its code must arrive. In 2026 the frameworks distinguish the two with two terms: a server component and a client component."
+ },
+ "135": {
+  "text": "The proof: the same cards, zero bytes"
+ },
+ "136": {
+  "html": "We build the same three products two ways. In the “server component” version the cards are part of the HTML that came from the server, and there is no JavaScript at all. In the “browser component” version the HTML holds an empty place, and a JavaScript file draws the cards. I measured both the same way:"
+ },
+ "137": {
+  "head": [
+   "The measurement",
+   "server component",
+   "browser component",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "HTML transferred",
+    "1381 bytes",
+    "1024 bytes",
+    "the first is larger by 357 bytes (the content is inside it)"
+   ],
+   [
+    "JavaScript transferred",
+    "0 bytes",
+    "259 bytes",
+    "the first needs no code in the browser"
+   ],
+   [
+    "the content in the HTML",
+    "yes",
+    "no",
+    "the first is read with no JavaScript"
+   ],
+   [
+    "the product's first appearance",
+    "436 ms",
+    "1246 ms",
+    "810 milliseconds"
+   ]
+  ]
+ },
+ "138": {
+  "html": "The difference is not in the JavaScript size (259 bytes is a very small number), the difference is that its presence adds a network round trip before the content appears. And note that this number shrinks or grows with the component's size, but what does not change is the trip."
+ },
+ "139": {
+  "text": "The term: hydration"
+ },
+ "140": {
+  "html": "When the server sends ready HTML, and it holds parts that need to interact, the browser must take that HTML and connect it to the code that runs on it. This operation is called hydration: the browser reads the HTML, runs the code, and links each element to its event. Before hydration the page is readable and visible, but the buttons do not work. After hydration it becomes an application."
+ },
+ "141": {
+  "html": "And for hydration to work, the HTML the server sent must match what the code draws in the browser. If there is any difference, the browser rejects the result or rebuilds that part from scratch, and that difference is called a hydration mismatch."
+ },
+ "142": {
+  "text": "The proof: how a mismatch happens"
+ },
+ "143": {
+  "html": "I made a small example by hand: the server sent the price 1250, and the code in the browser calculates the price itself and draws it 1,250 with a comma. The same number, text differing by one character. This is what came out in the console:"
+ },
+ "145": {
+  "html": "The difference is 68 characters against 69. One character only, and a reason enough for the browser to throw away the server's work and redraw. And the causes that produce this in real projects are four: dates and times, formatted numbers (a comma or a currency), randomness, and any value depending on window or localStorage that is not present on the server."
+ },
+ "146": {
+  "alt": "A page holding a line saying hydration mismatch with the difference in the character count",
+  "caption": "Screenshot 26 December 2026 — the example after running: the price appeared in the shape the browser drew (1,250 with a comma), and under it a line «MISMATCH: server=68 chars, client=69 chars». The server sent one text, and the browser drew another text, so the result is that the two do not match."
+ },
+ "147": {
+  "title": "How to prevent the mismatch",
+  "html": "Any value that differs between the server and the browser must be generated in one place and sent ready: the date gets generated on the server and sent as text, the numbers get formatted with one function both use, the randomness gets generated on the server and sent, and any read from localStorage gets postponed until after hydration. The rule: the server and the browser must draw the same thing exactly the first time."
+ },
+ "148": {
+  "text": "Measure the bundle yourself"
+ },
+ "149": {
+  "html": "The bundle size is not a number you read in a panel, it is a file on disk you can measure. In this experiment the files are very small, but the same commands work on any project:"
+ }
+}
