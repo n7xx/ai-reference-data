@@ -1,0 +1,230 @@
+{
+ "211": {
+  "text": "How to fix it in one round"
+ },
+ "212": {
+  "html": "The fix is not a rewrite. You go back to the agent with this table, and you put each number into a required form:"
+ },
+ "213": {
+  "items": [
+   "Turn the 12 divs into tags: header for the top, article for each product, h2 for the name, button for the button.",
+   "Remove every style inside the tags, and put them in one style in the head with classes.",
+   "The colours: the heading and the price must pass 4.5 : 1 on the background. The tool prints the ratio, so it is not a guess.",
+   "The image: a descriptive alt, or remove it if it has no meaning.",
+   "The script: textContent instead of innerHTML, and the products' content in HTML."
+  ]
+ },
+ "214": {
+  "html": "After the edit, you repeat the same table. The work is done when every number is in the right column, not when the appearance pleases you."
+ },
+ "215": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">W3C · WCAG 2.2 (contrast minimum)</span>, <span class=\"ltr\" dir=\"ltr\">MDN · HTML elements reference</span> and <span class=\"ltr\" dir=\"ltr\">MDN · ARIA</span> (read 26 December 2026) · the agent's page and its measurements from a local run in Chrome 159, 26 December 2026."
+ },
+ "216": {
+  "html": "Third layer · under the hood"
+ },
+ "217": {
+  "text": "7.18 Under the hood: how the browser understands the three"
+ },
+ "218": {
+  "html": "If you know exactly what the browser does with each language, you stop asking “why is this not working” and start asking “where exactly”. The three languages turn into three different things, and each has a place where it is processed."
+ },
+ "219": {
+  "label": "Diagram 3 · from a file to a page, and three paths"
+ },
+ "220": {
+  "items": [
+   {
+    "n": "١",
+    "html": "<span><b>HTML</b> is read character by character, and produces a tree. This path is called parsing</span>"
+   },
+   {
+    "n": "٢",
+    "html": "<span><b>CSS</b> is read into the same tree, and produces rules ready for matching. The matching happens on every element</span>"
+   },
+   {
+    "n": "٣",
+    "html": "<span><b>JavaScript</b> is read into text, turns into instructions, and runs on a thread separate from the drawing</span>"
+   },
+   {
+    "n": "٤",
+    "html": "<span>The three meet at one point: an element exists, a rule is applied to it, and a change comes from a script</span>"
+   }
+  ]
+ },
+ "221": {
+  "html": "This order is why a script in <code>head</code> finds the page empty: it runs its path before the HTML path has finished."
+ },
+ "222": {
+  "text": "HTML: the browser does not stop at the mistake"
+ },
+ "223": {
+  "html": "If you write an XML file with a mistake, the tool stops and tells you the line. HTML is not like that. The standard specifies what happens in each case, and the browser carries it out. That is why the mistake stops nothing, and produces a tree different from the one in your head."
+ },
+ "224": {
+  "html": "This is what I saw in 7.5: an li element closed itself, a p closed at the start of the next one, a tbody was added, and a div swallowed what came after it. Four results from four mistakes, and not one message."
+ },
+ "225": {
+  "html": "<b>Why this matters at work</b> if the agent hands you a file with an open tag, no tool will tell you “there is a mistake here”. What happens is the appearance shifts a little, and you spend two hours digging through CSS. The tree is the source, and the file is not."
+ },
+ "226": {
+  "text": "CSS: order is not by place"
+ },
+ "227": {
+  "html": "The browser gathers rules from three sources: the browser itself (user agent), the user (the font and contrast settings in the operating system), and the page (author). Then it orders them in stages: importance, then specificity, then order."
+ },
+ "228": {
+  "head": [
+   "The source",
+   "Who writes it",
+   "Who wins"
+  ],
+  "rows": [
+   [
+    "the browser",
+    "Chrome itself: the look of buttons and tables",
+    "the weakest source, and any rule of yours beats it"
+   ],
+   [
+    "the user",
+    "the accessibility settings in the operating system",
+    "it can beat your rules, and that is intended"
+   ],
+   [
+    "the page",
+    "you",
+    "it beats the browser, and loses to the user's settings"
+   ]
+  ]
+ },
+ "229": {
+  "html": "And in the middle of all that, !important flips the order: it makes your rule beat the user's rules in some cases, and that is exactly why it is cursed. You are not beating your own design, you are beating the user's choice for themselves."
+ },
+ "230": {
+  "text": "JavaScript: one thread, and a queue"
+ },
+ "231": {
+  "html": "JavaScript runs on one thread, and the drawing on another. Your code takes its turn in a queue, and each task finishes before the one after it. If a task takes 250 ms, everything waits: the presses, the timers, and the screen updating."
+ },
+ "232": {
+  "html": "The measurement in 7.13 shows you the number: a zero timer ran immediately when there was no work, and was delayed 250 ms when there was work ahead of it. There is no magic in it, it is a queue."
+ },
+ "233": {
+  "html": "<b>The practical result</b> heavy work gets split, the network is read asynchronously, and long computation moves to a Web Worker. Not because that is “best practice”, because the thread is one and the queue is one."
+ },
+ "234": {
+  "text": "The real cost of each language"
+ },
+ "235": {
+  "html": "Each language costs something different at runtime, and that is what makes the difference as the page grows:"
+ },
+ "236": {
+  "head": [
+   "The language",
+   "What it costs",
+   "When the cost shows"
+  ],
+  "rows": [
+   [
+    "HTML",
+    "the number of elements and the tree's depth",
+    "when the page reaches thousands of elements, or a large depth"
+   ],
+   [
+    "CSS",
+    "matching every rule against every element",
+    "when the selectors get complex, or the rules change while it runs"
+   ],
+   [
+    "JavaScript",
+    "execution time on the single thread",
+    "when one task runs long, or the work happens on first load"
+   ]
+  ]
+ },
+ "237": {
+  "text": "7.19 Where the agent makes mistakes at this level"
+ },
+ "238": {
+  "html": "At this level, the agent knows all the rules, and makes mistakes in applying them under time pressure. The three mistakes that repeat:"
+ },
+ "239": {
+  "head": [
+   "The mistake",
+   "What it looks like in the code",
+   "The check that catches it"
+  ],
+  "rows": [
+   [
+    "it relies on recovery",
+    "it leaves tags open and relies on the browser to fix them",
+    "count the tags, read the tree, and compare it with the intent"
+   ],
+   [
+    "it flips the priority order",
+    "!important so a rule works quickly",
+    "look for !important in the file, and go back to the selector"
+   ],
+   [
+    "it puts the heavy work first",
+    "a large script in head with no defer",
+    "measure DOMContentLoaded, and compare it with defer"
+   ]
+  ]
+ },
+ "240": {
+  "items": [
+   "Ask the agent to print the check numbers rather than words: the element count, the semantic count, and the count of what the keyboard reaches.",
+   "Open the page yourself with JavaScript off. The main content must show.",
+   "Measure DOMContentLoaded once with the script as it is, and once with defer. If the difference is large, the work is not ready.",
+   "Look for !important, innerHTML and [style] in one command, and record the counts."
+  ]
+ },
+ "241": {
+  "text": "7.20 A page that works and a page that lives"
+ },
+ "242": {
+  "html": "The difference between the two is not in the code you wrote, it is in the things that happened after handoff. A page that works: it opens for you, looks good, and you are done. A page that lives: it opens for someone who is not you, and stays working when someone edits it six months later."
+ },
+ "243": {
+  "head": [
+   "The question",
+   "a page that works",
+   "a page that lives"
+  ],
+  "rows": [
+   [
+    "what if the user has JS off?",
+    "empty",
+    "the content is there, and only the basket is missing"
+   ],
+   [
+    "what if the screen is 360?",
+    "horizontal dragging",
+    "the cards dropped one below another"
+   ],
+   [
+    "what if someone else edits the colour?",
+    "they edit 12 places",
+    "they edit one line"
+   ],
+   [
+    "what if someone asks “what does this button do?”",
+    "no name and no role",
+    "button, and a clear name"
+   ],
+   [
+    "what if something breaks a month later?",
+    "no numbers to go back to",
+    "a check table with a date"
+   ]
+  ]
+ },
+ "244": {
+  "html": "Note: the page that lives is not bigger and not more complicated. In our example, both are roughly 36 elements. The whole difference is in choices: one tag instead of another, one place for the styling instead of two, and text with textContent instead of innerHTML."
+ },
+ "245": {
+  "title": "The three-minute test",
+  "html": "Open the page, turn JavaScript off, set the width to 360, and press Tab. Those three, in three minutes, tell you whether the page will live or need fixing after the first edit. And they need patience from you, not tools."
+ }
+}
