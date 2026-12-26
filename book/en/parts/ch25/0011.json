@@ -1,0 +1,160 @@
+{
+ "175": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A common mistake in diagnosis",
+  "html": "When you see CORS, do not say \"the server is down\". The server answered. What was blocked is the page on another origin reading the response. And the answer is not in the page, it is in the server's settings or in the path of the request."
+ },
+ "176": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the message as it appeared from <code>127.0.0.1:8050/cors.html</code> while reading from <code>127.0.0.1:8051/api/quote</code> on 26 December 2026 · the definition of origin and the CORS policy from MDN's documentation (26 December 2026)."
+ },
+ "177": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The second layer · At work"
+ },
+ "178": {
+  "kind": "h",
+  "level": 2,
+  "text": "Four steps for every \"it is fixed\"",
+  "id": "h178"
+ },
+ "180": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · The console",
+  "id": "h180"
+ },
+ "181": {
+  "kind": "p",
+  "html": "Open the console, reload the page, and look at the first error. If there is an error, there is no point going on: the fix is not a fix. And if the console is clean, go on to the second step."
+ },
+ "182": {
+  "kind": "code",
+  "lang": null,
+  "text": "# what you tell the agent\nOpen the page, reload it, and send me every console line as it is,\nwithout explaining it. If there is an error, state the line, the file and the line number."
+ },
+ "183": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · The network",
+  "id": "h183"
+ },
+ "184": {
+  "kind": "p",
+  "html": "Every request has to be 200 or 304, or 401 if it needs a sign-in. Any 404 or 500 is a likely cause, even when the look is sound. And if every request is 200 and the page does not work, the problem is in the JavaScript, not in the network."
+ },
+ "185": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · The elements",
+  "id": "h185"
+ },
+ "186": {
+  "kind": "p",
+  "html": "The result has to be there in the tree, not only in the code. If the agent says \"I added the line\", the question is: does the line show in the DOM after loading? And if the result is text, is that text in the element, or is the element empty?"
+ },
+ "187": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · The storage",
+  "id": "h187"
+ },
+ "188": {
+  "kind": "p",
+  "html": "If the work writes a cookie or a local storage entry, confirm it was actually written. On the experiment page, the two lines writing the storage did not run because an error before them stopped the file, and the panel was empty. The absence of storage was evidence of the error, not of a setting."
+ },
+ "189": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you hand the agent: ten things",
+  "id": "h189"
+ },
+ "191": {
+  "kind": "h",
+  "level": 2,
+  "text": "The three commands before you accept",
+  "id": "h191"
+ },
+ "192": {
+  "kind": "code",
+  "lang": null,
+  "text": "# 1) the console and the requests, with no interface\nnode inspect.js\n# 2) the status and the size of every request\ncurl -sS -o /dev/null -w '%{http_code} %{size_download} %{url_effective}\\n' http://127.0.0.1:8050/order.html\n# 3) the look at a phone size\nnode shot.js"
+ },
+ "193": {
+  "kind": "codecap",
+  "html": "Three commands: one for the outputs, one for the status and the size, and one for the look. Whoever accepts \"it is fixed\" without them is accepting words."
+ },
+ "194": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercises, and their solutions",
+  "id": "h194"
+ },
+ "195": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 1 · The button does nothing",
+  "id": "h195"
+ },
+ "196": {
+  "kind": "p",
+  "html": "A user says the button does nothing. What do you do, in order?"
+ },
+ "197": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "You open the console and look at the first error, and read the file and the line number.",
+   "If there is an error, you fix it, reload, and look at the console again.",
+   "If there is no error, you look at the network: what did the request the button makes come back with?",
+   "If the request is 200 and the result does not show, you look at the elements: was the result put into the DOM?"
+  ]
+ },
+ "198": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 2 · The image does not show",
+  "id": "h198"
+ },
+ "199": {
+  "kind": "p",
+  "html": "An image does not show, and you do not know why. What is the first thing you look at?"
+ },
+ "200": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The network: did the image come back 200 or 404? If 404, the path is wrong or the file is missing.",
+   "If 200, the elements: is naturalWidth above zero? If it is zero, the file is not a valid image.",
+   "If the image is valid, you look at the styles: display:none, or a zero size?",
+   "You write in the report exactly what you saw, not \"the image is broken\"."
+  ]
+ },
+ "201": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 3 · \"I fixed it\" and the result is unchanged",
+  "id": "h201"
+ },
+ "202": {
+  "kind": "p",
+  "html": "An agent says it is fixed, and the page is unchanged. What do you ask it?"
+ },
+ "203": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "\"Send the console lines after the reload\": if there is an error, the fix is not complete.",
+   "\"Send the status of every request\": if there is a 404, a file is missing.",
+   "\"Is the result showing in the DOM? Send the text inside the element.\"",
+   "\"Is the page you tested the same link you sent me?\" The reload does not happen by itself."
+  ]
+ },
+ "204": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the steps and outputs are built on the run of <code>inspect.js</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the meanings of the status codes from MDN (26 December 2026)."
+ }
+}

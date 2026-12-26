@@ -1,0 +1,257 @@
+{
+ "179": {
+  "kind": "diagram",
+  "label": "Diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1. The console</b>are there errors?",
+    "text": "1. The console are there errors?"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2. The network</b>are all the requests 200?",
+    "text": "2. The network are all the requests 200?"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3. The elements</b>is the result showing?",
+    "text": "3. The elements is the result showing?"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4. The storage</b>was the data written?",
+    "text": "4. The storage was the data written?"
+   },
+   {
+    "k": "dnote",
+    "html": "Four steps, and four answers. The agent tells you the result, and you look at the four yourself.",
+    "text": "Four steps, and four answers. The agent tells you the result, and you look at the four yourself."
+   }
+  ]
+ },
+ "190": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The thing",
+   "How you hand it over",
+   "Why"
+  ],
+  "rows": [
+   [
+    "1",
+    "the page link",
+    "one at a time",
+    "so the output is comparable"
+   ],
+   [
+    "2",
+    "the steps that reproduce the problem",
+    "type / fill / press",
+    "without them the agent guesses"
+   ],
+   [
+    "3",
+    "the console lines",
+    "copied as they are",
+    "explaining hides the cause"
+   ],
+   [
+    "4",
+    "the requests and their statuses",
+    "a list of status and path",
+    "a 404 shows before anything else"
+   ],
+   [
+    "5",
+    "the size being simulated",
+    "360 or 390 pixels",
+    "mobile problems do not show on desktop"
+   ],
+   [
+    "6",
+    "what is not allowed",
+    "\"do not say fixed without a console\"",
+    "the most important line in the request"
+   ],
+   [
+    "7",
+    "the shape of the output",
+    "before/after + the raw output",
+    "so you review in a minute"
+   ],
+   [
+    "8",
+    "the files allowed to change",
+    "a list of paths",
+    "so it does not change something outside the scope"
+   ],
+   [
+    "9",
+    "what must not change",
+    "text or design",
+    "so the fix does not break something else"
+   ],
+   [
+    "10",
+    "what was not measured",
+    "an explicit line",
+    "so the report is believed"
+   ]
+  ]
+ },
+ "205": {
+  "kind": "h",
+  "level": 2,
+  "text": "The agent and the tools: five mistakes",
+  "id": "h205"
+ },
+ "206": {
+  "kind": "p",
+  "html": "The agent uses the tools fast, and that is its weapon, and that same weapon is what it falls on: it reads the outputs that confirm what it said, and it does not read the ones that contradict it."
+ },
+ "208": {
+  "kind": "h",
+  "level": 3,
+  "text": "The fourth mistake is the most dangerous",
+  "id": "h208"
+ },
+ "209": {
+  "kind": "p",
+  "html": "When the agent finds missingFunction() stopping the file, the easiest thing is to delete the line. The error disappears from the console, the page \"works\", and the function that was supposed to be called never gets called. That is a fix that looks successful and results in a hidden fault. The difference between \"the error disappeared\" and \"the cause was fixed\" is the most important question in reviewing an agent's work."
+ },
+ "210": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "One line that prevents half the mistakes",
+  "html": "Put in the request: \"deleting a line to make the error disappear is forbidden. If the line is not needed, explain why, and send the diff before and after, and the console lines after the change\". That line turns the review from trust into checking."
+ },
+ "211": {
+  "kind": "h",
+  "level": 2,
+  "text": "The rules file: DEVTOOLS-RULES.md",
+  "id": "h211"
+ },
+ "213": {
+  "kind": "codecap",
+  "html": "Four sections, and every one holds one order. This file gets read at the start of any task, and it prevents the mistake before it happens."
+ },
+ "214": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to review an agent's output in two minutes",
+  "id": "h214"
+ },
+ "215": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "You open the console yourself, reload, and look at the first error.",
+   "You open the network, and look at the requests that are not 200.",
+   "You read the text inside the element that was supposed to be fixed.",
+   "You ask: the line that changed, what was it doing? If the answer is \"it was failing\", then it was removed and not fixed."
+  ]
+ },
+ "216": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the mistakes are drawn from the real case on <code>127.0.0.1:8050</code> on 26 December 2026 (an error that stops the file, and a 404 for an image) · the meanings of the status codes from MDN (26 December 2026)."
+ },
+ "217": {
+  "kind": "h",
+  "level": 2,
+  "text": "Questions that keep coming, and answers holding a \"no\"",
+  "id": "h217"
+ },
+ "219": {
+  "kind": "h",
+  "level": 2,
+  "text": "A checking list before you hand over a page",
+  "id": "h219"
+ },
+ "221": {
+  "kind": "h",
+  "level": 2,
+  "text": "More exercises",
+  "id": "h221"
+ },
+ "222": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 4 · The cookie does not show",
+  "id": "h222"
+ },
+ "223": {
+  "kind": "p",
+  "html": "The server sends a cookie, and document.cookie is empty. What is the likely explanation?"
+ },
+ "224": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The cookie is HttpOnly, and that is the most common reason and not a problem.",
+   "Or the cookie is on another domain, or its Path does not cover the page.",
+   "Or the server sent it in a different response from the one you are looking at.",
+   "The check: the headers tab in the network panel, and look at set-cookie with its values."
+  ]
+ },
+ "225": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 5 · A field with no name",
+  "id": "h225"
+ },
+ "226": {
+  "kind": "p",
+  "html": "The accessibility tree holds textbox name=\"\". What is the problem and what is the answer?"
+ },
+ "227": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The field is not linked to a label, so the screen reader will not know what it is for.",
+   "The answer: a label for matching the id, or an aria-label if the design does not allow a visible label.",
+   "You read the tree again and see the name appear.",
+   "You add this check to the handover list, so it does not repeat."
+  ]
+ },
+ "228": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the outputs from <code>127.0.0.1:8050</code> on 26 December 2026 · the cookie attributes and the accessibility tree from MDN and Chrome's tools interface (26 December 2026)."
+ },
+ "229": {
+  "kind": "h",
+  "level": 2,
+  "text": "The whole script: open the eye with a command",
+  "id": "h229"
+ },
+ "230": {
+  "kind": "p",
+  "html": "The tools panel works by hand, and the script works by command. Both do the same thing, but the script repeats and gets recorded. This is the script every output in the chapter came from, in full, so you can run it on any page you have."
+ },
+ "232": {
+  "kind": "codecap",
+  "html": "Five parts: starting the browser, recording the events, running the steps, reading the page, and saving an image. Any one of them can be removed or changed on its own, and the rest keeps working."
+ },
+ "233": {
+  "kind": "h",
+  "level": 3,
+  "text": "What to change for your own page",
+  "id": "h233"
+ }
+}
