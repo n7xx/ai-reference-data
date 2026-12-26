@@ -1,0 +1,159 @@
+{
+ "76": {
+  "kind": "h",
+  "level": 3,
+  "text": "Things that show in the simulation and do not show for you",
+  "id": "h76"
+ },
+ "78": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A simulation is not a real device",
+  "html": "The simulation changes the size and the network, and it does not change the device: the same processor and the same memory. Meaning performance in the simulation is better than on a real old phone. That is why the simulation shows you layout problems (which depend on size) precisely, and does not show you real performance precisely."
+ },
+ "79": {
+  "kind": "h",
+  "level": 3,
+  "text": "One thing to do every time",
+  "id": "h79"
+ },
+ "80": {
+  "kind": "p",
+  "html": "Before you hand over any page: turn on device mode at 360 pixels, scroll from top to bottom, and look: is there horizontal scrolling? Is there cut text? Is there a small button? Three questions, one minute, and they prevent most mobile reports."
+ },
+ "81": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the names and values of the simulation settings from Chrome's developer tools interface (26 December 2026) · the common screen sizes from the published viewport statistics (26 December 2026) · the network throttling numbers used in the performance chapter."
+ },
+ "82": {
+  "kind": "h",
+  "level": 2,
+  "text": "A fifth panel that gets forgotten: the accessibility tree",
+  "id": "h82"
+ },
+ "83": {
+  "kind": "p",
+  "html": "The tools hold a panel showing you the page as a screen reader sees it: the accessibility tree. It is not an image, and it is not styles: these are names and roles. Every button has a name, every input has a role, and every image has alternative text. And if any of them is missing, the page works for the eye and is broken for someone else."
+ },
+ "84": {
+  "kind": "h",
+  "level": 3,
+  "text": "What came out of the page",
+  "id": "h84"
+ },
+ "86": {
+  "kind": "codecap",
+  "html": "Six elements, all of them with names. The names come from the <code>label</code>, the <code>alt</code> and the text inside the button, not from a guess. And that is the difference between a page that can be read and a page that looks good."
+ },
+ "87": {
+  "kind": "h",
+  "level": 3,
+  "text": "Something I found on the page itself",
+  "id": "h87"
+ },
+ "88": {
+  "kind": "p",
+  "html": "The page rejects a wrong email, and the console says validation: bad email. But the accessibility tree says invalid=false and required=false for the field. Meaning whoever uses a screen reader will not know the field is required, nor that what they typed is wrong, because there is no link between the error message and the field."
+ },
+ "89": {
+  "kind": "p",
+  "html": "That is a real example that \"the page works\" and \"the page is understandable\" are two different things. The fix is simple: required on the field, aria-invalid=\"true\" after the failure, and linking the error message to the field with aria-describedby."
+ },
+ "90": {
+  "kind": "h",
+  "level": 3,
+  "text": "What you see in the tree and what goes missing",
+  "id": "h90"
+ },
+ "92": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A one-minute test",
+  "html": "Open the accessibility tree, and walk only the elements you interact with (buttons and fields). Every one of them has to have an understandable name. If you find name=\"\", there is an element that will not be read, and it needs a label or an aria-label."
+ },
+ "93": {
+  "kind": "h",
+  "level": 3,
+  "text": "And why this matters when working with an agent",
+  "id": "h93"
+ },
+ "94": {
+  "kind": "p",
+  "html": "The agent can read this tree faster than you, and it can tell you which elements have no name. But more important: if you do not ask it to, it usually will not look at it, because it looks at the look and the console. Put in the request: \"send the elements with no name in the accessibility tree\"."
+ },
+ "95": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the accessibility tree from <code>Accessibility.getFullAXTree</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the <code>aria-invalid</code>, <code>aria-describedby</code> and <code>required</code> attributes from MDN's documentation (26 December 2026)."
+ },
+ "96": {
+  "kind": "h",
+  "level": 2,
+  "text": "The request and the response: what is said on the wire",
+  "id": "h96"
+ },
+ "97": {
+  "kind": "p",
+  "html": "The network panel shows you the request, but there is a detail that gets forgotten: you see the status and the size, and you do not see what was sent or what came back in the headers. In the tools, when you click any request, you find a tab for the headers and a tab for the payload. Both hold the answers you are after."
+ },
+ "98": {
+  "kind": "h",
+  "level": 3,
+  "text": "What came out of the page",
+  "id": "h98"
+ },
+ "100": {
+  "kind": "codecap",
+  "html": "The request went, the response came back 200, and the price appeared. And the cookie box in the browser is empty, even though the server sent a cookie. The reason: <code>HttpOnly</code>, and that is not a problem, that is protection."
+ },
+ "101": {
+  "kind": "h",
+  "level": 3,
+  "text": "Three things you learn from those lines",
+  "id": "h101"
+ },
+ "103": {
+  "kind": "table",
+  "head": [
+   "The header",
+   "Its value here",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "content-type",
+    "application/json",
+    "the response is data, not a page"
+   ],
+   [
+    "set-cookie",
+    "HttpOnly; SameSite=Lax",
+    "the cookie is protected from JavaScript, and sent with ordinary navigation"
+   ],
+   [
+    "cache-control",
+    "no-store",
+    "this response is not to be stored, because it belongs to the request"
+   ]
+  ]
+ },
+ "104": {
+  "kind": "h",
+  "level": 3,
+  "text": "When to blame the server and when to blame the page",
+  "id": "h104"
+ },
+ "105": {
+  "kind": "p",
+  "html": "If the response is 200, the payload is right and the result does not show, the problem is in the page (the JavaScript is not displaying it). And if the response is 400 and the payload is wrong, the problem is in the page (it is sending wrong data). And if the response is 500 and the payload is right, the problem is the server. Separating those three saves hours, and the first step in it is looking at the payload and the response, not only the status."
+ },
+ "106": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Something not to do",
+  "html": "Do not screenshot the headers tab while it holds set-cookie or authorization, and do not paste it into a chat. That value opens a session, and whoever takes it gets in as you. If you need to say a cookie exists, say its name without its value."
+ },
+ "107": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the request and response from <code>127.0.0.1:8050/api/quote</code> on 26 December 2026 through the <code>request</code> and <code>response</code> events in the control protocol · the meanings of <code>HttpOnly</code>, <code>SameSite</code> and <code>no-store</code> from MDN's documentation (26 December 2026)."
+ }
+}
