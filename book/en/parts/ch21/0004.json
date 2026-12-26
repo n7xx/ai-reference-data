@@ -1,0 +1,240 @@
+{
+ "120": {
+  "kind": "p",
+  "html": "In the code: text pasted into a SQL command, or HTML placed into a page with no escaping, or a file name placed into a terminal command. All three you saw in this chapter on the same application."
+ },
+ "121": {
+  "kind": "h",
+  "level": 2,
+  "text": "A06 · Insecure design",
+  "id": "h121"
+ },
+ "122": {
+  "kind": "p",
+  "html": "Imagine a safe with a respectable door, but a copy of the key is made for everyone who comes in, and nobody records those copies. The lock works, and the rule itself is wrong. In programming: a discount coupon usable unlimited times, or a password reset token that is easy to guess, or no limit on the number of attempts, or a reset that asks a question anyone could know."
+ },
+ "123": {
+  "kind": "p",
+  "html": "In the code: everything is written correctly, but there is no rule. And fixing it is not one line: fixing it is a decision in the design before any code gets written."
+ },
+ "124": {
+  "kind": "h",
+  "level": 2,
+  "text": "A07 · Authentication failures",
+  "id": "h124"
+ },
+ "125": {
+  "kind": "p",
+  "html": "Imagine a hotel handing you a room card with nothing on it but your room number, and no mark that it came from the hotel. Anyone can make a card like it and get in. In programming: a session cookie that is not signed, or a session that never expires, or a weak password allowed, or no limit on sign-in attempts."
+ },
+ "126": {
+  "kind": "p",
+  "html": "In the code: Set-Cookie: sid=base64(email). What is needed is a cookie signed with a secret key on the server, and not editable from the browser."
+ },
+ "127": {
+  "kind": "h",
+  "level": 2,
+  "text": "A08 · Data integrity failures",
+  "id": "h127"
+ },
+ "128": {
+  "kind": "p",
+  "html": "Imagine receiving a parcel with a well-known company's name on it, and nobody confirming it actually came from them before opening it. In programming: serialised data unpacked with no verification (such as pickle), or a JavaScript file from a CDN with no signature, or an update downloaded with no signature."
+ },
+ "129": {
+  "kind": "p",
+  "html": "In the code: pickle.loads(base64.b64decode(data)). That is not “data being read”, it is code being run. Whoever sends you the data is the one deciding what runs on your server."
+ },
+ "130": {
+  "kind": "h",
+  "level": 2,
+  "text": "A09 · Logging and alerting failures",
+  "id": "h130"
+ },
+ "131": {
+  "kind": "p",
+  "html": "Imagine a building with cameras, and nobody watching the screen, and the recording erased every day. The camera exists, and the benefit is zero. In programming: no log of failed sign-in attempts, or a log that exists and nobody reads, or no alert when something strange happens."
+ },
+ "132": {
+  "kind": "p",
+  "html": "In the code: there is no line. That is what makes A09 hard: the flaw is the absence of something. The evidence for it is making 200 failed sign-in attempts and finding zero lines in the log."
+ },
+ "133": {
+  "kind": "h",
+  "level": 2,
+  "text": "A10 · Mishandling of exceptional conditions",
+  "id": "h133"
+ },
+ "134": {
+  "kind": "p",
+  "html": "Imagine a security guard who, when the device errors, leaves the door open until it is fixed. Or takes a sheet holding every detail of the problem and hands it to the visitor. In programming: the exception reaching the user with the file and line details, or the check failing and letting the request through."
+ },
+ "135": {
+  "kind": "p",
+  "html": "In the code: except Exception: pass around the permission check. If the check throws, the code carries on as if everything is fine. That is called failing open, and it is more dangerous than failing and closing."
+ },
+ "136": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The ten are not separate",
+  "html": "In our application, the injection flaw in search (A05) produced card numbers; and those card numbers were already in the same users table that gets read with no check (A01); and the error that exposed the responsible line (A10) is what made the fix easy. One flaw opens a door to another, and the classification helps you find, it does not tell you each one is a thing on its own."
+ },
+ "137": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the ten category pages in OWASP Top 10:2025 (owasp.org/Top10, read on 26 December 2026) · the CWE descriptions named on each page · the local application in this chapter, 26 December 2026."
+ },
+ "138": {
+  "kind": "h",
+  "level": 2,
+  "text": "The complete code",
+  "id": "h138"
+ },
+ "139": {
+  "kind": "p",
+  "html": "Save the file as mini.py in an empty folder, and run it with python3 mini.py. This is the same code that ran in the chapter, and its output is under the code."
+ },
+ "141": {
+  "kind": "codecap",
+  "html": "36 lines: a database in memory, three paths, and a server. Everything is erased when you stop the program, so there is no trace left after the experiment."
+ },
+ "142": {
+  "kind": "p",
+  "html": "The engineering idea I want you to take from this code: the application builds an HTML page as text, and puts into it values coming from the link. Two places in the code do that: one in /search, and one in /note. And a third puts a number coming from the link inside a query in /user."
+ },
+ "143": {
+  "kind": "h",
+  "level": 2,
+  "text": "Try the three",
+  "id": "h143"
+ },
+ "144": {
+  "kind": "p",
+  "html": "After you run it, open a second terminal. First an ordinary search, then the injection. The command holds sed to strip the page's preamble so the output is clearer, and it does not change what came back from the server."
+ },
+ "145": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s \"http://127.0.0.1:8013/search?q=Mona\" | sed \"s/.*<h1>/<h1>/\"\n<h1>search</h1><p>Mona - mona@example.test</p>\n\n$ curl -s \"http://127.0.0.1:8013/search?q=%27%20OR%201%3D1%20--\" | sed \"s/.*<h1>/<h1>/\"\n<h1>search</h1><p>Nashaat - nashaat@example.test</p><p>Mona - mona@example.test</p>"
+ },
+ "146": {
+  "kind": "codecap",
+  "html": "The same request, and only the value changed. The first returned one row, and the second returned the whole table. The <code>%27</code> in the link is the quote mark after encoding."
+ },
+ "147": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s \"http://127.0.0.1:8013/user?id=2\" | sed \"s/.*<h1>/<h1>/\"\n<h1>user</h1><p>Mona - mona@example.test - 4000-0000-0000-0002</p>"
+ },
+ "148": {
+  "kind": "codecap",
+  "html": "The card number. Change 2 to 1 and see someone else's data. There is no sign-in in the application at all, and that shows A01 does not require an application with accounts."
+ },
+ "149": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s -G \"http://127.0.0.1:8013/note\" --data-urlencode \"body=<b>hi</b>\" | sed \"s/.*<h1>/<h1>/\"\n<h1>notes</h1><div><b>hi</b></div>"
+ },
+ "150": {
+  "kind": "codecap",
+  "html": "The tag was stored as it is, and appeared on the page as it is. Try putting <code>&lt;img src=x onerror=alert(1)&gt;</code> instead of <code>&lt;b&gt;</code>, and see what the browser does."
+ },
+ "151": {
+  "kind": "h",
+  "level": 2,
+  "text": "Fix it yourself in three steps",
+  "id": "h151"
+ },
+ "152": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "In /search: instead of the line pasting term in, use db.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",)). Run the same injection request: it has to return zero results.",
+   "In /user: the same story, WHERE id=? with the value in a tuple. Then send id=abc: it has to return 500 with no details, or 400 if you add a type check.",
+   "In /note: add import html at the top of the file, and wrap the value with html.escape(body) before putting it on the page."
+  ]
+ },
+ "153": {
+  "kind": "p",
+  "html": "After those three, you have a very small application holding the same things that repeat in big projects: a query, an HTML output, and a number from the link. The difference between you and a big project is not the idea, it is the number of places that have to be checked."
+ },
+ "154": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The exercise after it",
+  "html": "Change this application so it has a sign-in with a cookie. Leave it broken first (the cookie = base64 of the email), try signing in as someone else's account, and then close it with an HMAC signature. If you do that exercise, you have written A07 with your own hands twice: once broken and once closed."
+ },
+ "155": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the code and output from the file <code>mini.py</code> run on <code>127.0.0.1:8013</code>, 26 December 2026 · the standard Python documentation for <code>sqlite3</code>, <code>http.server</code> and <code>html.escape</code>."
+ },
+ "156": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · At work"
+ },
+ "157": {
+  "kind": "h",
+  "level": 2,
+  "text": "The cycle that protects the work",
+  "id": "h157"
+ },
+ "158": {
+  "kind": "p",
+  "html": "Security is not a step at the end of the project. If you leave it to the last day, you will find yourself choosing between shipping while knowing there are flaws, or stopping the handoff. This cycle makes the check something that happens every time, the way you commit every time."
+ },
+ "159": {
+  "kind": "diagram",
+  "label": "A diagram",
+  "atoms": []
+ },
+ "160": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Write the rule before the code.</b> “Who can see what” and “what gets stored and how” in two lines. That rule is what you will check against later."
+ },
+ "161": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Ask the agent for a design first.</b> Not code: a table, the paths, and who reaches what. A wrong design is fixed in a minute, and wrong code is fixed in a day."
+ },
+ "162": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Let it write, and ask for the acceptance criteria with the code.</b> “What does done mean” in the same request, not after it."
+ },
+ "163": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Check with an output, not with a question.</b> A command printing a number, or a request returning a status code, or a page showing data. The agent can say “secure” when it is not sure."
+ },
+ "164": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Record what you checked.</b> One line in the PR: what was checked, what was not checked, and why."
+ },
+ "165": {
+  "kind": "rich",
+  "cls": "dnote",
+  "html": "The fourth step is what separates a team working properly from a team lying to itself. Everything before it is opinion, and everything after it is evidence."
+ },
+ "166": {
+  "kind": "h",
+  "level": 2,
+  "text": "The request that produces code with fewer flaws",
+  "id": "h166"
+ },
+ "167": {
+  "kind": "p",
+  "html": "One request covers the three that break most: permissions, outputs, and errors. This version is written in Arabic and puts the rules before the details, and names what is forbidden outright."
+ },
+ "168": {
+  "kind": "code",
+  "lang": null,
+  "text": "Build an API path for reading one invoice: GET /api/invoices/:id\n\nThe rule: the invoice is returned to its owner only. If the user is not the owner, the answer is 403\n  and the same general message returned for any other error.\nThe check: on the server, not in the interface. Hiding the button is not a check.\nOutputs: any text coming from the user that gets displayed in HTML has to be escaped.\nErrors: no exception details in the answer. The details in the log only.\nAcceptance criteria: I request another user's invoice with an ordinary session and see 403,\n  and I send an id that is not a number and see 400 not 500.\nForbidden: any query written as text. No new library."
+ },
+ "169": {
+  "kind": "codecap",
+  "html": "Four things in the request: the rule, where the check happens, the shape of the output, and the acceptance criteria. The agent sticks to what is written, so write what matters."
+ }
+}
