@@ -1,0 +1,3009 @@
+{
+ "number": 3,
+ "slug": "3",
+ "title_ar": "DNS: اللي بيترجـــم الاســـم لرقـــم",
+ "title_en": "DNS: Turning a Name into a Number",
+ "running_head": "Chapter 3 · DNS: turning a name into a number",
+ "opener": {
+  "kicker": "Names · the thing that makes the number visible",
+  "title": "DNS: what turns a name into a number",
+  "lead": "Computers do not understand names. You type a name, and they travel by number. Between the two sits one system, simple in idea and complicated in detail, and every fault in the world passes through it first. This chapter takes the system apart piece by piece: who asks whom, how long each question takes, and why a small change to one record can take hours before people see it."
+ },
+ "words": 9328,
+ "minutes": 49,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and what will take your time",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "The journey from link to page was walked step by step in an earlier chapter: the link, then the name, then the connection, then security, then the request, then the paint. This chapter does not repeat the journey, it stops at one step of it, the second, and opens it all the way. That is why you will find things here that are not there: the full query chain, who talks to whom, delegation and the root and TLD servers in detail, negative caching, records beyond the basic list, the registrar and glue records, what a change looks like in practice and why it takes time, and the diagnosis path for when a name opens for some people and is dead for others.",
+   "text": "The journey from link to page was walked step by step in an earlier chapter: the link, then the name, then the connection, then security, then the request, then the paint. This chapter does not repeat the journey, it stops at one step of it, the second, and opens it all the way. That is why you will find things here that are not there: the full query chain, who talks to whom, delegation and the root and TLD servers in detail, negative caching, records beyond the basic list, the registrar and glue records, what a change looks like in practice and why it takes time, and the diagnosis path for when a name opens for some people and is dead for others.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "If you are still not sure what the difference is between a name and an address, or what the basic record types are, read the DNS section of the previous chapter first, then come back. This chapter assumes you know that difference and starts from there.",
+   "text": "If you are still not sure what the difference is between a name and an address, or what the basic record types are, read the DNS section of the previous chapter first, then come back. This chapter assumes you know that difference and starts from there.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "The structure is like the rest of the book: three layers. The first layer from zero, with the worked example using a real command, real output and a real number, and every number carrying the day it was measured. The second layer on the job: you actually change a record and check it, and what the AI agent does along the way and where it gets it wrong. The third layer under the hood: the packet, the flags, the signature, and the cases nobody explains.",
+   "text": "The structure is like the rest of the book: three layers. The first layer from zero, with the worked example using a real command, real output and a real number, and every number carrying the day it was measured. The second layer on the job: you actually change a record and check it, and what the AI agent does along the way and where it gets it wrong. The third layer under the hood: the packet, the flags, the signature, and the cases nobody explains.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The name",
+   "html": "Text read right to left in sequence: the last part is the highest. example.com is com containing example.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The record",
+   "html": "The sheet holding the answer: an address, a mail server, a piece of text, or a name server. Every record has a type, and the wrong type means the wrong answer.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The lifetime",
+   "html": "Every answer comes with a period during which it is valid. That period is why a change does not reach everyone at the same moment.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If this is your first time in a terminal, read the first layer in order and run every command yourself; your numbers will differ from the ones here, and that is normal and intended. If you are responsible for a domain and have a problem right now, go to the troubleshooting table in the third layer. And if you are handing a domain over to a client, read the section on checking before delivery before anything else.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Map of the chapter",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "p",
+   "html": "Each section answers one question, and the question is what decides the layer.",
+   "text": "Each section answers one question, and the question is what decides the layer.",
+   "i": 9
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Section",
+    "Answers the question",
+    "Layer"
+   ],
+   "rows": [
+    [
+     "1.1",
+     "How is a name read, and what is the difference between the full name and what you type?",
+     "From zero"
+    ],
+    [
+     "1.2",
+     "How do you read a whole dig response, not just the first line?",
+     "From zero"
+    ],
+    [
+     "1.3",
+     "Which records will you actually meet, and what does each say?",
+     "From zero"
+    ],
+    [
+     "1.4",
+     "What is the TTL, and how does it move in front of you?",
+     "From zero"
+    ],
+    [
+     "1.5",
+     "Who asks whom, in order, and where does the answer come from?",
+     "From zero · worked example"
+    ],
+    [
+     "1.6",
+     "Why does changing a record take time, and how is that time counted?",
+     "From zero"
+    ],
+    [
+     "2.1",
+     "How do you change a record and check it, without guessing?",
+     "On the job"
+    ],
+    [
+     "2.2",
+     "What does the AI agent do in this work, and where does it get it wrong?",
+     "On the job"
+    ],
+    [
+     "2.3",
+     "Worked exercises on the above, with full solutions",
+     "On the job"
+    ],
+    [
+     "3.1",
+     "What is inside the packet, and what is verified before you trust the answer?",
+     "Under the hood"
+    ],
+    [
+     "3.2",
+     "How does a name open for some people and stay dead for others?",
+     "Under the hood"
+    ],
+    [
+     "3.3",
+     "The checklist before delivery",
+     "Under the hood"
+    ]
+   ],
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "What you should leave with",
+   "html": "One sentence: a name is not turned into a number once at one server, it is asked through a chain, and every link in the chain keeps the answer for a period, and that period is the whole story when you change something.",
+   "i": 11
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 12
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The name is read from the end",
+   "id": "h13",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "A full name in DNS is read right to left, and each dot separates a part. The last part on the right is the highest in the sequence, the one before it belongs to it, and so on. example.com means: com is the top part, and example is inside it. And for the name www.example.com, www is inside example inside com.",
+   "text": "A full name in DNS is read right to left, and each dot separates a part. The last part on the right is the highest in the sequence, the one before it belongs to it, and so on. example.com means: com is the top part, and example is inside it. And for the name www.example.com, www is inside example inside com.",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "And at the end there is a dot that is not written: the root. The truly full name is example.com. with a dot at the end, and that dot means “we are done, this is the root”. Tools write that dot when they display the name, and you do not write it in the browser, and that is not cosmetic: example.com and example.com. are the same thing in ordinary use, but in server configuration files that dot separates a full name from an incomplete one.",
+   "text": "And at the end there is a dot that is not written: the root. The truly full name is example.com. with a dot at the end, and that dot means “we are done, this is the root”. Tools write that dot when they display the name, and you do not write it in the browser, and that is not cosmetic: example.com and example.com. are the same thing in ordinary use, but in server configuration files that dot separates a full name from an incomplete one.",
+   "i": 15
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · the name unwinds from the right, and responsibility divides at every dot",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The root <span class=\"ltr\" dir=\"ltr\">.</span></b>13 server addresses, which know who is responsible for each extension"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b><span class=\"ltr\" dir=\"ltr\">com</span></b>The TLD servers, which know who is responsible for each domain under them"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b><span class=\"ltr\" dir=\"ltr\">example.com</span></b>The domain's own servers, and these hold the real records"
+    },
+    {
+     "k": "dnote",
+     "html": "Every dot in the name means a delegation: the level above does not know the answer, it knows who does. That is the difference between a central naming system and a distributed one."
+    }
+   ],
+   "i": 16
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first command, and the first full response",
+   "id": "h17",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "The command you will use throughout the chapter is called dig. It sends a DNS question and prints the whole response. Run it on example.com from a Linux machine, and this is what came back on 26 December 2026 at 02:48 Cairo time:",
+   "text": "The command you will use throughout the chapter is called dig. It sends a DNS question and prints the whole response. Run it on example.com from a Linux machine, and this is what came back on 26 December 2026 at 02:48 Cairo time:",
+   "i": 18
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com A\n\n; <<>> DiG 9.18.39-0ubuntu0.22.04.8-Ubuntu <<>> example.com A\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 17559\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;example.com.\t\t\tIN\tA\n\n;; ANSWER SECTION:\nexample.com.\t\t270\tIN\tA\t172.66.147.243\nexample.com.\t\t270\tIN\tA\t104.20.23.154\n\n;; Query time: 4 msec\n;; SERVER: 172.21.0.1#53(172.21.0.1) (UDP)\n;; WHEN: Sat Dec 26 02:48:02 EET 2026\n;; MSG SIZE  rcvd: 72",
+   "i": 19
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output, one command, one response. Every line in that response has a meaning, and the next section takes them apart one at a time.",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "In the first line of the answer: the name, then the number 270, then IN, then A, then the address. The name is written with a dot at the end because it is complete. The number 270 is the lifetime in seconds, and it is discussed in section 1.4. IN is short for Internet, the space this record lives in, and in practice you will see nothing else. A is the record type, meaning “this name has an IPv4 address”. And the address at the end is the answer itself.",
+   "text": "In the first line of the answer: the name, then the number 270, then IN, then A, then the address. The name is written with a dot at the end because it is complete. The number 270 is the lifetime in seconds, and it is discussed in section 1.4. IN is short for Internet, the space this record lives in, and in practice you will see nothing else. A is the record type, meaning “this name has an IPv4 address”. And the address at the end is the answer itself.",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "There are two answer lines, not one, because this name has two addresses. That is not an error and not duplication: any name can have more than one address, the machine picks one of them, and sometimes tries the other if the first does not answer. The order you see is not guaranteed, and across two consecutive measurements on the same machine I saw the order change.",
+   "text": "There are two answer lines, not one, because this name has two addresses. That is not an error and not duplication: any name can have more than one address, the machine picks one of them, and sometimes tries the other if the first does not answer. The order you see is not guaranteed, and across two consecutive measurements on the same machine I saw the order change.",
+   "i": 22
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · reading a name before any command",
+   "i": 23
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r30",
+     "html": "<b>1 · By hand</b>Read the name from the right: the top part, then the part under it, then the part under that. If the name ends with a dot it is complete, and if not, tools will add something of their own, and may add the wrong thing. The second thing you see with your own eyes: how many parts there are. A single-part name like <span class=\"ltr\" dir=\"ltr\">localhost</span> is not an internet name, it is a local one."
+    },
+    {
+     "id": "r31",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this name and tell me how many parts it has, what the top part is, whether it is a complete name or needs a trailing dot, and what the practical difference is if I write it without the dot.” The agent is good at this breakdown, because it is text work that needs no network access."
+    },
+    {
+     "id": "r32",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent treats a name as display text, and gets one painful thing wrong: it conflates <span class=\"ltr\" dir=\"ltr\">example.com</span> with <span class=\"ltr\" dir=\"ltr\">www.example.com</span> and treats them as the same thing, so it tells you “the site works” while it is asking about a completely different name. The truth is those are two independent names, and one of them can have a record while the other does not. <b>Check:</b> ask about each name separately, and look at both answers. If both return the same address, it is because the domain owner set it up that way, not because the system considers them one."
+    }
+   ],
+   "i": 24
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run dig example.com A and count the lines in the answer section.",
+    "Run dig www.example.com A and compare. If it returns a CNAME instead of an A, that name has no record of its own, it points at another name.",
+    "Run dig example.com. with a trailing dot and see whether the response differs. Usually it will not, because the tool adds the dot itself when it is missing."
+   ],
+   "i": 25
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1034 “Domain names — concepts and facilities” (November 1987) for the definition of a name, the dot and the root · RFC 1035 “Domain names — implementation and specification” for the <code>A</code> record type · real <code>dig 9.18</code> output on a Linux machine on 26 December 2026, 02:48 Cairo time · RFC 9499 “DNS Terminology” (March 2024) for the definition of a full name.",
+   "i": 26
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The flags: four letters that tell you where the answer came from",
+   "id": "h27",
+   "i": 27
+  },
+  {
+   "kind": "p",
+   "html": "The HEADER line has a field called flags, holding short letters. Four of them show up in daily work:",
+   "text": "The HEADER line has a field called flags, holding short letters. Four of them show up in daily work:",
+   "i": 28
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Flag",
+    "What it means",
+    "When it appears, and what it tells you"
+   ],
+   "rows": [
+    [
+     "qr",
+     "this is a response, not a question",
+     "Appears in every answer. Its absence means you are reading a query, not a response."
+    ],
+    [
+     "rd",
+     "ask the server to look it up",
+     "You asked for a full lookup. Without it the server is not obliged to search, and answers with what it has."
+    ],
+    [
+     "ra",
+     "the server accepts lookups",
+     "This is what separates a resolver from an ordinary server. No ra means the thing you asked does not do lookups for you, and you need to ask someone else."
+    ],
+    [
+     "ad",
+     "the answer was validated",
+     "Appears when the server verified a DNSSEC signature. That is third-layer material."
+    ]
+   ],
+   "i": 29
+  },
+  {
+   "kind": "p",
+   "html": "In the response above: flags: qr rd ra. So it is a response, you asked for a lookup, and the server does lookups. There is no ad, meaning the answer was not validated by signature. That is normal in most queries, and it does not mean the answer is wrong.",
+   "text": "In the response above: flags: qr rd ra. So it is a response, you asked for a lookup, and the server does lookups. There is no ad, meaning the answer was not validated by signature. That is normal in most queries, and it does not mean the answer is wrong.",
+   "i": 30
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The sections: where the answer is, and where “nothing” is",
+   "id": "h31",
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "The response is divided into named sections. You usually see three:",
+   "text": "The response is divided into named sections. You usually see three:",
+   "i": 32
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "QUESTION SECTION: the question itself as it was sent, so you can confirm you asked about what you thought you asked about.",
+    "ANSWER SECTION: the answer. If this section is empty it does not mean the name does not exist, it means there is another state that has to be read from a third section.",
+    "AUTHORITY SECTION: the servers responsible for the zone, or an SOA record when there is no answer. This section is what tells you where the “nothing” came from."
+   ],
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "And in the example.com response above: ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1. The one thing in ADDITIONAL is the OPT section, which is not a data record but information about the connection itself: EDNS version zero, and a packet size the server can receive of 1232 bytes. That number is not a detail: it is the ceiling on the response size, and servers agree on it so that nobody drops the connection with an oversized packet.",
+   "text": "And in the example.com response above: ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1. The one thing in ADDITIONAL is the OPT section, which is not a data record but information about the connection itself: EDNS version zero, and a packet size the server can receive of 1232 bytes. That number is not a detail: it is the ceiling on the response size, and servers agree on it so that nobody drops the connection with an oversized packet.",
+   "i": 34
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A reading mistake that repeats",
+   "html": "When ANSWER: 0 appears, plenty of people say “the domain does not exist”. That is not automatically true. There are two completely different states: the name exists and has no record of the type you asked for (called NODATA), and the name itself does not exist (called NXDOMAIN). The difference between them is one line: status: NOERROR or status: NXDOMAIN. The two have different fixes, and they are covered in the second layer.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Who answered you, and how fast",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "Two lines at the end of the response save a lot of time: SERVER and Query time. In the output above: SERVER: 172.21.0.1#53 and Query time: 4 msec. So the thing that answered was a server on the local network, in 4 milliseconds.",
+   "text": "Two lines at the end of the response save a lot of time: SERVER and Query time. In the output above: SERVER: 172.21.0.1#53 and Query time: 4 msec. So the thing that answered was a server on the local network, in 4 milliseconds.",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "Those two lines are what separate “the name does not exist” from “the name exists but the server you are asking has a problem”. If the response came from a local network server in 4 ms when you expected it to ask the internet, then you are reading a stored answer, not a live one. And when you change a record and do not see the change, the first thing to look at is that line.",
+   "text": "Those two lines are what separate “the name does not exist” from “the name exists but the server you are asking has a problem”. If the response came from a local network server in 4 ms when you expected it to ask the internet, then you are reading a stored answer, not a live one. And when you change a record and do not see the change, the first thing to look at is that line.",
+   "i": 38
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 example.com A +noall +answer +stats\nexample.com.\t\t206\tIN\tA\t172.66.147.243\nexample.com.\t\t206\tIN\tA\t104.20.23.154\n;; Query time: 4 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)\n;; WHEN: Sat Dec 26 02:49:03 EET 2026\n;; MSG SIZE  rcvd: 72",
+   "i": 39
+  },
+  {
+   "kind": "codecap",
+   "html": "The same name, a different server, and a different lifetime number. That number is what will matter to you in section 1.6.",
+   "i": 40
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · reading a whole response",
+   "i": 41
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r50",
+     "html": "<b>1 · By hand</b>Read the response in a fixed order: <code>status</code>, then <code>flags</code>, then the number of <code>ANSWER</code> lines, then <code>AUTHORITY</code>, then <code>SERVER</code> and <code>Query time</code>. Five looks, and after them you know whether the problem is the name or the server you are asking."
+    },
+    {
+     "id": "r51",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run <code>dig</code> on this name, and tell me in order: the status, the flags, the number of answer lines, which server answered, and whether the answer came from a cache. Do not say the name exists or does not exist before you read the status line.” That order prevents the most common mistake."
+    },
+    {
+     "id": "r52",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent dumps the whole response and says “the name returns an address, all good”. That hides the states that hurt: <code>NOERROR</code> with <code>ANSWER: 0</code>, or <code>SERVFAIL</code> which means the server failed, not that the name is wrong. It also reads <code>Query time</code> as the site's speed, when it is only the time of a DNS question and has nothing to do with how fast the page is. <b>Check:</b> make it write the status line verbatim, the number of answer lines, and the name of the server that answered. If it cannot give those three, its answer is not based on anything."
+    }
+   ],
+   "i": 42
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run dig example.com A and write on paper: the status, the flags, the number of answer lines, the server name, the time.",
+    "Run the same command on a name that does not exist, like dig no-such-4creative-2026.com, and compare the status line. You will find NXDOMAIN.",
+    "Run it on a name that exists but for a type that does not, like dig example.com SRV. You will find NOERROR and ANSWER: 0. That is the state that gets confused with the first."
+   ],
+   "i": 43
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1035 section 4 for the message format and the flags · RFC 6891 “Extension Mechanisms for DNS (EDNS(0))” (April 2013) for the packet size and the <code>OPT</code> section · RFC 2308 “Negative Caching of DNS Queries” (March 1998) for the difference between NODATA and NXDOMAIN · RFC 9499 “DNS Terminology” (March 2024) for the flag definitions · real <code>dig</code> output on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 44
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Type",
+    "What it says",
+    "What breaks if it is wrong or missing"
+   ],
+   "rows": [
+    [
+     "A",
+     "this name has an IPv4 address",
+     "The browser cannot reach it, and the page never opens at all"
+    ],
+    [
+     "AAAA",
+     "this name has an IPv6 address",
+     "Machines speaking only IPv6 fall over while the rest work, so the fault shows for half the people"
+    ],
+    [
+     "CNAME",
+     "this name has no address, it is another name",
+     "Put it on a name that has other records and the server refuses or gives a conflicting answer"
+    ],
+    [
+     "MX",
+     "the domain's mail server",
+     "Email is sent and never arrives while the site works, so the fault shows up late"
+    ],
+    [
+     "TXT",
+     "free text, read by other systems",
+     "Domain ownership verification fails, and mail lands in spam"
+    ],
+    [
+     "NS",
+     "who is responsible for the domain's records",
+     "The whole domain disappears, not one record"
+    ],
+    [
+     "SOA",
+     "the zone's identity and administration numbers",
+     "Negative caching breaks, and updates do not arrive"
+    ],
+    [
+     "CAA",
+     "who is allowed to issue a certificate for the domain",
+     "Certificate issuance is refused, and the site fails at the security step"
+    ],
+    [
+     "SRV",
+     "the server for a particular service, with port and priority",
+     "Services like calls and chat look for a server that is not there"
+    ],
+    [
+     "PTR",
+     "the address back to a name, the reverse of A",
+     "Mail servers refuse your messages, because the address is not tied to a name"
+    ],
+    [
+     "DS · DNSKEY · RRSIG",
+     "signing the answer, and validating it",
+     "A validating resolver rejects the whole answer and returns a failure"
+    ]
+   ],
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The address: A and AAAA",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com A +short\n104.20.23.154\n172.66.147.243\n\n$ dig example.com AAAA +short\n2606:4700:10::6814:179a\n2606:4700:10::ac42:93f3",
+   "i": 47
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output, 26 December 2026. The same name, two IPv4 addresses and two IPv6 addresses.",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "An A record returns an address of the old type, four numeric groups. An AAAA record returns one of the new type, written with letters and digits and shortened with ::. The machine asks for both and prefers one according to its network. If the domain has only an A record, machines running IPv6 only will not be able to reach it. And that is one of the most common reasons a site “opens for everyone except one person”.",
+   "text": "An A record returns an address of the old type, four numeric groups. An AAAA record returns one of the new type, written with letters and digits and shortened with ::. The machine asks for both and prefers one according to its network. If the domain has only an A record, machines running IPv6 only will not be able to reach it. And that is one of the most common reasons a site “opens for everyone except one person”.",
+   "i": 49
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The redirect: CNAME",
+   "id": "h50",
+   "i": 50
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig www.github.com +noall +answer\nwww.github.com.\t\t3490\tIN\tCNAME\tgithub.com.\ngithub.com.\t\t11\tIN\tA\t20.64.190.225",
+   "i": 51
+  },
+  {
+   "kind": "codecap",
+   "html": "Two lines, not one: the first is a redirect, and the second is the real address.",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "CNAME means “this name has no address, go and ask about the name beside it”. The idea is simple in conversation and a source of many implementation mistakes, because it means this name has no records of its own at all. The resolver continues the question itself and returns both together, which is what you saw in the output: the redirect, then the final answer.",
+   "text": "CNAME means “this name has no address, go and ask about the name beside it”. The idea is simple in conversation and a source of many implementation mistakes, because it means this name has no records of its own at all. The resolver continues the question itself and returns both together, which is what you saw in the output: the redirect, then the final answer.",
+   "i": 53
+  },
+  {
+   "kind": "p",
+   "html": "And in that output there is something else worth pausing on: the redirect's lifetime is 3490 seconds, and the address's is 11 seconds. Two different records, each with its own lifetime, and in this case the shorter of the two is what governs the change.",
+   "text": "And in that output there is something else worth pausing on: the redirect's lifetime is 3490 seconds, and the address's is 11 seconds. Two different records, each with its own lifetime, and in this case the shorter of the two is what governs the change.",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "And there is a rule that hurts people: a name with a CNAME cannot also have records of another type. So if www has a CNAME, you cannot put an MX or a TXT on it. The reason is that a redirect means “I am not me”, so how can you have records of your own. And that record cannot sit on the domain name itself (example.com) with most DNS providers, which is why some providers offer a special type called ALIAS or ANAME, and that is not a general standard, it is a provider-specific solution.",
+   "text": "And there is a rule that hurts people: a name with a CNAME cannot also have records of another type. So if www has a CNAME, you cannot put an MX or a TXT on it. The reason is that a redirect means “I am not me”, so how can you have records of your own. And that record cannot sit on the domain name itself (example.com) with most DNS providers, which is why some providers offer a special type called ALIAS or ANAME, and that is not a general standard, it is a provider-specific solution.",
+   "i": 55
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Mail: MX",
+   "id": "h56",
+   "i": 56
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com MX +noall +answer\nexample.com.\t\t300\tIN\tMX\t0 .\n\n$ dig cloudflare.com MX +noall +answer\ncloudflare.com.\t\t1344\tIN\tMX\t5 mxa-canary.global.inbound.cf-emailsecurity.net.\ncloudflare.com.\t\t1344\tIN\tMX\t5 mxb-canary.global.inbound.cf-emailsecurity.net.\ncloudflare.com.\t\t1344\tIN\tMX\t10 mxa.global.inbound.cf-emailsecurity.net.\ncloudflare.com.\t\t1344\tIN\tMX\t10 mxb.global.inbound.cf-emailsecurity.net.",
+   "i": 57
+  },
+  {
+   "kind": "codecap",
+   "html": "The first is a domain declaring it receives no mail, the second has three servers with different priorities.",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "An MX record carries a number before the name. That number is a priority: the lowest is tried first. On cloudflare.com there are four servers, two at priority 5 and two at priority 10, so the system tries the first two before the others. And on example.com the number is zero and the name is a single dot, and that is a deliberate record meaning “this domain receives no mail at all”. It is not an incomplete record, it is an official announcement, and it stops anyone sending mail to a domain you do not use.",
+   "text": "An MX record carries a number before the name. That number is a priority: the lowest is tried first. On cloudflare.com there are four servers, two at priority 5 and two at priority 10, so the system tries the first two before the others. And on example.com the number is zero and the name is a single dot, and that is a deliberate record meaning “this domain receives no mail at all”. It is not an incomplete record, it is an official announcement, and it stops anyone sending mail to a domain you do not use.",
+   "i": 59
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The text: TXT",
+   "id": "h60",
+   "i": 60
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com TXT +noall +answer\nexample.com.\t\t300\tIN\tTXT\t\"v=spf1 -all\"\nexample.com.\t\t300\tIN\tTXT\t\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"",
+   "i": 61
+  },
+  {
+   "kind": "codecap",
+   "html": "Two strings: one saying the domain sends no mail, and one random verification string.",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "A TXT record takes free text up to 255 characters in a single part. Other systems are what read it and understand it: the mail system reads v=spf1 to learn who may send on behalf of the domain, and verification services read a random string to confirm you own the domain. TXT is the most misused record, because people put text on it that no system reads, and treat it as a notebook.",
+   "text": "A TXT record takes free text up to 255 characters in a single part. Other systems are what read it and understand it: the mail system reads v=spf1 to learn who may send on behalf of the domain, and verification services read a random string to confirm you own the domain. TXT is the most misused record, because people put text on it that no system reads, and treat it as a notebook.",
+   "i": 63
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Responsibility: NS and SOA",
+   "id": "h64",
+   "i": 64
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com NS +noall +answer\nexample.com.\t\t75703\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t75703\tIN\tNS\telliott.ns.cloudflare.com.\n\n$ dig example.com SOA +noall +answer\nexample.com.\t\t1800\tIN\tSOA\telliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800",
+   "i": 65
+  },
+  {
+   "kind": "codecap",
+   "html": "Two name servers, and an SOA record with seven values. The number 75703 on the first line deserves a pause, and it has a story in section 1.6.",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "NS says which servers hold this domain's records. If that record is wrong, the whole domain disappears, not one record. And there must be at least two servers, preferably on different networks, so that if one falls the domain keeps working.",
+   "text": "NS says which servers hold this domain's records. If that record is wrong, the whole domain disappears, not one record. And there must be at least two servers, preferably on different networks, so that if one falls the domain keeps working.",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "SOA is the administration record. Seven values, each with a job:",
+   "text": "SOA is the administration record. Seven values, each with a job:",
+   "i": 68
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Value",
+    "In the example",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "Primary server",
+     "elliott.ns.cloudflare.com.",
+     "Which server the original is written on"
+    ],
+    [
+     "Admin contact",
+     "dns.cloudflare.com.",
+     "A contact address, written as a name rather than with an @ sign"
+    ],
+    [
+     "Serial number",
+     "2422151317",
+     "Increases with every change, and it is what tells the other servers there is something new"
+    ],
+    [
+     "Refresh",
+     "10000",
+     "How often the secondary server asks “anything new?”"
+    ],
+    [
+     "Retry",
+     "2400",
+     "If the question fails, how long before it tries again"
+    ],
+    [
+     "Expire",
+     "604800",
+     "If the secondary cannot reach the primary, after how long it drops the copy (seven days)"
+    ],
+    [
+     "Minimum",
+     "1800",
+     "The negative caching period, covered in 1.4"
+    ]
+   ],
+   "i": 69
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Records you rarely see and that hurt",
+   "id": "h70",
+   "i": 70
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig google.com CAA +noall +answer\ngoogle.com.\t\t86400\tIN\tCAA\t0 issue \"pki.goog\"\n\n$ dig _sip._tcp.sip2sip.info SRV +noall +answer\n_sip._tcp.sip2sip.info.\t300\tIN\tSRV\t100 100 5060 proxy.sipthor.net.\n\n$ dig -x 8.8.8.8 +noall +answer\n8.8.8.8.in-addr.arpa.\t2921\tIN\tPTR\tdns.google.",
+   "i": 71
+  },
+  {
+   "kind": "codecap",
+   "html": "Three from the same machine on the same day: a certificate issuance authorisation, a service server, and a name against an address.",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "CAA tells certificate authorities: this domain may only be issued a certificate by this authority. If someone tries to issue from an authority not listed, the request is refused. That record protects against a forged certificate for the domain, and whether it exists is covered in the third layer.",
+   "text": "CAA tells certificate authorities: this domain may only be issued a certificate by this authority. If someone tries to issue from an authority not listed, the request is refused. That record protects against a forged certificate for the domain, and whether it exists is covered in the third layer.",
+   "i": 73
+  },
+  {
+   "kind": "p",
+   "html": "SRV says where a particular service's server is: the priority, the weight, the port and the name. The name being asked starts with an underscore: _sip._tcp. Services that use it: calls, chat, and some game systems. If that record is missing, the service looks for a server that is not there.",
+   "text": "SRV says where a particular service's server is: the priority, the weight, the port and the name. The name being asked starts with an underscore: _sip._tcp. Services that use it: calls, chat, and some game systems. If that record is missing, the service looks for a server that is not there.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "PTR is the reverse: from the address to the name. It is asked under a special zone called in-addr.arpa, with the address written backwards. 8.8.8.8 becomes 8.8.8.8.in-addr.arpa. Mail servers use it to confirm the server sending a message has a name and is not just an address. An address with no reverse record is treated with suspicion, and its messages land in spam or get refused.",
+   "text": "PTR is the reverse: from the address to the name. It is asked under a special zone called in-addr.arpa, with the address written backwards. 8.8.8.8 becomes 8.8.8.8.in-addr.arpa. Mail servers use it to confirm the server sending a message has a name and is not just an address. An address with no reverse record is treated with suspicion, and its messages land in spam or get refused.",
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The signing records",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com DS +noall +answer\nexample.com.\t\t1915\tIN\tDS\t2371 13 2 C988EC423E3880EB8DD8A46FE06CA230EE23F35B578D64E78B29C3E1C83D245A\n\n$ dig example.com DNSKEY +noall +answer\nexample.com.\t\t486\tIN\tDNSKEY\t256 3 13 kxipjoIbNZDsWqEKaYaGq6fM/XThrRp1ue6AV9R/n3eWxpGCeCWJb47P...\nexample.com.\t\t486\tIN\tDNSKEY\t256 3 13 MjyZielP0GqniI1+j+wAG/3t0ImDDIlj1CxR0oobkZQHSKH2Fqx6tm2N...\nexample.com.\t\t486\tIN\tDNSKEY\t257 3 13 mdsswUyr3DPW132mOiV8xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+...",
+   "i": 77
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output, with all three cut short for display because the lines are long. Key number 257 is the signing key, and the number 13 is the algorithm type.",
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "DNSKEY is the key the answers' signatures are checked against, and DS is a fingerprint of that key held at the level above. The link between them is what stops someone in the middle changing the answer in transit. The detail is in the third layer, because this part of the system has a direct practical effect on “the name opens for some people and is dead for others”.",
+   "text": "DNSKEY is the key the answers' signatures are checked against, and DS is a fingerprint of that key held at the level above. The link between them is what stops someone in the middle changing the answer in transit. The detail is in the third layer, because this part of the system has a direct practical effect on “the name opens for some people and is dead for others”.",
+   "i": 79
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · choosing the record type",
+   "i": 80
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r91",
+     "html": "<b>1 · By hand</b>Start from the purpose: do you want an address for a site? <code>A</code> and <code>AAAA</code>. Mail? <code>MX</code>. Proof of ownership? <code>TXT</code>. One name pointing at another? <code>CNAME</code>. The purpose decides the type, and the type decides the record. Without the purpose you cannot choose."
+    },
+    {
+     "id": "r92",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“I want to add mail to this domain. Tell me which records I need, of which type, what value goes in each field, and write me a <code>dig</code> command to check each one after adding it.” The agent is good at this list, because it is fixed knowledge."
+    },
+    {
+     "id": "r93",
+     "html": "<b>3 · Where the agent gets it wrong</b>It puts a <code>CNAME</code> on the domain name itself and tells you it is fine, puts a <code>CNAME</code> on a name that has an <code>MX</code>, and forgets <code>AAAA</code> entirely, thinking <code>A</code> is enough. A fourth mistake costs time: it writes a <code>TXT</code> in a single part longer than 255 characters, and the server splits it or refuses it. <b>Check:</b> after any addition, ask about each type separately, look at whether the answer came back, and confirm there is no <code>CNAME</code> on a name that has other records."
+    }
+   ],
+   "i": 81
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1035 (November 1987) for <code>A</code>, <code>CNAME</code>, <code>MX</code>, <code>TXT</code>, <code>NS</code>, <code>SOA</code> and <code>PTR</code> · RFC 3596 “DNS Extensions to Support IP Version 6” for <code>AAAA</code> · RFC 7505 “A Null MX” (June 2015) for the empty mail record · RFC 8659 “CAA” (November 2019) · RFC 2782 “A DNS RR for specifying the location of services” (February 2000) for <code>SRV</code> · RFC 4034 (March 2005) for the DNSSEC records · all output from a Linux machine on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 82
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The number counts down, and that is what proves you are reading a cache",
+   "id": "h83",
+   "i": 83
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +noall +answer example.com A\nexample.com.\t\t270\tIN\tA\t172.66.147.243\nexample.com.\t\t270\tIN\tA\t104.20.23.154\n\n$ sleep 6; dig +noall +answer example.com A\nexample.com.\t\t264\tIN\tA\t104.20.23.154\nexample.com.\t\t264\tIN\tA\t172.66.147.243",
+   "i": 84
+  },
+  {
+   "kind": "codecap",
+   "html": "The same machine, the same server, six seconds apart. The number fell from 270 to 264. That is not an error, it is the countdown.",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "If the number stayed at the same value every time, that would mean you are asking the origin server every time. A number that counts down means the thing that answered you holds a copy, and hands it to you with the time it has left. And the number in the response is the remainder, not the original period.",
+   "text": "If the number stayed at the same value every time, that would mean you are asking the origin server every time. A number that counts down means the thing that answered you holds a copy, and hands it to you with the time it has left. And the number in the response is the remainder, not the original period.",
+   "i": 86
+  },
+  {
+   "kind": "p",
+   "html": "And how do we find the original period? We ask the server responsible for the domain itself, with no intermediary. The name in the NS record is the address of the direct question:",
+   "text": "And how do we find the original period? We ask the server responsible for the domain itself, with no intermediary. The name in the NS record is the address of the direct question:",
+   "i": 87
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @hera.ns.cloudflare.com example.com A +noall +answer\nexample.com.\t\t300\tIN\tA\t172.66.147.243\nexample.com.\t\t300\tIN\tA\t104.20.23.154",
+   "i": 88
+  },
+  {
+   "kind": "codecap",
+   "html": "300 seconds. That is the period the domain owner wrote. Any number lower than that in any other response is what is left in a cache.",
+   "i": 89
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · the number you see is the remainder, not the original",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>The origin server</b>writes 300 seconds on the record, and that is the number the domain owner chose"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>The resolver</b>takes the answer and keeps it for 300 seconds, subtracting the time that passes"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>Your machine</b>sees what is left: 270, then 264 six seconds later, and asks again when it reaches zero"
+    },
+    {
+     "k": "dnote",
+     "html": "The same idea repeats at every link: each link keeps the remaining period, and what reaches you is the smallest across all of them."
+    }
+   ],
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The same name, three servers, three numbers",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 example.com A +noall +answer\nexample.com.\t\t206\tIN\tA\t172.66.147.243\nexample.com.\t\t206\tIN\tA\t104.20.23.154\n\n$ dig @8.8.8.8 example.com A +noall +answer\nexample.com.\t\t299\tIN\tA\t104.20.23.154\nexample.com.\t\t299\tIN\tA\t172.66.147.243\n\n$ dig @9.9.9.9 example.com A +noall +answer\nexample.com.\t\t66\tIN\tA\t104.20.23.154\nexample.com.\t\t66\tIN\tA\t172.66.147.243",
+   "i": 92
+  },
+  {
+   "kind": "codecap",
+   "html": "Three public servers, the same moment, the same name: 206, 299 and 66. All three are right, and all three are different.",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "That difference is not a fault, it is the nature of the system. Each resolver asked at a different time, so each holds a different remainder. If someone tells you “the TTL for this domain is 206”, that sentence is not precise: 206 is the remainder at one server at one instant. The number that matters is the one at the origin server.",
+   "text": "That difference is not a fault, it is the nature of the system. Each resolver asked at a different time, so each holds a different remainder. If someone tells you “the TTL for this domain is 206”, that sentence is not precise: 206 is the remainder at one server at one instant. The number that matters is the one at the origin server.",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "And the same story shows up on other records with much larger numbers. The NS record for the same domain: at 1.1.1.1 it was 75703, and at 8.8.8.8 it was 21600. The difference there is not seconds, it is two hours against twenty-one. Which shows you that caching is not one thing, it is layers of caches each with its own period.",
+   "text": "And the same story shows up on other records with much larger numbers. The NS record for the same domain: at 1.1.1.1 it was 75703, and at 8.8.8.8 it was 21600. The difference there is not seconds, it is two hours against twenty-one. Which shows you that caching is not one thing, it is layers of caches each with its own period.",
+   "i": 95
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Negative caching: the period applies to “nothing” too",
+   "id": "h96",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "When you ask about a name that does not exist, the response carries an SOA record in the AUTHORITY section. The last value in that record is the minimum, and it decides when the server is allowed to ask again. And this is a real measurement:",
+   "text": "When you ask about a name that does not exist, the response carries an SOA record in the AUTHORITY section. The last value in that record is the minimum, and it decides when the server is allowed to ask again. And this is a real measurement:",
+   "i": 97
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig nosuchname-77.example.com A +noall +authority\nexample.com.\t\t1800\tIN\tSOA\telliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800\n\n$ sleep 5; dig nosuchname-77.example.com A +noall +authority\nexample.com.\t\t1795\tIN\tSOA\telliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800",
+   "i": 98
+  },
+  {
+   "kind": "codecap",
+   "html": "The same story, on a “nothing” answer: 1800, and 1795 five seconds later.",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "So “nothing” is cached too, and with a period. The practical result: if you have just added a new record to a domain that was missing it, a resolver can keep telling you “nothing” until the negative cache period runs out. And that is one of the most common reasons for “I added the record and I cannot see it”.",
+   "text": "So “nothing” is cached too, and with a period. The practical result: if you have just added a new record to a domain that was missing it, a resolver can keep telling you “nothing” until the negative cache period runs out. And that is one of the most common reasons for “I added the record and I cannot see it”.",
+   "i": 100
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · reading a TTL number",
+   "i": 101
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r120",
+     "html": "<b>1 · By hand</b>Before any conclusion, ask: where is this number from? If it is from a server that does not belong to the domain, it is a cache remainder. Ask the origin server (<code>@</code> plus a name from the <code>NS</code> record), look at the real number, then decide."
+    },
+    {
+     "id": "r121",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take the number in this response, and tell me whether it is the original period or what is left in a cache, and how I can tell. And if I need the original, write me the command that asks the origin server directly.” That question stops the most common guess."
+    },
+    {
+     "id": "r122",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent reads a cache number as the record's period and builds a decision on it: “your TTL is 206 seconds, so the change will arrive in 3 minutes”. In truth the original is 300, and the number it saw is arbitrary depending on when the question was asked. Another mistake: it assumes the negative cache period equals the record's period, which is not necessarily true, since negative caching is read from the <code>SOA</code> record. <b>Check:</b> ask the origin server, and ask for the <code>SOA</code> record when the subject is “nothing”, and look at both numbers yourself."
+    }
+   ],
+   "i": 102
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run dig +noall +answer example.com A twice, ten seconds apart, and write down both numbers.",
+    "Run dig @hera.ns.cloudflare.com example.com A and look at the original period.",
+    "Run the same question against 1.1.1.1 and 8.8.8.8, and compare the three numbers.",
+    "Ask about a name that does not exist twice, five seconds apart, and watch the SOA number count down like the first."
+   ],
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "And the summary of this section before you close it: the number that tells you that you are reading a cache is not the number written in your record, it is the number in the response. If the response came from a resolver, that number is the remainder, not the original. Which is why one person tells you “the period is 300” and another says “the period is 66”, and both are right at the moment they said it.",
+   "text": "And the summary of this section before you close it: the number that tells you that you are reading a cache is not the number written in your record, it is the number in the response. If the response came from a resolver, that number is the remainder, not the original. Which is why one person tells you “the period is 300” and another says “the period is 66”, and both are right at the moment they said it.",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "The ruling in both cases is the same: ask the origin server, read the period it has written, and build on that number rather than any resolver's. And remember that the same story applies to “nothing”: negative caching runs on a period from the SOA record, so a question about a name that does not exist still has a period, and the answer is not free the way people assume.",
+   "text": "The ruling in both cases is the same: ask the origin server, read the period it has written, and build on that number rather than any resolver's. And remember that the same story applies to “nothing”: negative caching runs on a period from the SOA record, so a question about a name that does not exist still has a period, and the answer is not free the way people assume.",
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "And there is a small difference in reading that changes diagnosis: the number beside any record in the ANSWER section is the remainder of its period in cache, but the number beside the SOA record in the AUTHORITY section is the minimum a resolver is allowed to keep a “nothing” answer for. Both are in seconds, and one governs a successful question while the other governs a failed one. So do not be surprised by a small number beside SOA: that is not an error, it is the setting that governs negative caching.",
+   "text": "And there is a small difference in reading that changes diagnosis: the number beside any record in the ANSWER section is the remainder of its period in cache, but the number beside the SOA record in the AUTHORITY section is the minimum a resolver is allowed to keep a “nothing” answer for. Both are in seconds, and one governs a successful question while the other governs a failed one. So do not be surprised by a small number beside SOA: that is not an error, it is the setting that governs negative caching.",
+   "i": 106
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1035 (November 1987) for the record lifetime field · RFC 2308 “Negative Caching of DNS Queries” (March 1998) for the negative caching rules and the <code>SOA</code> minimum · RFC 9499 “DNS Terminology” (March 2024) for the definitions of cache and resolver · all numbers from <code>dig</code> measurements on a Linux machine on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 107
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 108
+  },
+  {
+   "kind": "kicker",
+   "text": "The chain",
+   "i": 109
+  },
+  {
+   "kind": "h",
+   "level": 1,
+   "text": "Who asks whom, and in what order",
+   "id": "h110",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "This is the worked example of the chapter. You will walk the whole chain, from the first question to the final answer, in four steps, and each step has a command and a real number. What will happen is that you see for yourself that nobody in this system knows everything: each party knows a piece, and tells you who to ask next.",
+   "text": "This is the worked example of the chapter. You will walk the whole chain, from the first question to the final answer, in four steps, and each step has a command and a real number. What will happen is that you see for yourself that nobody in this system knows everything: each party knows a piece, and tells you who to ask next.",
+   "i": 111
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step zero: who is asking at all",
+   "id": "h112",
+   "i": 112
+  },
+  {
+   "kind": "p",
+   "html": "Before the chain, there is an earlier question: who does your machine ask? The answer is in a small file on Linux called /etc/resolv.conf, which holds the name servers your machine trusts:",
+   "text": "Before the chain, there is an earlier question: who does your machine ask? The answer is in a small file on Linux called /etc/resolv.conf, which holds the name servers your machine trusts:",
+   "i": 113
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ cat /etc/resolv.conf\nnameserver 172.21.0.1\nnameserver 1.1.1.1\nnameserver 8.8.8.8\noptions edns0 trust-ad attempts:5 timeout:10",
+   "i": 114
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from the machine every measurement in this chapter was taken on, 26 December 2026.",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "The file says: ask 172.21.0.1 first, and if it does not answer, ask 1.1.1.1, then 8.8.8.8. The edns0 option means the machine uses the modern DNS extensions, and trust-ad means it accepts the validated mark if the server sets it. And attempts:5 timeout:10 means five attempts, each waiting ten seconds.",
+   "text": "The file says: ask 172.21.0.1 first, and if it does not answer, ask 1.1.1.1, then 8.8.8.8. The edns0 option means the machine uses the modern DNS extensions, and trust-ad means it accepts the validated mark if the server sets it. And attempts:5 timeout:10 means five attempts, each waiting ten seconds.",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "The machine in this example asks one server only, and that server does the rest of the work. This kind of server is called a resolver, and its job is to take a simple question from you and return a final answer, and you are not responsible for knowing where it went.",
+   "text": "The machine in this example asks one server only, and that server does the rest of the work. This kind of server is called a resolver, and its job is to take a simple question from you and return a final answer, and you are not responsible for knowing where it went.",
+   "i": 117
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · the chain: four links, each knowing a piece",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Your machine</b>asks the resolver named in the file: what is the address of <span class=\"ltr\" dir=\"ltr\">example.com</span>?"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The resolver</b>asks a root server: who is responsible for <span class=\"ltr\" dir=\"ltr\">com</span>?"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The com server</b>answers: not me, these are the servers for <span class=\"ltr\" dir=\"ltr\">example.com</span> and their addresses"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · The domain's server</b>answers with the real answer, and its period with it"
+    },
+    {
+     "k": "dnote",
+     "html": "Step 4 is the only one holding the answer. The three before it all say “ask someone else”, and that is what delegation means."
+    }
+   ],
+   "i": 118
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step one: ask the root",
+   "id": "h119",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "The root servers are the highest thing in the system. There are 13 addresses, and behind each address is a network of servers around the world. Asking them about com returns a different kind of response: not an answer, a referral.",
+   "text": "The root servers are the highest thing in the system. There are 13 addresses, and behind each address is a network of servers around the world. Asking them about com returns a different kind of response: not an answer, a referral.",
+   "i": 120
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @198.41.0.4 com NS +norecurse\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 33063\n;; flags: qr; QUERY: 1, ANSWER: 0, AUTHORITY: 13, ADDITIONAL: 27\n\n;; AUTHORITY SECTION:\ncom.\t\t\t172800\tIN\tNS\tl.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tj.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\th.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\td.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tb.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tf.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tk.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tm.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\ti.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tg.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\ta.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\tc.gtld-servers.net.\ncom.\t\t\t172800\tIN\tNS\te.gtld-servers.net.\n\n;; ADDITIONAL SECTION:\nl.gtld-servers.net.\t172800\tIN\tA\t192.41.162.30\nj.gtld-servers.net.\t172800\tIN\tA\t192.48.79.30\nh.gtld-servers.net.\t172800\tIN\tA\t192.54.112.30\nb.gtld-servers.net.\t172800\tIN\tA\t192.33.14.30",
+   "i": 121
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output. I asked a root server directly with <code>+norecurse</code>, meaning “do not go looking yourself, just tell me what you know”.",
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "Read the response carefully, because it shows you something important: ANSWER: 0 and AUTHORITY: 13. The root did not answer with the answer, it answered with the list of servers responsible for com. And in the ADDITIONAL section it put their numeric addresses, so the resolver does not have to make an extra question about each one. Those addresses are called glue records, and we get to them at the end of this section, because they cause a lot of mistakes in real work.",
+   "text": "Read the response carefully, because it shows you something important: ANSWER: 0 and AUTHORITY: 13. The root did not answer with the answer, it answered with the list of servers responsible for com. And in the ADDITIONAL section it put their numeric addresses, so the resolver does not have to make an extra question about each one. Those addresses are called glue records, and we get to them at the end of this section, because they cause a lot of mistakes in real work.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step two: ask the com server",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "The resolver takes one of those thirteen and asks it the same question, about the domain you want:",
+   "text": "The resolver takes one of those thirteen and asks it the same question, about the domain you want:",
+   "i": 125
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @192.5.6.30 example.com NS +norecurse\n;; flags: qr; QUERY: 1, ANSWER: 0, AUTHORITY: 2, ADDITIONAL: 13\n\n;; AUTHORITY SECTION:\nexample.com.\t\t172800\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t172800\tIN\tNS\telliott.ns.cloudflare.com.\n\n;; ADDITIONAL SECTION:\nhera.ns.cloudflare.com.\t172800\tIN\tA\t108.162.192.162\nhera.ns.cloudflare.com.\t172800\tIN\tA\t172.64.32.162\nhera.ns.cloudflare.com.\t172800\tIN\tA\t173.245.58.162\nelliott.ns.cloudflare.com. 172800 IN\tA\t108.162.195.228\nelliott.ns.cloudflare.com. 172800 IN\tA\t162.159.44.228\nelliott.ns.cloudflare.com. 172800 IN\tA\t172.64.35.228",
+   "i": 126
+  },
+  {
+   "kind": "codecap",
+   "html": "The same shape: no answer, a referral to two servers, with their addresses.",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "Notice the change in responsibility: the com server is not responsible for example.com's records, it is responsible for knowing who is. That is what it means for the system to be distributed: no single machine in the world holds every record, and there is a benefit to that, because any change is written in one small place.",
+   "text": "Notice the change in responsibility: the com server is not responsible for example.com's records, it is responsible for knowing who is. That is what it means for the system to be distributed: no single machine in the world holds every record, and there is a benefit to that, because any change is written in one small place.",
+   "i": 128
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step three: ask the origin server",
+   "id": "h129",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "Now the resolver has the server's name and address, so it asks the original question:",
+   "text": "Now the resolver has the server's name and address, so it asks the original question:",
+   "i": 130
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @hera.ns.cloudflare.com example.com A +noall +answer +stats\nexample.com.\t\t300\tIN\tA\t172.66.147.243\nexample.com.\t\t300\tIN\tA\t104.20.23.154\n;; Query time: 8 msec\n;; SERVER: 108.162.192.162#53(hera.ns.cloudflare.com) (UDP)\n;; WHEN: Sat Dec 26 02:48:08 EET 2026\n;; MSG SIZE  rcvd: 72",
+   "i": 131
+  },
+  {
+   "kind": "codecap",
+   "html": "The first response with a real answer in the whole chain. The period is 300, because this is the origin server.",
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "That is it, the resolver has the answer, and can return it to your machine and keep it for 300 seconds. The next time anyone asks about the same name from the same network, the answer comes back in milliseconds from cache, and the whole chain does not repeat.",
+   "text": "That is it, the resolver has the answer, and can return it to your machine and keep it for 300 seconds. The next time anyone asks about the same name from the same network, the answer comes back in milliseconds from cache, and the whole chain does not repeat.",
+   "i": 133
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step four: the same chain in one command",
+   "id": "h134",
+   "i": 134
+  },
+  {
+   "kind": "p",
+   "html": "<code>dig +trace</code> does what we did by hand, and prints each link with its time. This output is complete, from the same machine:",
+   "text": "dig +trace does what we did by hand, and prints each link with its time. This output is complete, from the same machine:",
+   "i": 135
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +trace example.com A\n.\t\t\t518112\tIN\tNS\ta.root-servers.net.\n... (13 root servers)\n;; Received 525 bytes from 172.21.0.1#53(172.21.0.1) in 8 ms\n\ncom.\t\t\t172800\tIN\tNS\ta.gtld-servers.net.\n... (13 servers for com)\n;; Received 1171 bytes from 192.5.5.241#53(f.root-servers.net) in 8 ms\n\nexample.com.\t\t172800\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t172800\tIN\tNS\telliott.ns.cloudflare.com.\n;; Received 506 bytes from 192.48.79.30#53(j.gtld-servers.net) in 24 ms\n\nexample.com.\t\t300\tIN\tA\t104.20.23.154\nexample.com.\t\t300\tIN\tA\t172.66.147.243\n;; Received 179 bytes from 108.162.192.162#53(hera.ns.cloudflare.com) in 4 ms",
+   "i": 136
+  },
+  {
+   "kind": "codecap",
+   "html": "Four links, four times: 8, 8, 24, 4 milliseconds. They add up to 44 milliseconds, and that is only the first question, before any cache.",
+   "i": 137
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "8 ms",
+     "l": "from the resolver to the root server"
+    },
+    {
+     "v": "8 ms",
+     "l": "from the root to the com server"
+    },
+    {
+     "v": "24 ms",
+     "l": "from com to the domain's server"
+    },
+    {
+     "v": "4 ms",
+     "l": "the final answer"
+    }
+   ],
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "What you should notice in those numbers: the longest link is the third, 24 milliseconds, and it is the link going to the domain's own server. The reason is not that the server is slow, it is that this is the first connection to it, and there is distance. The fourth link was 4 milliseconds because it was close. Your numbers will differ, and may be much larger, and that is not a fault, that is distance and network time.",
+   "text": "What you should notice in those numbers: the longest link is the third, 24 milliseconds, and it is the link going to the domain's own server. The reason is not that the server is slow, it is that this is the first connection to it, and there is distance. The fourth link was 4 milliseconds because it was close. Your numbers will differ, and may be much larger, and that is not a fault, that is distance and network time.",
+   "i": 139
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · walking the chain yourself",
+   "i": 140
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r172",
+     "html": "<b>1 · By hand</b>Ask with a command carrying <code>@</code> and <code>+norecurse</code>, and read <code>AUTHORITY</code> and <code>ADDITIONAL</code>. If the response holds an answer, you have reached the origin server. If it holds a referral, it is still early, so take the name in the referral and ask it."
+    },
+    {
+     "id": "r173",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Run <code>dig +trace</code> on this name, and tell me which server each link asked, what it answered, and how many milliseconds it took. And tell me which link was slowest, and whether that is distance or a problem.” The agent is good at summarising this output, provided it reads the output rather than recalling it."
+    },
+    {
+     "id": "r174",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent reads <code>+trace</code> as “the network path”, and tells you “the traffic goes through these servers”. That is wrong: <code>+trace</code> replays DNS questions from your machine, does not show the packet path on the network, and knows nothing about any intermediary resolver. Another mistake: it reads the first line of the trace (the root servers) and says “the domain is registered at this server”. <b>Check:</b> ask: is this response a referral or an answer? If it is a referral, there is no answer in it, and the next thing along is what knows."
+    }
+   ],
+   "i": 141
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Glue records: why a referral comes with addresses",
+   "id": "h142",
+   "i": 142
+  },
+  {
+   "kind": "p",
+   "html": "The referral you saw above brought server names with their addresses. To understand why they must come together, ask the com server about a domain whose servers sit inside the domain itself, like google.com. This command without -recursion, fetching only the authority and additional sections:",
+   "text": "The referral you saw above brought server names with their addresses. To understand why they must come together, ask the com server about a domain whose servers sit inside the domain itself, like google.com. This command without -recursion, fetching only the authority and additional sections:",
+   "i": 143
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +norecurse NS google.com @192.5.6.30 +noall +authority +additional\ngoogle.com.      172800 IN NS   ns2.google.com.\ngoogle.com.      172800 IN NS   ns1.google.com.\ngoogle.com.      172800 IN NS   ns3.google.com.\ngoogle.com.      172800 IN NS   ns4.google.com.\nns2.google.com.  172800 IN AAAA 2001:4860:4802:34::a\nns2.google.com.  172800 IN A    216.239.34.10\nns1.google.com.  172800 IN AAAA 2001:4860:4802:32::a\nns1.google.com.  172800 IN A    216.239.32.10\nns3.google.com.  172800 IN AAAA 2001:4860:4802:36::a\nns3.google.com.  172800 IN A    216.239.36.10\nns4.google.com.  172800 IN AAAA 2001:4860:4802:38::a\nns4.google.com.  172800 IN A    216.239.38.10",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "Four server names, and eight addresses. Look at the name: ns1.google.com inside google.com itself. If the response had not come with the addresses, the resolver would be stuck: to ask google.com it must know the address of ns1.google.com, and to know its address it must ask google.com. A closed circle. The solution is that the parent server (com) keeps those addresses beside the delegation and sends them with it. Those addresses are called glue records.",
+   "text": "Four server names, and eight addresses. Look at the name: ns1.google.com inside google.com itself. If the response had not come with the addresses, the resolver would be stuck: to ask google.com it must know the address of ns1.google.com, and to know its address it must ask google.com. A closed circle. The solution is that the parent server (com) keeps those addresses beside the delegation and sends them with it. Those addresses are called glue records.",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "And there is something worth noticing in them: a glue record is not a record of yours, it is a copy kept at the parent. So if you change your origin server's address, you must update the glue, or the parent keeps sending an old address, people ask a server that does not answer, and you find nothing wrong in your own zone.",
+   "text": "And there is something worth noticing in them: a glue record is not a record of yours, it is a copy kept at the parent. So if you change your origin server's address, you must update the glue, or the parent keeps sending an old address, people ask a server that does not answer, and you find nothing wrong in your own zone.",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Who writes the delegation: the registrar",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "You do not write into the com zone directly, and nobody lets you. What happens: you deal with a registrar, the registrar sends the request to the registry that owns com, and the registry writes the delegation and the glue into the com zone. Which is why the name servers field in the registrar's panel is the most important field in the whole domain: it decides who answers the domain's questions, and everything else in your zone is useless if that field is wrong.",
+   "text": "You do not write into the com zone directly, and nobody lets you. What happens: you deal with a registrar, the registrar sends the request to the registry that owns com, and the registry writes the delegation and the glue into the com zone. Which is why the name servers field in the registrar's panel is the most important field in the whole domain: it decides who answers the domain's questions, and everything else in your zone is useless if that field is wrong.",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "And there is a number people forget: the NS record's period in the parent zone. In the output above it is 172800 seconds, two whole days. That number is not yours and you do not control it, and it is what makes a name server change take longer than changing any other record you own. And the other thing that hurts: when the glue is wrong, the symptoms show for everyone at the same time, and you find no cause in your zone, because the fault is in a zone that is not yours. If you find the domain down for everyone, start from the glue, not from your own records.",
+   "text": "And there is a number people forget: the NS record's period in the parent zone. In the output above it is 172800 seconds, two whole days. That number is not yours and you do not control it, and it is what makes a name server change take longer than changing any other record you own. And the other thing that hurts: when the glue is wrong, the symptoms show for everyone at the same time, and you find no cause in your zone, because the fault is in a zone that is not yours. If you find the domain down for everyone, start from the glue, not from your own records.",
+   "i": 149
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · glue and the registrar",
+   "i": 150
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r184",
+     "html": "<b>1 · By hand</b>Ask the parent server with <code>+norecurse</code>, and read the <code>ADDITIONAL</code> section. If the server names sit inside the domain itself, the addresses with them are glue records, and they live in the parent zone, not yours."
+    },
+    {
+     "id": "r185",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look up the <code>NS</code> for this domain on the <span class=\"ltr\" dir=\"ltr\">com</span> server, and tell me whether there are addresses in the additional section, and what the record's period is.” The agent gets this quickly, provided you ask it: is the source the parent server or your own server?"
+    },
+    {
+     "id": "r186",
+     "html": "<b>3 · Where the agent gets it wrong</b>It tells you “update the glue in the domain panel and it will work in minutes”. Wrong on two counts: the period in the parent zone is not yours, and the resolvers holding the old copy will not ask again until their period runs out. <b>Check:</b> ask the parent server, read the period written beside the <code>NS</code>, and build the expected time on that, not on what the panel says."
+    }
+   ],
+   "i": 151
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1034 (November 1987) for delegation and the resolver · RFC 1035 (November 1987) for the message format · RFC 6891 “EDNS(0)” (April 2013) for the <code>edns0</code> option in the file · RFC 9499 “DNS Terminology” (March 2024) for the difference between a resolver and an origin server · the root server list from <span class=\"ltr\" dir=\"ltr\">root-servers.org</span> · all commands, outputs and times from a Linux machine on 26 December 2026, 02:48–02:58 Cairo time · the <code>NS</code> output for <span class=\"ltr\" dir=\"ltr\">google.com</span> from server <span class=\"ltr\" dir=\"ltr\">192.5.6.30</span> at 02:58 · RFC 1034 (November 1987) for glue records.",
+   "i": 152
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "There is no such thing as propagation",
+   "id": "h153",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "There is no process called “propagation” running in the background and spreading records across the world. What happens is simpler: each resolver asked at a time, took the answer, put it in a cache with a period, and will not ask again until the period runs out. So a change reaches people when the cache they hold runs out, and each one runs out at a different time.",
+   "text": "There is no process called “propagation” running in the background and spreading records across the world. What happens is simpler: each resolver asked at a time, took the answer, put it in a cache with a period, and will not ask again until the period runs out. So a change reaches people when the cache they hold runs out, and each one runs out at a different time.",
+   "i": 154
+  },
+  {
+   "kind": "p",
+   "html": "And before you look at the picture, you need to know what you are seeing. Registrars are obliged to answer domain questions in a structured form called RDAP: you ask for a domain, and it returns a record with who the registrar is, the registration and expiry dates, the name servers, and the domain's status. No account, no sign-in, no purchase. And that is your most important source when you need to know “who is responsible” before any change.",
+   "text": "And before you look at the picture, you need to know what you are seeing. Registrars are obliged to answer domain questions in a structured form called RDAP: you ask for a domain, and it returns a record with who the registrar is, the registration and expiry dates, the name servers, and the domain's status. No account, no sign-in, no purchase. And that is your most important source when you need to know “who is responsible” before any change.",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "For .com the address I used is rdap.verisign.com/com/v1/domain/example.com. Change the name at the end of the address and you see any other domain. And read the field called name servers: if what is in it is not what you have in your zone, then the delegation was changed from somewhere else, or has not changed yet, and either way you will not find out from your own zone.",
+   "text": "For .com the address I used is rdap.verisign.com/com/v1/domain/example.com. Change the name at the end of the address and you see any other domain. And read the field called name servers: if what is in it is not what you have in your zone, then the delegation was changed from somewhere else, or has not changed yet, and either way you will not find out from your own zone.",
+   "i": 156
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch03/rdap.png",
+   "alt": "The domain record in RDAP",
+   "caption": "Screenshot · the example.com domain record in the official RDAP service, dated 26 December 2026. This page tells you who the registrar is, the registration and expiry dates, and the approved name servers. The first thing to open when you are unsure whether the domain is renewed.",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "So the time you wait is not a “propagation time”, it is the maximum cache period at any resolver along the way. And that is calculated, not guessed.",
+   "text": "So the time you wait is not a “propagation time”, it is the maximum cache period at any resolver along the way. And that is calculated, not guessed.",
+   "i": 158
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The calculation with the numbers we measured",
+   "id": "h159",
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "From the measurements in the previous section: the original record's period is 300 seconds. So if you change the record now, the worst case is a resolver that asked one second before the change, so it holds an old copy with a full 300 seconds of validity. Worst waiting time = 300 seconds = five minutes.",
+   "text": "From the measurements in the previous section: the original record's period is 300 seconds. So if you change the record now, the worst case is a resolver that asked one second before the change, so it holds an old copy with a full 300 seconds of validity. Worst waiting time = 300 seconds = five minutes.",
+   "i": 160
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "300 s",
+     "l": "the original record's period in the measurement"
+    },
+    {
+     "v": "300 s",
+     "l": "worst wait after a change"
+    },
+    {
+     "v": "75703 s",
+     "l": "the NS record's period at 1.1.1.1"
+    },
+    {
+     "v": "21600 s",
+     "l": "the same record at 8.8.8.8"
+    }
+   ],
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "And the difference between the last two numbers is what shows the problem: exactly the same record, two servers, and a 21-hour difference. If the change you made was to an NS record, the worst case at one of them is not five minutes, it is 21 hours. And if the number was 75703, that is 21 hours too, because 75703 seconds is roughly 21 hours.",
+   "text": "And the difference between the last two numbers is what shows the problem: exactly the same record, two servers, and a 21-hour difference. If the change you made was to an NS record, the worst case at one of them is not five minutes, it is 21 hours. And if the number was 75703, that is 21 hours too, because 75703 seconds is roughly 21 hours.",
+   "i": 162
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · the record's period is the ceiling on waiting, not the average",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Before the change</b>a record with a 300-second period. A resolver asked one second before the change, so it holds an old copy with full validity"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · After the change</b>the origin server answers with the new one immediately. The resolver still answers with the old one from cache"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · 300 seconds later</b>the cache is done, the resolver asks again, and takes the new one. From here everyone sees the change"
+    },
+    {
+     "k": "dnote",
+     "html": "If your period is 86400 (a day), the worst wait is a whole day. If it is 75703, the worst wait is 21 hours. The number you write is the time you will wait."
+    }
+   ],
+   "i": 163
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The method that works: lower the period before the change",
+   "id": "h164",
+   "i": 164
+  },
+  {
+   "kind": "p",
+   "html": "If you know you are moving hosting next week, or changing the server's address, there is one step that saves you hours: lower the record's period a day before the change.",
+   "text": "If you know you are moving hosting next week, or changing the server's address, there is one step that saves you hours: lower the record's period a day before the change.",
+   "i": 165
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "When",
+    "What you do",
+    "The result"
+   ],
+   "rows": [
+    [
+     "A day before the change",
+     "lower the record's period from 86400 to 300",
+     "resolvers ask again every 5 minutes, so the old cache refreshes quickly"
+    ],
+    [
+     "At the change",
+     "change the address",
+     "worst wait is 5 minutes instead of a whole day"
+    ],
+    [
+     "Two days after the change",
+     "put the period back to its original value",
+     "fewer questions, and the servers get some rest"
+    ]
+   ],
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "And if you forgot to lower the period first? Then your wait is the old period, and there is no trick to make it faster. That is not a flaw in the system, it is the price of the system saving questions for everyone all the time.",
+   "text": "And if you forgot to lower the period first? Then your wait is the old period, and there is no trick to make it faster. That is not a flaw in the system, it is the price of the system saving questions for everyone all the time.",
+   "i": 167
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Something that must be said plainly",
+   "html": "Every measurement in this chapter is from one machine on one network, and I did not try to change a real record on a domain that is not mine, because that is not my right and it would not give a clean result. The calculation above is built on numbers actually measured (300, 75703, 21600 and 1800), and on the rule that a cache runs on the period taken at the time of the question. What is not measured here is the actual time people will see after a real change, and that varies from network to network and resolver to resolver.",
+   "i": 168
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · calculating the change time",
+   "i": 169
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r214",
+     "html": "<b>1 · By hand</b>Before the change, ask the origin server and take the period. Then ask two public servers and look at what they have left. The largest number is your waiting ceiling. Write it down with the change date, and start counting after it."
+    },
+    {
+     "id": "r215",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“I have a change to this record on such a day. Calculate the worst waiting time from the original period and the periods in cache, and tell me when to start checking, and when to consider it a real problem.” The agent is good at this calculation if you give it the numbers."
+    },
+    {
+     "id": "r216",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “propagation takes 24 to 48 hours” as a general rule, and that is old and imprecise talk: the time is set by the record's period, not by a fixed number. And it says “set the TTL to zero so it is instant”, which is not right, because zero means a very short period, not the end of caching, and it multiplies the questions on the server. <b>Check:</b> make it calculate from the period in the record, give you the number in hours, and explain where it got it."
+    }
+   ],
+   "i": 170
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1034 (November 1987) for cache behaviour · RFC 2308 (March 1998) for negative caching and the <code>SOA</code> minimum · RFC 8767 “Serving Stale Data to Improve DNS Resiliency” (March 2020) for the cases where a resolver serves an expired answer · the numbers from <code>dig</code> measurements on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 171
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Before any change: know who is responsible",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "The first question, and the most important one: which servers hold this domain's records? You do not change anything before you know the answer, because this is what you will verify against later:",
+   "text": "The first question, and the most important one: which servers hold this domain's records? You do not change anything before you know the answer, because this is what you will verify against later:",
+   "i": 174
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com NS +noall +answer\nexample.com.\t\t75703\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t75703\tIN\tNS\telliott.ns.cloudflare.com.",
+   "i": 175
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output, 26 December 2026. Two servers, and that is the acceptable minimum. One alone is a single point of failure.",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "If your domain is with a hosting provider, these servers are the ones the provider runs on. And if you change these servers themselves, the change takes longer, because the NS record has a period of its own, and the numbers in this measurement show it is not small.",
+   "text": "If your domain is with a hosting provider, these servers are the ones the provider runs on. And if you change these servers themselves, the change takes longer, because the NS record has a period of its own, and the numbers in this measurement show it is not small.",
+   "i": 177
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "After the change: three questions, not one",
+   "id": "h178",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "The common mistake is to ask once, from one server, and build a decision on it. The right thing is to ask three, each with a job:",
+   "text": "The common mistake is to ask once, from one server, and build a decision on it. The right thing is to ask three, each with a job:",
+   "i": 179
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Who you ask",
+    "The command",
+    "What it answers"
+   ],
+   "rows": [
+    [
+     "The origin server",
+     "dig @hera.ns.cloudflare.com example.com A",
+     "was the record actually written? this is the source of truth"
+    ],
+    [
+     "First public resolver",
+     "dig @1.1.1.1 example.com A",
+     "what the people using this server see"
+    ],
+    [
+     "Second public resolver",
+     "dig @8.8.8.8 example.com A",
+     "is there a difference between resolvers?"
+    ]
+   ],
+   "i": 180
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 example.com A +noall +answer\nexample.com.\t\t206\tIN\tA\t172.66.147.243\nexample.com.\t\t206\tIN\tA\t104.20.23.154\n\n$ dig @8.8.8.8 example.com A +noall +answer\nexample.com.\t\t299\tIN\tA\t104.20.23.154\nexample.com.\t\t299\tIN\tA\t172.66.147.243\n\n$ dig @9.9.9.9 example.com A +noall +answer\nexample.com.\t\t66\tIN\tA\t104.20.23.154\nexample.com.\t\t66\tIN\tA\t172.66.147.243",
+   "i": 181
+  },
+  {
+   "kind": "codecap",
+   "html": "The same moment, the same name, three different numbers. All three are right, and the difference is the time left in each cache.",
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "What you do with that result: if the address in all three is the one you wrote, the change has arrived. If the origin server returns the new one and the rest return the old one, the record was written correctly and people will see it when their cache runs out. If the origin server itself returns the old one, the change was not saved, and the problem is at the provider, not with people.",
+   "text": "What you do with that result: if the address in all three is the one you wrote, the change has arrived. If the origin server returns the new one and the rest return the old one, the record was written correctly and people will see it when their cache runs out. If the origin server itself returns the old one, the change was not saved, and the problem is at the provider, not with people.",
+   "i": 183
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "“Nothing” comes in two kinds, and each kind has a different cure",
+   "id": "h184",
+   "i": 184
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com SRV +noall +comments +authority\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 5322\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; AUTHORITY SECTION:\nexample.com.\t\t1800\tIN\tSOA\telliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800\n\n$ dig no-such-domain-4creative-2026.com +noall +comments | head -6\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 42481\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1",
+   "i": 185
+  },
+  {
+   "kind": "codecap",
+   "html": "Both cases have <code>ANSWER: 0</code>, and the whole difference is in the status line: <code>NOERROR</code> against <code>NXDOMAIN</code>.",
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "The first case (NODATA): the name exists, but there is no record of that type. If you added an SRV record a moment ago, it has not been saved yet, or you added it to a different name. And if there is not supposed to be an SRV record, then everything is fine and this response is correct.",
+   "text": "The first case (NODATA): the name exists, but there is no record of that type. If you added an SRV record a moment ago, it has not been saved yet, or you added it to a different name. And if there is not supposed to be an SRV record, then everything is fine and this response is correct.",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "The second case (NXDOMAIN): the name itself does not exist in the name system. Here the problem is bigger: either the name is not registered, or the whole domain is not registered, or the name has a typo. And the extra evidence is that the response carries an SOA record telling you who is responsible for the zone the name sits in, which is what decides who you ask.",
+   "text": "The second case (NXDOMAIN): the name itself does not exist in the name system. Here the problem is bigger: either the name is not registered, or the whole domain is not registered, or the name has a typo. And the extra evidence is that the response carries an SOA record telling you who is responsible for the zone the name sits in, which is what decides who you ask.",
+   "i": 188
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A difference that saves hours",
+   "html": "NXDOMAIN means the name does not exist at all, and its cure is in registration or spelling. NOERROR with ANSWER: 0 means the name exists and the type does not, and its cure is in the record itself. Mix the two and you will search in the wrong place.",
+   "i": 189
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Redirects: a record on a record",
+   "id": "h190",
+   "i": 190
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig www.github.com +noall +answer\nwww.github.com.\t\t3490\tIN\tCNAME\tgithub.com.\ngithub.com.\t\t11\tIN\tA\t20.64.190.225",
+   "i": 191
+  },
+  {
+   "kind": "codecap",
+   "html": "If you see a <code>CNAME</code> in the response, read the line after it, because that is the real address.",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "If you ask about a name and find a CNAME, the real question is about the name at the end of the chain. And at work, a redirect is used in two cases: pointing www at the main domain, or pointing at a hosting service. Both share the same restriction: a name with a CNAME cannot have records of another type.",
+   "text": "If you ask about a name and find a CNAME, the real question is about the name at the end of the chain. And at work, a redirect is used in two cases: pointing www at the main domain, or pointing at a hosting service. Both share the same restriction: a name with a CNAME cannot have records of another type.",
+   "i": 193
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The verification record you write in the ticket",
+   "id": "h194",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "At work it is not enough to say “done”. Write the numbers, so whoever follows you can verify in a minute:",
+   "text": "At work it is not enough to say “done”. Write the numbers, so whoever follows you can verify in a minute:",
+   "i": 195
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Item",
+    "Value",
+    "How it was measured"
+   ],
+   "rows": [
+    [
+     "Responsible servers",
+     "hera.ns.cloudflare.com · elliott.ns.cloudflare.com",
+     "dig NS"
+    ],
+    [
+     "Original value",
+     "depends on the domain",
+     "dig @origin_server"
+    ],
+    [
+     "Original period",
+     "300 seconds (measurement example)",
+     "from the same response, origin server"
+    ],
+    [
+     "Worst wait",
+     "5 minutes",
+     "the same period, since it is the cache ceiling"
+    ],
+    [
+     "First verification time",
+     "right after the change + 10 minutes later",
+     "dig @1.1.1.1 and @8.8.8.8"
+    ],
+    [
+     "Evidence",
+     "the command's output, with its date and time",
+     "a terminal screenshot or the output text"
+    ]
+   ],
+   "i": 196
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · changing a record and verifying it",
+   "i": 197
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r244",
+     "html": "<b>1 · By hand</b>Take the servers from <code>dig NS</code>, write the record, ask the origin server, then ask two public resolvers, and compare the three numbers. Do not say “propagated” before you see the origin server returning the new one."
+    },
+    {
+     "id": "r245",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“I want to change the A record for this domain from the old value to the new one. Write me the commands to verify before and after, in order, and I will run them and bring you the output. And do not change anything yourself.” That makes the agent a verification assistant, not an executor."
+    },
+    {
+     "id": "r246",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent says “done, the change has propagated” after seeing one resolver return the new value, and that is an incomplete conclusion because another resolver may still be on the old one. And it confuses <code>NXDOMAIN</code> with <code>NOERROR</code> plus <code>ANSWER: 0</code>, so it tells you “the record does not exist” when the name exists. <b>Check:</b> make it write the status line verbatim, the name of the server that answered, and compare at least two."
+    }
+   ],
+   "i": 198
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take a domain of yours, run dig NS on it, and write down the servers.",
+    "Ask the origin server for the A record, and write down the period that came back.",
+    "Ask 1.1.1.1 and 8.8.8.8, and compare the period and the address.",
+    "Ask about a record type you do not have, read the status line, and say whether it is NODATA or NXDOMAIN."
+   ],
+   "i": 199
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1034 (November 1987) for delegation and <code>NS</code> records · RFC 2308 (March 1998) for the difference between NODATA and NXDOMAIN · RFC 1035 (November 1987) for the <code>CNAME</code> record · real <code>dig</code> output on a Linux machine on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What the agent does better than you",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The task",
+    "Why it is better at it"
+   ],
+   "rows": [
+    [
+     "Writing commands",
+     "it writes dig with the right record type and the right options in a second, and you forget the option's name"
+    ],
+    [
+     "Reading long output",
+     "a +trace output holds dozens of lines, and it summarises them and pulls out the times and links"
+    ],
+    [
+     "Calculating periods",
+     "converting seconds to hours and minutes, and adding periods along a chain, is number work it does accurately"
+    ],
+    [
+     "Generating a record list",
+     "if you need mail or verification records, it writes the whole list with their names"
+    ],
+    [
+     "Comparing two responses",
+     "one response from an origin server and one from a resolver, and it compares and states the difference"
+    ]
+   ],
+   "i": 202
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Where it gets it wrong, and how you catch it",
+   "id": "h203",
+   "i": 203
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "How it shows up",
+    "The check"
+   ],
+   "rows": [
+    [
+     "The propagation story",
+     "“wait 24 to 48 hours”",
+     "make it calculate from the record's period, give the number in hours and say where it got it"
+    ],
+    [
+     "Confusing cache with origin",
+     "“your TTL is 206 seconds”",
+     "ask: is that from the origin server or a resolver? ask for the command that queries the origin"
+    ],
+    [
+     "Confusing the two cases",
+     "“the domain does not exist” and the response says NOERROR",
+     "ask for the status line verbatim, and the number of answer lines"
+    ],
+    [
+     "A redirect on the domain name",
+     "“put a CNAME on example.com”",
+     "ask: does this name have other records? if so, the redirect is refused"
+    ],
+    [
+     "Invented values",
+     "an address or mail server not from the control panel",
+     "every value must come from a source you can see: the provider's panel, or a command's output"
+    ],
+    [
+     "Ignoring IPv6",
+     "a list with only A",
+     "ask: where is AAAA? if the server has IPv6, the record must exist"
+    ],
+    [
+     "Blaming DNSSEC",
+     "“the site does not open, must be DNSSEC”",
+     "ask about the response: SERVFAIL or NXDOMAIN? and ask for the extended error code"
+    ]
+   ],
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The spine",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · the agent in DNS work",
+   "i": 206
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r255",
+     "html": "<b>1 · By hand</b>You are the one who decides the name, the type and the server to ask. The agent writes the command, but the decision is yours: which domain, which record, which origin server. Leave that decision to it and it will ask about something nearby, not the right thing."
+    },
+    {
+     "id": "r256",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“I have this name and this type. Write me three commands: one for the origin server, one for a public resolver, and one showing whether there is a redirect. When I have run them I will send you the outputs, and you tell me whether the change has arrived and where the conclusion came from.” That request makes it work on evidence, not expectation."
+    },
+    {
+     "id": "r257",
+     "html": "<b>3 · Where the agent gets it wrong</b>The most dangerous mistake in this work is that it closes the task for you with a sentence: “the change has propagated, all good”, and you sign off on that. The check: make it name the server that answered, the value that came back, and the time. And if it names the old value and says “all good”, it read the response wrong. And make it state every time which status it saw: <code>NOERROR</code>, <code>NXDOMAIN</code> or <code>SERVFAIL</code>."
+    }
+   ],
+   "i": 207
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A sentence to ask it for every time",
+   "html": "“Do not tell me it works. Tell me what came back, from which server, and at what time, and I will decide.” That sentence turns the agent from a source of opinion into a source of output, and that is the difference that prevents a wrong handoff.",
+   "i": 208
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 2308 (March 1998) for classifying response states · RFC 1034 (November 1987) for the restriction on redirects on a domain name · RFC 9499 “DNS Terminology” (March 2024) for the definitions of cache and origin server · the examples and outputs in this section are built on the same measurements of 26 December 2026.",
+   "i": 209
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1 · read the whole response",
+   "id": "h210",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "The task: from this response, extract the status, the number of answer lines, the server that answered, and whether the answer came from cache.",
+   "text": "The task: from this response, extract the status, the number of answer lines, the server that answered, and whether the answer came from cache.",
+   "i": 211
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com A\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 17559\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n;; ANSWER SECTION:\nexample.com.\t\t270\tIN\tA\t172.66.147.243\nexample.com.\t\t270\tIN\tA\t104.20.23.154\n;; Query time: 4 msec\n;; SERVER: 172.21.0.1#53(172.21.0.1) (UDP)",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the status is NOERROR, the number of answer lines is 2, the server is 172.21.0.1 on port 53, and the answer came from cache.",
+   "text": "The answer: the status is NOERROR, the number of answer lines is 2, the server is 172.21.0.1 on port 53, and the answer came from cache.",
+   "i": 213
+  },
+  {
+   "kind": "p",
+   "html": "The reason: that server is a local network server, the time is 4 milliseconds, and the period is 270 rather than 300. Three signs, each on its own saying cache, and the three together close the matter. And the real period only comes from the origin server.",
+   "text": "The reason: that server is a local network server, the time is 4 milliseconds, and the period is 270 rather than 300. Three signs, each on its own saying cache, and the three together close the matter. And the real period only comes from the origin server.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2 · calculate the worst wait",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The task: you have three records with periods of 300 seconds, 3600 seconds and 75703 seconds. You changed all three at the same moment. Calculate the worst possible time that can pass before everyone sees the change.",
+   "text": "The task: you have three records with periods of 300 seconds, 3600 seconds and 75703 seconds. You changed all three at the same moment. Calculate the worst possible time that can pass before everyone sees the change.",
+   "i": 216
+  },
+  {
+   "kind": "p",
+   "html": "The answer: 75703 seconds, roughly 21 hours and 2 minutes. And that is the worst case, if a resolver asked one second before the change and took the full period.",
+   "text": "The answer: 75703 seconds, roughly 21 hours and 2 minutes. And that is the worst case, if a resolver asked one second before the change and took the full period.",
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "The reason: a cache runs on the period taken at the time of the question, not the new one. So the record with a 75703 period is what sets the ceiling. And the practical cure is not waiting, it is lowering the period a day before the change, as in section 1.6.",
+   "text": "The reason: a cache runs on the period taken at the time of the question, not the new one. So the record with a 75703 period is what sets the ceiling. And the practical cure is not waiting, it is lowering the period a day before the change, as in section 1.6.",
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3 · where the real address is",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "p",
+   "html": "The task: this response returns two addresses on two lines. Which one is the address the browser will connect to?",
+   "text": "The task: this response returns two addresses on two lines. Which one is the address the browser will connect to?",
+   "i": 220
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig www.github.com +noall +answer\nwww.github.com.\t\t3490\tIN\tCNAME\tgithub.com.\ngithub.com.\t\t11\tIN\tA\t20.64.190.225",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "The answer: 20.64.190.225. The first line is not an address, it is a redirect.",
+   "text": "The answer: 20.64.190.225. The first line is not an address, it is a redirect.",
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "The reason: CNAME means “this name has no address, ask about the name beside it”. And the resolver finished the question and returned the final answer in the same response. Notice the period changed too: 3490 for the redirect, and 11 for the real address, because each record has its own independent period.",
+   "text": "The reason: CNAME means “this name has no address, ask about the name beside it”. And the resolver finished the question and returned the final answer in the same response. Notice the period changed too: 3490 for the redirect, and 11 for the real address, because each record has its own independent period.",
+   "i": 223
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 4 · identify each state",
+   "id": "h224",
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "The task: two responses, both with ANSWER: 0. Identify each one, and state the cure.",
+   "text": "The task: two responses, both with ANSWER: 0. Identify each one, and state the cure.",
+   "i": 225
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com SRV +noall +comments +authority\n;; status: NOERROR, id: 5322\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\nexample.com.\t\t1800\tIN\tSOA\telliott.ns.cloudflare.com. dns.cloudflare.com. ...\n\n$ dig no-such-domain-4creative-2026.com +noall +comments | head -4\n;; status: NXDOMAIN, id: 42481\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1",
+   "i": 226
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the first is NODATA (the name exists, there is no SRV record), and the second is NXDOMAIN (the name itself does not exist).",
+   "text": "The answer: the first is NODATA (the name exists, there is no SRV record), and the second is NXDOMAIN (the name itself does not exist).",
+   "i": 227
+  },
+  {
+   "kind": "p",
+   "html": "The reason and the cure: in the first, the problem is in the record itself: either it has not been saved yet, or it was written on a different name. In the second, the problem is in the name: registration, or spelling. And the second state is more dangerous, because it affects everything under that name, not one record type.",
+   "text": "The reason and the cure: in the first, the problem is in the record itself: either it has not been saved yet, or it was written on a different name. In the second, the problem is in the name: registration, or spelling. And the second state is more dangerous, because it affects everything under that name, not one record type.",
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 5 · let whoever follows you see the evidence",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "p",
+   "html": "The task: you changed a record, and a public resolver still returns the old value. Write three commands that prove the work is correct and the fault is in the cache, not the record.",
+   "text": "The task: you changed a record, and a public resolver still returns the old value. Write three commands that prove the work is correct and the fault is in the cache, not the record.",
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "The answer: the first against the origin server, the second and third against two public resolvers, and a comparison of the three numbers:",
+   "text": "The answer: the first against the origin server, the second and third against two public resolvers, and a comparison of the three numbers:",
+   "i": 231
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @hera.ns.cloudflare.com example.com A +noall +answer\nexample.com.\t\t300\tIN\tA\t172.66.147.243\nexample.com.\t\t300\tIN\tA\t104.20.23.154\n\n$ dig @1.1.1.1 example.com A +noall +answer\nexample.com.\t\t206\tIN\tA\t172.66.147.243\nexample.com.\t\t206\tIN\tA\t104.20.23.154\n\n$ dig @9.9.9.9 example.com A +noall +answer\nexample.com.\t\t66\tIN\tA\t104.20.23.154\nexample.com.\t\t66\tIN\tA\t172.66.147.243",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "The reason: the origin server returns the full period of 300, and the resolvers return what is left, 206 and 66. The difference in the numbers is the evidence that these are cache copies, not sources. And when the period runs out, they will ask again and take what the origin has.",
+   "text": "The reason: the origin server returns the full period of 300, and the resolvers return what is left, 206 and 66. The difference in the numbers is the evidence that these are cache copies, not sources. And when the period runs out, they will ask again and take what the origin has.",
+   "i": 233
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Five commands are enough",
+   "html": "Take these commands into a file called dns-check.sh: dig NS for the domain, dig A against the origin server, dig A @1.1.1.1, dig A @8.8.8.8, and dig SOA. Those five cover most of what you will need on any DNS ticket.",
+   "i": 234
+  },
+  {
+   "kind": "p",
+   "html": "And notice something before you close this section: these commands talk to a resolver, and the resolver answers from the cache it holds. So if you run the same command twice in a row and get the same result, that does not mean the domain is fixed; it means the resolver still holds a copy. To see the original, ask the origin server itself, and leave the resolver out of that question.",
+   "text": "And notice something before you close this section: these commands talk to a resolver, and the resolver answers from the cache it holds. So if you run the same command twice in a row and get the same result, that does not mean the domain is fixed; it means the resolver still holds a copy. To see the original, ask the origin server itself, and leave the resolver out of that question.",
+   "i": 235
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> all outputs are real, from a Linux machine on 26 December 2026, 02:48–02:49 Cairo time, with <code>dig 9.18</code> · RFC 2308 (March 1998) for classifying states · RFC 1034 (November 1987) for cache behaviour.",
+   "i": 236
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The packet: a small question and a smaller answer",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "A whole DNS question travels in one small packet. In the measurement above, the complete response was MSG SIZE rcvd: 72 bytes. So 72 bytes went out and brought back an answer about a name, and the whole trip on the local network took 4 milliseconds.",
+   "text": "A whole DNS question travels in one small packet. In the measurement above, the complete response was MSG SIZE rcvd: 72 bytes. So 72 bytes went out and brought back an answer about a name, and the whole trip on the local network took 4 milliseconds.",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "That small size is the reason the system exists at all. If every question went to one central server, it would have fallen over on day one. That is why the answer is spread across caches, and the question travels in one packet any machine can answer.",
+   "text": "That small size is the reason the system exists at all. If every question went to one central server, it would have fallen over on day one. That is why the answer is spread across caches, and the question travels in one packet any machine can answer.",
+   "i": 240
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "EDNS: when the response is larger than 512 bytes",
+   "id": "h241",
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "In the first response we saw, it said udp: 1232. That number is the largest response the server is prepared to receive. And in another case, when we asked 8.8.8.8 about dnssec-failed.org, udp: 512 showed up:",
+   "text": "In the first response we saw, it said udp: 1232. That number is the largest response the server is prepared to receive. And in another case, when we asked 8.8.8.8 about dnssec-failed.org, udp: 512 showed up:",
+   "i": 242
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @8.8.8.8 dnssec-failed.org A +noall +comments | head -8\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 6042\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+   "i": 243
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output. 512 is the old size, and 1232 is the modern size most servers use.",
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "That difference is not a detail: if the response is larger than the agreed size, the server sends part of it and sets a flag that there is more, and the client repeats the question over TCP. And TCP in DNS is slower, because it opens a full connection. That is why servers agree on a larger size than before, and 1232 became common because it is safe on most networks.",
+   "text": "That difference is not a detail: if the response is larger than the agreed size, the server sends part of it and sets a flag that there is more, and the client repeats the question over TCP. And TCP in DNS is slower, because it opens a full connection. That is why servers agree on a larger size than before, and 1232 became common because it is safe on most networks.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The signature: how you know the response was not tampered with",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "The question travels through many devices, and any of them could change the response. The solution is called DNSSEC: the origin server signs the answer with a key, and the resolver checks the signature before believing it.",
+   "text": "The question travels through many devices, and any of them could change the response. The solution is called DNSSEC: the origin server signs the answer with a key, and the resolver checks the signature before believing it.",
+   "i": 247
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com DS +noall +answer\nexample.com.\t\t1915\tIN\tDS\t2371 13 2 C988EC423E3880EB8DD8A46FE06CA230EE23F35B578D64E78B29C3E1C83D245A\n\n$ dig example.com DNSKEY +noall +answer\nexample.com.\t\t486\tIN\tDNSKEY\t256 3 13 kxipjoIbNZDsWqEKaYaGq6fM/XThrRp1ue6AV9R/n3eWxpGCeCWJb47P...\nexample.com.\t\t486\tIN\tDNSKEY\t257 3 13 mdsswUyr3DPW132mOiV8xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+...",
+   "i": 248
+  },
+  {
+   "kind": "codecap",
+   "html": "The fingerprint (DS) is kept at the level above, and the key (DNSKEY) at the domain owner's. The link between them is what prevents forgery.",
+   "i": 249
+  },
+  {
+   "kind": "p",
+   "html": "And how do you know the check actually happened? There is a flag in the response called ad. Look at the difference between two questions at the same moment:",
+   "text": "And how do you know the check actually happened? There is a flag in the response called ad. Look at the difference between two questions at the same moment:",
+   "i": 250
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +dnssec @1.1.1.1 example.com A +noall +comments | head -6\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 59608\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 1\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags: do; udp: 1232\n\n$ dig @1.1.1.1 sigok.verteiltesysteme.net A +noall +comments | head -4\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54216\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1",
+   "i": 251
+  },
+  {
+   "kind": "codecap",
+   "html": "In the first we asked for the signatures with the <code>do</code> flag, so the server returned 3 answer lines (2 addresses plus a signature). And the second domain really is signed, so it came back with the <code>ad</code> flag.",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "do in the question means “send me the signatures”. And ad in the response means “I checked the signature, and this answer is sound”. If there is no ad, then the resolver could not verify, or the domain is not signed at all, and the two cases differ in meaning and not in shape.",
+   "text": "do in the question means “send me the signatures”. And ad in the response means “I checked the signature, and this answer is sound”. If there is no ad, then the resolver could not verify, or the domain is not signed at all, and the two cases differ in meaning and not in shape.",
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When verification fails: the extended error",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 dnssec-failed.org A +noall +comments | head -8\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 54548\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 9 (DNSKEY Missing): (no SEP matching the DS found for dnssec-failed.org.)",
+   "i": 255
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output. The response failed, and the server states the reason verbatim: no key matching the fingerprint.",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "The last line is called the extended error, and it is a recent addition to the system. Before it, the response came back SERVFAIL and nothing else, and you sat guessing why. Now the server tells you: the fingerprint at the level above has no key at the domain, so verification failed and the whole response was rejected.",
+   "text": "The last line is called the extended error, and it is a recent addition to the system. Before it, the response came back SERVFAIL and nothing else, and you sat guessing why. Now the server tells you: the fingerprint at the level above has no key at the domain, so verification failed and the whole response was rejected.",
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "And the important thing here is that the failure is not in the network, and not in the server you are asking. The answer exists, but it is rejected because it is not verified. That is a big difference in diagnosis, and you will see its effect in the next section.",
+   "text": "And the important thing here is that the failure is not in the network, and not in the server you are asking. The answer exists, but it is rejected because it is not verified. That is a big difference in diagnosis, and you will see its effect in the next section.",
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "One question for everything: why ANY is refused now",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com ANY +noall +comments | head -8\n;; ->>HEADER<<- opcode: QUERY, status: NOTIMP, id: 14488\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 21 (Not Supported)",
+   "i": 260
+  },
+  {
+   "kind": "codecap",
+   "html": "The “all records” request comes back “not supported” with a clear reason. That is deliberate behaviour, not a fault.",
+   "i": 261
+  },
+  {
+   "kind": "p",
+   "html": "A question of type ANY used to return every record, and it was used in attacks that make a small server return huge responses. The cure was for servers to answer with the minimum possible or refuse. In this measurement, the server refused clearly and stated the reason. The practical result for you: do not ask ANY to learn a domain's records, ask for each type separately, or use the provider's panel.",
+   "text": "A question of type ANY used to return every record, and it was used in attacks that make a small server return huge responses. The cure was for servers to answer with the minimum possible or refuse. In this measurement, the server refused clearly and stated the reason. The practical result for you: do not ask ANY to learn a domain's records, ask for each type separately, or use the provider's panel.",
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The address returns a name: PTR",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig -x 8.8.8.8 +noall +answer\n8.8.8.8.in-addr.arpa.\t2921\tIN\tPTR\tdns.google.\n\n$ dig -x 1.1.1.1 +noall +answer\n1.1.1.1.in-addr.arpa.\t1079\tIN\tPTR\tone.one.one.one.",
+   "i": 264
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output. The address is written backwards, and the zone is called <span class=\"ltr\" dir=\"ltr\">in-addr.arpa</span>.",
+   "i": 265
+  },
+  {
+   "kind": "p",
+   "html": "A reverse record is not a luxury: mail servers use it to confirm the server sending a message has a name, not just an address. An address with no reverse record is treated with suspicion, and its messages get refused or thrown into spam. And that is a clear example of one missing record stopping something with nothing to do with the site at all.",
+   "text": "A reverse record is not a luxury: mail servers use it to confirm the server sending a message has a name, not just an address. An address with no reverse record is treated with suspicion, and its messages get refused or thrown into spam. And that is a clear example of one missing record stopping something with nothing to do with the site at all.",
+   "i": 266
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · verifying the answer",
+   "i": 267
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r318",
+     "html": "<b>1 · By hand</b>Look at the flags: is <code>ad</code> there or not. If it is not, do not say “the answer is verified”. And if the response is <code>SERVFAIL</code>, look at the <code>EDE</code> line, because it states the reason. And if the response is large, look at <code>udp</code>, because a small size means a likely repeat over TCP."
+    },
+    {
+     "id": "r319",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this response and tell me: is the answer verified by a signature? And if not, why? And if there is an <code>EDE</code>, explain it in plain words.” The agent is excellent at translating those codes into words, provided it reads the response."
+    },
+    {
+     "id": "r320",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent reads <code>SERVFAIL</code> as “the server is down” or “the site does not exist”, when the truth is that it failed to get a trusted answer, which may be a broken signature or a domain with no valid signing. Another mistake: it treats the absence of <code>ad</code> as proof of tampering, when in truth it usually means the domain was never signed. <b>Check:</b> ask for the domain's <code>DS</code>: if there is no <code>DS</code>, it is unsigned, and there is no signature to verify."
+    }
+   ],
+   "i": 268
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 6891 “EDNS(0)” (April 2013) for the packet size and the <code>OPT</code> section · RFC 4034 and RFC 4035 (March 2005) for the DNSSEC records and the <code>ad</code> flag · RFC 8914 “Extended DNS Errors” (October 2020) for the <code>EDE</code> codes · RFC 8482 “Providing Minimal-Sized Responses” (January 2019) for <code>ANY</code> behaviour · RFC 1035 (November 1987) for the <span class=\"ltr\" dir=\"ltr\">in-addr.arpa</span> zone · all outputs from a Linux machine on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 269
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch03/nxdomain.png",
+   "alt": "The browser error page",
+   "caption": "Screenshot · the browser page when the name does not exist in the name system, dated 26 December 2026. The code at the bottom of the page is what names the layer: DNS_PROBE_FINISHED_NXDOMAIN. The browser requested no page, and no server spoke.",
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first cause: the signature rejects the answer",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "This is the most dangerous cause, because it looks like “the site is down” when it is not. The domain exists, the records exist, and the resolver refuses to hand them over because the signature is not sound:",
+   "text": "This is the most dangerous cause, because it looks like “the site is down” when it is not. The domain exists, the records exist, and the resolver refuses to hand them over because the signature is not sound:",
+   "i": 272
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 dnssec-failed.org A +noall +comments | head -8\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 54548\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n; EDE: 9 (DNSKEY Missing): (no SEP matching the DS found for dnssec-failed.org.)\n\n$ dig @8.8.8.8 dnssec-failed.org A +noall +comments | head -4\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 6042\n\n$ dig dnssec-failed.org A +noall +comments | head -8\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 20280\n; EDE: 9 (DNSKEY Missing): (no SEP matching the DS found for dnssec-failed.org.)",
+   "i": 273
+  },
+  {
+   "kind": "codecap",
+   "html": "Three different servers, the same failure. And one of them states the reason verbatim.",
+   "i": 274
+  },
+  {
+   "kind": "p",
+   "html": "And for comparison, a domain with a sound signature comes back normally with the verification flag:",
+   "text": "And for comparison, a domain with a sound signature comes back normally with the verification flag:",
+   "i": 275
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 sigok.verteiltesysteme.net A +noall +comments | head -4\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54216\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1",
+   "i": 276
+  },
+  {
+   "kind": "codecap",
+   "html": "One difference only: <code>SERVFAIL</code> against <code>NOERROR</code> with <code>ad</code>.",
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "What settles it: if the response is SERVFAIL on more than one resolver, and there is no ad on any successful response, the subject is signing. And that happens when the domain is signed and the fingerprint at the level above does not match the key you have, or when the signature expired and nobody renewed it.",
+   "text": "What settles it: if the response is SERVFAIL on more than one resolver, and there is no ad on any successful response, the subject is signing. And that happens when the domain is signed and the fingerprint at the level above does not match the key you have, or when the signature expired and nobody renewed it.",
+   "i": 278
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The second cause: every resolver holds a copy",
+   "id": "h279",
+   "i": 279
+  },
+  {
+   "kind": "p",
+   "html": "This is the most common cause, and the least visible. The same name, three resolvers, three different periods:",
+   "text": "This is the most common cause, and the least visible. The same name, three resolvers, three different periods:",
+   "i": 280
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for r in 1.1.1.1 8.8.8.8 9.9.9.9; do dig @$r example.com A +noall +answer | head -1; done\nexample.com.\t\t206\tIN\tA\t172.66.147.243\nexample.com.\t\t299\tIN\tA\t104.20.23.154\nexample.com.\t\t66\tIN\tA\t104.20.23.154",
+   "i": 281
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output. The number on the left is the time remaining, and it decides who will still see the old value.",
+   "i": 282
+  },
+  {
+   "kind": "p",
+   "html": "And if you changed a record, whoever holds 299 seconds still sees the old one for two minutes, and whoever holds 66 sees the new one after a minute. Both are working correctly, and both are different. And that is not “propagation”, it is a simple calculation like the one in section 1.6.",
+   "text": "And if you changed a record, whoever holds 299 seconds still sees the old one for two minutes, and whoever holds 66 sees the new one after a minute. Both are working correctly, and both are different. And that is not “propagation”, it is a simple calculation like the one in section 1.6.",
+   "i": 283
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The third cause: half the addresses are there",
+   "id": "h284",
+   "i": 284
+  },
+  {
+   "kind": "p",
+   "html": "If the domain has AAAA and no A, machines running IPv6 only will fail, and the rest will work. And the reverse is true too. This measurement shows both types present on a large domain:",
+   "text": "If the domain has AAAA and no A, machines running IPv6 only will fail, and the rest will work. And the reverse is true too. This measurement shows both types present on a large domain:",
+   "i": 285
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com A +short\n172.66.147.243\n104.20.23.154\n\n$ dig example.com AAAA +short\n2606:4700:10::6814:179a\n2606:4700:10::ac42:93f3",
+   "i": 286
+  },
+  {
+   "kind": "codecap",
+   "html": "Two of each type. If one of them is missing, the problem shows for a slice of people only.",
+   "i": 287
+  },
+  {
+   "kind": "p",
+   "html": "What settles it: ask for both types. If one comes back empty, the problem is the missing record, not the network. And that is the classic explanation for the complaint “it opens on wi-fi and is dead on mobile”, because the two networks differ in which type they prefer.",
+   "text": "What settles it: ask for both types. If one comes back empty, the problem is the missing record, not the network. And that is the classic explanation for the complaint “it opens on wi-fi and is dead on mobile”, because the two networks differ in which type they prefer.",
+   "i": 288
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fourth cause: the resolver itself is different",
+   "id": "h289",
+   "i": 289
+  },
+  {
+   "kind": "p",
+   "html": "Some resolvers pass the question up to a higher server and take the answer ready-made, and some go looking themselves. The difference shows in the flags. In this measurement we asked the local network server with +norecurse, meaning “do not go looking”, and it still answered:",
+   "text": "Some resolvers pass the question up to a higher server and take the answer ready-made, and some go looking themselves. The difference shows in the flags. In this measurement we asked the local network server with +norecurse, meaning “do not go looking”, and it still answered:",
+   "i": 290
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @172.21.0.1 example.com A +norecurse | head -6\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 38072\n;; flags: qr ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1",
+   "i": 291
+  },
+  {
+   "kind": "codecap",
+   "html": "The <code>ra</code> flag is there even though we asked it not to look: that means this server offers a lookup service to clients, and is not just a store.",
+   "i": 292
+  },
+  {
+   "kind": "p",
+   "html": "What settles it: if a server answers +norecurse with an answer, it is a resolver or a forwarder, not an origin server. And that changes the meaning of any number you see: the period that came back is what is left in a cache, not the original. The network server may also be enforcing a policy (blocking a domain, or filtering ads), and then the complaint is not about the domain at all.",
+   "text": "What settles it: if a server answers +norecurse with an answer, it is a resolver or a forwarder, not an origin server. And that changes the meaning of any number you see: the period that came back is what is left in a cache, not the original. The network server may also be enforcing a policy (blocking a domain, or filtering ads), and then the complaint is not about the domain at all.",
+   "i": 293
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram · the name opens for some people and is dead for others: four causes, four proofs",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Signing</b>the resolver checks the signature and rejects. The response is <code>SERVFAIL</code>, not <code>NXDOMAIN</code>"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · Cache</b>each resolver holds a copy with a different time, so some are still on the old one"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · Type</b>an <code>AAAA</code> record exists and <code>A</code> is missing, so IPv6-only machines fail"
+    },
+    {
+     "k": "arrow",
+     "html": "→"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · Resolver</b>an intermediary server forwards differently, or enforces a policy"
+    },
+    {
+     "k": "dnote",
+     "html": "Each of these causes has one command that proves it. And the command differs by cause, which is why diagnosis starts from the symptom, not from intuition."
+    }
+   ],
+   "i": 294
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The diagnosis table",
+   "id": "h295",
+   "i": 295
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "First command",
+    "What proves the cause"
+   ],
+   "rows": [
+    [
+     "The name opens for some people and is dead for others",
+     "dig @1.1.1.1 and @8.8.8.8",
+     "a different period on both = cache. A different value = a change still arriving"
+    ],
+    [
+     "The response fails for everyone",
+     "dig +comments and read status and EDE",
+     "SERVFAIL with EDE 9 = a signing problem"
+    ],
+    [
+     "The name does not exist for everyone",
+     "dig and read NXDOMAIN",
+     "the domain or the name is not registered, or there is a typo"
+    ],
+    [
+     "It opens on one network and is dead on another",
+     "dig A and dig AAAA",
+     "a missing record type, or a policy on one network"
+    ],
+    [
+     "Mail is sent and does not arrive",
+     "dig MX and dig -x for the server's address",
+     "a wrong mail record, or an address with no reverse record"
+    ],
+    [
+     "The certificate will not issue",
+     "dig CAA",
+     "the record allows one authority, and the request is from another"
+    ]
+   ],
+   "i": 296
+  },
+  {
+   "kind": "aih",
+   "text": "The spine · diagnosing “it opens for some and is dead for others”",
+   "i": 297
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r358",
+     "html": "<b>1 · By hand</b>Start from the complaint itself: who does it open for? which network? which device? Then ask about the same name from two different resolvers, and compare. If they differ, the cause is on the path, not the server."
+    },
+    {
+     "id": "r359",
+     "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“The complaint: it opens for some people and is dead for others. Give me three possibilities only, and for each one the command that proves it, and do not fix anything.” That order makes you diagnose on evidence, not intuition."
+    },
+    {
+     "id": "r360",
+     "html": "<b>3 · Where the agent gets it wrong</b>The agent goes to “lower the cache” or “wait 48 hours” as the first fix, and that hides the real cause if it was a signature or a missing record. And it confuses <code>SERVFAIL</code> with “the site is down”. <b>Check:</b> make it read the <code>status</code> and <code>EDE</code> lines, and state the cause from the response, not from general experience."
+    }
+   ],
+   "i": 298
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 8914 “Extended DNS Errors” (October 2020) for the <code>EDE</code> codes · RFC 4035 (March 2005) for resolver behaviour when verification fails · RFC 2308 (March 1998) for classifying states · RFC 1034 (November 1987) for the resolver's role · all outputs from a Linux machine on 26 December 2026, 02:48–02:49 Cairo time.",
+   "i": 299
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "The command",
+    "The acceptable result"
+   ],
+   "rows": [
+    [
+     "1",
+     "Responsible servers",
+     "dig NS for the domain",
+     "at least two, with expected names, and no typo"
+    ],
+    [
+     "2",
+     "The main address",
+     "dig @origin_server A",
+     "the value you wrote, and the period you chose"
+    ],
+    [
+     "3",
+     "The IPv6 address",
+     "dig AAAA",
+     "present if the server supports IPv6, or a clear decision that it is unsupported"
+    ],
+    [
+     "4",
+     "Redirects",
+     "dig www and dig the domain",
+     "both names return the same place, and no CNAME on a name that has records"
+    ],
+    [
+     "5",
+     "Mail",
+     "dig MX and dig TXT",
+     "a sound mail record, and an SPF record present, or an explicit statement that there is no mail"
+    ],
+    [
+     "6",
+     "From outside the network",
+     "dig @1.1.1.1 and @8.8.8.8",
+     "the same value as check 2, and a sensible remaining period"
+    ],
+    [
+     "7",
+     "The state, not the code",
+     "dig +comments",
+     "a comprehensible NOERROR or NXDOMAIN, and no SERVFAIL"
+    ],
+    [
+     "8",
+     "Evidence kept",
+     "copy the output with its date",
+     "the output in the ticket, with the time and the server that answered"
+    ]
+   ],
+   "i": 300
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The sixth check is the one people forget, and the one that exposes the cache",
+   "id": "h301",
+   "i": 301
+  },
+  {
+   "kind": "p",
+   "html": "Every check above is from your machine, and the sixth is the only one asking from outside your network. The reason is that your machine may be seeing an old copy from your network's cache and you take it for the truth. These two commands differ:",
+   "text": "Every check above is from your machine, and the sixth is the only one asking from outside your network. The reason is that your machine may be seeing an old copy from your network's cache and you take it for the truth. These two commands differ:",
+   "i": 302
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig @1.1.1.1 example.com A +noall +answer\nexample.com.\t\t206\tIN\tA\t172.66.147.243\nexample.com.\t\t206\tIN\tA\t104.20.23.154\n\n$ dig @8.8.8.8 example.com A +noall +answer\nexample.com.\t\t299\tIN\tA\t104.20.23.154\nexample.com.\t\t299\tIN\tA\t172.66.147.243",
+   "i": 303
+  },
+  {
+   "kind": "codecap",
+   "html": "The value is the same on both, and the period is different. The value is what matters for the handoff, and the period is what tells you when to come back and verify.",
+   "i": 304
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things forgotten on every handoff",
+   "id": "h305",
+   "i": 305
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Why it is forgotten, and what happens"
+   ],
+   "rows": [
+    [
+     "The mail record",
+     "people focus on the site, and mail falls over a week later when a customer writes and nothing arrives"
+    ],
+    [
+     "The reverse record",
+     "someone sets up a mail server, and messages get thrown into spam with no clear reason"
+    ],
+    [
+     "The CAA record",
+     "someone adds it later and closes the certificate door on themselves"
+    ],
+    [
+     "The record period",
+     "it is left at a high value, and afterwards any move takes a whole day"
+    ],
+    [
+     "The www name",
+     "it is left without a redirect, and people type it out of habit"
+    ]
+   ],
+   "i": 306
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The rule that closes the matter",
+   "html": "You do not say “done” before you put the output in the ticket. The output is the difference between “I did it” and “the work got done”. And whoever follows you will not trust your sentence, they will trust the output.",
+   "i": 307
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 1034 (November 1987) for <code>NS</code> records · RFC 2308 (March 1998) for classifying responses · RFC 7505 (June 2015) for the empty mail record · RFC 8659 (November 2019) for the <code>CAA</code> record · RFC 1035 (November 1987) for the reverse record · the commands and outputs in this section are from the same machine on 26 December 2026.",
+   "i": 308
+  },
+  {
+   "kind": "summary",
+   "num": "03",
+   "items": [],
+   "i": 309
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h310",
+   "i": 310
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "A name turns into a number through a chain, and each link knows a piece, and nobody knows everything.",
+    "Every answer has a period, and that period is why a change reaches some people before others, and it is calculated, not guessed.",
+    "The response tells you why it failed if you read all of it: the status line, the flags, and the extended error code."
+   ],
+   "i": 311
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h312",
+   "i": 312
+  },
+  {
+   "kind": "p",
+   "html": "DNS · record · TTL · resolver · origin server · delegation · glue · NXDOMAIN · NODATA · negative cache · DNSSEC · EDE · PTR · CAA",
+   "text": "DNS · record · TTL · resolver · origin server · delegation · glue · NXDOMAIN · NODATA · negative cache · DNSSEC · EDE · PTR · CAA",
+   "i": 313
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h314",
+   "i": 314
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Who asks whom in the chain? Your machine asks the resolver, the resolver asks the root, then the TLD server, then the origin server, and the answer comes back the other way.",
+    "What is the difference between NODATA and NXDOMAIN? In the first the name exists and the type does not, in the second the name itself does not exist. The difference is in the status line.",
+    "Is the number in the response the record's period? No, it is what is left in the cache. The original comes from the origin server.",
+    "Why does changing a record take time? Because each resolver holds a copy until its period runs out, and the worst wait is the longest period along the path."
+   ],
+   "i": 315
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten rules that came out of the chapter",
+   "id": "h316",
+   "i": 316
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The rule",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "1",
+     "ask the origin server before any decision",
+     "it is the only source that is not a cache"
+    ],
+    [
+     "2",
+     "read the status line before the address",
+     "the status says whether the name exists, and the address does not"
+    ],
+    [
+     "3",
+     "the number in the response is a cache remainder, not a period",
+     "the difference between them is the difference between a right decision and a wrong one"
+    ],
+    [
+     "4",
+     "the change time is calculated from the period, not from a fixed number",
+     "“48 hours” is not a rule, it is a number with no source"
+    ],
+    [
+     "5",
+     "lower the period a day before the move",
+     "it cuts the worst wait from a day to five minutes"
+    ],
+    [
+     "6",
+     "ask for two types: A and AAAA",
+     "a missing record fails for a slice of people only"
+    ],
+    [
+     "7",
+     "do not ask ANY to learn the records",
+     "servers refuse it, and the refusal is deliberate"
+    ],
+    [
+     "8",
+     "SERVFAIL is not “the site is down”",
+     "it means verification failed, and the reason is in EDE"
+    ],
+    [
+     "9",
+     "the reverse record is part of the job",
+     "mail gets refused with no clear reason when it is missing"
+    ],
+    [
+     "10",
+     "the command's output is the evidence, not the sentence “done”",
+     "evidence gets read a week later, and the sentence gets forgotten"
+    ]
+   ],
+   "i": 317
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The terms",
+   "id": "h318",
+   "i": 318
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The term",
+    "In English",
+    "What it means in one line"
+   ],
+   "rows": [
+    [
+     "Domain Name System",
+     "DNS",
+     "the system that turns names into addresses, and manages who is responsible for each name"
+    ],
+    [
+     "Record",
+     "Record",
+     "the sheet holding an answer to a specific question, with a type"
+    ],
+    [
+     "Time to live",
+     "TTL",
+     "the period during which an answer is valid in cache"
+    ],
+    [
+     "Resolver",
+     "Resolver",
+     "a server that takes your question, goes looking itself, and returns a final answer"
+    ],
+    [
+     "Authoritative server",
+     "Authoritative",
+     "the server that holds the original record, and does not rely on cache"
+    ],
+    [
+     "Delegation",
+     "Delegation",
+     "when a higher level says “not me, ask this one”"
+    ],
+    [
+     "Glue records",
+     "Glue",
+     "the name servers' addresses that come with the referral"
+    ],
+    [
+     "Negative cache",
+     "Negative cache",
+     "storing a “nothing” answer with a period, from the SOA record"
+    ],
+    [
+     "Answer signing",
+     "DNSSEC",
+     "a signature that makes the resolver reject any altered answer"
+    ],
+    [
+     "Extended error",
+     "EDE",
+     "a code in the response that states the reason for failure in detail"
+    ],
+    [
+     "Reverse record",
+     "PTR",
+     "a record returning the name from the address"
+    ]
+   ],
+   "i": 319
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions, and what makes an answer stand out",
+   "id": "h320",
+   "i": 320
+  },
+  {
+   "kind": "p",
+   "html": "These questions get asked in junior and mid-level interviews. The difference between one answer and another is not memory, it is whether you give the order, the number and the place.",
+   "text": "These questions get asked in junior and mid-level interviews. The difference between one answer and another is not memory, it is whether you give the order, the number and the place.",
+   "i": 321
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What a good answer holds"
+   ],
+   "rows": [
+    [
+     "What happens when you type a domain name?",
+     "the chain in order: resolver, root, TLD, origin server, and an answer with a cache and a period. And mention that the resolver asks on your behalf"
+    ],
+    [
+     "What is the difference between a resolver and an origin server?",
+     "the resolver goes looking and stores, and the origin server owns the record and answers only from itself"
+    ],
+    [
+     "Why does a DNS change take time?",
+     "the period and the cache, not “propagation”. And the calculation from the period, and the cure of lowering it before the change"
+    ],
+    [
+     "How do you diagnose a site that does not open?",
+     "start from the error message, then dig and read the status, then compare two resolvers, and do not fix anything before naming the layer"
+    ],
+    [
+     "What is DNSSEC for?",
+     "it prevents an altered answer on the path, and relies on a fingerprint at the level above and a key at the domain, and failure shows as SERVFAIL"
+    ]
+   ],
+   "i": 322
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Chapter sources",
+   "id": "h323",
+   "i": 323
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "Date",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "RFC 1034 · RFC 1035",
+     "November 1987",
+     "the name, the records, delegation, and the message format"
+    ],
+    [
+     "RFC 2308",
+     "March 1998",
+     "negative caching, and the difference between NODATA and NXDOMAIN"
+    ],
+    [
+     "RFC 2782",
+     "February 2000",
+     "the SRV record"
+    ],
+    [
+     "RFC 3596",
+     "October 2003",
+     "the AAAA record and IPv6"
+    ],
+    [
+     "RFC 4034 · RFC 4035",
+     "March 2005",
+     "the DNSSEC records and verifying them"
+    ],
+    [
+     "RFC 6891",
+     "April 2013",
+     "EDNS and the packet size"
+    ],
+    [
+     "RFC 7505",
+     "June 2015",
+     "the empty mail record"
+    ],
+    [
+     "RFC 8020",
+     "November 2016",
+     "that NXDOMAIN means nothing exists under the name"
+    ],
+    [
+     "RFC 8482",
+     "January 2019",
+     "the short answer to ANY"
+    ],
+    [
+     "RFC 8659",
+     "November 2019",
+     "the CAA record"
+    ],
+    [
+     "RFC 8767",
+     "March 2020",
+     "serving an expired answer when the origin is unreachable"
+    ],
+    [
+     "RFC 8914",
+     "October 2020",
+     "the extended error codes"
+    ],
+    [
+     "RFC 9499",
+     "March 2024",
+     "the approved DNS terminology"
+    ],
+    [
+     "dig 9.18 · curl 7.81 · openssl 3.0.2 · Chrome 159 measurements",
+     "26 December 2026",
+     "every number in the chapter"
+    ]
+   ],
+   "i": 324
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "One sheet to take with you",
+   "html": "Six commands, each answering one question. Memorise this table and you can diagnose most DNS problems without opening any panel. The command What it answers dig A example.com where the name reaches from this machine right now dig A @1.1.1.1 example.com the same question from another resolver, so you know whether the problem is yours or people's dig NS example.com who is responsible for the domain, and which servers answer for it dig +trace example.com the whole chain from the root to the origin server, link by link dig MX example.com who receives mail for the domain, and whether there is a record at all dig +dnssec example.com whether the answer is signed, and whether the resolver accepted the signature dig SOA example.com the negative cache minimum, and the zone's version number dig +norecurse NS example.com @a.gtld-servers.net the delegation and the glue as they are written in the parent zone",
+   "i": 325
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to ask just one question in any DNS problem, make it this: “where did this response come from?”. The answer decides everything after it: from a cache means an old copy, from an origin server means the truth, and from a parent server means the delegation. And every command above answers that question from a different angle.",
+   "text": "And if you want to ask just one question in any DNS problem, make it this: “where did this response come from?”. The answer decides everything after it: from a cache means an old copy, from an origin server means the truth, and from a parent server means the delegation. And every command above answers that question from a different angle.",
+   "i": 326
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}

@@ -1,0 +1,3665 @@
+{
+ "number": 2,
+ "slug": "2",
+ "title_ar": "من الرابـــط لصفحـــة على الشاشـــة",
+ "title_en": "From a link to a page on the screen",
+ "running_head": "Chapter 2 · From a link to a page on the screen",
+ "opener": {
+  "kicker": "Chapter two · the whole journey",
+  "title": "From a link to a page on the screen",
+  "lead": "The web is not magic. This chapter walks with you step by step, from the moment you type two letters in the address bar until you see the page with your own eyes. At each step we say three things: what the machine does, why it has to do it, and what happens when it fails."
+ },
+ "words": 9027,
+ "minutes": 48,
+ "groups": [
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 0
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Why this chapter comes first",
+   "id": "h1",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "Ask anyone working in this field “what happens when you type a link?” and you get different answers. One says “it loads the page”, one says “it goes to the server”, one says “DNS”. All three are right, none of them is wrong, and all of them are so short they are useless when something breaks.",
+   "text": "Ask anyone working in this field “what happens when you type a link?” and you get different answers. One says “it loads the page”, one says “it goes to the server”, one says “DNS”. All three are right, none of them is wrong, and all of them are so short they are useless when something breaks.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "This chapter tries to solve that problem at the root. We will not say “DNS happens” and leave you to look up what DNS means. We will say: you typed a name, and the computer has no business with names, it only understands numbers, so something has to translate. That translation is called DNS. Then we show you how the translation happens, who asks whom, why it sometimes takes time, and how to see it yourself on your own machine.",
+   "text": "This chapter tries to solve that problem at the root. We will not say “DNS happens” and leave you to look up what DNS means. We will say: you typed a name, and the computer has no business with names, it only understands numbers, so something has to translate. That translation is called DNS. Then we show you how the translation happens, who asks whom, why it sometimes takes time, and how to see it yourself on your own machine.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The rule of this chapter",
+   "html": "Every new term is explained twice: once in plain words with an example from your own life, and once with the technical term you will hear at work. And after each part there is something to do by hand, because reading alone does not make anything stick.",
+   "i": 4
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The big picture before the details",
+   "id": "h5",
+   "i": 5
+  },
+  {
+   "kind": "p",
+   "html": "Before we go into detail, let us look at the journey from above, the way you look at a map before walking a street. The journey is nine steps, and each step has one clear job:",
+   "text": "Before we go into detail, let us look at the journey from above, the way you look at a map before walking a street. The journey is nine steps, and each step has one clear job:",
+   "i": 6
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The link</b> splits into parts, and each part has a meaning",
+   "i": 7
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The name</b> turns into a numeric address (DNS)",
+   "i": 8
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>A connection</b> opens between your machine and the server (TCP)",
+   "i": 9
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Security</b> encrypts the connection, and the server proves who it is (TLS)",
+   "i": 10
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>A request</b> is written in an agreed format (HTTP)",
+   "i": 11
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The server</b> decides: a ready file, or code that runs",
+   "i": 12
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>A response</b> comes back: status code, headers and content",
+   "i": 13
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>More files</b> the browser asks for after reading the first one",
+   "i": 14
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Painting</b> the final shape is built on the screen",
+   "i": 15
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Steps 1 to 8 usually happen in under a second. Step 9 is the one the user feels, and the one that makes a site “fast” or “heavy”.",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "Notice something important: each step depends on the one before it. If step 2 fails, steps 3 to 9 never happen at all. If step 4 fails, the browser refuses to continue and shows you a warning. And if step 8 fails on a single file, the page can appear incomplete. That is why diagnosis always starts at the beginning: where is the first broken step?",
+   "text": "Notice something important: each step depends on the one before it. If step 2 fails, steps 3 to 9 never happen at all. If step 4 fails, the browser refuses to continue and shows you a warning. And if step 8 fails on a single file, the page can appear incomplete. That is why diagnosis always starts at the beginning: where is the first broken step?",
+   "i": 17
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1: the link, and every character in it",
+   "id": "h18",
+   "i": 18
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why we need addresses at all",
+   "id": "h19",
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "In your daily life you reach a place by its address: the city, the street, the building number, the floor, the flat number. If one part is missing, you may end up somewhere else, or nowhere at all. A link is exactly that idea: an address for a file or a page on a machine on the internet.",
+   "text": "In your daily life you reach a place by its address: the city, the street, the building number, the floor, the flat number. If one part is missing, you may end up somewhere else, or nowhere at all. A link is exactly that idea: an address for a file or a page on a machine on the internet.",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "The difference is that this address is written in a form the computer understands and that you can still read. That is why the shape of a link has fixed parts, and each part is separated from the next by a particular character.",
+   "text": "The difference is that this address is written in a form the computer understands and that you can still read. That is why the shape of a link has fixed parts, and each part is separated from the next by a particular character.",
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Dissecting the link",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "Take this link:",
+   "text": "Take this link:",
+   "i": 23
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "https://shop.example.com:443/products/42?color=red&size=m#reviews",
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "That is not random text. It is six parts, each with a job:",
+   "text": "That is not random text. It is six parts, each with a job:",
+   "i": 25
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Part",
+    "In the example",
+    "Its job, and why it exists"
+   ],
+   "rows": [
+    [
+     "Scheme",
+     "https",
+     "How we will talk. https means HTTP over an encrypted connection. Write ftp and the conversation is in a completely different format."
+    ],
+    [
+     "Host",
+     "shop.example.com",
+     "Who we are talking to. The last part (com) is the top level, the one before it (example) is the domain, and the one before that (shop) is a subdomain."
+    ],
+    [
+     "Port",
+     "443",
+     "The door number on that machine. One machine can run many services at once, and the port is what tells them apart."
+    ],
+    [
+     "Path",
+     "/products/42",
+     "The file or page being asked for. Like the street and the building number."
+    ],
+    [
+     "Query",
+     "?color=red&amp;size=m",
+     "Extra data for the server: a filter by colour and size. It starts with a question mark, each item after it is name=value, and an &amp; separates them."
+    ],
+    [
+     "Fragment",
+     "#reviews",
+     "Something inside the page itself. It is never sent to the server at all, the browser uses it to scroll down to the reviews section."
+    ]
+   ],
+   "i": 26
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why we never write the port",
+   "id": "h27",
+   "i": 27
+  },
+  {
+   "kind": "p",
+   "html": "Ask yourself: I have never typed 443 in my life, why not? The answer is that the protocol has a default port. https assumes 443, and http assumes 80. If the server runs on the default port, there is no need to write it. If it runs on another port (like 3000 while you work on your own machine), you have to write it, or the browser goes to the wrong door.",
+   "text": "Ask yourself: I have never typed 443 in my life, why not? The answer is that the protocol has a default port. https assumes 443, and http assumes 80. If the server runs on the default port, there is no need to write it. If it runs on another port (like 3000 while you work on your own machine), you have to write it, or the browser goes to the wrong door.",
+   "i": 28
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something you will see a lot",
+   "html": "When you run your project on your own machine, the address is http://localhost:3000. The word localhost means “my own machine”, and 3000 is the port your tool opened. Forget the number and the page will not open, not because the code has a problem, but because you are knocking on a closed door.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fragment: the part the server never sees",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "This is a small detail that changes diagnosis. If a link carries #reviews, and a bot reading the site tells you “I see the page without the reviews”, know that the cause is that the server never receives that part at all. The fragment is resolved in the browser after the page arrives, and if the page fetches the reviews with JavaScript, that part may never appear to the bot.",
+   "text": "This is a small detail that changes diagnosis. If a link carries #reviews, and a bot reading the site tells you “I see the page without the reviews”, know that the cause is that the server never receives that part at all. The fragment is resolved in the browser after the page arrives, and if the page fetches the reviews with JavaScript, that part may never appear to the bot.",
+   "i": 31
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The Arabic link",
+   "id": "h32",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "There is another thing: you may see Arabic links in the browser, like example.com/منتجات. In reality the browser converts the Arabic into another form before sending the request, called encoding. The file that reaches the server holds codes, and the browser is what turns them back into Arabic for display. So if someone sends you an Arabic link and it does not work when you paste it, the cause is usually that it was copied in an incompatible form, not that Arabic itself is unsupported.",
+   "text": "There is another thing: you may see Arabic links in the browser, like example.com/منتجات. In reality the browser converts the Arabic into another form before sending the request, called encoding. The file that reaches the server holds codes, and the browser is what turns them back into Arabic for display. So if someone sends you an Arabic link and it does not work when you paste it, the cause is usually that it was copied in an incompatible form, not that Arabic itself is unsupported.",
+   "i": 33
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A beginner's mistake",
+   "html": "Someone writes a link with a space in it. A space is not allowed in a link, and the browser turns it into %20. If you see a link full of %20, know that it came from a file name or a piece of text containing spaces. The better fix: use a hyphen (-) instead of a space in file names.",
+   "i": 34
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Do it yourself",
+   "id": "h35",
+   "i": 35
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A one-minute exercise",
+   "html": "Open any site you like and look at the address bar. Identify each part: the scheme, the domain, the path, the query. Then change the query (if there is a filter or a search), and watch how the link changes and how the page changes. That is your first lesson in “the link is input”.",
+   "i": 36
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · the link",
+   "i": 37
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r38",
+     "html": "<b>By hand</b>You write the path yourself, look at the name, path and query one by one, and test it in the browser."
+    },
+    {
+     "id": "r39",
+     "html": "<b>With an agent in 2026</b>You describe the page you want in words and it builds the routes: <code>/blog/[slug]</code> and <code>/products/[id]</code>, and adds the query for filtering. The agent is good at this because it is pattern work."
+    },
+    {
+     "id": "r40",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It gets wrong routes with spaces or with Arabic characters left unencoded, and it creates two routes for the same content. Check: open every route, look at the encoding in the address bar, and confirm each page has exactly one route."
+    }
+   ],
+   "i": 38
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — Overview of HTTP (developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview) · MDN — How the web works · MDN's documentation of the default ports.",
+   "i": 39
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 40
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The problem before the fix: why the computer does not understand names",
+   "id": "h41",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "A machine on the internet does not really have a name. It has a numeric address, and that is what it uses to reach another machine. That number is called an IP address, and it looks like 172.66.147.243. Four groups of digits separated by dots, each from 0 to 255.",
+   "text": "A machine on the internet does not really have a name. It has a numeric address, and that is what it uses to reach another machine. That number is called an IP address, and it looks like 172.66.147.243. Four groups of digits separated by dots, each from 0 to 255.",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "Imagine that every time you wanted to call a friend you had to memorise their phone number. Fine with one, but with twenty? That is why you have a phone book: you remember the name, and the book gives you the number. DNS is that phone book, for the whole internet.",
+   "text": "Imagine that every time you wanted to call a friend you had to memorise their phone number. Fine with one, but with twenty? That is why you have a phone book: you remember the name, and the book gives you the number. DNS is that phone book, for the whole internet.",
+   "i": 43
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The name you type",
+   "html": "example.com — readable, easy to remember, easy to say to someone, easy to print on a card.",
+   "i": 44
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The number it talks with",
+   "html": "172.66.147.243 — exact, changes, and nobody can remember it. This is what the network understands.",
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A short story: before DNS existed",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "At the beginning of the internet there was no central naming system. There was one file called HOSTS.TXT, updated by hand, listing every machine and its number, and every machine copied that file locally. While the number of machines was small, the idea worked. The moment the number grew, it became impossible: one file, updated in one place, everyone had to copy it, and any mistake in it reached everybody.",
+   "text": "At the beginning of the internet there was no central naming system. There was one file called HOSTS.TXT, updated by hand, listing every machine and its number, and every machine copied that file locally. While the number of machines was small, the idea worked. The moment the number grew, it became impossible: one file, updated in one place, everyone had to copy it, and any mistake in it reached everybody.",
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "So a distributed system was built instead, one that divides responsibility: each party is responsible for its own names, and nobody carries the whole table. That system is DNS, its specifications date from the early eighties, and it still runs on the same idea today.",
+   "text": "So a distributed system was built instead, one that divides responsibility: each party is responsible for its own names, and nobody carries the whole table. That system is DNS, its specifications date from the early eighties, and it still runs on the same idea today.",
+   "i": 48
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The lesson in the story",
+   "html": "Any central system becomes distributed once it grows. You will find that everywhere on the web: names, hosting, databases. The idea is the same: divide responsibility, and decide who is the reference for each part.",
+   "i": 49
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The name is a pyramid, read from the end",
+   "id": "h50",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "Take the name shop.example.com. People read it left to right, but the system reads it from the end: it starts at . (the root), then com, then example, then shop.",
+   "text": "Take the name shop.example.com. People read it left to right, but the system reads it from the end: it starts at . (the root), then com, then example, then shop.",
+   "i": 51
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Level",
+    "In the example",
+    "Who is responsible"
+   ],
+   "rows": [
+    [
+     "Root",
+     ".",
+     "The root servers, under global oversight"
+    ],
+    [
+     "Top level (TLD)",
+     "com",
+     "A registered body that runs every .com name"
+    ],
+    [
+     "Domain",
+     "example",
+     "You, or the company that bought the name"
+    ],
+    [
+     "Subdomain",
+     "shop",
+     "You, from the hosting panel, with no new purchase"
+    ]
+   ],
+   "i": 52
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>The root .</b>knows who is responsible for com",
+   "i": 53
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 54
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>com</b>knows who is responsible for example",
+   "i": 55
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 56
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>example</b>knows the address of shop",
+   "i": 57
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 58
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>shop</b>the final address",
+   "i": 59
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Each level asks the next, and nobody carries the whole table. That is what lets the system grow to billions of names.",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Records: the table inside every domain",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "A domain is not a “place”, it is a set of lines. Each line is called a record, and each type says something different. What separates a working site from a dead one is often one of those lines.",
+   "text": "A domain is not a “place”, it is a set of lines. Each line is called a record, and each type says something different. What separates a working site from a dead one is often one of those lines.",
+   "i": 62
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Type",
+    "What it means",
+    "What happens if it is wrong"
+   ],
+   "rows": [
+    [
+     "A",
+     "name → IPv4 address",
+     "The site will not open, or opens on another server"
+    ],
+    [
+     "AAAA",
+     "name → IPv6 address",
+     "Some machines fail, especially on modern networks"
+    ],
+    [
+     "CNAME",
+     "name → another name (not an address)",
+     "On the root domain itself it breaks the other records"
+    ],
+    [
+     "MX",
+     "the mail servers",
+     "All your email drops, and you do not notice"
+    ],
+    [
+     "TXT",
+     "free text for verification and policy",
+     "Verification services refuse you (domain ownership, for example)"
+    ],
+    [
+     "NS",
+     "which server is responsible for the records",
+     "The whole domain stops, because there is no reference"
+    ]
+   ],
+   "i": 63
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "See it yourself: the dig command",
+   "id": "h64",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "The easiest way to see all of this is a small command called dig, which asks the name system and returns the answer. This command was run on a real machine while the book was being written, and this is the output exactly as it came:",
+   "text": "The easiest way to see all of this is a small command called dig, which asks the name system and returns the answer. This command was run on a real machine while the book was being written, and this is the output exactly as it came:",
+   "i": 65
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +short example.com\n172.66.147.243\n104.20.23.154\n\n$ dig +short AAAA example.com\n2606:4700:10::6814:179a\n2606:4700:10::ac42:93f3\n\n$ dig +short developer.mozilla.org\nmozilla.map.fastly.net.\n151.101.1.91\n151.101.65.91\n151.101.129.91\n151.101.193.91",
+   "i": 66
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output from <code>dig</code> dated 26 December 2026. The first line in the third case is not an address, it is a CNAME.",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "Notice three things in that output. First: example.com returned two addresses, not one. Second: the sixth version (AAAA) returned longer addresses, and those are IPv6 addresses. Third and most important: developer.mozilla.org returned a line with a dot at the end, which is not an address, it is another name pointing somewhere else.",
+   "text": "Notice three things in that output. First: example.com returned two addresses, not one. Second: the sixth version (AAAA) returned longer addresses, and those are IPv6 addresses. Third and most important: developer.mozilla.org returned a line with a dot at the end, which is not an address, it is another name pointing somewhere else.",
+   "i": 68
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why more than one address?",
+   "id": "h69",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "If a site runs on one machine, and a thousand people arrive at the same moment, that machine struggles. The fix is that the same name returns more than one address, each one a machine. The browser picks one, and the load is spread. This is called load balancing, and it is why large sites survive.",
+   "text": "If a site runs on one machine, and a thousand people arrive at the same moment, that machine struggles. The fix is that the same name returns more than one address, each one a machine. The browser picks one, and the load is spread. This is called load balancing, and it is why large sites survive.",
+   "i": 70
+  },
+  {
+   "kind": "p",
+   "html": "And in Mozilla's case the address is not even theirs: fastly is a different company that specialises in delivering content. So the site is hosted on a third party's network, which is completely normal on the modern web.",
+   "text": "And in Mozilla's case the address is not even theirs: fastly is a different company that specialises in delivering content. So the site is hosted on a third party's network, which is completely normal on the modern web.",
+   "i": 71
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why is there a dot at the end of the name?",
+   "id": "h72",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "The dot at the end of mozilla.map.fastly.net. is not a mistake. A full name in DNS ends with a dot meaning “the root”. Tools write it to tell you this is a complete name, not an abbreviation. If you see it, know that you are reading a CNAME record and not an IP address.",
+   "text": "The dot at the end of mozilla.map.fastly.net. is not a mistake. A full name in DNS ends with a dot meaning “the root”. Tools write it to tell you this is a complete name, not an abbreviation. If you see it, know that you are reading a CNAME record and not an IP address.",
+   "i": 73
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How the question travels: from your machine to the root",
+   "id": "h74",
+   "i": 74
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Browser cache</b> — did you ask in the last few minutes? Take the answer from memory",
+   "i": 75
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Operating system cache</b> — same idea, at the machine level",
+   "i": 76
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The resolver</b> — a service that asks on your behalf (usually your provider, or a public service)",
+   "i": 77
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The top-level servers</b> — they tell the resolver: the server responsible for this domain is that one",
+   "i": 78
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The responsible server (NS)</b> — it returns the final address",
+   "i": 79
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Each of those steps is cached for a period set by its TTL. That is why a change does not reach everyone at the same moment.",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "The reason for all of it is that nobody holds the whole table. The resolver asks in stages: who is responsible for com? Fine, I will ask them about example.com. And so on. And every time it asks, it stores the answer for a while, so the next time is faster.",
+   "text": "The reason for all of it is that nobody holds the whole table. The resolver asks in stages: who is responsible for com? Fine, I will ask them about example.com. And so on. And every time it asks, it stores the answer for a while, so the next time is faster.",
+   "i": 81
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "TTL: why changing a domain takes time",
+   "id": "h82",
+   "i": 82
+  },
+  {
+   "kind": "p",
+   "html": "Every record has a lifetime called TTL. While that period is running, resolvers keep answering with the old address from cache, even if you changed it an hour ago. That is not the system being slow, it is deliberate design that reduces pressure on name servers.",
+   "text": "Every record has a lifetime called TTL. While that period is running, resolvers keep answering with the old address from cache, even if you changed it an hour ago. That is not the system being slow, it is deliberate design that reduces pressure on name servers.",
+   "i": 83
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "If the TTL is",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "Low (minutes)",
+     "A change arrives quickly, but the question repeats more often, which is more load"
+    ],
+    [
+     "High (hours or a day)",
+     "Less load, but any change takes a long time to spread"
+    ]
+   ],
+   "i": 84
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The professional habit",
+   "html": "Before any hosting move, drop the TTL to five minutes a day ahead, and after the move is done and settled, raise it again. That step saves you hours of waiting and worry.",
+   "i": 85
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the symptoms look like when DNS fails",
+   "id": "h86",
+   "i": 86
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Symptom",
+    "The usual cause",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "“The site does not exist” for everyone",
+     "The record was removed or is wrong",
+     "dig on the domain and see what comes back"
+    ],
+    [
+     "It opens for some people and not others",
+     "Different caches and TTLs",
+     "Wait out the period, or ask from more than one network"
+    ],
+    [
+     "It opens on another site",
+     "An old address, or a conflicting record",
+     "Review all the records, not one line"
+    ],
+    [
+     "Only email is down",
+     "The MX records got mixed up",
+     "Check MX and SPF together"
+    ],
+    [
+     "It works on www and not on the root",
+     "Only one of the two is set up",
+     "Set up both, and redirect one to the other"
+    ]
+   ],
+   "i": 87
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Disagreements and changes in this layer",
+   "id": "h88",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "DNS has a real argument inside it, and not everyone agrees:",
+   "text": "DNS has a real argument inside it, and not everyone agrees:",
+   "i": 89
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Privacy",
+   "html": "The query is not encrypted at its origin, so your provider can see what you open. The modern answers (DNS over HTTPS and DNS over TLS) encrypt the query. Some people see that as a necessary step, others see it as moving trust from your provider to another company. Both have a point.",
+   "i": 90
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Validating the answers",
+   "html": "There is an extension called DNSSEC that signs answers so nobody can forge them. The trouble is that turning it on is complicated, adoption is not high, and it is an old disagreement between schools: simplicity, or full validation.",
+   "i": 91
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Beginner mistakes in this layer",
+   "id": "h92",
+   "i": 92
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Changing the record and carrying on as if it is done. A change needs time to spread, and testing has to come from another network.",
+    "Putting a CNAME on the root domain. That cancels other records such as MX, and the result is dead email.",
+    "Thinking the TTL cancels the cache immediately. It does not. The cache runs on the period it took when the question was asked.",
+    "Testing only from your own machine. The local cache hides the problem. The real test is from another network."
+   ],
+   "i": 93
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Section exercises",
+   "id": "h94",
+   "i": 94
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 1: read the name",
+   "html": "Take a name like blog.example.co.uk, and identify: the top level, the domain, the subdomain, and who is responsible at each level.",
+   "i": 95
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 2: ask for yourself",
+   "html": "If you have a machine with dig or nslookup, ask about a domain you know. See whether it returns an A or a CNAME, and how many addresses. If you do not have one, use any online DNS tool.",
+   "i": 96
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 3: test the cache",
+   "html": "Ask about a domain, then ask again in the same minute. Notice the answer is faster. That is the cache working in front of you.",
+   "i": 97
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · names",
+   "i": 98
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r101",
+     "html": "<b>By hand</b>You register the name with a registrar, add the records one at a time, and check with dig after every change."
+    },
+    {
+     "id": "r102",
+     "html": "<b>With an agent in 2026</b>You tell the agent: connect the domain to the hosting. It reads the provider's documentation, prepares the records, and sometimes goes into the control panel itself."
+    },
+    {
+     "id": "r103",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It mixes up A and CNAME on the same name, forgets the mail record, and writes a TTL so small it hammers the queries. Check: dig on the name, on www and on the mail record, and compare against exactly what the provider asks for."
+    }
+   ],
+   "i": 99
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> Cloudflare Learning Center — What is DNS? (cloudflare.com/learning/dns/what-is-dns/) · MDN — How the web works (the DNS section) · real <code>dig</code> output dated 26 December 2026.",
+   "i": 100
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 101
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3: TCP, or “how we talk”",
+   "id": "h102",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "Imagine you want to send a book to a friend. The book is big, and the post will not take it in one envelope. So you split it into parts, number each part, and send them in separate envelopes. Your friend puts them back in order, and if a part is lost, asks you for that part only. That is exactly what TCP does with data.",
+   "text": "Imagine you want to send a book to a friend. The book is big, and the post will not take it in one envelope. So you split it into parts, number each part, and send them in separate envelopes. Your friend puts them back in order, and if a part is lost, asks you for that part only. That is exactly what TCP does with data.",
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "Data is split into packets. Each packet carries a piece of the content plus information at the front (the header) saying: where it came from, where it is going, its number, and how many parts the whole message has. The receiver reassembles them in order, and if a part is missing, asks for it to be sent again.",
+   "text": "Data is split into packets. Each packet carries a piece of the content plus information at the front (the header) saying: where it came from, where it is going, its number, and how many parts the whole message has. The receiver reassembles them in order, and if a part is missing, asks for it to be sent again.",
+   "i": 104
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Why split it?",
+   "html": "If a part is lost, we resend the part, not the whole file. And the parts can travel by different routes, so the network carries more.",
+   "i": 105
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Why does order matter?",
+   "html": "Because if the file arrives scrambled, the page comes out mangled. TCP guarantees that order, which is why it is called reliable.",
+   "i": 106
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The three-way handshake: the first three messages",
+   "id": "h107",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "Before any data, the two sides have to agree they are ready. That happens in three messages, called the three-way handshake:",
+   "text": "Before any data, the two sides have to agree they are ready. That happens in three messages, called the three-way handshake:",
+   "i": 108
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1. SYN</b>Your machine: I want to talk to you",
+   "i": 109
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 110
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2. SYN-ACK</b>The server: agreed, and so am I",
+   "i": 111
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 112
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3. ACK</b>Your machine: let us start",
+   "i": 113
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Those three messages cost real time, before a single character of the page arrives. On a distant network that can be tens of milliseconds.",
+   "i": 114
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What the numbers say on a real machine",
+   "id": "h115",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "We measured each stage separately with one command that requests the page and prints the time each part took:",
+   "text": "We measured each stage separately with one command that requests the page and prints the time each part took:",
+   "i": 116
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -o /dev/null -s -w \"dns:%{time_namelookup}s tcp:%{time_connect}s tls:%{time_appconnect}s ttfb:%{time_starttransfer}s\\n\" https://example.com\ndns:0.000381s tcp:0.017862s tls:0.053927s ttfb:0.076779s",
+   "i": 117
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output dated 26 December 2026. Times in seconds: DNS a quarter of a millisecond, TCP 18 ms, TLS 54 ms, and the first byte at 77 ms.",
+   "i": 118
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "0.4ms",
+     "l": "DNS (cached)"
+    },
+    {
+     "v": "17.9ms",
+     "l": "Opening the TCP connection"
+    },
+    {
+     "v": "36ms",
+     "l": "TLS agreement"
+    },
+    {
+     "v": "77ms",
+     "l": "Through to the first response byte"
+    }
+   ],
+   "i": 119
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Read that number correctly",
+   "html": "Those numbers were measured from a server machine close to the delivery network, so DNS was cached and the distance was short. A user on a phone in Egypt opening an American site pays many times these numbers. The lesson is not the number, the lesson is that DNS, TCP and TLS are all real time paid before the first character of the page arrives.",
+   "i": 120
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why UDP exists if TCP is better",
+   "id": "h121",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "TCP guarantees arrival and order, and that guarantee costs time. Some uses do not need it: a video call, for example, where if a small part is lost it does not matter, what matters is that the sound continues. So there is another protocol called UDP, faster and without guarantees, used for video, games, and underneath HTTP/3.",
+   "text": "TCP guarantees arrival and order, and that guarantee costs time. Some uses do not need it: a video call, for example, where if a small part is lost it does not matter, what matters is that the sound continues. So there is another protocol called UDP, faster and without guarantees, used for video, games, and underneath HTTP/3.",
+   "i": 122
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Comparison",
+    "TCP",
+    "UDP"
+   ],
+   "rows": [
+    [
+     "Guarantee",
+     "Guarantees arrival and order",
+     "Guarantees nothing"
+    ],
+    [
+     "Speed",
+     "A little slower because of the checking",
+     "Faster"
+    ],
+    [
+     "Use",
+     "Pages and files",
+     "Video, games and QUIC"
+    ]
+   ],
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4: TLS, or “talking while we are safe”",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "If the connection is TCP alone, data travels the network like an open letter. Anyone in the middle — a public wi-fi network, a provider, a compromised machine — can read it, and can also change it. TLS comes to solve all three.",
+   "text": "If the connection is TCP alone, data travels the network like an open letter. Anyone in the middle — a public wi-fi network, a provider, a compromised machine — can read it, and can also change it. TLS comes to solve all three.",
+   "i": 125
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What it protects",
+    "In plain words"
+   ],
+   "rows": [
+    [
+     "Encryption",
+     "What is sent cannot be read. Someone can see there is a connection, but not what you are writing."
+    ],
+    [
+     "Integrity",
+     "Nobody can change the data on the way without it showing."
+    ],
+    [
+     "Identity",
+     "The server proves it is itself. That is what stops someone impersonating the site and taking passwords."
+    ]
+   ],
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "That proof happens with a certificate. A certificate is a file saying: this name belongs to this server, signed by a known body. The browser holds a list of known bodies, and checks the signature, the name and the expiry date. If any of them is wrong, it stops and shows you a warning.",
+   "text": "That proof happens with a certificate. A certificate is a file saying: this name belongs to this server, signed by a known body. The browser holds a list of known bodies, and checks the signature, the name and the expiry date. If any of them is wrong, it stops and shows you a warning.",
+   "i": 127
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The certificate we saw with our own eyes",
+   "id": "h128",
+   "i": 128
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com \\\n    2>/dev/null | openssl x509 -noout -subject -issuer -dates\nsubject=CN = example.com\nissuer=C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\nnotBefore=Nov 24 23:48:34 2026 GMT\nnotAfter=Feb 22 23:53:08 2027 GMT",
+   "i": 129
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output: the certificate example.com actually presents. Notice the period: from 24 November to 22 February, exactly 90 days.",
+   "i": 130
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Part",
+    "What it means in practice"
+   ],
+   "rows": [
+    [
+     "subject",
+     "The domain this certificate is for. If the certificate is for example.com and you open www.example.com and it is not covered, you get a warning."
+    ],
+    [
+     "issuer",
+     "The body that signed the certificate. If it is not on the browser's list, the certificate is not accepted."
+    ],
+    [
+     "notBefore and notAfter",
+     "The validity period. Here 90 days, a common period for modern certificates."
+    ]
+   ],
+   "i": 131
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Why 90 days matters to you",
+   "html": "If the certificate renews itself (the default on modern hosting), you will not notice anything. If you renew it by hand, you will forget, and one morning you will find the site down for everyone. The fix: leave it automatic, and set a reminder two weeks before it expires.",
+   "i": 132
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The disagreement in this layer",
+   "id": "h133",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "There is a real argument around certificates: some argue that a short life is safer, because a stolen key stays valid for less time. Others argue that a short life increases outages, because any fault in automatic renewal takes the site down. Both are right, and the decision comes back to the nature of the project: a small site with working automatic renewal is better served by a short life. An old system with manual renewal is safer to operate with a longer one.",
+   "text": "There is a real argument around certificates: some argue that a short life is safer, because a stolen key stays valid for less time. Others argue that a short life increases outages, because any fault in automatic renewal takes the site down. Both are right, and the decision comes back to the nature of the project: a small site with working automatic renewal is better served by a short life. An old system with manual renewal is safer to operate with a longer one.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What breaks in these two layers",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Symptom",
+    "Layer",
+    "Diagnosis"
+   ],
+   "rows": [
+    [
+     "The page takes a long time before it starts",
+     "TCP or TLS",
+     "Measure the connection and TLS time; if they are large, the problem is distance or the network"
+    ],
+    [
+     "A security warning before the page",
+     "TLS",
+     "An expired certificate, a name that does not match, or an untrusted issuer"
+    ],
+    [
+     "The site opens for some people and fails for others",
+     "TLS",
+     "Possibly a certificate that does not cover some of the names"
+    ],
+    [
+     "The connection drops mid-transfer",
+     "TCP",
+     "A weak network, or a firewall cutting long connections"
+    ]
+   ],
+   "i": 136
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Beginner mistakes here",
+   "id": "h137",
+   "i": 137
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Thinking HTTPS protects the site itself. HTTPS protects the connection. A site can have a vulnerability while running HTTPS.",
+    "Confusing “the padlock” with “trust”. Anyone can get a free certificate for a domain they own. The padlock means the connection is secure, not that the site owner is honest.",
+    "Forgetting renewal. The most common reason a site is down in the morning: an expired certificate.",
+    "Thinking TCP and TLS happen once and forever. Every new connection pays the cost, unless the connection is reused."
+   ],
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Section exercises",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 1",
+   "html": "Open any site, click the padlock next to the address, and choose “Certificate”. Look at who signed it, when it expires, and which names it covers.",
+   "i": 140
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 2",
+   "html": "From your machine, run curl -I https://example.com (if available). Look at the first line: HTTP/2 or HTTP/1.1, and the status code.",
+   "i": 141
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 3",
+   "html": "Open the browser tools, the Network tab, and reload. Look at the Timing column: you will find the waiting time and the connection time. That is the same thing we measured with the command above, only visual.",
+   "i": 142
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · connection and security",
+   "i": 143
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r151",
+     "html": "<b>By hand</b>You understand the handshake, buy a certificate or enable a free one, install it, and test with the openssl command."
+    },
+    {
+     "id": "r152",
+     "html": "<b>With an agent in 2026</b>You tell the agent: enable HTTPS. It adds the certificate on the hosting platform, redirects http to https, and adds the security headers."
+    },
+    {
+     "id": "r153",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It makes the redirect permanent before confirming the encrypted copy works, and takes the site down. And it adds an HSTS header without testing, so the browser refuses to go back. Check: open both copies, look at the redirect code, and look at the certificate dates before publishing."
+    }
+   ],
+   "i": 144
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — Transport Layer Security (developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security) · MDN — How the web works (the TCP/IP and packets section) · web.dev — Why HTTPS matters · a real certificate and measurements dated 26 December 2026.",
+   "i": 145
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The message in two lines",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "Any HTTP request is plain text, shaped like a short letter: a first line saying “what I want and how”, then small lines of information (headers), then sometimes a body carrying data. The response has exactly the same shape, except the first line answers with a result.",
+   "text": "Any HTTP request is plain text, shaped like a short letter: a first line saying “what I want and how”, then small lines of information (headers), then sometimes a body carrying data. The response has exactly the same shape, except the first line answers with a result.",
+   "i": 148
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "GET /products/42 HTTP/2\nHost: shop.example.com\nAccept: text/html\nCookie: session=abc123",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "The first line splits into three: the method (GET), the path (/products/42), and the protocol version (HTTP/2). The method says “what I want to do”, and the path says “where”.",
+   "text": "The first line splits into three: the method (GET), the path (/products/42), and the protocol version (HTTP/2). The method says “what I want to do”, and the path says “where”.",
+   "i": 150
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Method",
+    "What it does",
+    "What happens when you get it wrong"
+   ],
+   "rows": [
+    [
+     "GET",
+     "Fetches something, and should not change any data",
+     "Put a change behind GET and it can be cached and run by mistake"
+    ],
+    [
+     "POST",
+     "Sends new data",
+     "If the user clicks twice, it can be recorded twice"
+    ],
+    [
+     "PUT",
+     "Replaces what is there, in full",
+     "Send a partial body and the rest is erased"
+    ],
+    [
+     "PATCH",
+     "Changes part of it",
+     "If the request repeats, it can be applied twice"
+    ],
+    [
+     "DELETE",
+     "Removes it",
+     "An accidental delete does not come back without a backup"
+    ]
+   ],
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Headers: the small data on the envelope",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "A header is a line shaped “name: value”. It looks simple, and it decides big things: content type, caching, cookies, permissions. Like the details written on an envelope: sender, date, kind of content, delivery instructions.",
+   "text": "A header is a line shaped “name: value”. It looks simple, and it decides big things: content type, caching, cookies, permissions. Like the details written on an envelope: sender, date, kind of content, delivery instructions.",
+   "i": 153
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Header",
+    "What it controls"
+   ],
+   "rows": [
+    [
+     "Host",
+     "Which domain you are asking for. Matters when more than one site sits on the same server"
+    ],
+    [
+     "Accept",
+     "The kind of content the browser will accept"
+    ],
+    [
+     "Accept-Encoding",
+     "Whether the browser understands compression, and by which method"
+    ],
+    [
+     "Cookie",
+     "The cookies the browser sends back to the server"
+    ],
+    [
+     "Authorization",
+     "Proof of identity (a token, or login credentials)"
+    ],
+    [
+     "User-Agent",
+     "Which browser and operating system"
+    ]
+   ],
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The response: the status code tells the story",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "p",
+   "html": "The response starts with a line carrying the protocol, the status code and a short description. The code is three digits, and the first digit says what kind of result it is:",
+   "text": "The response starts with a line carrying the protocol, the status code and a short description. The code is three digits, and the first digit says what kind of result it is:",
+   "i": 156
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "2xx success",
+   "html": "The request worked. The most common is 200.",
+   "i": 157
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "3xx redirect",
+   "html": "The thing is somewhere else. 301 and 302.",
+   "i": 158
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "4xx your mistake",
+   "html": "A bad request, or missing permission: 400, 401, 403, 404.",
+   "i": 159
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "5xx the server's mistake",
+   "html": "The code fell over: 500, 503.",
+   "i": 160
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The difference they ask about in interviews",
+   "html": "401 means “I do not know who you are, show me credentials”. 403 means “I know who you are, and you are not allowed”. Mix them up and you give the user the wrong message, and you trip over your own diagnosis.",
+   "i": 161
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "See the response yourself",
+   "id": "h162",
+   "i": 162
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://example.com\nHTTP/2 200\ndate: Sat, 26 Dec 2026 00:11:21 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare\nlast-modified: Thu, 24 Dec 2026 19:13:32 GMT\nallow: GET, HEAD\naccept-ranges: bytes\nage: 3\ncf-cache-status: HIT\nalt-svc: h3=\":443\"; ma=86400",
+   "i": 163
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output: the headers example.com returns. The <code>-I</code> option asks for the headers only, with no content.",
+   "i": 164
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Header",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "HTTP/2 200",
+     "The protocol, and that the request succeeded"
+    ],
+    [
+     "content-type",
+     "The kind of content and the character encoding (utf-8 is what carries Arabic)"
+    ],
+    [
+     "server: cloudflare",
+     "There is a delivery network in the middle"
+    ],
+    [
+     "cf-cache-status: HIT",
+     "The response came from a stored copy, not the origin server"
+    ],
+    [
+     "age: 3",
+     "The stored copy is 3 seconds old"
+    ],
+    [
+     "alt-svc: h3",
+     "The server says: you can talk to me over HTTP/3 next time"
+    ]
+   ],
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Caching: how the server saves itself work",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "When the browser comes back to the same page, it should not have to download it again. The server puts a fingerprint of the version in the response (an ETag), and the browser sends it back on the next request in an If-None-Match header. If the version is the same, the server answers with 304 and no content at all.",
+   "text": "When the browser comes back to the same page, it should not have to download it again. The server puts a fingerprint of the version in the response (an ETag), and the browser sends it back on the next request in an If-None-Match header. If the version is the same, the server answers with 304 and no content at all.",
+   "i": 167
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://developer.mozilla.org/... | grep -i etag\netag: \"bc7ec53339ea5a917ea437eb175a5644\"\n\n$ curl -s -o /dev/null -w '%{http_code} (%{size_download} bytes)' \\\n    -H 'If-None-Match: \"bc7ec53339ea5a917ea437eb175a5644\"' <same URL>\n304 (0 bytes)\n\n$ curl -s -o /dev/null -w '%{http_code} (%{size_download} bytes)' <same URL>\n200 (229719 bytes)",
+   "i": 168
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output dated 26 December 2026. The same page: 229 kilobytes when it downloads, and zero bytes when you already have it.",
+   "i": 169
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "230KB",
+     "l": "The full file"
+    },
+    {
+     "v": "0 bytes",
+     "l": "If nothing changed"
+    },
+    {
+     "v": "31KB",
+     "l": "After gzip compression"
+    },
+    {
+     "v": "86%",
+     "l": "What compression saved"
+    }
+   ],
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Beginner mistakes in this layer",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Using GET for everything, including deletion. Then a bot or a cache performs the deletion while it is reading the page.",
+    "Returning 200 with an error message inside the content. Systems read 200 as success, and monitoring never raises the alarm.",
+    "Thinking caching always blocks updates. Caching follows the headers, and if they are wrong it produces strange problems.",
+    "Confusing 401 and 403. The result is a wrong message for the user and a wrong diagnosis for the developer."
+   ],
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Section exercises",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 1",
+   "html": "Open the browser tools, Network, and pick any request. Look at the method, the status code, the headers and the response size. That is what we did with the command, only in front of you.",
+   "i": 174
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Exercise 2",
+   "html": "Try opening a wrong link on any site and look at the status code. If it returns 404, the page is not there. If it returns 200 with nothing in it, the site is answering wrongly, and that hurts search and monitoring.",
+   "i": 175
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · request and response",
+   "i": 176
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r189",
+     "html": "<b>By hand</b>You write the request, read the response, and understand the code and the headers line by line."
+    },
+    {
+     "id": "r190",
+     "html": "<b>With an agent in 2026</b>You tell the agent: build an interface that returns data. It builds the routes and the codes, and writes the error handling."
+    },
+    {
+     "id": "r191",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It uses 200 for everything, errors included, so browsers and search engines think all is well. And it mixes up 401 and 403. Check: ask for a successful case and a failing case, and look at the real status code, not one written in the code."
+    }
+   ],
+   "i": 177
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — Overview of HTTP · MDN — HTTP request methods (developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) · MDN — Evolution of HTTP · real <code>curl</code> output dated 26 December 2026.",
+   "i": 178
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 179
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 6: the server decides",
+   "id": "h180",
+   "i": 180
+  },
+  {
+   "kind": "p",
+   "html": "When the server receives the request it does one of two things. Either it sends a ready file sitting on disk, or it runs code that does some work or reads from a database, then builds the page and returns it. The first is called a static site, the second a dynamic one.",
+   "text": "When the server receives the request it does one of two things. Either it sends a ready file sitting on disk, or it runs code that does some work or reads from a database, then builds the page and returns it. The first is called a static site, the second a dynamic one.",
+   "i": 181
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Type",
+    "How it works",
+    "When you use it"
+   ],
+   "rows": [
+    [
+     "Static",
+     "A ready HTML file is sent as it is",
+     "Content that does not change per user"
+    ],
+    [
+     "Dynamic",
+     "Code runs, fetches data, builds the page",
+     "Content that depends on the user or the data"
+    ]
+   ],
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "In both cases the server may have a delivery network in front of it. The copy that reaches you may come from a point near you, not from the origin server. That is what we saw in the cf-cache-status: HIT header: the response came from a stored copy.",
+   "text": "In both cases the server may have a delivery network in front of it. The copy that reaches you may come from a point near you, not from the origin server. That is what we saw in the cf-cache-status: HIT header: the response came from a stored copy.",
+   "i": 183
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Steps 7 and 8: a page is not one file",
+   "id": "h184",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "The HTML that came back from the server is not the whole page. Inside it are references to other files: stylesheets (CSS), scripts (JS), images, fonts. The browser reads the file, finds the references, and goes and requests all of them. And every one of those files travels the same journey from the start: DNS, connection, security, request, response.",
+   "text": "The HTML that came back from the server is not the whole page. Inside it are references to other files: stylesheets (CSS), scripts (JS), images, fonts. The browser reads the file, finds the references, and goes and requests all of them. And every one of those files travels the same journey from the start: DNS, connection, security, request, response.",
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "To see the size of the thing, we measured three real pages from a real browser at phone size:",
+   "text": "To see the size of the thing, we measured three real pages from a real browser at phone size:",
+   "i": 186
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Page",
+    "Requests",
+    "Bytes transferred",
+    "What loads"
+   ],
+   "rows": [
+    [
+     "example.com",
+     "2",
+     "Roughly one file",
+     "A document plus a small script"
+    ],
+    [
+     "A company site built with Next.js",
+     "21",
+     "252 kilobytes",
+     "A document, styles, 7 fonts, 8 scripts, an image, two data requests"
+    ],
+    [
+     "MDN's HTTP documentation page",
+     "85",
+     "538 kilobytes",
+     "17 stylesheets, 39 scripts, 16 images, fonts, and data"
+    ]
+   ],
+   "i": 187
+  },
+  {
+   "kind": "codecap",
+   "html": "Real measurement on 26 December 2026 with Chrome at phone size. The numbers are bytes transferred, and they vary with caching and compression.",
+   "i": 188
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why those numbers matter",
+   "html": "Every one of those 85 requests pays a cost. HTTP/2 and HTTP/3 let the browser send many requests over the same connection at the same time, instead of opening a connection per file. That is one of the main reasons pages got faster without the code itself changing.",
+   "i": 189
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 9: painting",
+   "id": "h190",
+   "i": 190
+  },
+  {
+   "kind": "p",
+   "html": "The browser reads the HTML and turns it into a tree of elements (the DOM). Then it applies the style rules, works out the position and size of each element, and then draws the pixels on the screen. That order is not optional, and any change to the tree or the styles repeats part of the cycle.",
+   "text": "The browser reads the HTML and turns it into a tree of elements (the DOM). Then it applies the style rules, works out the position and size of each element, and then draws the pixels on the screen. That order is not optional, and any change to the tree or the styles repeats part of the cycle.",
+   "i": 191
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>HTML</b>raw text",
+   "i": 192
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 193
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>DOM</b>a tree of elements",
+   "i": 194
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 195
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>CSS</b>the rules of shape",
+   "i": 196
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 197
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>Layout</b>position and size",
+   "i": 198
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "→",
+   "i": 199
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>Paint</b>pixels",
+   "i": 200
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "When an image loads without fixed dimensions, the browser reserves the wrong space, and when it arrives it pushes everything below it. That is what makes a page “jump”.",
+   "i": 201
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Diagnosis: where is the first broken step",
+   "id": "h202",
+   "i": 202
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Symptom",
+    "The step in question",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "“The site does not exist”",
+     "DNS",
+     "dig on the domain. If it returns nothing, the problem is names"
+    ],
+    [
+     "A security warning before the page",
+     "TLS",
+     "Look at the certificate dates and the covered names"
+    ],
+    [
+     "The page opens blank",
+     "A subresource failed",
+     "Network: look for 404 or 500 on the files"
+    ],
+    [
+     "Very slow before it starts",
+     "TCP/TLS",
+     "Measure the connection time and the first byte"
+    ],
+    [
+     "The layout is broken and the content is there",
+     "CSS",
+     "Check the stylesheet's path and its status"
+    ]
+   ],
+   "i": 203
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The golden rule of diagnosis",
+   "html": "Start at the first step and go in order. Whoever starts at the end wastes time guessing, and whoever goes in order finds the cause in minutes.",
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "End-of-section questions",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Why does the server answer 304 with no content? And who benefits from it?",
+    "If a page makes 85 requests, what can you do to cut the cost without removing content?",
+    "How do you know the slowness is the network and not the server, without opening the code?",
+    "What is the difference between 401 and 403, and what happens if you mix them up?"
+   ],
+   "i": 206
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · the server and the files",
+   "i": 207
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r222",
+     "html": "<b>By hand</b>You know when a static file is enough and when you need code, and you choose on the basis of the content, not the fashion."
+    },
+    {
+     "id": "r223",
+     "html": "<b>With an agent in 2026</b>You describe the content and the behaviour, and the agent builds the whole project: pages, routes, data fetching, and deployment."
+    },
+    {
+     "id": "r224",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It picks tools by fashion rather than need, and makes dynamic pages for static content, which slows the site and adds points of failure. Check: ask yourself for each page: does its content change per user? If not, it should be static."
+    }
+   ],
+   "i": 208
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — How browsers load websites · web.dev — Critical Rendering Path · MDN — Overview of HTTP · real request measurements dated 26 December 2026.",
+   "i": 209
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "0.9: a request in one line",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "In 1991 the protocol was simpler than anything you would imagine. A request was one line: the word GET followed by the path of a file. No headers, no status codes, no content types. The response was the file itself and nothing else, and when the file ended the connection closed. If the file was not there, the response was an HTML page carrying an error message, because there was no technical way to say “not there” other than sending text.",
+   "text": "In 1991 the protocol was simpler than anything you would imagine. A request was one line: the word GET followed by the path of a file. No headers, no status codes, no content types. The response was the file itself and nothing else, and when the file ended the connection closed. If the file was not there, the response was an HTML page carrying an error message, because there was no technical way to say “not there” other than sending text.",
+   "i": 212
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why this matters",
+   "html": "That version shows you that everything added afterwards was an answer to something missing. Status codes were added because programs needed to know the result without reading the content. Headers were added because a request needs to say something about itself.",
+   "i": 213
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "1.0 and 1.1: headers and the persistent connection",
+   "id": "h214",
+   "i": 214
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Version",
+    "Year",
+    "What was added"
+   ],
+   "rows": [
+    [
+     "0.9",
+     "1991",
+     "GET only, the response is the file, no headers"
+    ],
+    [
+     "1.0",
+     "1996",
+     "Headers, status codes, content types, methods (POST and HEAD), and every request opens a new connection"
+    ],
+    [
+     "1.1",
+     "1997",
+     "A persistent connection (keep-alive), pipelining of requests, and better caching"
+    ]
+   ],
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "1.0 solved “how do I talk”, and created another problem: every file opened a new connection. A page with twenty images opened 21 connections. 1.1 solved that by keeping the connection open and sending successive requests over it. The trouble is that requests on the same connection were ordered: if the first request was slow, the ones after it waited. That phenomenon is called head-of-line blocking.",
+   "text": "1.0 solved “how do I talk”, and created another problem: every file opened a new connection. A page with twenty images opened 21 connections. 1.1 solved that by keeping the connection open and sending successive requests over it. The trouble is that requests on the same connection were ordered: if the first request was slow, the ones after it waited. That phenomenon is called head-of-line blocking.",
+   "i": 216
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "2: many requests on one connection",
+   "id": "h217",
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "HTTP/2 (2015) changed the shape inside the connection. One connection now carries many requests at the same time, compresses the headers instead of sending them in full every time, and allows the server to send files the user has not asked for yet (server push). The practical result: pages with many files got faster without the page's code changing, on one condition, that the connection is encrypted. The major browsers never implemented 2 over anything but HTTPS.",
+   "text": "HTTP/2 (2015) changed the shape inside the connection. One connection now carries many requests at the same time, compresses the headers instead of sending them in full every time, and allows the server to send files the user has not asked for yet (server push). The practical result: pages with many files got faster without the page's code changing, on one condition, that the connection is encrypted. The major browsers never implemented 2 over anything but HTTPS.",
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "The controversial part: server push was actually removed from the major browsers in 2020-2021, because measurements showed it often sent things the user did not need, so it slowed pages down instead of speeding them up. A good example of an “optimisation” turning out wrong once it is measured.",
+   "text": "The controversial part: server push was actually removed from the major browsers in 2020-2021, because measurements showed it often sent things the user did not need, so it slowed pages down instead of speeding them up. A good example of an “optimisation” turning out wrong once it is measured.",
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "3: the connection over UDP",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "HTTP/3 (officially published in 2022) left TCP entirely and used QUIC over UDP. The reason: on TCP, if one packet is lost, every request on that connection waits for the resend, even when its own data arrived. QUIC handles each stream on its own, so loss in one stream does not stop the rest. And it folds security into the connection itself, so the security handshake happens with the connection handshake instead of after it.",
+   "text": "HTTP/3 (officially published in 2022) left TCP entirely and used QUIC over UDP. The reason: on TCP, if one packet is lost, every request on that connection waits for the resend, even when its own data arrived. QUIC handles each stream on its own, so loss in one stream does not stop the rest. And it folds security into the connection itself, so the security handshake happens with the connection handshake instead of after it.",
+   "i": 221
+  },
+  {
+   "kind": "codecap",
+   "html": "The evidence that a site supports 3 lives in the response headers: <code>alt-svc: h3=\":443\"</code> — the one we saw in the response from example.com.",
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The arguments still open",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Subject",
+    "One view",
+    "The other view"
+   ],
+   "rows": [
+    [
+     "Is 3 always faster?",
+     "Yes, especially on networks with packet loss",
+     "On stable fast networks the difference is small, and sometimes server CPU becomes the cost"
+    ],
+    [
+     "Did 2 save the web?",
+     "It clearly cut load times",
+     "Much of the gain came from compression and priorities, and in some cases file priorities made images beat stylesheets"
+    ],
+    [
+     "server push",
+     "A right idea implemented wrong",
+     "A wrong idea from the start, because the server does not know the browser's cache"
+    ]
+   ],
+   "i": 224
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read an argument like this",
+   "html": "It does not matter who won. What matters is knowing that numbers are measured in a context, and that the same change can speed one site up and slow another down. Whoever tells you “just use the latest version” has told you nothing you can measure.",
+   "i": 225
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to see your own version",
+   "id": "h226",
+   "i": 226
+  },
+  {
+   "kind": "codecap",
+   "html": "With no tools at all: open the browser tools, the Network tab, and look at the Protocol column. You will find h2 or h3. Or from the terminal:",
+   "i": 227
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -sI https://example.com | head -1\ncurl -sI --http2 https://example.com | head -1\ncurl -sI --http1.1 https://example.com | head -1",
+   "i": 228
+  },
+  {
+   "kind": "p",
+   "html": "The first line returns the version the server chose. The two lines after it force the browser (curl) onto a specific version, and that is a real test: if the site answers 1.1 with a 200, it supports it, and if it refuses you will see an error or a redirect.",
+   "text": "The first line returns the version the server chose. The two lines after it force the browser (curl) onto a specific version, and that is a real test: if the site answers 1.1 with a 200, it supports it, and if it refuses you will see an error or a redirect.",
+   "i": 229
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Common mistakes on this subject",
+   "id": "h230",
+   "i": 230
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Confusing version with security. The version is about the shape of the conversation, and security is something else. 1.1 can be encrypted, and 2 does not run unencrypted in the major browsers.",
+    "Believing 3 replaces 2. Large servers run all three together, and choose by what the client can do.",
+    "Measuring the version without knowing the CDN changes it. The site may be 1.1 underneath, and the CDN lets you see 2."
+   ],
+   "i": 231
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · HTTP versions",
+   "i": 232
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r249",
+     "html": "<b>By hand</b>You learn the difference between the versions from the documentation, and measure which version your site uses."
+    },
+    {
+     "id": "r250",
+     "html": "<b>With an agent in 2026</b>You ask the agent: why is the site slow? And it suggests upgrading the version."
+    },
+    {
+     "id": "r251",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It says the newest version is always faster, which is not true on every network. And it looks at the version the CDN provides and takes it for the server's version. Check: measure before and after, look at the alt-svc header, and know who is providing the version."
+    }
+   ],
+   "i": 233
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — Evolution of HTTP · MDN — Connection management in HTTP/1.x · Cloudflare Learning — What is HTTP/3 · Chromium Blog — Removing HTTP/2 Server Push · the example.com headers measured on 26 December 2026.",
+   "i": 234
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The problem: the server does not remember you",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "When you request a page, the server sees a new request. It does not know you are the same person who requested the page a second ago. That is not a shortcoming in the design, it is the foundation of the design: every request has to make sense on its own, so that any server anywhere can answer it. But it means logging in is impossible without something extra carrying your identity on every request.",
+   "text": "When you request a page, the server sees a new request. It does not know you are the same person who requested the page a second ago. That is not a shortcoming in the design, it is the foundation of the design: every request has to make sense on its own, so that any server anywhere can answer it. But it means logging in is impossible without something extra carrying your identity on every request.",
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first answer: cookies",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "A cookie is a small piece of text, the server sends it in a response, and the browser stores it and sends it back with every later request to the same site. Think of it as a membership card you hand the cashier each time: they do not remember you, but the card says who you are.",
+   "text": "A cookie is a small piece of text, the server sends it in a response, and the browser stores it and sends it back with every later request to the same site. Think of it as a membership card you hand the cashier each time: they do not remember you, but the card says who you are.",
+   "i": 239
+  },
+  {
+   "kind": "codecap",
+   "html": "How it looks in the headers — going from server to browser:",
+   "i": 240
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "set-cookie: session=abc123; Path=/; HttpOnly; Secure; SameSite=Lax",
+   "i": 241
+  },
+  {
+   "kind": "codecap",
+   "html": "And coming back from the browser to the server with every request:",
+   "i": 242
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "cookie: session=abc123",
+   "i": 243
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Attribute",
+    "What it does, and why it matters"
+   ],
+   "rows": [
+    [
+     "HttpOnly",
+     "Stops JavaScript in the page from reading the cookie. With a script-injection hole, the script cannot steal the session"
+    ],
+    [
+     "Secure",
+     "Sends it over HTTPS only, so it is never read on an open connection"
+    ],
+    [
+     "SameSite",
+     "Decides whether the cookie travels with requests coming from another site. This is the most important line of defence against request forgery"
+    ],
+    [
+     "Path and Domain",
+     "Decide which paths and which domains can see the cookie"
+    ],
+    [
+     "Max-Age",
+     "The lifetime. Without it the cookie is a session cookie and disappears when the browser closes"
+    ]
+   ],
+   "i": 244
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The session: the difference between “who” and “what”",
+   "id": "h245",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "The cookie carries an identifier, not your data. The real data (your name, your permissions) stays on the server in something called a session. That identifier is the key to the locker, not the locker itself.",
+   "text": "The cookie carries an identifier, not your data. The real data (your name, your permissions) stays on the server in something called a session. That identifier is the key to the locker, not the locker itself.",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "There is another common way: a digital signature on the identifier itself, so the server does not need to store sessions and can just verify the signature. The two are argued over a lot, and each has a price:",
+   "text": "There is another common way: a digital signature on the identifier itself, so the server does not need to store sessions and can just verify the signature. The two are argued over a lot, and each has a price:",
+   "i": 247
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Approach",
+    "The advantage",
+    "The price"
+   ],
+   "rows": [
+    [
+     "A session on the server",
+     "You can cancel it immediately, and control each device separately",
+     "Needs a store shared across all the servers"
+    ],
+    [
+     "A signed identifier",
+     "No storage, and any server can verify it",
+     "Cancelling is hard: the key is valid until it expires"
+    ]
+   ],
+   "i": 248
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The argument you hear a lot",
+   "html": "“Just use JWT” is half advice. The real question is: do you need to cancel a login immediately? If the answer is yes (and it usually is in anything holding money or data), then a signed identifier alone is not enough.",
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "CORS: why the browser refuses a request that works",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "The browser protects the user with a rule called same origin: a page from one site is not allowed to read responses from another site, unless that other site explicitly says it agrees. That agreement is called CORS.",
+   "text": "The browser protects the user with a rule called same origin: a page from one site is not allowed to read responses from another site, unless that other site explicitly says it agrees. That agreement is called CORS.",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "What happens to every beginner: they try to request from an API and see a message in the console that the request was blocked because of CORS, then they open the same link directly in the address bar and it works. The reason is that the block is not from the server and not from the network, it is from the browser, protecting the user from one site reading their data on another site.",
+   "text": "What happens to every beginner: they try to request from an API and see a message in the console that the request was blocked because of CORS, then they open the same link directly in the address bar and it works. The reason is that the block is not from the server and not from the network, it is from the browser, protecting the user from one site reading their data on another site.",
+   "i": 252
+  },
+  {
+   "kind": "codecap",
+   "html": "The fix is always on the server side, never the browser's:",
+   "i": 253
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "access-control-allow-origin: https://mysite.com\naccess-control-allow-methods: GET, POST\naccess-control-allow-credentials: true",
+   "i": 254
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The sign that you understood it",
+   "html": "If someone tells you “CORS is a frontend problem”, they have not understood it. The frontend asks; the server is what allows. The fix is always in one place: the server.",
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What breaks in practice",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "A cookie without SameSite. Browsers treat it as Lax by default, which breaks older cross-site integrations.",
+    "The session expires while the user is mid-task. The fix is not endless extension, the fix is quiet renewal in the background.",
+    "Leaking the identifier in the URL. Put a session identifier in a link and it ends up in server logs and in browser history.",
+    "Relying on hiding the interface. Hiding a button is not a permission. Anyone can send the request directly."
+   ],
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Section exercises",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "Open any site you have logged into and look at the cookies in the browser tools. Write down: how many cookies, which one has HttpOnly, and which one has Secure.",
+   "i": 259
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "Request a public API from a page of yours and look at the CORS message. Then request the same URL from the terminal with curl, and compare. Explain the difference in two lines.",
+   "i": 260
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · cookies and sessions",
+   "i": 261
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r280",
+     "html": "<b>By hand</b>You understand the cookie and the session, set the security attributes yourself, and test with requests."
+    },
+    {
+     "id": "r281",
+     "html": "<b>With an agent in 2026</b>You describe the login and the permissions, and the agent builds the session system and CORS."
+    },
+    {
+     "id": "r282",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It puts the user's data inside a signed, encrypted cookie, keeps the token in local storage, and adds <code>allow-origin: *</code> together with credentials, which is not acceptable security. Check: open the cookies and look at the attributes, test a request from a source that is not allowed, and confirm that cancelling works immediately."
+    }
+   ],
+   "i": 262
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — Using HTTP cookies · MDN — HTTP session · MDN — CORS · web.dev — SameSite cookies explained · OWASP — Session Management Cheat Sheet.",
+   "i": 263
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 264
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The basic idea: a cheaper copy of the request",
+   "id": "h265",
+   "i": 265
+  },
+  {
+   "kind": "p",
+   "html": "A full request costs: DNS, connection, security, sending, a server running code, a database, a response, the network. Caching says: if I have a valid copy, I do not need all of that. But every cache has to answer two questions: where is the copy stored, and how long is it valid for.",
+   "text": "A full request costs: DNS, connection, security, sending, a server running code, a database, a response, the network. Caching says: if I have a valid copy, I do not need all of that. But every cache has to answer two questions: where is the copy stored, and how long is it valid for.",
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "1. Browser cache (private)",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "p",
+   "html": "This is the cache on the user's own machine. The fastest kind there is, because there is no network at all. The server controls it with the cache-control header.",
+   "text": "This is the cache on the user's own machine. The fastest kind there is, because there is no network at all. The server controls it with the cache-control header.",
+   "i": 268
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Directive",
+    "In plain words"
+   ],
+   "rows": [
+    [
+     "max-age=3600",
+     "Treat it as valid for an hour, without asking me"
+    ],
+    [
+     "no-cache",
+     "Store it, but ask me every time whether it is still valid (a misleading name: it does not mean “do not cache”)"
+    ],
+    [
+     "no-store",
+     "Do not cache it at all, not in the browser and not anywhere"
+    ],
+    [
+     "private",
+     "Only the browser may store it, not any intermediary"
+    ],
+    [
+     "public",
+     "Any intermediary may store it"
+    ]
+   ],
+   "i": 269
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The most common confusion in the field",
+   "html": "no-cache is not the opposite of no-store. The first allows storage with validation, the second forbids storage. Plenty of people write the first when they want the second, then wonder why the file still downloads.",
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "2. Intermediary cache (CDN)",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "This is a cache on a server between you and the origin. It serves every user, so one copy serves thousands of people. It is controlled by s-maxage (a period for the intermediary) and stale-while-revalidate (serve the old copy quickly and refresh it in the background).",
+   "text": "This is a cache on a server between you and the origin. It serves every user, so one copy serves thousands of people. It is controlled by s-maxage (a period for the intermediary) and stale-while-revalidate (serve the old copy quickly and refresh it in the background).",
+   "i": 272
+  },
+  {
+   "kind": "p",
+   "html": "The practical evidence that a response came from the intermediary and not the origin: the age header. In the response we measured on example.com it was:",
+   "text": "The practical evidence that a response came from the intermediary and not the origin: the age header. In the response we measured on example.com it was:",
+   "i": 273
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "HTTP/2 200\ncf-cache-status: HIT\nage: 3\ncache-control: max-age=14400",
+   "i": 274
+  },
+  {
+   "kind": "codecap",
+   "html": "Measured on 26 December 2026: the response was a stored copy 3 seconds old, valid for 4 hours, which means the origin server did no work at all for that request.",
+   "i": 275
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "3. Application cache (on the server)",
+   "id": "h276",
+   "i": 276
+  },
+  {
+   "kind": "p",
+   "html": "This is not HTTP at all. It is storage in the server's memory for the result of an expensive calculation: a product list, a statistic, a search result. The idea is that the calculation is the cost, not the network. The code controls it, not the headers.",
+   "text": "This is not HTTP at all. It is storage in the server's memory for the result of an expensive calculation: a product list, a statistic, a search result. The idea is that the calculation is the cost, not the network. The code controls it, not the headers.",
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "The classic problem here: the result is stored, the underlying data changes, and the cache stays old. The fix is not “shorten the cache period”, the fix is knowing when to drop the copy (invalidation), and that is the hardest part of any caching system.",
+   "text": "The classic problem here: the result is stored, the underlying data changes, and the cache stays old. The fix is not “shorten the cache period”, the fix is knowing when to drop the copy (invalidation), and that is the hardest part of any caching system.",
+   "i": 278
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "4. Database and query cache",
+   "id": "h279",
+   "i": 279
+  },
+  {
+   "kind": "p",
+   "html": "The database itself keeps the results of repeated queries, and keeps pages and data in memory so it does not read from disk. This is internal work, but it explains something important: the first query on a large table is slow, and the second is much faster, with no change in the code at all.",
+   "text": "The database itself keeps the results of repeated queries, and keeps pages and data in memory so it does not read from disk. This is internal work, but it explains something important: the first query on a large table is slow, and the second is much faster, with no change in the code at all.",
+   "i": 280
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Validation instead of a period: ETag",
+   "id": "h281",
+   "i": 281
+  },
+  {
+   "kind": "p",
+   "html": "Not everything can be handled with “treat it as valid for an hour”. Pages that change need the server to ask: is it still the same version? The method: the server sends a fingerprint of the content called an ETag, and the browser sends it on the next request in if-none-match. Same fingerprint, and the server answers 304 with no content.",
+   "text": "Not everything can be handled with “treat it as valid for an hour”. Pages that change need the server to ask: is it still the same version? The method: the server sends a fingerprint of the content called an ETag, and the browser sends it on the next request in if-none-match. Same fingerprint, and the server answers 304 with no content.",
+   "i": 282
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the first response\netag: \"bc7ec53339ea5a917ea437eb175a5644\"\ncontent-length: 229719\n\n# the second request, with the fingerprint\nif-none-match: \"bc7ec53339ea5a917ea437eb175a5644\"\n\n# the response\nHTTP/2 304\ncontent-length: 0",
+   "i": 283
+  },
+  {
+   "kind": "codecap",
+   "html": "A real measurement on an MDN documentation page on 26 December 2026: 229,719 bytes in the normal case, and zero bytes in the 304 case. Same page, same content, no download.",
+   "i": 284
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What breaks in practice",
+   "id": "h285",
+   "i": 285
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Files that keep a fixed name after being edited. The fix: a fingerprint in the file name, so the name changes with every version.",
+    "An HTML page cached in the browser by mistake. The user sees an old copy for a week. The fix: HTML with no-cache, and the files with long periods.",
+    "A cache storing a response meant for one user. One user sees another user's data. The fix: private, or vary: cookie.",
+    "Relying on clearing the cache as a permanent fix. That is not a fix, that is hiding the problem."
+   ],
+   "i": 286
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Section exercises",
+   "id": "h287",
+   "i": 287
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "Open a site and look at the cache-control header on the stylesheet and on the HTML page. Write down the difference, and explain it.",
+   "i": 288
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "Request the same page twice with curl, once with the header and once without, and compare the status code and the size.",
+   "i": 289
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · caching",
+   "i": 290
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r311",
+     "html": "<b>By hand</b>You set the headers yourself, understand each directive, and test with caching off and on."
+    },
+    {
+     "id": "r312",
+     "html": "<b>With an agent in 2026</b>You tell the agent: make the site faster. It adds caching on pages, files and the CDN."
+    },
+    {
+     "id": "r313",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It puts a long cache on HTML pages, so users see an old copy, or a public cache on a response carrying user data, which is a leak. Check: look at <code>cache-control</code> on HTML, try from a second browser, and confirm personalised responses are <code>private</code>."
+    }
+   ],
+   "i": 291
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — HTTP caching · MDN — Cache-Control · web.dev — HTTP caching · RFC 9111 (HTTP Caching) · the example.com and MDN headers measured on 26 December 2026.",
+   "i": 292
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · on the job",
+   "i": 293
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "Symptom",
+    "The command that proves it",
+    "The cause you find"
+   ],
+   "rows": [
+    [
+     "The certificate expired suddenly in the middle of the night",
+     "openssl s_client -connect host:443 -servername host &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -dates",
+     "Automatic renewal failed, or the certificate was installed on one server but not the other"
+    ],
+    [
+     "The site works for you and is down for others",
+     "dig +short host from two places, and dig +trace host",
+     "Old records in a provider's cache, or a missing record in one region"
+    ],
+    [
+     "An endless redirect",
+     "curl -sIL https://host | grep -iE '^(HTTP|location)'",
+     "A redirect rule pointing at itself, or a mismatch between http and https"
+    ],
+    [
+     "502 or 504 now and then",
+     "curl -sI -o /dev/null -w '%{http_code} %{time_total}\\n' https://host",
+     "The backend server is slow or falling over under load"
+    ],
+    [
+     "Compression is not working",
+     "curl -sI -H 'accept-encoding: gzip' https://host | grep -i encoding",
+     "A file type that is not compressed, or the intermediary decompressing it"
+    ],
+    [
+     "Slow on one network only",
+     "curl -6 and curl -4, and compare the times",
+     "IPv6 broken for the user, and the browser tries it first"
+    ],
+    [
+     "An incomplete page for some people",
+     "Compare the response size: curl -s https://host | wc -c",
+     "An intermediary cutting the response, or double compression"
+    ],
+    [
+     "Mixed content blocking a file",
+     "The browser console: a mixed content message",
+     "A file loading over http from an https page"
+    ]
+   ],
+   "i": 294
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Why these faults are hard",
+   "id": "h295",
+   "i": 295
+  },
+  {
+   "kind": "p",
+   "html": "Because they all look like one symptom: “the site does not work”. One symptom, and the causes sit in different layers. Whoever goes and changes hosting over an expired certificate wastes money and time, and whoever redeploys over a stale DNS record repeats the same mistake.",
+   "text": "Because they all look like one symptom: “the site does not work”. One symptom, and the causes sit in different layers. Whoever goes and changes hosting over an expired certificate wastes money and time, and whoever redeploys over a stale DNS record repeats the same mistake.",
+   "i": 296
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The right way to work",
+   "html": "Before any change, take one measurement. After any change, take the same measurement. Without those two, you are not fixing, you are trying things. The difference between the two is the difference between an engineer and a user.",
+   "i": 297
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A short diagnosis list",
+   "id": "h298",
+   "i": 298
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The certificate and its dates: one openssl command.",
+    "The names: dig on the domain, and from another place if you can.",
+    "The connection: connection time and first byte from curl.",
+    "The response: status code and headers.",
+    "The files: failed requests in the Network tab.",
+    "The paint: console errors, and missing stylesheets."
+   ],
+   "i": 299
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · diagnosis",
+   "i": 300
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r323",
+     "html": "<b>By hand</b>You go in order from names to connection to security to response to files, and take a measurement before and after."
+    },
+    {
+     "id": "r324",
+     "html": "<b>With an agent in 2026</b>You give the agent the symptom and the commands, and it suggests causes, runs the commands and reads the output."
+    },
+    {
+     "id": "r325",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It diagnoses without measuring, so it changes things that are unrelated, and it reads one error message and builds on it. Check: ask for the measurement before the change and after it, and if there are no two numbers, there was no fix."
+    }
+   ],
+   "i": 301
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — TLS · MDN — Mixed content · web.dev — Why HTTPS matters · OpenSSL Cookbook (checking certificates) · diagnosis cases documented in public incident reports.",
+   "i": 302
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · on the job",
+   "i": 303
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 0: what happens the moment you press Enter",
+   "id": "h304",
+   "i": 304
+  },
+  {
+   "kind": "p",
+   "html": "The first thing the browser asks itself: do I already know the numeric address for this name? If it knows it from a cache or from the same session, it skips the whole naming step. If not, it starts asking from the beginning. In our example the session was new, so it started from zero.",
+   "text": "The first thing the browser asks itself: do I already know the numeric address for this name? If it knows it from a cache or from the same session, it skips the whole naming step. If not, it starts asking from the beginning. In our example the session was new, so it started from zero.",
+   "i": 305
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1: the name becomes an address",
+   "id": "h306",
+   "i": 306
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +short example.com\n172.66.147.243\n104.20.23.154\n\n$ dig +short AAAA example.com\n2606:4700:10::6814:179a\n2606:4700:10::ac42:93f3",
+   "i": 307
+  },
+  {
+   "kind": "codecap",
+   "html": "Real output — 26 December 2026. Four addresses: two IPv4 and two IPv6. The browser picks one, and tries the others if the first fails.",
+   "i": 308
+  },
+  {
+   "kind": "p",
+   "html": "The evidence that this step succeeded: the command returned an address. If it returned nothing, the name does not exist or is not delegated, and there is no point continuing to the other steps.",
+   "text": "The evidence that this step succeeded: the command returned an address. If it returned nothing, the name does not exist or is not delegated, and there is no point continuing to the other steps.",
+   "i": 309
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2: the connection",
+   "id": "h310",
+   "i": 310
+  },
+  {
+   "kind": "p",
+   "html": "The browser opens a connection to the address. This step takes time that depends on how far the server is from you. In our measurement:",
+   "text": "The browser opens a connection to the address. This step takes time that depends on how far the server is from you. In our measurement:",
+   "i": 311
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Stage",
+    "Time",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "Name (DNS)",
+     "0.000381 s",
+     "It was cached, so the question was instant"
+    ],
+    [
+     "Connection (TCP)",
+     "0.017862 s",
+     "18 ms to reach the server"
+    ],
+    [
+     "Security (TLS)",
+     "0.053927 s",
+     "54 ms for verification and encryption"
+    ],
+    [
+     "First byte of the response",
+     "0.076779 s",
+     "77 ms from the start to the first byte"
+    ]
+   ],
+   "i": 312
+  },
+  {
+   "kind": "codecap",
+   "html": "A real measurement with curl on 26 December 2026. Notice security took longer than the connection itself — which is normal: it includes certificate verification and key exchange.",
+   "i": 313
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3: proving identity",
+   "id": "h314",
+   "i": 314
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \\\n  | openssl x509 -noout -subject -issuer -dates\nsubject=CN = example.com\nissuer=C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3\nnotBefore=Nov 24 23:48:34 2026 GMT\nnotAfter=Feb 22 23:53:08 2027 GMT",
+   "i": 315
+  },
+  {
+   "kind": "codecap",
+   "html": "A real certificate: issued 24 November 2026, expiring 22 February 2027 — 90 days. The name in the certificate matches the name requested, which is what made the browser accept it.",
+   "i": 316
+  },
+  {
+   "kind": "p",
+   "html": "If this step fails: the browser stops and shows a warning. It does not carry on regardless. That is deliberate: if it did carry on, the verification would be pointless.",
+   "text": "If this step fails: the browser stops and shows a warning. It does not carry on regardless. That is deliberate: if it did carry on, the verification would be pointless.",
+   "i": 317
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4: the request",
+   "id": "h318",
+   "i": 318
+  },
+  {
+   "kind": "p",
+   "html": "The browser sends a request carrying: the method (GET), the path (the home page), the version (HTTP/2), and the headers telling the server what we understand.",
+   "text": "The browser sends a request carrying: the method (GET), the path (the home page), the version (HTTP/2), and the headers telling the server what we understand.",
+   "i": 319
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sI https://example.com\nHTTP/2 200\ndate: Sat, 26 Dec 2026 00:11:21 GMT\ncontent-type: text/html; charset=UTF-8\nserver: cloudflare\nlast-modified: Thu, 24 Dec 2026 19:13:32 GMT\ncache-control: max-age=14400\nage: 3\ncf-cache-status: HIT\nalt-svc: h3=\":443\"; ma=86400",
+   "i": 320
+  },
+  {
+   "kind": "codecap",
+   "html": "A real response. Every line says something: the version, the date, the content type, who is answering, the last change, the cache period, the age of the copy, where it came from, and support for the third version.",
+   "i": 321
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 5: the response and the code",
+   "id": "h322",
+   "i": 322
+  },
+  {
+   "kind": "p",
+   "html": "The 200 code means: the request succeeded, and the content is coming in the same response. The response came from a stored copy 3 seconds old (age: 3), which means the origin server did no work at all for that request.",
+   "text": "The 200 code means: the request succeeded, and the content is coming in the same response. The response came from a stored copy 3 seconds old (age: 3), which means the origin server did no work at all for that request.",
+   "i": 323
+  },
+  {
+   "kind": "p",
+   "html": "Why this matters at work: if you edit content and cannot see the edit, these two lines are the first thing to look at. A high age means you are seeing an old copy, and it is not a problem in the code.",
+   "text": "Why this matters at work: if you edit content and cannot see the edit, these two lines are the first thing to look at. A high age means you are seeing an old copy, and it is not a problem in the code.",
+   "i": 324
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 6: the page that arrived",
+   "id": "h325",
+   "i": 325
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch02/example-com.png",
+   "alt": "The example.com page in the browser",
+   "caption": "Screenshot — example.com in the browser on 26 December 2026. One page, simple text, no images and no complex styling. Which explains why it made only 2 requests.",
+   "i": 326
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 7: the rest of the files",
+   "id": "h327",
+   "i": 327
+  },
+  {
+   "kind": "p",
+   "html": "The HTML that arrived is not the whole page, it is a description of it. The browser reads it, finds references to other files, and goes and requests them. And every file travels the same journey from the start.",
+   "text": "The HTML that arrived is not the whole page, it is a description of it. The browser reads it, finds references to other files, and goes and requests them. And every file travels the same journey from the start.",
+   "i": 328
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something you notice at work",
+   "html": "The file that stalls the whole page is usually not the largest one, it is the file the browser is waiting on before it can start painting. That is why a big image at the bottom of the page is not a problem, and a small stylesheet at the top can be.",
+   "i": 329
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Site",
+    "Requests",
+    "Size",
+    "Cost"
+   ],
+   "rows": [
+    [
+     "example.com",
+     "2",
+     "Very small",
+     "Roughly one journey"
+    ],
+    [
+     "A site with full styling",
+     "21",
+     "252 kilobytes",
+     "A journey per file, over shared connections"
+    ],
+    [
+     "A large documentation page",
+     "85",
+     "538 kilobytes",
+     "Real cost in the network and in the processor"
+    ]
+   ],
+   "i": 330
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 8: painting",
+   "id": "h331",
+   "i": 331
+  },
+  {
+   "kind": "p",
+   "html": "The browser builds the element tree, applies the styles, works out the positions, and paints. And if an image arrives after painting started, without fixed dimensions, the page moves. That is the cause of the “jumping page” every user complains about once in their life.",
+   "text": "The browser builds the element tree, applies the styles, works out the positions, and paints. And if an image arrives after painting started, without fixed dimensions, the page moves. That is the cause of the “jumping page” every user complains about once in their life.",
+   "i": 332
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same journey in one command",
+   "id": "h333",
+   "i": 333
+  },
+  {
+   "kind": "p",
+   "html": "If you want to see all the stages with their numbers in one command, this is it:",
+   "text": "If you want to see all the stages with their numbers in one command, this is it:",
+   "i": 334
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -sS -o /dev/null -w 'dns %{time_namelookup} | tcp %{time_connect} | tls %{time_appconnect} | ttfb %{time_starttransfer} | total %{time_total}\\n' https://example.com",
+   "i": 335
+  },
+  {
+   "kind": "codecap",
+   "html": "Run it on any site and compare the numbers. If <code>dns</code> is high, the problem is names. If <code>tcp</code> is high, distance or the network. If <code>tls</code> is high, the certificate or the handshake. If <code>ttfb</code> is high after those, the server itself is slow.",
+   "i": 336
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "This is the most important command in the chapter",
+   "html": "This command splits the time across the stages. Without it you guess, with it you know. Keep it somewhere.",
+   "i": 337
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Section exercises (with solutions)",
+   "id": "h338",
+   "i": 338
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "Run the command above on two sites, and compare. The expected solution: the site whose server is on the same continent will have a much lower tcp, and the difference in ttfb explains most of the total difference. Screenshot — a company site with full styling on 26 December 2026. The same journey, but 21 requests: a document, styles, fonts, scripts and an image. The shape you see is the result of all those files together.",
+   "i": 339
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "Open a site and look at the age header. If you find a large number, what is happening? The solution: you are seeing a stored copy from the intermediary, not the origin server, and recent edits are not visible until the cache expires.",
+   "i": 340
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · the full example",
+   "i": 341
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r366",
+     "html": "<b>By hand</b>You run the nine steps yourself on one site, and write down the evidence for each step."
+    },
+    {
+     "id": "r367",
+     "html": "<b>With an agent in 2026</b>You give the agent the same task, and it collects the output and builds you a table of the timings."
+    },
+    {
+     "id": "r368",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It mixes network time with server time, and reads a high ttfb as always being a server problem. Check: compare dns, tcp, tls and ttfb, and the difference between them is what says where the problem is."
+    }
+   ],
+   "i": 342
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> real output and measurements dated 26 December 2026 (dig, openssl, curl, and a screenshot from a real browser) · MDN — How browsers load websites · MDN — Timing-Allow-Origin and curl write-out.",
+   "i": 343
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 344
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Every piece was built to solve a problem",
+   "id": "h345",
+   "i": 345
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The piece",
+    "The problem before it",
+    "The idea that solved it"
+   ],
+   "rows": [
+    [
+     "DNS",
+     "One name file updated by hand, impossible to grow",
+     "Divide responsibility by level, each party managing its own names"
+    ],
+    [
+     "TCP",
+     "Data lost on the network with nobody knowing",
+     "Split into packets, number them, resend what is missing"
+    ],
+    [
+     "TLS",
+     "Anyone on the network reading and writing the conversation",
+     "Encryption, identity verification, and proof nothing was changed"
+    ],
+    [
+     "HTTP",
+     "Every system talking in its own way",
+     "One format any browser and any server understands"
+    ],
+    [
+     "Caching",
+     "The same file downloading every time from the same place",
+     "A stored copy nearby, with a known lifetime"
+    ],
+    [
+     "CDN",
+     "A distant user waiting a long time",
+     "Copies of the content at points near them"
+    ]
+   ],
+   "i": 346
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Read that table as an idea, not as history",
+   "html": "Everything on the web was built because something hurt. Understand the pain and you understand why the fix looks the way it does, and you can judge whether it still fits.",
+   "i": 347
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same steps, a difference in awareness",
+   "id": "h348",
+   "i": 348
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Situation",
+    "The beginner",
+    "The professional"
+   ],
+   "rows": [
+    [
+     "The site is slow",
+     "Changes hosting",
+     "Measures: DNS, connection, server, files, then decides"
+    ],
+    [
+     "A page will not open",
+     "Retries a lot",
+     "Looks at the status code and the headers, and knows which layer the problem is in"
+    ],
+    [
+     "An edit is not visible",
+     "Clears the cache and stops there",
+     "Checks the cache headers, and knows who is storing what and until when"
+    ],
+    [
+     "A certificate",
+     "Waits until it expires",
+     "Has it renew automatically, with a reminder before expiry"
+    ],
+    [
+     "A deployment",
+     "Uploads and says “done”",
+     "Tests on a preview copy, measures, then publishes"
+    ]
+   ],
+   "i": 349
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The questions that decide interviews",
+   "id": "h350",
+   "i": 350
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What happens between typing the link and seeing the page? A good answer does not list terms, it tells the journey in order, and connects each step to the one before it.",
+    "Why HTTPS if the site has no sensitive data? Because the connection itself is open to tampering, and because browsers block many features over anything but HTTPS.",
+    "How do you cut load time without removing content? Compression, caching, fewer requests, better images and fonts, and less JavaScript.",
+    "What is the difference between 301 and 302? The first is a permanent redirect that caches and search engines remember, the second is temporary."
+   ],
+   "i": 351
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The full chapter exercises",
+   "id": "h352",
+   "i": 352
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1: the whole journey",
+   "html": "Open a site, write the nine steps on a sheet of paper, and next to each step put the evidence you saw for it (a status code, a header, a time, a screenshot).",
+   "i": 353
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2: diagnosis",
+   "html": "Open a site you know and write a wrong link. Look at the status code and the screenshot, and write a three-line report: what happened, the likely cause, and how you would confirm it.",
+   "i": 354
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 3: measurement",
+   "html": "Measure a page's load time on a fast network and on a weak one (turn on throttling in the browser tools). Compare, and write the difference in a table.",
+   "i": 355
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 4: explanation",
+   "html": "Explain the journey to someone non-technical in three minutes, without using a single English technical term. If you cannot, there is a part you have not understood.",
+   "i": 356
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Chapter summary",
+   "id": "h357",
+   "i": 357
+  },
+  {
+   "kind": "p",
+   "html": "The journey from link to page is not one step, it is six to nine, each with an owner and a problem it solves. The name becomes an address (DNS), the address is connected to (TCP), the connection is secured (TLS), the request is written in one format (HTTP), the server answers with a code and a state, the browser requests the rest of the files, and then it paints. When something breaks, the first broken step decides everything after it, and the right diagnosis goes in order rather than by guessing.",
+   "text": "The journey from link to page is not one step, it is six to nine, each with an owner and a problem it solves. The name becomes an address (DNS), the address is connected to (TCP), the connection is secured (TLS), the request is written in one format (HTTP), the server answers with a code and a state, the browser requests the rest of the files, and then it paints. When something breaks, the first broken step decides everything after it, and the right diagnosis goes in order rather than by guessing.",
+   "i": 358
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Chapter terms",
+   "id": "h359",
+   "i": 359
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "Term",
+    "In plain words",
+    "What it is for, in one line"
+   ],
+   "rows": [
+    [
+     "URL",
+     "the page address",
+     "says where to go and what to ask for"
+    ],
+    [
+     "DNS",
+     "the name directory",
+     "turns the name into a numeric address"
+    ],
+    [
+     "TCP",
+     "a guaranteed line",
+     "delivers the data complete and in order"
+    ],
+    [
+     "TLS",
+     "the lock on the connection",
+     "encrypts, and confirms the site's identity"
+    ],
+    [
+     "HTTP",
+     "the language of request and response",
+     "one format for the request, its code and its state"
+    ],
+    [
+     "Header",
+     "extra data",
+     "information about the request or the file, that is not content"
+    ],
+    [
+     "Status code",
+     "the state code",
+     "a number saying the result: worked, redirected, annoyed"
+    ],
+    [
+     "Cache",
+     "a stored copy",
+     "stops the same file downloading again"
+    ],
+    [
+     "CDN",
+     "nearby copies",
+     "delivers content from a place nearer the user"
+    ],
+    [
+     "DOM",
+     "the page tree",
+     "the browser's representation of the elements so it can paint them"
+    ]
+   ],
+   "i": 360
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h361",
+   "i": 361
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the nine steps in order without looking back.",
+    "What is the difference between “the site does not exist” and “the server is not answering”? And how do you tell them apart?",
+    "Why does a certificate renew every 90 days instead of every year?",
+    "What happens to the page if the stylesheet returns 404 and the content is sound?",
+    "Name three things that reduce the number of requests without removing content."
+   ],
+   "i": 362
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to know you understood the layer you are in",
+   "id": "h363",
+   "i": 363
+  },
+  {
+   "kind": "p",
+   "html": "This chapter is built on three layers, and each has a sign that you finished it. This table is the quick test: if you cannot do what is in the third column, you are still in the layer before it, and you go back to its section.",
+   "text": "This chapter is built on three layers, and each has a sign that you finished it. This table is the quick test: if you cannot do what is in the third column, you are still in the layer before it, and you go back to its section.",
+   "i": 364
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "Layer",
+    "What you learn in it",
+    "How to confirm you understood it"
+   ],
+   "rows": [
+    [
+     "From zero",
+     "The nine steps in order, the name of each step and who owns it",
+     "Tell the whole journey to someone else without opening the book, saying what each step does"
+    ],
+    [
+     "On the job",
+     "What happens when a step fails, and how to find the cause",
+     "Open Network, find the request that returned 404 or 503, and state the cause in one line"
+    ],
+    [
+     "Under the hood",
+     "Why each step exists, and when you can do without it",
+     "Choose between two solutions, and write one line on why you chose one and left the other"
+    ]
+   ],
+   "i": 365
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "A last word",
+   "html": "If you leave this chapter with one thing, let it be this: the web is not magic, it is a chain of steps, each with a name, an owner and a problem it solves. Whoever learns the names of the steps can talk about any fault, whoever learns their order can find the cause, and whoever learns why each one exists can decide when to use it and when to do without it. The rest is detail that comes with the work.",
+   "i": 366
+  },
+  {
+   "kind": "aih",
+   "text": "The same subject twice: by hand, and with an agent · depth and decisions",
+   "i": 367
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r394",
+     "html": "<b>By hand</b>You read the history and the arguments, and understand why the engineering decision looks the way it does."
+    },
+    {
+     "id": "r395",
+     "html": "<b>With an agent in 2026</b>You ask the agent: what are the arguments on this subject? And it gathers the views and the sources."
+    },
+    {
+     "id": "r396",
+     "html": "<b>Where the agent gets it wrong, and how to check before it reaches a client</b>It presents one view as fact, and mixes official documentation with a blog's opinion. Check: go back to the original, and if two sources disagree, write both down and say why you chose one."
+    }
+   ],
+   "i": 368
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> MDN — Evolution of HTTP · MDN — Overview of HTTP · web.dev — Why HTTPS matters · the Google SRE Book (measure before you change).",
+   "i": 369
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "Source",
+    "What it covers in this chapter"
+   ],
+   "rows": [
+    [
+     "MDN — How the web works",
+     "The big picture, the order of the steps, how the browser relates to the server"
+    ],
+    [
+     "MDN — What is a URL",
+     "Dissecting the link, the optional parts, encoding"
+    ],
+    [
+     "MDN — What is a domain name",
+     "The levels of a name, the difference between a domain and a path"
+    ],
+    [
+     "MDN — DNS",
+     "Record types, name servers, caching"
+    ],
+    [
+     "Cloudflare Learning — What is DNS",
+     "A simpler explanation of the hierarchy, and DNSSEC against DoH"
+    ],
+    [
+     "MDN — Transport Layer Security",
+     "The three protections, the handshake, certificates"
+    ],
+    [
+     "web.dev — Why HTTPS matters",
+     "Why encryption matters even for public content"
+    ],
+    [
+     "MDN — Overview of HTTP",
+     "The shape of request and response, headers, codes"
+    ],
+    [
+     "MDN — HTTP request methods",
+     "The methods and their meanings"
+    ],
+    [
+     "MDN — HTTP response status codes",
+     "The codes and their classes"
+    ],
+    [
+     "MDN — Evolution of HTTP",
+     "The history of the versions from 0.9 to 3"
+    ],
+    [
+     "MDN — Connection management in HTTP/1.x",
+     "Persistent connections and head-of-line blocking"
+    ],
+    [
+     "Chromium Blog — Removing HTTP/2 Server Push",
+     "Why push was removed, and an example of a decision changed by measurement"
+    ],
+    [
+     "MDN — Using HTTP cookies",
+     "Cookies and their security attributes"
+    ],
+    [
+     "MDN — HTTP session",
+     "Sessions, and how they differ from a cookie"
+    ],
+    [
+     "MDN — CORS",
+     "The same-origin rule, and preflight requests"
+    ],
+    [
+     "web.dev — SameSite cookies explained",
+     "What SameSite does to cross-site integrations"
+    ],
+    [
+     "MDN — HTTP caching",
+     "The kinds of cache and the directives"
+    ],
+    [
+     "RFC 9111 — HTTP Caching",
+     "The official reference for caching policy"
+    ],
+    [
+     "web.dev — HTTP caching",
+     "Practical strategies and fingerprinted file names"
+    ],
+    [
+     "web.dev — Critical rendering path",
+     "The order of painting and the update cycle"
+    ],
+    [
+     "MDN — Mixed content",
+     "Blocking unencrypted files on an encrypted page"
+    ],
+    [
+     "OpenSSL Cookbook",
+     "Checking certificates with openssl commands"
+    ],
+    [
+     "Google SRE Book",
+     "Measuring before and after a change"
+    ]
+   ],
+   "i": 370
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "About the measurements in this chapter",
+   "id": "h371",
+   "i": 371
+  },
+  {
+   "kind": "p",
+   "html": "Every number in this chapter was actually measured on 26 December 2026 from the same machine and the same network, and the command that produced it is written beside it. Those numbers are not fixed: they vary with where you are, your network, when you measure, and the state of the cache. What is fixed is that you can repeat the same measurement on your own machine and see for yourself, and that is the main point of the chapter.",
+   "text": "Every number in this chapter was actually measured on 26 December 2026 from the same machine and the same network, and the command that produced it is written beside it. Those numbers are not fixed: they vary with where you are, your network, when you measure, and the state of the cache. What is fixed is that you can repeat the same measurement on your own machine and see for yourself, and that is the main point of the chapter.",
+   "i": 372
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "If your number is different",
+   "html": "That is not an error in the book or in your machine. Connection time depends on distance, response time depends on the server's load, and file size depends on compression and caching. What matters is that you can measure, and that you can explain the difference.",
+   "i": 373
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A quick review plan before you hand over work",
+   "id": "h374",
+   "i": 374
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The link opens with no extra redirect, and the encrypted copy is the primary one.",
+    "All the names return addresses, and the name in the certificate matches the name the user types.",
+    "The certificate is valid, with a reminder well before it expires.",
+    "Status codes are right: 200 for what exists, 404 for what does not, 301 for a permanent redirect, 500 for server errors.",
+    "Stylesheets and scripts all return 200, and there is no 404 in the console.",
+    "The page holds at phone size, and images have fixed dimensions.",
+    "Caching is right: HTML validates, static files have long periods and fingerprinted names.",
+    "No mixed content, and no sensitive cookie without HttpOnly, Secure and SameSite.",
+    "Request count and size measured before and after any optimisation."
+   ],
+   "i": 375
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's command dictionary",
+   "id": "h376",
+   "i": 376
+  },
+  {
+   "kind": "p",
+   "html": "These are the commands we used in this chapter. Each one answers one question, and each is written so you can copy it as it is.",
+   "text": "These are the commands we used in this chapter. Each one answers one question, and each is written so you can copy it as it is.",
+   "i": 377
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "Command",
+    "What it answers"
+   ],
+   "rows": [
+    [
+     "dig +short example.com",
+     "What are the numeric addresses for this name?"
+    ],
+    [
+     "dig +short AAAA example.com",
+     "What are the IPv6 addresses?"
+    ],
+    [
+     "dig +trace example.com",
+     "Who knows this name, step by step?"
+    ],
+    [
+     "curl -sI https://example.com",
+     "What are the response headers, without downloading the content?"
+    ],
+    [
+     "curl -sI --http1.1 https://example.com",
+     "Does the site answer on this version?"
+    ],
+    [
+     "curl -sS -o /dev/null -w '...' https://example.com",
+     "How is the time split across the stages?"
+    ],
+    [
+     "curl -6 and curl -4",
+     "Is the problem in IPv6 or IPv4?"
+    ],
+    [
+     "curl -sIL https://example.com",
+     "Are there redirects, and where do they end up?"
+    ],
+    [
+     "openssl s_client ... | openssl x509 -noout -dates",
+     "When is the certificate valid?"
+    ],
+    [
+     "openssl x509 -noout -subject -issuer",
+     "Whose certificate is it, and who issued it?"
+    ],
+    [
+     "curl -s https://example.com | wc -c",
+     "How many bytes is the response, really?"
+    ],
+    [
+     "browser tools → Network → Protocol",
+     "Which version did the browser use?"
+    ]
+   ],
+   "i": 378
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Keep this list with you",
+   "html": "Every command here answers exactly one question. When something breaks, start with the question, then pick the command, not the other way round.",
+   "i": 379
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "One last thing: the difference between memorising and understanding",
+   "id": "h380",
+   "i": 380
+  },
+  {
+   "kind": "p",
+   "html": "Whoever memorises the steps can walk them comfortably. Whoever understands why each step exists knows what to do when a step differs or disappears. The difference shows up at the first fault that is not written in any lesson: one of them flips through their notes, the other draws the journey from memory and points at the break.",
+   "text": "Whoever memorises the steps can walk them comfortably. Whoever understands why each step exists knows what to do when a step differs or disappears. The difference shows up at the first fault that is not written in any lesson: one of them flips through their notes, the other draws the journey from memory and points at the break.",
+   "i": 381
+  },
+  {
+   "kind": "p",
+   "html": "That is why this chapter does not tell you “do this” and stop. It tells you what happens, who owns it, and what breaks when that owner is missing. If you can tell the journey to someone else without opening the book, this chapter has done its job.",
+   "text": "That is why this chapter does not tell you “do this” and stop. It tells you what happens, who owns it, and what breaks when that owner is missing. If you can tell the journey to someone else without opening the book, this chapter has done its job.",
+   "i": 382
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "Step",
+    "What it does",
+    "The question you ask about it"
+   ],
+   "rows": [
+    [
+     "1",
+     "The link",
+     "Says where to go and what to ask for",
+     "Is there one path for one piece of content?"
+    ],
+    [
+     "2",
+     "The name",
+     "Turns into a numeric address",
+     "Does the name return an address?"
+    ],
+    [
+     "3",
+     "The connection",
+     "A guaranteed line, in order",
+     "Is the connection time reasonable?"
+    ],
+    [
+     "4",
+     "Security",
+     "Encryption and identity verification",
+     "Is the certificate valid and matching?"
+    ],
+    [
+     "5",
+     "The request",
+     "One format for the request",
+     "Is the method right for the action?"
+    ],
+    [
+     "6",
+     "The response",
+     "Status code, headers and content",
+     "Does the code tell the truth?"
+    ],
+    [
+     "7",
+     "The server",
+     "Static or dynamic",
+     "Does the content change per user?"
+    ],
+    [
+     "8",
+     "The files",
+     "A page is not one file",
+     "How many requests, how many kilobytes?"
+    ],
+    [
+     "9",
+     "Painting",
+     "Tree, styles, positions, pixels",
+     "Does the page jump while it loads?"
+    ]
+   ],
+   "i": 383
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four rules that govern the whole chapter",
+   "id": "h384",
+   "i": 384
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "1. The first broken step is the cause",
+   "html": "Not the last step where the symptom appeared. If the name does not resolve, you never reach the connection, so do not waste time on what comes after.",
+   "i": 385
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "2. No fix without a measurement",
+   "html": "Before any change take a number, and after it take the same number. Without those two you are trying things, not fixing.",
+   "i": 386
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "3. Layers are responsibilities",
+   "html": "Every step has an owner. Know the owner and you know who to ask, and you know what you are responsible for.",
+   "i": 387
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "4. An agent speeds you up, it does not replace understanding",
+   "html": "The agent runs the steps fast, but judging the result is something else. Whoever understands the journey is the one who can measure and judge.",
+   "i": 388
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "5. Caching is not a defect",
+   "html": "A cache set up correctly saves whole journeys. The problem is not caching, the problem is caching with no clear policy.",
+   "i": 389
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "6. Security is not the last step",
+   "html": "Security happens before any request, it is not something added at the end. Add it at the end and you have added it wrongly.",
+   "i": 390
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "If you can explain this journey to someone non-technical in three minutes, without opening the book, then you have not memorised the chapter, you have understood it. And that is the difference that shows up at work.",
+   "i": 391
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
