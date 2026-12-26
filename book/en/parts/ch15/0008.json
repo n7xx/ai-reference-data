@@ -1,0 +1,152 @@
+{
+ "170": {
+  "text": "#!/bin/bash\nB=https://localhost:3443\ncode(){ curl -sk -o /dev/null -w '%{http_code}' \"$@\"; }\nchk(){ if [ \"$2\" = \"$3\" ]; then echo \"PASS  $1 ($2)\"; else echo \"FAIL  $1 expected $3 and got $2\"; fi; }\n\nchk \"right sign-in\" \"$(code -X POST -d 'email=mona@shop.test&password=Shop%232026' $B/login)\" 302\nchk \"wrong sign-in\" \"$(code -X POST -d 'email=mona@shop.test&password=x' $B/login)\" 401\nchk \"protected page with no cookie\" \"$(code $B/account)\" 302\nchk \"protected page with the cookie\" \"$(code -b \"sid=$SID\" $B/account)\" 200\nchk \"admin with an ordinary user\" \"$(code -b \"sid=$SIDK\" $B/admin)\" 403\nchk \"admin with the admin\" \"$(code -b \"sid=$SID\" $B/admin)\" 200\nchk \"the cookie after signing out\" \"$(code -b \"sid=$SID\" $B/account)\" 302"
+ },
+ "171": {
+  "html": "And the result when we actually ran it on the example:"
+ },
+ "172": {
+  "text": "$ bash test.sh\nPASS  right sign-in  (302)\nPASS  wrong sign-in  (401)\nPASS  protected page with no cookie  (302)\nPASS  protected page with the cookie  (200)\nPASS  admin with an ordinary user  (403)\nPASS  admin with the admin  (200)\nPASS  the cookie after signing out  (302)\n-----\nThe result: 7 passed · 0 failed"
+ },
+ "173": {
+  "html": "A real output · 26 December 2026 · seven out of seven. Note that the test that actually makes the difference is number 5: “admin with an ordinary user”. The tests checking success all pass easily, and the ones checking refusal are what reveal the incomplete work."
+ },
+ "174": {
+  "title": "Use this file in every handoff",
+  "html": "Take it, change the emails and the port, and keep it in the project. After the first time, any agent editing the sign-in system will find the tests in front of it, and that changes the kind of work coming back to you: it has something to verify with instead of saying “done”."
+ },
+ "175": {
+  "html": "The third layer · under the hood"
+ },
+ "176": {
+  "text": "15.7.1 The cookie line, piece by piece"
+ },
+ "177": {
+  "html": "This line is the most important line in any sign-in system, and everything in it has a job:"
+ },
+ "178": {
+  "text": "Set-Cookie: sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800"
+ },
+ "179": {
+  "head": [
+   "The part",
+   "What it does",
+   "If you remove it"
+  ],
+  "rows": [
+   [
+    "sid=…",
+    "the name and the value. The name is yours to choose, and the value a random 256-bit number.",
+    "there is no session at all"
+   ],
+   [
+    "HttpOnly",
+    "it stops any JavaScript from reading the cookie. We saw this with our own eyes in step 6.",
+    "any XSS takes the session complete"
+   ],
+   [
+    "Secure",
+    "the cookie travels on HTTPS only.",
+    "the session id travels exposed on an open network"
+   ],
+   [
+    "SameSite=Lax",
+    "the browser does not send it with requests coming from another site unless it was an ordinary link click. This is a first protection from CSRF.",
+    "another site can send requests in your name"
+   ],
+   [
+    "Path=/",
+    "the cookie gets sent with all the site's routes.",
+    "if you made it /admin, the browser would not send it to the account page"
+   ],
+   [
+    "Max-Age=1800",
+    "the cookie's life in seconds. 1800 = 30 minutes.",
+    "a session cookie ending when the browser closes, or a cookie staying for years"
+   ]
+  ]
+ },
+ "180": {
+  "html": "And after that, on every request, the browser sends this line by itself with no one writing it:"
+ },
+ "181": {
+  "text": "Cookie: sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ"
+ },
+ "182": {
+  "title": "A detail that makes a difference",
+  "html": "SameSite=Lax is the default in modern browsers, but do not rely on the default. Write it explicitly in the code, so that if the library you use changed the default in a new release, you do not wake up to a vulnerability. And the same for Secure: if the code runs on HTTP in development, do not let it drop the property in production."
+ },
+ "183": {
+  "text": "15.7.2 The hash: why speed is a fault here"
+ },
+ "184": {
+  "html": "The password does not get stored. What gets stored is a fingerprint (a hash): a function taking the text and returning a fixed number, and it is impossible to go back from the number to the text. The problem is that there are very fast functions, and this speed is wanted in many things, and not wanted here at all: anyone who took the database tries passwords in the billions a second on one graphics card."
+ },
+ "185": {
+  "html": "That is why passwords get stored with a function slow on purpose and expensive in memory. The real measurement on the machine we built the example on:"
+ },
+ "186": {
+  "text": "$ node bench2.js\nN=16384 (2^14) · 10 times · 301 ms · the average 30.1 ms\nN=131072 (2^17) · 10 times · 2839 ms · the average 283.9 ms\nscrypt's memory at N=131072 is about 128 megabytes"
+ },
+ "187": {
+  "html": "A real output · 26 December 2026 · the same word and the same salt. The difference between the two settings: 30 milliseconds against 284, meaning about nine times the time, and far more memory."
+ },
+ "188": {
+  "html": "And this difference is not a detail. OWASP's recommendation for storing passwords says: use Argon2id with at least 19 megabytes of memory and an iteration count of 2, or scrypt with a cost factor of at least 2 to the 17 and a block size of 8 and parallelism 1, or bcrypt with a work factor of 10 or more with a 72-byte limit for the word. And the recommendation also says explicitly that fast functions like SHA-256 are not suitable for storing passwords."
+ },
+ "189": {
+  "title": "A confession from the example itself",
+  "html": "The code we built in 15.3 uses N=16384 meaning 2 to the 14, and that is below the limit OWASP recommends (2 to the 17). I used it so the nine steps finish quickly while you are trying. Before this code comes near a client, the number must change, and the test must be repeated. The difference in time: 30 milliseconds becomes 284 on every sign-in, and that is a very reasonable price against someone taking the database not being able to break the passwords quickly."
+ },
+ "190": {
+  "html": "And there is another thing that gets forgotten: the salt. Random text stored next to the fingerprint, and added to the word before the computation. Without a salt, two people with the same password would have the same fingerprint, and the attacker could make a ready table (a rainbow table) and find the word in a second. With a different salt for every user, that table becomes worthless."
+ },
+ "191": {
+  "text": "$ node -e \"const c=require('crypto');const s=c.randomBytes(16).toString('hex');\\\nconsole.log('salt:',s);console.log('hash:',c.scryptSync('Shop#2026',s,64,{N:16384,r:8,p:1}).toString('hex').slice(0,32)+'…')\"\nsalt: 8a34fd4d257f85229a4f6b937f6f0948\nhash: 7354f9364fb324a2ca4a9c069500e64b…"
+ },
+ "192": {
+  "html": "A real output · 26 December 2026 · the salt 16 bytes (32 hex characters), and the fingerprint 64 bytes (128 characters). The two get stored in the same row."
+ },
+ "193": {
+  "text": "15.7.3 The session: its place, and generating it, and revoking it"
+ },
+ "194": {
+  "html": "The session is a random number tied to a user in some place on the server. There are three places that work, and every one has a price:"
+ },
+ "195": {
+  "head": [
+   "The place",
+   "Its advantage",
+   "Its drawback"
+  ],
+  "rows": [
+   [
+    "the program's memory",
+    "the fastest thing, and no setup at all",
+    "it dies with any restart, and does not work if you have more than one copy of the server"
+   ],
+   [
+    "a database",
+    "it lives, and you can see the user's sessions and close them",
+    "every request makes an extra query, needs an index and a fast place"
+   ],
+   [
+    "a shared cache (like Redis)",
+    "fast and living and shared between the copies",
+    "an extra service you pay for and look after"
+   ]
+  ]
+ },
+ "196": {
+  "html": "And the test we did in step 9 settles the subject: the same cookie, two servers from the same code, one said 200 and the other said 302. The session is in one copy's memory. If you will run more than one copy, the place must be shared."
+ },
+ "197": {
+  "text": "Session fixation: the mistake with no symptoms at all"
+ },
+ "198": {
+  "html": "If the server gives a session id before sign-in (to keep something like the page's language or the basket), and does not change the id after sign-in, then there is a vulnerability named session fixation: the attacker gets a session id, and makes the victim use it, so when the victim signs in, this id becomes a signed-in session id, and the attacker is in with it. The answer is one line: after any successful sign-in, delete the old session and make a new one."
+ },
+ "199": {
+  "text": "// right: a new number with every sign-in\nconst sid = crypto.randomBytes(32).toString('base64url');\nSESSIONS.set(sid, { userId: user.id, at: Date.now() });\n\n// wrong: the same number that was there\nSESSIONS.set(existingSid, { userId: user.id });"
+ }
+}
