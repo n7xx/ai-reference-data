@@ -1,0 +1,98 @@
+{
+ "50": {
+  "html": "A real output · 26 December 2026 · <b>401</b> means “I do not know who you are”. And note the message's wording: it does not say “the email is not there” nor “the password is wrong”, because the difference between them tells an attacker which emails are actually registered with you."
+ },
+ "51": {
+  "alt": "An error message on the sign-in page",
+  "caption": "A screenshot · 26 December 2026. The same page after the wrong attempt: one message above the fields, and the email stays written so the user does not retype it, and the password always empties."
+ },
+ "52": {
+  "text": "Step 4 · A right sign-in: what comes back exactly (7 minutes)"
+ },
+ "53": {
+  "html": "Here is the moment everything changes. The server confirms the password, and generates a random session id, and pushes it to the browser in a header named Set-Cookie, and turns the user to the account page."
+ },
+ "54": {
+  "text": "$ curl -sk -D - -o /dev/null -X POST \\\n    -d 'email=mona@shop.test&password=Shop%232026' https://localhost:3443/login\nHTTP/1.1 302 Found\nSet-Cookie: sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800\nLocation: /account"
+ },
+ "55": {
+  "html": "A real output · 26 December 2026. <b>302</b> means “go to this address”. And the second line is the most important line in the whole chapter, and we will take it apart piece by piece in 15.7."
+ },
+ "56": {
+  "html": "The number generated: 43 characters long, and generated from 32 random bytes. Meaning the number of possibilities is 2 to the 256, and that is a number larger than the grains of sand on earth by millions of times. No one will come and guess it."
+ },
+ "57": {
+  "text": "$ node -e \"const c=require('crypto');const s=c.randomBytes(32).toString('base64url');console.log(s, s.length)\"\n49eOwW2_Zux63dxfN8W4AU-7AH_a9gjst094RQkyMzw 43"
+ },
+ "58": {
+  "html": "A real output · 26 December 2026 · 32 bytes = 256 bits. <code>base64url</code> turns them into 43 characters that can travel in a cookie without problems."
+ },
+ "59": {
+  "text": "Step 5 · The protected page: with the cookie and without it (6 minutes)"
+ },
+ "60": {
+  "html": "Now we have the /account page that is supposed to open only to the session's owner. Try it twice: once with no cookie, and once with the cookie the server gave you."
+ },
+ "61": {
+  "text": "# with no cookie\n$ curl -sk -D - -o /dev/null https://localhost:3443/account\nHTTP/1.1 302 Found\nLocation: /login\n\n# with the cookie\n$ curl -sk -b \"sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ\" https://localhost:3443/account\nHTTP/1.1 200 OK\nأهلا منى"
+ },
+ "62": {
+  "html": "A real output · 26 December 2026. The same address, the same server, the same moment: with no cookie ← a turn to sign-in, with the cookie ← the page. That is all that “signing in” does on any site in the world."
+ },
+ "63": {
+  "alt": "The account page after signing in",
+  "caption": "A screenshot · 26 December 2026. The account page after a successful sign-in. The first 12 characters of the session id are shown, and the rest hidden: the user does not need to see the number complete, and you do not want it moving around in a picture."
+ },
+ "64": {
+  "text": "Step 6 · The cookie hidden from JavaScript (5 minutes)"
+ },
+ "65": {
+  "html": "The first danger to any session is strange JavaScript code sticking into your page (it is called XSS, and we explain it in the security chapter). If this code can read the session id, it takes it and goes and uses it from its own machine, and the server will not know the difference. That is why there is a property named HttpOnly that makes the browser send the cookie to the server only, and prevents any JavaScript code from it."
+ },
+ "66": {
+  "html": "How do you confirm it yourself? A page that reads document.cookie and shows the result:"
+ },
+ "67": {
+  "title": "The difference between “the cookie is not there” and “the cookie is hidden”",
+  "html": "If you removed HttpOnly from the code, the same page would show \"sid=lsYwvL…\" complete. Try it once: remove the property, run it again, and look at the page, put it back. This experiment teaches more than ten pages of explanation."
+ },
+ "68": {
+  "html": "And note the limit of this protection: HttpOnly stops the code from reading the cookie, and does not stop it using it. Strange code running in your page can send a request to the server, and the browser will put the cookie by itself, and the server will not tell the difference. That is why HttpOnly reduces the harm and does not cancel it: the real answer to XSS is that the strange code does not enter the page in the first place."
+ },
+ "69": {
+  "alt": "Checking the cookie from inside the page",
+  "caption": "A screenshot · 26 December 2026. A real page inside the same browser, and the user signed in in another tab. The line reading document.cookie comes back completely empty, although the cookie is there and the browser sends it with every request."
+ },
+ "70": {
+  "text": "# the same page, without a browser:\n$ curl -sk -b \"sid=lsYwvL…\" https://localhost:3443/probe | grep 'id=\"out\"'\nid=\"out\" class=\"mono\" dir=\"ltr\"></span>"
+ },
+ "71": {
+  "html": "A real output · 26 December 2026 · the element being shown is empty, because the server builds the page before the JavaScript runs, and the JavaScript itself does not see the cookie because of <code>HttpOnly</code>."
+ },
+ "72": {
+  "text": "Step 7 · Permissions: the same address, a different response (11 minutes)"
+ },
+ "73": {
+  "html": "Now we have users: Mona's role is admin, and Karim's role is viewer. The /admin page is supposed to open to Mona only. The right test is that you sign in as Karim and try to open it yourself, not only read the code."
+ },
+ "74": {
+  "alt": "The admin panel",
+  "caption": "A screenshot · 26 December 2026. Mona (admin) opened /admin and saw the panel complete with everything she is allowed."
+ },
+ "75": {
+  "html": "And the page's address itself, /admin, is known and expected, and anyone working in this field tries it from the first time. Hiding the link from the interface is not protection, because the address is easy to guess. The real protection is that the server refuses, and that is what is in the next picture."
+ },
+ "76": {
+  "html": "And a question that repeats in review: when someone opens a page that is not theirs, do you answer 403 or 404? 403 says “I know who you are and it is not allowed”, and 404 says “this thing is not there” and hides its existence. In an internal admin panel, 404 is safer because it does not tell anyone there is a secret page with this name. In a system where users work with each other, 403 is clearer and easier in support. What matters is that the decision stays one across all the routes, and that the attempt gets written in the audit log in both cases."
+ },
+ "77": {
+  "alt": "Refusing the entry",
+  "caption": "A screenshot · 26 December 2026. Karim (viewer) opened the same address and got 403. The response came from the server, not from the interface."
+ },
+ "78": {
+  "text": "# Karim signs in\n$ curl -sk -D hk.txt -o /dev/null -X POST \\\n    -d 'email=karim@shop.test&password=Shop%232026' https://localhost:3443/login\n# and then the same admin address\n$ curl -sk -b \"sid=$SIDK\" -D - -o b7.html https://localhost:3443/admin\nHTTP/1.1 403 Forbidden\n\n# and what is inside the page:\nإنت داخل باسم كريم ودورك viewer، والصفحة دي للأدمن بس."
+ },
+ "79": {
+  "html": "A real output · 26 December 2026 · <b>403</b> means “I know who you are, and you are not allowed”. And that is the difference between it and <b>401</b> which we saw in step 3."
+ }
+}
