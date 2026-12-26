@@ -1,0 +1,141 @@
+{
+ "0": {
+  "text": "What this chapter covers, and what it is slow on"
+ },
+ "1": {
+  "html": "There are three things people mix up and that become one thing in the telling: authentication means the site knew who you are, and the session means the site kept remembering you after it knew you, and permissions means the site decided what you are allowed to do. These three are what protect the user's account, and any one of them done wrong, the rest fall with it."
+ },
+ "2": {
+  "html": "The chapter will not tell you “use such-and-such a library”. You build the thing with your own hands from scratch on a local server, with one file and a few commands, and you see every step with your own eyes: the sign-in page, and the response that came back from the server, and the cookie that got written in the browser, and the protected page that opened, and the page that got refused. And after that we see how the same thing is done in 2026 with an agent working with you, and where exactly the agent gets it wrong in this subject, and how you verify before the work reaches a client."
+ },
+ "3": {
+  "title": "The shape is fixed",
+  "html": "Three layers in order: from scratch, at work, under the hood. Every subject holds a “by hand” line, and an “with the agent” line, and a line for “where the agent gets it wrong and how you verify”."
+ },
+ "4": {
+  "title": "The evidence is real",
+  "html": "Every number in this chapter was measured on 26 December 2026 on the server in the example: command outputs, and real headers, and a screenshot from the browser itself."
+ },
+ "5": {
+  "title": "The code is not magic",
+  "html": "There is no magic library and no “ready settings”. What you will see is one file in Node.js, running with tools present on any machine, and you can repeat it in any language."
+ },
+ "6": {
+  "title": "How to read this chapter",
+  "html": "If it is your first time hearing about cookies and sessions, read the whole first layer in order and do the steps on your machine, and do not skip. If you are a working developer and you have a system with sign-in, go straight to the third layer: it holds the real faults and the diagnosis table and the handoff list. If you are responsible for reviewing an agent's work, the second layer is what protects you."
+ },
+ "7": {
+  "text": "The chapter's map"
+ },
+ "8": {
+  "html": "Seven sections. The section beside “from scratch” you read in order, and the one beside “under the hood” you open when you need it."
+ },
+ "9": {
+  "head": [
+   "The section",
+   "What it answers",
+   "The layer"
+  ],
+  "rows": [
+   [
+    "15.1",
+    "What is the difference between knowing who I am, and remembering me, and allowing me?",
+    "from scratch"
+   ],
+   [
+    "15.2",
+    "The seven terms that will repeat through the chapter, before any code.",
+    "from scratch"
+   ],
+   [
+    "15.3",
+    "The practical example: from an empty page to a working sign-in, nine steps with evidence for every step.",
+    "from scratch"
+   ],
+   [
+    "15.4",
+    "How the session stays alive, and when it dies, and what kills it.",
+    "from scratch"
+   ],
+   [
+    "15.5",
+    "The same thing in 2026 with the agent: the request, and the check, and the expected mistake, and the verification.",
+    "at work"
+   ],
+   [
+    "15.6",
+    "The permissions table, and the tests, and exercises with their answers.",
+    "at work"
+   ],
+   [
+    "15.7",
+    "Under the hood: the cookie on the network, and the hash, and the token, and the check that gets forgotten, and the faults table.",
+    "under the hood"
+   ]
+  ]
+ },
+ "10": {
+  "text": "Numbers from the example in the chapter"
+ },
+ "11": {
+  "html": "These numbers are measured on the server you will build in section 15.3, not from a book nor an article. Every number has where it was measured next to it."
+ },
+ "12": {
+  "items": [
+   {
+    "v": "32",
+    "l": "milliseconds for the full sign-in request (the middle of 3 attempts)"
+   },
+   {
+    "v": "28",
+    "l": "milliseconds of them in hashing the password alone"
+   },
+   {
+    "v": "43",
+    "l": "characters in the session id, from 256 random bits"
+   },
+   {
+    "v": "403",
+    "l": "the response that came back when an ordinary user opened the admin page"
+   }
+  ]
+ },
+ "13": {
+  "title": "Before you start",
+  "html": "The example needs on your machine: node (version 20 or newer), and curl, and openssl. The three are there on any Linux or Mac, and on Windows you can get them from the software store or from WSL. You do not need an account nor the internet after you get these things."
+ },
+ "14": {
+  "html": "The first layer · from scratch"
+ },
+ "15": {
+  "html": "Imagine a residential building with a doorman. You arrive, the doorman looks at you and says “welcome Ms Mona, come in”. That is knowing the identity: he knew who you are. After that he gives you a plastic card with a number written on it, and this card opens the building's door and the lift. That is the session: the card is what makes the doorman remember you going up and down, without asking him again every floor. But this card opens your flat only, not the neighbours' flat. That is the permission: you are known, and it is also known where you are allowed to enter."
+ },
+ "16": {
+  "html": "Three things, every one can be right on its own and fall on its own. A building with a clever doorman who knows all the residents, but gives one card to everyone, that is a building with known identity and broken permissions. A building whose cards are all sound, but the doorman forgets people's faces every quarter of an hour, that is a broken session. And the web is exactly like that."
+ },
+ "17": {
+  "title": "The thing that makes the subject hard",
+  "html": "The web does not remember. Every request arrives at the server as if it were the first time: the server reads the request, answers, and forgets. There is no “session” in the protocol itself. That is why any site with sign-in must invent the memory itself, and that happens in two ways: either the server keeps a number and gives it to the browser (the session), or the server gives the browser a signed paper holding everything (the token). This chapter explains the two, and when each one."
+ },
+ "18": {
+  "html": "The request's cycle: the browser sends, the server answers, and the cookie is the only thing that stays with every request."
+ },
+ "19": {
+  "html": "<b>1 · The browser</b>sends a request without knowing itself"
+ },
+ "20": {
+  "html": "←"
+ },
+ "21": {
+  "html": "<b>2 · The server</b>looks for “who is this” in the request"
+ },
+ "22": {
+  "html": "←"
+ },
+ "23": {
+  "html": "<b>3 · The response</b>gives a session id in a cookie"
+ },
+ "24": {
+  "html": "←"
+ }
+}
