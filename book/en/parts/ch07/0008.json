@@ -1,0 +1,215 @@
+{
+ "246": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">WHATWG HTML · Parsing</span>, <span class=\"ltr\" dir=\"ltr\">MDN · Cascade and inheritance</span>, <span class=\"ltr\" dir=\"ltr\">MDN · The event loop</span> and <span class=\"ltr\" dir=\"ltr\">MDN · Web Workers API</span> (read 26 December 2026) · the measurements from a local run in Chrome 159, 26 December 2026."
+ },
+ "248": {
+  "text": "The chapter's terms"
+ },
+ "249": {
+  "head": [
+   "The term",
+   "In English",
+   "Its meaning in a line"
+  ],
+  "rows": [
+   [
+    "عنصر",
+    "element",
+    "an open tag + content + a closed tag, and it is what gets counted in the tree"
+   ],
+   [
+    "خاصية",
+    "attribute",
+    "information inside the open tag, with a name and a value"
+   ],
+   [
+    "وسم دلالي",
+    "semantic element",
+    "a tag whose name describes its meaning: article, button and header"
+   ],
+   [
+    "شجرة الصفحة",
+    "DOM",
+    "the tree the browser built from the HTML file, and it is what gets edited"
+   ],
+   [
+    "التحليل",
+    "parsing",
+    "turning HTML text into elements, with automatic repair of mistakes"
+   ],
+   [
+    "مود قياسي",
+    "standards mode",
+    "the mode doctype activates, and it holds the modern rules"
+   ],
+   [
+    "مود قديم",
+    "quirks mode",
+    "a mode activated when the doctype is missing, and it holds inherited rules"
+   ],
+   [
+    "محدد",
+    "selector",
+    "the part that says who the rule applies to"
+   ],
+   [
+    "الخصوصية",
+    "specificity",
+    "the weight of the selector (id, class, tag), and it decides who wins"
+   ],
+   [
+    "التتابع",
+    "cascade",
+    "the order rules are applied in: importance, then specificity, then written order"
+   ],
+   [
+    "القيمة المحسوبة",
+    "computed style",
+    "the final value after all the conflict, as the browser sees it"
+   ],
+   [
+    "صندوق المحتوى",
+    "content-box",
+    "the width you write is for the content only, and the padding and border are added to it"
+   ],
+   [
+    "صندوق الحد",
+    "border-box",
+    "the width you write includes the padding and the border"
+   ],
+   [
+    "تأجيل",
+    "defer",
+    "the script downloads with the page, and runs after the tree, and in order"
+   ],
+   [
+    "غير متزامن",
+    "async",
+    "the script runs as soon as it arrives, in no guaranteed order"
+   ],
+   [
+    "الحلقة",
+    "event loop",
+    "the queue that runs tasks one after another on a single thread"
+   ],
+   [
+    "اسم الوصول",
+    "accessible name",
+    "what gets read out when you land on the element with a screen reader"
+   ],
+   [
+    "التحسين التدريجي",
+    "progressive enhancement",
+    "the content and the basic function work, and the extra improves when the capability exists"
+   ]
+  ]
+ },
+ "250": {
+  "text": "Test yourself"
+ },
+ "251": {
+  "text": "1 · What is the difference between a tag and an element?"
+ },
+ "252": {
+  "html": "A tag is the name between angle brackets. An element is the open tag + the content + the closed tag, and it is what gets counted in the tree and measured."
+ },
+ "253": {
+  "text": "2 · You wrote width: 300px, padding: 16px and border: 1px, and the width came out 334. Why?"
+ },
+ "254": {
+  "html": "Because the default box-sizing is content-box: 300 content + 32 padding + 2 border = 334. The answer is border-box."
+ },
+ "255": {
+  "text": "3 · An element carries #a and .b.c and div. Who wins?"
+ },
+ "256": {
+  "html": "#a: (1,0,0) against (0,2,0) against (0,0,1). The first number decides, so the id wins however many classes you add."
+ },
+ "257": {
+  "text": "4 · Why does a script in head not find the elements?"
+ },
+ "258": {
+  "html": "Because it runs before the HTML path has finished, so the elements are not there yet. The answer is defer, or putting the script at the end of body."
+ },
+ "259": {
+  "text": "5 · What is the difference between innerHTML and textContent?"
+ },
+ "260": {
+  "html": "innerHTML understands the text as HTML and creates elements and runs attributes such as onerror. textContent puts the text as it is. User text is always textContent."
+ },
+ "261": {
+  "text": "6 · A page has 3 cards built with JS, and you turned JavaScript off: what shows?"
+ },
+ "262": {
+  "html": "Nothing but the heading. The measurement: 3 cards with JS and 0 without it. The main content must be in HTML."
+ },
+ "263": {
+  "text": "7 · When do you use async instead of defer?"
+ },
+ "264": {
+  "html": "When the script is independent and depends on neither another script nor the order: analytics, or an outside tool. If it depends on the page's elements, defer."
+ },
+ "265": {
+  "text": "8 · What happens when one task takes 250 ms?"
+ },
+ "266": {
+  "html": "Everything in the queue waits: the presses, the timers, and the screen updating. The measurement: a zero timer was delayed 250 ms instead of 0."
+ },
+ "267": {
+  "text": "9 · Why is one listener on the container better than a listener on each button?"
+ },
+ "268": {
+  "html": "Because the buttons added after load have no listener. The measurement: the new button worked with delegation (the bar became “Basket: cable”), and did not with a listener per button."
+ },
+ "269": {
+  "text": "10 · What is the difference between rem and em?"
+ },
+ "270": {
+  "html": "rem is calculated from the root font size (16 pixels by default, so 10rem = 160). em is calculated from the element's own font size, so the same 10em inside a 12 font became 120."
+ },
+ "271": {
+  "text": "Exercises, and their answers"
+ },
+ "272": {
+  "text": "Exercise 1"
+ },
+ "273": {
+  "html": "You have a page holding 3 divs playing the role of buttons. Run the check that proves the problem, fix it, and measure again."
+ },
+ "274": {
+  "items": [
+   "The check: document.querySelectorAll('button').length returns 0, and document.querySelectorAll('div[onclick]').length returns 3.",
+   "Press Tab from the top of the page: the focus stays on body, meaning nothing is reachable.",
+   "The fix: &lt;button type=\"button\"&gt; instead of div, and the listener on the container instead of onclick.",
+   "After the fix: 3 button, and 3 Tab stops, and the focus shows."
+  ]
+ },
+ "275": {
+  "text": "Exercise 2"
+ },
+ "276": {
+  "html": "A box has 12 styles inside the tags, and the client wants the main colour changed. Make the plan and the check."
+ },
+ "277": {
+  "items": [
+   "Count first: document.querySelectorAll('[style]').length = 12.",
+   "Pull out the repeated values: the same colour written 12 times.",
+   "Put a class on the elements, one rule in a style in the head, and remove every style inside the tags.",
+   "After the edit: [style] = 0, the rules = 4, and the colour change is now one line."
+  ]
+ },
+ "278": {
+  "text": "Exercise 3"
+ },
+ "279": {
+  "html": "A page takes 280 ms to DOMContentLoaded, and has one script in head. Measure the difference and decide."
+ },
+ "280": {
+  "items": [
+   "The current measurement: about 280 ms, and the script does not find its elements.",
+   "Add defer: the time stays close (280-285) but the script finds the elements.",
+   "If the script is independent, try async: the time drops to 15-17 ms.",
+   "The decision depends on dependency: does it need the elements? defer. Is it independent? async."
+  ]
+ }
+}
