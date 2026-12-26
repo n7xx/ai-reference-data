@@ -1,0 +1,282 @@
+{
+ "283": {
+  "text": "Exercise 3"
+ },
+ "284": {
+  "html": "An old project holds 30 files and strict is off. Make a conversion plan in two weeks, and measure the progress."
+ },
+ "285": {
+  "items": [
+   "Run --strict true on one file, and record the error count.",
+   "Put the strict file list in tsconfig, and start with the files that touch data.",
+   "Every file someone touches gets converted the same day.",
+   "The list at the end of the second week must be 30 files. If it is 5, the plan is not working."
+  ]
+ },
+ "286": {
+  "text": "Exercise 4"
+ },
+ "287": {
+  "html": "An agent handed you a file holding plenty of types and zero errors. Run the check that tells you whether it is useful or not."
+ },
+ "288": {
+  "items": [
+   "Count any: grep -c \": any\". The number 7 in a small file means the check is switched off.",
+   "Look for as after outside data.",
+   "Run the file with a wrong value. If it falls over, the types are not protecting.",
+   "Ask for one check function per shape coming from outside, and repeat the check."
+  ]
+ },
+ "289": {
+  "text": "Exercise 5"
+ },
+ "290": {
+  "html": "A class holds a property declared with no value. The strict compiler refuses it. Explain why, and fix it."
+ },
+ "291": {
+  "items": [
+   "The error TS2564: the property is declared and has no value, and is not defined in the constructor.",
+   "At runtime, the value is undefined, and the first use crashes.",
+   "The fix: items: string[] = [], or the declaration in the constructor."
+  ]
+ },
+ "292": {
+  "text": "Exercise 6"
+ },
+ "293": {
+  "html": "You have a function that takes Handler = (name: string, qty: number) =&gt; void. You passed a function whose parameter is number. What did the compiler say, and why is that useful?"
+ },
+ "294": {
+  "items": [
+   "The error TS2345: the function's type does not match Handler.",
+   "The reason is that the first parameter in the contract is text, and the one you passed is a number.",
+   "The benefit: without this, qty could arrive as text and be calculated wrong somewhere in the work."
+  ]
+ },
+ "295": {
+  "text": "Likely questions"
+ },
+ "296": {
+  "html": "What happens to the types at build time? They are removed completely. The resulting file is JavaScript, and the whole check happened before runtime."
+ },
+ "297": {
+  "html": "When do you use unknown instead of any? Always in function inputs and outside data. any switches the check off, and unknown asks for a check."
+ },
+ "298": {
+  "html": "Why is as dangerous? Because it is a promise to the compiler, not a check of the value. If the promise is wrong, the compiler will not tell you, and the run will."
+ },
+ "299": {
+  "html": "What is the difference between interface and type? Both describe a shape. type accepts unions and computed types, and interface accepts merging. For an ordinary shape, the difference is cosmetic."
+ },
+ "300": {
+  "html": "How do you measure the migration's success? By the number of strict files rising, and the number of any falling, not by the number of files edited."
+ },
+ "301": {
+  "text": "The common errors table"
+ },
+ "302": {
+  "head": [
+   "The code",
+   "Its meaning",
+   "The right fix"
+  ],
+  "rows": [
+   [
+    "TS2322",
+    "a type that does not match",
+    "fix the value, not the type"
+   ],
+   [
+    "TS2339",
+    "a property that does not exist",
+    "add it to the shape, or remove the use"
+   ],
+   [
+    "TS2554",
+    "wrong argument count",
+    "match the signature"
+   ],
+   [
+    "TS2741",
+    "a required field missing",
+    "add it, or make it optional"
+   ],
+   [
+    "TS18047 and TS18048",
+    "a value that may be empty",
+    "check before use"
+   ],
+   [
+    "TS7006",
+    "a parameter with no type",
+    "write the type, or use unknown"
+   ],
+   [
+    "TS2345",
+    "a function that does not match the contract",
+    "match the parameter types"
+   ],
+   [
+    "TS2564",
+    "a class property that is not defined",
+    "give it a value, or define it in the constructor"
+   ],
+   [
+    "TS7015",
+    "indexing with a key that is not a number",
+    "use a number or Record"
+   ]
+  ]
+ },
+ "303": {
+  "text": "The chapter's sources"
+ },
+ "304": {
+  "head": [
+   "The source",
+   "What it covers",
+   "The link"
+  ],
+  "rows": [
+   [
+    "TypeScript Handbook · Everyday Types",
+    "the basic types and shapes",
+    "typescriptlang.org/docs/handbook/2/everyday-types.html"
+   ],
+   [
+    "TypeScript Handbook · Narrowing",
+    "narrowing and type predicates",
+    "typescriptlang.org/docs/handbook/2/narrowing.html"
+   ],
+   [
+    "TypeScript Handbook · Type Compatibility",
+    "structural compatibility",
+    "typescriptlang.org/docs/handbook/type-compatibility.html"
+   ],
+   [
+    "TypeScript · tsconfig reference",
+    "strict and the flags under it",
+    "typescriptlang.org/tsconfig"
+   ],
+   [
+    "TypeScript · Migrating from JavaScript",
+    "the migration plan",
+    "typescriptlang.org/docs/handbook/migrating-from-javascript.html"
+   ],
+   [
+    "MDN · JSON.parse",
+    "why it returns any",
+    "developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+   ],
+   [
+    "TypeScript · Compiler options (outDir, noEmit)",
+    "the build and the resulting file",
+    "typescriptlang.org/tsconfig#outDir"
+   ]
+  ]
+ },
+ "305": {
+  "html": "All these sources were read on 26 December 2026. The links are written without https at the front for brevity."
+ },
+ "306": {
+  "text": "A check list before handoff"
+ },
+ "307": {
+  "html": "This list is what separates “the work is finished” from “the work is ready”. Every line has a numeric limit, not an opinion. These are the limits I used through the whole chapter."
+ },
+ "308": {
+  "head": [
+   "The check",
+   "How",
+   "The limit"
+  ],
+  "rows": [
+   [
+    "the strict mode is on",
+    "tsconfig ← strict",
+    "true in the new files"
+   ],
+   [
+    "zero errors",
+    "tsc --noEmit",
+    "0"
+   ],
+   [
+    "any in the inputs",
+    "grep -c \": any\"",
+    "0"
+   ],
+   [
+    "as on outside data",
+    "grep -n \"as [A-Z]\"",
+    "0 after JSON.parse and res.json"
+   ],
+   [
+    "every shape from the network has a check",
+    "an isX function per shape",
+    "at least 1 per shape"
+   ],
+   [
+    "wrong data does not bring the code down",
+    "run it with a wrong value yourself",
+    "a message, not a crash"
+   ],
+   [
+    "the behaviour did not change after the conversion",
+    "the same inputs before and after",
+    "the same output"
+   ],
+   [
+    "the types were removed from the output",
+    "grep in the out file",
+    "0 results"
+   ],
+   [
+    "the converted files are declared",
+    "a list in tsconfig",
+    "the number rises every week"
+   ],
+   [
+    "the tests cover the calculations",
+    "node --test",
+    "# fail 0"
+   ]
+  ]
+ },
+ "309": {
+  "html": "<b>Why this list matters</b> because “the compiler agrees” is not a check. The check is the number: zero <code>any</code>, zero errors, and a message instead of a crash when you enter wrong data. This list makes the review two minutes, not a discussion."
+ },
+ "310": {
+  "text": "What this chapter does not cover"
+ },
+ "311": {
+  "title": "Advanced types",
+  "html": "Conditional and derived types and mapped keys have a chapter of their own. Here is the foundation that covers everyday work."
+ },
+ "312": {
+  "title": "Validation libraries",
+  "html": "There is a reference to libraries like zod, but comparing them with the hand-written check is another subject."
+ },
+ "313": {
+  "title": "Testing",
+  "html": "The check here is done with commands and your own eyes. Testing that runs with every edit is a separate subject."
+ },
+ "314": {
+  "title": "Frameworks",
+  "html": "How types work inside React or Vue (props and event types) has a chapter with the frameworks."
+ },
+ "315": {
+  "title": "One last thing",
+  "html": "Types will not make you write sound code. They will make you know what you wrote, and when the code says one thing and the run does another. And the real value is not in the types themselves, it is in the question they force on you: can this shape actually happen?"
+ },
+ "316": {
+  "title": "If you do one thing after this chapter",
+  "html": "Run tsc --noEmit on your current project, and write down the error count. A week later, run the same command again. The number coming down is the proof the work is moving, not the feeling."
+ },
+ "317": {
+  "html": "And in the end, types are not about writing more. They are about knowing exactly what you wrote, and telling apart something you are sure of from something you are hoping for. The compiler asks one question: “can what you wrote actually happen?” And the more honestly you answer it, the clearer the work becomes for the people coming after you."
+ },
+ "318": {
+  "num": "8"
+ }
+}
