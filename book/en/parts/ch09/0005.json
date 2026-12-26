@@ -1,0 +1,175 @@
+{
+ "129": {
+  "text": "9.5.6 When you write the tool yourself"
+ },
+ "130": {
+  "html": "The ordinary version in 9.5 holds a small h function that builds an element, and a render function that builds the tree. The question: when do you write something like this yourself, and when do you use a library?"
+ },
+ "131": {
+  "head": [
+   "The case",
+   "Write it yourself",
+   "Use a library"
+  ],
+  "rows": [
+   [
+    "one page, simple interaction",
+    "yes",
+    "you do not need one"
+   ],
+   [
+    "a widget in many pages",
+    "possible",
+    "if there is something ready at the same size"
+   ],
+   [
+    "long lists that update often",
+    "no",
+    "yes, precise updating is a lot of work"
+   ],
+   [
+    "a team that changes",
+    "no",
+    "yes, the library is known and the alternatives documented"
+   ]
+  ]
+ },
+ "132": {
+  "html": "And the dividing line is simple: if you are writing a comparison between the old tree and the new one, you are writing a framework. And if you rebuild the whole tree, you do not need a framework, you need a display function like the one in this file (2144 bytes)."
+ },
+ "133": {
+  "title": "The danger in the hand-written tool",
+  "html": "A tool written by your own hand does not come with things ready: no keys, no preserved focus, and no precise updating. And you are the one who will uncover them all in production, one by one, at the user's expense."
+ },
+ "134": {
+  "text": "9.5.7 Build tools: the simple choice"
+ },
+ "135": {
+  "html": "The build tool is what turns your files into one file the browser understands. The difference between them is not in appearance, it is in speed and settings. In the application in this chapter I used esbuild, and this is its real time:"
+ },
+ "136": {
+  "head": [
+   "The operation",
+   "The time",
+   "The note"
+  ],
+  "rows": [
+   [
+    "building the production version (React + the router)",
+    "79 ms",
+    "262.4 kilobytes of output"
+   ],
+   [
+    "building after a small edit",
+    "98 ms",
+    "roughly the same size"
+   ]
+  ]
+ },
+ "137": {
+  "html": "A real output from esbuild 0.28.2, 26 December 2026."
+ },
+ "138": {
+  "head": [
+   "The option",
+   "Wins at",
+   "Struggles at"
+  ],
+  "rows": [
+   [
+    "esbuild",
+    "speed, and few settings",
+    "advanced things like smart bundle splitting"
+   ],
+   [
+    "tools built on Rollup",
+    "flexibility of splitting and plugins",
+    "the settings, and the first build time"
+   ],
+   [
+    "with no tool",
+    "there is no build at all",
+    "not practical with libraries"
+   ]
+  ]
+ },
+ "139": {
+  "html": "<b>The rule</b> the tool is not the goal. The goal is one minified file holding only what the application needs. If the tool lets you see the size and hold it, it is enough."
+ },
+ "140": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">esbuild · Getting started</span>, <span class=\"ltr\" dir=\"ltr\">MDN · PerformanceNavigationTiming</span> and <span class=\"ltr\" dir=\"ltr\">React · Start a New React Project</span> (read 26 December 2026) · the sizes and times from a local run, 26 December 2026."
+ },
+ "141": {
+  "text": "9.6 The complete application, step by step"
+ },
+ "142": {
+  "html": "The order you build an application in a framework with is not random, and it is the same order that keeps the application editable a month later. These are the steps I walked, and with each step the measurement that proves it works."
+ },
+ "143": {
+  "text": "Step one: the initial data"
+ },
+ "145": {
+  "html": "Every element gets an id from day one. If you start without an id, you will use the order as a key, and you will fall into the problem in 9.3 a week later. And the initial value sits outside the component, so it is not made again on every render."
+ },
+ "146": {
+  "text": "Step two: the tree"
+ },
+ "147": {
+  "head": [
+   "The component",
+   "Takes",
+   "Returns"
+  ],
+  "rows": [
+   [
+    "Home",
+    "nothing",
+    "the state + the whole screen"
+   ],
+   [
+    "Header",
+    "the task count",
+    "a heading and a line"
+   ],
+   [
+    "TaskList",
+    "the tasks + the toggle function",
+    "a list"
+   ],
+   [
+    "TaskItem",
+    "a task + the toggle function",
+    "a list item"
+   ],
+   [
+    "About",
+    "nothing",
+    "a static page"
+   ]
+  ]
+ },
+ "148": {
+  "html": "This tree is measured against the work: every component has a reason to exist. Header takes one number, and TaskItem is called once per task. If you add a component called Page wrapping everything and doing nothing, you have added a prop-passing layer for zero."
+ },
+ "149": {
+  "text": "Step three: the state and where it lives"
+ },
+ "151": {
+  "html": "Three decisions in these lines: the list in Home because it is read in Header and TaskList, the text in the same component because it is read in the form only, and adding puts the element at the top with prepend because that is what the user expects. And every update returns a new copy, with no editing in place."
+ },
+ "152": {
+  "text": "Step four: routing"
+ },
+ "154": {
+  "html": "I used HashRouter because the application is a file on disk, and there is no server answering the routes. In a real project with a server, BrowserRouter produces cleaner addresses, but it needs the server to answer with index.html on any route, and that is a thing often forgotten that produces a 404 after deploy."
+ },
+ "155": {
+  "text": "Step five: the build"
+ },
+ "157": {
+  "html": "A real output from esbuild 0.28.2, 26 December 2026. The final size is 268689 bytes on disk."
+ },
+ "158": {
+  "html": "Note --define:process.env.NODE_ENV='\"production\"'. Without it, React builds the development version holding warnings and inspection tools, and its size is several times larger. The size anyone talks about is the production version's size, and this is the way you reach it."
+ }
+}
