@@ -1,0 +1,202 @@
+{
+ "205": {
+  "html": "Source: all the numbers from an actual run on 26 December 2026 on the database /tmp/shop14.db (20 thousand customers, 200 thousand orders, 7.1 megabytes) · the SQLite commands from the official documentation."
+ },
+ "206": {
+  "text": "The request that came to you"
+ },
+ "207": {
+  "html": "A shop owner said: “I want a screen showing the customer's last orders, and under every order their name, and at the end the count of their orders”. The request is simple in words, and holds three technically different things: reading a customer's orders, and joining the customer's name, and gathering their count. Every one has a query, and every one has a trap."
+ },
+ "208": {
+  "text": "The first step: the shape"
+ },
+ "209": {
+  "text": "customers(id, name, email, created_at)\norders(id, customer_id, status, total_cents, created_at)"
+ },
+ "210": {
+  "html": "The relation is one to many: one customer has many orders, and every order has one customer. The foreign key customer_id is in the orders table, not a list of ids in the customers table. The reason: the list makes searching for “the customer's orders” need reading the whole list and taking it apart, and the column makes the search one index."
+ },
+ "211": {
+  "text": "The second step: the first query"
+ },
+ "212": {
+  "html": "“The last 20 orders of customer 1234”. The direct query:"
+ },
+ "213": {
+  "text": "SELECT id, status, total_cents, created_at\nFROM orders\nWHERE customer_id = 1234\nORDER BY id DESC\nLIMIT 20;"
+ },
+ "214": {
+  "html": "Before indexing, the plan was SCAN orders and the time 4.25 milliseconds. After an index on customer_id, the plan became SEARCH orders USING INDEX idx_orders_customer and the time 0.01 milliseconds. The difference is 425 times on the same query, and that is what makes the screen open in a blink instead of waiting."
+ },
+ "215": {
+  "text": "The third step: the join"
+ },
+ "216": {
+  "html": "The customer's name is not in the orders table. The wrong answer: a loop bringing the name for every order, 21 trips. The right answer: one join."
+ },
+ "217": {
+  "text": "SELECT o.id, o.total_cents, c.name\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.customer_id = 1234\nORDER BY o.id DESC\nLIMIT 20;"
+ },
+ "218": {
+  "html": "The measurement on 20 rows: the loop 0.29 milliseconds and the join 0.03 milliseconds. And the difference is not in the speed only: the trip count is 21 against 1, and that is what makes the difference when the screen is under load."
+ },
+ "219": {
+  "text": "The fourth step: the gathering"
+ },
+ "220": {
+  "html": "The customer's order count is a third query, and it does not need to bring rows: it needs one number."
+ },
+ "221": {
+  "text": "SELECT count(*) FROM orders WHERE customer_id = 1234;"
+ },
+ "222": {
+  "html": "This is a cheap query if the column is indexed, because it counts from the index itself without reading the rows. And if you put it in the same join query with GROUP BY, you save a trip, but you make the query count over all the customer's orders every time the screen opens. The decision depends on the order count: twenty orders is not a problem, ten thousand orders is a problem."
+ },
+ "223": {
+  "text": "What breaks in this case"
+ },
+ "224": {
+  "head": [
+   "What breaks",
+   "How you know",
+   "The fix"
+  ],
+  "rows": [
+   [
+    "the customer gets deleted and their orders stay",
+    "an order comes back with an empty name",
+    "an enabled foreign key, and a clear delete policy"
+   ],
+   [
+    "the page slows as the orders grow",
+    "the time rises every month",
+    "an index on the customer, and an explicit LIMIT"
+   ],
+   [
+    "the screen takes 3 trips at least",
+    "count the queries",
+    "one join bringing the name, and the count a cheap query"
+   ],
+   [
+    "the order's total gets computed wrong",
+    "a difference between the invoice and the screen",
+    "the total stored at the time of purchase"
+   ],
+   [
+    "the pagination slows at the end",
+    "the last page slower than the first",
+    "keyset on id"
+   ]
+  ]
+ },
+ "225": {
+  "html": "This table is what separates a screen that works from a screen that works after a year. Every row in it showed up in the chapter with a number, and every row has a cheap fix if it is done from the start."
+ },
+ "226": {
+  "items": [
+   "Write the shape first: two tables and a foreign key, before any code.",
+   "Write the three queries, and measure every one before and after the index.",
+   "Count the trips for one page, and make the number fixed however the data grows."
+  ]
+ },
+ "227": {
+  "html": "Source: all the numbers from an actual run on 26 December 2026 on a database of 200 thousand orders and 20 thousand customers · the commands in 14.10."
+ },
+ "228": {
+  "text": "The shape decisions"
+ },
+ "229": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "do I store the total or compute it every time?",
+    "store it. The total gets fixed at the time of purchase, and the price changes after it, and the invoice must stay right."
+   ],
+   [
+    "do I store the status as text or a number?",
+    "text limited by CHECK. The number is cheaper in space, and much more expensive in reading after a year."
+   ],
+   [
+    "do I make a table for the items or a JSON column?",
+    "a table if you will search or gather in the items, and JSON if you will read the order as a unit and not search inside it."
+   ],
+   [
+    "do I delete the customer or mark them deleted?",
+    "mark them. The actual delete breaks reports and references, and the mark lets you go back."
+   ],
+   [
+    "the local time or UTC?",
+    "UTC in the database, and the conversion at display. The local time breaks a whole hour twice a year."
+   ]
+  ]
+ },
+ "230": {
+  "text": "The speed decisions"
+ },
+ "231": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "do I add an index on every column?",
+    "no. Every index slows the write and takes space, and an index not used is a net cost."
+   ],
+   [
+    "the composite index in what order?",
+    "the column that reduces the result most first. The index helps the queries that start with the first column."
+   ],
+   [
+    "why is my query slow after I added an index?",
+    "often the condition holds a function on the column, or the type differs, or the database decided the scan is cheaper."
+   ],
+   [
+    "do I use OFFSET or keyset?",
+    "keyset for the long and deep lists. OFFSET passes over all the rows before it."
+   ],
+   [
+    "when do I use a cache?",
+    "when the read is repeated and the data does not change every second. The cache is not a substitute for an index, it is a layer above it."
+   ]
+  ]
+ },
+ "232": {
+  "text": "The security and data decisions"
+ },
+ "233": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "how do I prevent SQL injection?",
+    "parameters always, and no joined text. The ORM helps, but the raw query slips past it."
+   ],
+   [
+    "how do I guarantee the data will not get lost?",
+    "a tried backup: take it, open it, count the rows. A backup that was not tried is not a backup."
+   ],
+   [
+    "what is the most dangerous thing in SQLite?",
+    "the foreign key is not enabled by default. Without PRAGMA foreign_keys=ON the database accepts wrong references."
+   ],
+   [
+    "how do I take a copy of a running database?",
+    ".backup not cp. Copying the file while writing produces a corrupt copy."
+   ],
+   [
+    "what is the first thing I review before handoff?",
+    "the plan and the constraints: do the queries use an index, and are the constraints working, and is there a backup."
+   ]
+  ]
+ },
+ "234": {
+  "text": "When to choose another database"
+ }
+}
