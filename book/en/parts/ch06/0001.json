@@ -1,0 +1,305 @@
+{
+ "__opener__": {
+  "kicker": "Browser basics",
+  "title": "How the Browser Draws the Page",
+  "lead": "You write text, and the browser shows you a page. Between the two there are exactly five steps: a tree, rules, size calculation, pixel painting, and a second hidden tree for blind readers. This chapter walks the five steps one by one on a real page, shows you where to open and what to see at each step, and teaches you to recognise when an agent writes code that works in appearance and fails in the part nobody sees."
+ },
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "Most people learning web development go this way: write HTML, write CSS, see the page looking good, and call it done. Then two things happen: the page breaks on mobile, or someone asks “what is this a screen reader reads?” and there is no answer. The reason is that they learned the appearance, and never saw what sits under it."
+ },
+ "2": {
+  "html": "Under the appearance there are five things, each with a name, a shape and a place you can look at it. The first is that the browser turns HTML text into a tree called the DOM. The second is that it turns CSS into ordered rules called the CSSOM. The third is that it calculates where each box sits and how wide it is, which is called layout. The fourth is that it turns those boxes into coloured pixels, which is called paint. The fifth is that it builds a parallel tree speaking the screen reader's language, which is the accessibility tree."
+ },
+ "3": {
+  "title": "The page is not an image",
+  "html": "The page is a tree of boxes, each with a parent, children and measurements. Once you understand the tree, faults that take hours get solved in minutes."
+ },
+ "4": {
+  "title": "Everything has an order",
+  "html": "CSS is not “the last line wins”. There is an order calculated with numbers. That order is what makes something show wrong while you are certain you wrote it right."
+ },
+ "5": {
+  "title": "What is seen is not everything",
+  "html": "The page can look perfect while part of it is missing: a button that cannot be reached with the keyboard, a heading with no name, an image with no description."
+ },
+ "6": {
+  "title": "How to read this chapter",
+  "html": "The chapter is split into three layers. The first layer (from zero) is the one you read in order, and it holds the work by hand: a small page built step by step, with a screenshot and a timing at each step. The second layer (at work) shows the same page being made in a real project with an agent, and the check after each step. The third layer (under the hood) shows where the agent gets it wrong on exactly this subject, and how to confirm before the work reaches a client. If you are in a hurry, read the third layer only, and it will show you the traps."
+ },
+ "7": {
+  "text": "The chapter map"
+ },
+ "8": {
+  "head": [
+   "Section",
+   "What it is about",
+   "What you can do after it"
+  ],
+  "rows": [
+   [
+    "6.1",
+    "the whole journey: from text to a page on screen",
+    "name the five steps in order, and know what each one costs"
+   ],
+   [
+    "6.2",
+    "DOM: how HTML becomes a tree",
+    "open the page's tree and read it, and tell the file you wrote from the page that runs"
+   ],
+   [
+    "6.3",
+    "CSSOM: how rules get applied",
+    "know which rule won and why, and find the final value of any property"
+   ],
+   [
+    "6.4",
+    "Layout: who is where, and how big",
+    "read a box by its four edges, work out its width by hand, and stop the slowdown"
+   ],
+   [
+    "6.5",
+    "Paint: from boxes to pixels",
+    "tell recalculation from repainting, and see the painting with your eyes"
+   ],
+   [
+    "6.6",
+    "the accessibility tree: the page for blind readers",
+    "read the tree, confirm every button has a name, and that the order is right"
+   ],
+   [
+    "6.7",
+    "the same page with an agent in 2026",
+    "write the request, and check the agent's output at each step"
+   ],
+   [
+    "6.8",
+    "where the agent gets it wrong here",
+    "eighty repeated mistakes, and a check for each before the handoff"
+   ]
+  ]
+ },
+ "9": {
+  "title": "The page we will work on",
+  "html": "A page called “today's orders”: a heading, two order cards, a confirm button, and a link below. Small on purpose: 21 elements, four levels deep. Every number in this chapter was measured on this page, in Chrome 159 on Linux, on 26 December 2026, and the images are from the same run."
+ },
+ "10": {
+  "html": "First layer · from zero"
+ },
+ "11": {
+  "text": "The everyday story"
+ },
+ "12": {
+  "html": "Imagine a workshop that prints posters. It receives paper with the words written on it, and with it another sheet holding the measurements and colours, and also saying “the big heading in the centre, the image on the left”. The workshop does two things: first it arranges everything on the paper, then it prints the colours. If the measurements change, it has to arrange again. If only the colour changed, the arrangement stays and it reprints in the same place."
+ },
+ "13": {
+  "html": "The browser is the same story. The paper = the HTML file. The measurement sheet = the CSS file. Arranging = layout calculation. Printing = painting. And there is one thing the workshop does not do: a sign written in the way a blind reader reads, placed beside everything, and that is the accessibility tree."
+ },
+ "14": {
+  "text": "The five steps in order"
+ },
+ "15": {
+  "head": [
+   "#",
+   "The step",
+   "Input",
+   "Output"
+  ],
+  "rows": [
+   [
+    "1",
+    "HTML parsing",
+    "the file's text as it comes from the server",
+    "the DOM tree: every tag is now a node with a parent and children"
+   ],
+   [
+    "2",
+    "CSS parsing (CSSOM)",
+    "CSS files and styles",
+    "ordered rules: a selector plus values, ready to be matched"
+   ],
+   [
+    "3",
+    "layout calculation",
+    "DOM + CSSOM",
+    "for each box: its place, its width and its height"
+   ],
+   [
+    "4",
+    "painting",
+    "boxes with measurements and colours",
+    "pixels in layers, then an image on screen"
+   ],
+   [
+    "5",
+    "the accessibility tree",
+    "DOM + CSS + ARIA properties",
+    "for each thing: a role, a name, a state, and whether the keyboard reaches it"
+   ]
+  ]
+ },
+ "16": {
+  "html": "Notice two things in that table. The first is that the fifth step happens alongside the others rather than after them, so if something was removed from the tree in the first step, it will not be there in the fifth. The second is that the fourth step has stages inside it (layers and separate painting), and that is what governs how smooth motion is."
+ },
+ "17": {
+  "label": "Diagram 1 · the journey from text to an image on screen"
+ },
+ "18": {
+  "items": [
+   {
+    "n": "1",
+    "html": "<span><b>HTML text</b> arrives from the server, and the browser splits it into tags and text</span>"
+   },
+   {
+    "n": "2",
+    "html": "<span><b>the DOM tree</b> and the <b>CSSOM rules</b> are built at roughly the same time, and each completes the other</span>"
+   },
+   {
+    "n": "3",
+    "html": "<span><b>the render tree</b>: only the things that get painted, meaning what is hidden with display:none is not in it</span>"
+   },
+   {
+    "n": "4",
+    "html": "<span><b>Layout</b> works out where each box is in pixels, and this is what any change of size affects</span>"
+   },
+   {
+    "n": "5",
+    "html": "<span><b>Paint</b> draws the pixels in layers, and <b>Composite</b> puts the layers together on screen</span>"
+   }
+  ]
+ },
+ "19": {
+  "html": "The step that stops the journey is called blocking. A CSS file stops painting until it arrives, and an ordinary JS file stops HTML parsing until it has run."
+ },
+ "20": {
+  "text": "The step that stops the journey"
+ },
+ "21": {
+  "html": "Two things stop the journey, and each has an understandable reason. The first is a CSS file in head: the browser waits for the rules before painting, so it does not paint an unstyled page and then repaint. And the second is a script tag without defer or async: the browser stops HTML parsing entirely until the script finishes, because the script may write into the page."
+ },
+ "22": {
+  "html": "I tried it on our page: an ordinary copy, and a copy with a script taking 300 milliseconds before anything else. The difference in load time:"
+ },
+ "23": {
+  "text": "// the same page, one line different in the head\nno script        →  DOMContentLoaded = 21.8 ms\nwith a 300 ms script →  DOMContentLoaded = 311.7 ms"
+ },
+ "24": {
+  "html": "A real measurement in Chrome 159, 26 December 2026. The 300 milliseconds turned into 290 milliseconds of waiting in the user's face."
+ },
+ "25": {
+  "html": "And the lesson is not “ban scripts”. The lesson is to put defer on any script that does not need to run before the page appears, and to put scripts at the end of body if you cannot. And if the script does heavy work, keep it until after the page appears, not before."
+ },
+ "26": {
+  "text": "The same journey with real numbers"
+ },
+ "27": {
+  "html": "The page we will work on was opened in Chrome 159, and these numbers come from the browser itself, not from a feeling:"
+ },
+ "28": {
+  "items": [
+   {
+    "v": "21",
+    "l": "elements on the page"
+   },
+   {
+    "v": "12",
+    "l": "CSS rules"
+   },
+   {
+    "v": "52",
+    "l": "milliseconds to the first paint"
+   },
+   {
+    "v": "46",
+    "l": "nodes in the accessibility tree"
+   }
+  ]
+ },
+ "29": {
+  "text": "// in the console: the load numbers as the browser recorded them\nperformance.getEntriesByType('navigation')[0]\n  .domContentLoadedEventEnd   // 22.6\nperformance.getEntriesByType('navigation')[0]\n  .loadEventEnd               // 23.2\nperformance.getEntriesByType('paint')\n  // [{name:'first-paint', startTime:52},\n  //  {name:'first-contentful-paint', startTime:52}]"
+ },
+ "30": {
+  "html": "Real output from a local page, 26 December 2026. The numbers are in milliseconds from the moment navigation started."
+ },
+ "31": {
+  "html": "Notice the difference: the page finished loading in 23 milliseconds, and the first thing coloured on screen appeared at 52. That difference is the work between the second step and the fourth: building the tree, matching the rules, calculating the measurements, and painting. On a small local page the difference is 29 milliseconds and you will not feel it. On a site with images, fonts and many files, the same work becomes seconds, and that difference is what the user sees."
+ },
+ "32": {
+  "html": "Before measuring a real site, we need to know what a single number says. Our page has 21 elements, and a real site has thousands. The number alone is not a verdict on anything; the verdict comes from comparison: the same page before and after, or your page and another working page in the same field. Without the comparison, the number stays a number."
+ },
+ "33": {
+  "text": "The same numbers on a real site"
+ },
+ "34": {
+  "html": "Our page has 21 elements and 12 rules, which is why everything on it is measured in milliseconds. Real sites are not like that. I measured two well-known pages from the same machine and the same network:"
+ },
+ "35": {
+  "head": [
+   "The measurement",
+   "our page",
+   "example.com",
+   "an HTML page on MDN"
+  ],
+  "rows": [
+   [
+    "requests",
+    "1",
+    "2",
+    "64"
+   ],
+   [
+    "DOM elements",
+    "21",
+    "22",
+    "1577"
+   ],
+   [
+    "CSS rules",
+    "12",
+    "4",
+    "383"
+   ],
+   [
+    "CSS files",
+    "1",
+    "0",
+    "17"
+   ],
+   [
+    "JS files",
+    "0",
+    "1",
+    "28"
+   ],
+   [
+    "images and fonts",
+    "0",
+    "0",
+    "16"
+   ],
+   [
+    "DOMContentLoaded",
+    "22 ms",
+    "81 ms",
+    "294 ms"
+   ],
+   [
+    "full load",
+    "23 ms",
+    "82 ms",
+    "325 ms"
+   ]
+  ]
+ },
+ "36": {
+  "html": "A real measurement in Chrome 159 from the same machine, 26 December 2026. The transferred total for the MDN page was 366 kilobytes according to the <code>content-length</code> header, and the real number is higher because some responses do not declare their size."
+ },
+ "37": {
+  "html": "Look at the last column: 64 requests, 1577 elements, and 383 rules. The difference between it and our page is not “code quality”, it is a difference in the kind of page: a documentation page with a lot of content and navigation tools. When you come to work on a site of that size, each of the five steps is measured in tens, and the improvement comes from reducing the work rather than speeding up the line."
+ },
+ "38": {
+  "html": "And the lesson that matters to you as a beginner: the numbers you measure on your page will not look like the numbers of large sites, and that is natural. What matters is that you record them and compare them with themselves after every change, not with another site."
+ }
+}
