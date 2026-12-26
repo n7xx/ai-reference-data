@@ -1,0 +1,745 @@
+{
+ "230": {
+  "kind": "table",
+  "head": [
+   "The page",
+   "LCP",
+   "CLS",
+   "The bytes",
+   "The verdict"
+  ],
+  "rows": [
+   [
+    "heavy",
+    "10,712",
+    "0",
+    "2,274,320",
+    "weak: large images and a huge CSS file"
+   ],
+   [
+    "fast",
+    "860",
+    "0",
+    "128,456",
+    "acceptable"
+   ],
+   [
+    "cls",
+    "192",
+    "0.063",
+    "1,384",
+    "fast, and it shifts"
+   ],
+   [
+    "aeo-before",
+    "200",
+    "0",
+    "2,559",
+    "fast: text only"
+   ],
+   [
+    "aeo-after",
+    "196",
+    "0",
+    "1,879",
+    "fast: text only"
+   ]
+  ]
+ },
+ "231": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to read the scan without going wrong",
+  "id": "h231"
+ },
+ "232": {
+  "kind": "p",
+  "html": "First: the scan is one run, so you cannot rely on any single number in it. Notice that TBT on the heavy page came out zero in the scan, and in the five-run measurement it was 58 milliseconds. The small number that changes between runs is the one that needs more runs, and the big stable number like LCP at 10.7 seconds is the one you build a decision on at first sight."
+ },
+ "233": {
+  "kind": "p",
+  "html": "Second: pages that are all text look very fast, and that is not an achievement. A page with no images will be faster than a page with images, and the fair comparison is between pages alike in content, not between a text page and an image page."
+ },
+ "234": {
+  "kind": "p",
+  "html": "Third: the column you read first is the bytes, because it is the number you are more responsible for than any other. A page downloading 2.2 megabytes will be slow on any slow network, however much you tune everything else."
+ },
+ "235": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The order that saves time",
+  "html": "A quick scan of every page → pick the worst page → measure five runs on it → one fix → measure again → carry the fix to the other pages. Whoever starts by optimising every page at once finishes a week later not knowing which change helped."
+ },
+ "236": {
+  "kind": "h",
+  "level": 2,
+  "text": "A thirty-day plan for an existing project",
+  "id": "h236"
+ },
+ "237": {
+  "kind": "table",
+  "head": [
+   "The week",
+   "The work",
+   "The output"
+  ],
+  "rows": [
+   [
+    "the first",
+    "scan every page, and measure five runs on the three worst pages",
+    "a numbers table for every page"
+   ],
+   [
+    "the second",
+    "the images: resize to the display dimensions, a lighter format, and the dimensions written",
+    "a before/after size table"
+   ],
+   [
+    "the third",
+    "compression and the cache on the server, and deferring the unnecessary scripts",
+    "headers before/after"
+   ],
+   [
+    "the fourth",
+    "a second measurement, and a report holding the \"what is not measured\" line, plus the plan for next month",
+    "a final report"
+   ]
+  ]
+ },
+ "238": {
+  "kind": "p",
+  "html": "Four weeks, and four written outputs. The work is not \"improve the site\", the work is one number a week, and one output handed over at the end of the week. Whoever works with no written output repeats the same work two months later not knowing what they did."
+ },
+ "239": {
+  "kind": "h",
+  "level": 2,
+  "text": "The change log, in numbers",
+  "id": "h239"
+ },
+ "240": {
+  "kind": "p",
+  "html": "Every change made in the experiment, with its number before and after. This table is what gets handed to the client, because every row holds one fix and its effect."
+ },
+ "241": {
+  "kind": "table",
+  "head": [
+   "The change",
+   "Before",
+   "After",
+   "The number that improved"
+  ],
+  "rows": [
+   [
+    "resizing the images and changing the format",
+    "1,744,966 bytes",
+    "125,318 bytes",
+    "LCP 10,796 ← 944"
+   ],
+   [
+    "compressing the text",
+    "525,564 bytes",
+    "54,864 bytes",
+    "FCP 8,100 ← 268"
+   ],
+   [
+    "deferring the script",
+    "a script in the head",
+    "defer",
+    "TBT 58 ← 0"
+   ],
+   [
+    "the cache header",
+    "none",
+    "a year for the images",
+    "the second visit (not measured)"
+   ],
+   [
+    "the image dimensions",
+    "none",
+    "written",
+    "CLS on the banner page 0.063 ← 0"
+   ]
+  ]
+ },
+ "242": {
+  "kind": "codecap",
+  "html": "Five rows, and every row has one number that improved. The fourth row says \"not measured\" plainly, because the cache helps the second visit and there is no second visit in the experiment."
+ },
+ "243": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the <code>audit.js</code> scan over five pages on 26 December 2026 (one run per page) · the reference numbers from <code>measure.js</code> with five runs · the metric limits from web.dev on the same date."
+ },
+ "244": {
+  "kind": "h",
+  "level": 2,
+  "text": "A performance budget: a number you agree before the work",
+  "id": "h244"
+ },
+ "245": {
+  "kind": "p",
+  "html": "The problem in most performance projects is that they start after the site has become heavy. The answer is to set a ceiling before the work begins, and for the ceiling to be built on a measured number, not on a feeling. This budget is proposed from the experiment's numbers, and every number in it has a written reason."
+ },
+ "246": {
+  "kind": "table",
+  "head": [
+   "The item",
+   "The proposed ceiling",
+   "The reason from the experiment"
+  ],
+  "rows": [
+   [
+    "the whole page weight",
+    "300 kilobytes",
+    "the optimised page is 127 kilobytes, and the heavy one 2.2 megabytes. A ceiling in between allows real images"
+   ],
+   [
+    "the images",
+    "200 kilobytes, in a modern format",
+    "three WebP images = 125 kilobytes, and the first image downloaded in 774 milliseconds"
+   ],
+   [
+    "the stylesheets",
+    "50 kilobytes compressed",
+    "the CSS in the experiment was 525 kilobytes, and 54 kilobytes after compression"
+   ],
+   [
+    "the JavaScript",
+    "150 kilobytes, and no blocking script in the head",
+    "the blocking script showed in TBT: 58 milliseconds"
+   ],
+   [
+    "the number of requests",
+    "under 50",
+    "the experiment had 6 requests, and the crowding on the network is what stretched the time"
+   ],
+   [
+    "LCP",
+    "2.5 seconds or less",
+    "the official limit from web.dev"
+   ],
+   [
+    "CLS",
+    "0.1 or less",
+    "the official limit, and the third example came out 0.063"
+   ]
+  ]
+ },
+ "247": {
+  "kind": "codecap",
+  "html": "This ceiling is not a sacred number: it is a written agreement. The benefit is that the first time a page goes over it, there is a reason to ask about, instead of discovering a year later that the page became 5 megabytes."
+ },
+ "248": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to use the budget in daily work",
+  "id": "h248"
+ },
+ "249": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "You put the numbers in a file in the project, not in your head.",
+   "Any new image or library that comes in gets counted before it comes in: how many kilobytes will it add?",
+   "You run the quick scan every week, and compare with the ceiling.",
+   "If a page goes over the ceiling, you fix it before adding anything new to it."
+  ]
+ },
+ "250": {
+  "kind": "h",
+  "level": 3,
+  "text": "Weight is not the only measure",
+  "id": "h250"
+ },
+ "251": {
+  "kind": "p",
+  "html": "A 250 kilobyte page can be slower than a 400 kilobyte one, if the small page is waiting on a slow server or a blocking script. Weight is a number that is easy to agree on, but the decision is built on all five numbers. The budget works as a first line of defence, not as a substitute for measurement."
+ },
+ "252": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "What changes in the budget",
+  "html": "If your site is images by nature (a shop or a gallery), the image ceiling goes up, and in exchange you have to make it up elsewhere: deferring the images below the screen, a lighter format, and correct dimensions. The budget is not one number for everyone, it is an agreement on priorities."
+ },
+ "253": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the ceilings are built on the <code>measure.js</code> and <code>res.js</code> measurements of 26 December 2026, and the LCP and CLS limits from web.dev on the same date · the image numbers from the table in 24.1 in the same chapter."
+ },
+ "254": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter in ten rules",
+  "id": "h254"
+ },
+ "255": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "\"Slow\" is not a number. Only five numbers describe performance: TTFB, FCP, LCP, CLS and INP.",
+   "Every number has a different fix: images do not fix TTFB, and the cache does not improve the first visit.",
+   "The limits are official: LCP 2.5 seconds, INP 200 milliseconds, CLS 0.1, and they are measured at the 75th percentile.",
+   "Lab measurement tells you what to fix, and field measurement tells you whether people are suffering.",
+   "Five runs, and take the median, not one run and an average.",
+   "One fix at a time, otherwise you will not know what helped.",
+   "An image displayed at 390 pixels does not need to be 2,400 pixels.",
+   "Compression is for text, and images have resizing and a different format.",
+   "The cache helps the second visit, and does nothing for the first.",
+   "What is not measured gets written in the report. An explicit limit builds more trust than a good number."
+  ]
+ },
+ "256": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's terms",
+  "id": "h256"
+ },
+ "257": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "What it means in this chapter"
+  ],
+  "rows": [
+   [
+    "TTFB",
+    "the time to the first byte from the server, and it precedes every other number in the visit."
+   ],
+   [
+    "FCP",
+    "the first text or image that appears on screen."
+   ],
+   [
+    "LCP",
+    "the largest element on screen, and the limit is 2.5 seconds."
+   ],
+   [
+    "INP",
+    "the response time to a user interaction, and the limit is 200 milliseconds, and it needs a real interaction."
+   ],
+   [
+    "CLS",
+    "the sum of the layout shift, and the limit is 0.1."
+   ],
+   [
+    "TBT",
+    "the total long tasks after subtracting 50 milliseconds from each, and a lab proxy for interaction."
+   ],
+   [
+    "the 75th percentile",
+    "the official method: 75% of visits have to be better than the limit."
+   ],
+   [
+    "lab measurement",
+    "a measurement under controlled conditions on one machine."
+   ],
+   [
+    "field measurement",
+    "a measurement from real visitors on their own devices and networks."
+   ],
+   [
+    "gzip",
+    "compressing text before sending it, and the text shrinks to about a tenth of its size."
+   ],
+   [
+    "WebP",
+    "an image format that comes out smaller than JPEG at about the same quality."
+   ],
+   [
+    "Cache-Control",
+    "a header telling the browser how long to store the file."
+   ]
+  ]
+ },
+ "258": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test yourself",
+  "id": "h258"
+ },
+ "259": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "what is the difference between FCP and LCP?",
+    "FCP is the first thing that appeared, and LCP is the largest element that appeared, and they can be the same element or not."
+   ],
+   [
+    "why do we measure at the 75th percentile?",
+    "because the average hides the quarter that is suffering."
+   ],
+   [
+    "the images are small and performance is bad, where do you start?",
+    "with TTFB, because it affects everything after it."
+   ],
+   [
+    "why did CLS come out zero in the experiment?",
+    "because the images arrived before the first paint, so no shift was recorded after the paint."
+   ],
+   [
+    "does the cache improve the first visit?",
+    "no, it helps the visits after it."
+   ],
+   [
+    "what is the difference between TBT and INP?",
+    "TBT is the sum of long tasks in the lab, and INP is the response time of a real interaction."
+   ],
+   [
+    "what was the biggest fix in the experiment?",
+    "resizing the images and changing the format: from 1.7 megabytes to 125 kilobytes."
+   ],
+   [
+    "what can you not measure with this tool?",
+    "the real INP, field numbers, and the experience of other devices."
+   ]
+  ]
+ },
+ "260": {
+  "kind": "h",
+  "level": 2,
+  "text": "Interview questions",
+  "id": "h260"
+ },
+ "261": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "What a good answer holds"
+  ],
+  "rows": [
+   [
+    "how do you investigate a performance problem?",
+    "they start with measurement, name the numbers, separate lab from field, fix one and measure again"
+   ],
+   [
+    "what are Core Web Vitals?",
+    "LCP, INP and CLS with their official limits, measured at the 75th percentile"
+   ],
+   [
+    "how do you improve LCP?",
+    "the images (resizing and format), load priority, and reducing what blocks the paint"
+   ],
+   [
+    "how do you prevent CLS?",
+    "written dimensions for images, and reserved space for any element that appears later"
+   ],
+   [
+    "a client says the site is slow for customers and you measured it fast",
+    "they lay out the difference between lab and field, ask for field data, and compare the device and the network"
+   ],
+   [
+    "when will compression not help?",
+    "with images and video, because they are compressed already"
+   ],
+   [
+    "how do you measure without relying on a ready-made tool?",
+    "a browser script with control over the network, the processor and the cache, reading the numbers from the browser itself"
+   ],
+   [
+    "what is the most dangerous mistake in performance reports?",
+    "presenting a lab number as a user experience"
+   ]
+  ]
+ },
+ "262": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's sources in full",
+  "id": "h262"
+ },
+ "263": {
+  "kind": "table",
+  "head": [
+   "The source",
+   "The date",
+   "What it covers"
+  ],
+  "rows": [
+   [
+    "web.dev — Largest Contentful Paint",
+    "26 December 2026",
+    "the definition of LCP, the 2.5 second limit, the 75th percentile"
+   ],
+   [
+    "web.dev — Interaction to Next Paint",
+    "26 December 2026",
+    "the definition of INP, the 200 millisecond limit, the 500 limits"
+   ],
+   [
+    "web.dev — Cumulative Layout Shift",
+    "26 December 2026",
+    "the definition of CLS, the 0.1 limit, the shift calculation"
+   ],
+   [
+    "web.dev — Time to First Byte",
+    "26 December 2026",
+    "TTFB as the foundation for every other number"
+   ],
+   [
+    "web.dev — Web Vitals",
+    "26 December 2026",
+    "the three core metrics and how they are judged"
+   ],
+   [
+    "local measurements: measure.js, cls.js, curl, Pillow",
+    "26 December 2026",
+    "every number in the chapter"
+   ]
+  ]
+ },
+ "264": {
+  "kind": "h",
+  "level": 2,
+  "text": "The week's work",
+  "id": "h264"
+ },
+ "265": {
+  "kind": "table",
+  "head": [
+   "The day",
+   "The work",
+   "The output"
+  ],
+  "rows": [
+   [
+    "1",
+    "measure your page with five runs",
+    "a table of the five numbers"
+   ],
+   [
+    "2",
+    "check the compression and cache headers",
+    "headers before"
+   ],
+   [
+    "3",
+    "resize your images to the real display dimensions",
+    "a before/after size table"
+   ],
+   [
+    "4",
+    "turn on compression and the cache on the server",
+    "headers after"
+   ],
+   [
+    "5",
+    "defer the unnecessary scripts",
+    "the HTML file after"
+   ],
+   [
+    "6",
+    "measure again under the same conditions",
+    "the numbers after"
+   ],
+   [
+    "7",
+    "write the report with its template",
+    "a report holding the \"what is not measured\" line"
+   ]
+  ]
+ },
+ "266": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten questions before you accept a performance report",
+  "id": "h266"
+ },
+ "267": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "If the answer is \"I don't know\""
+  ],
+  "rows": [
+   [
+    "which number exactly improved?",
+    "ask for the name of the measure"
+   ],
+   [
+    "before and after what?",
+    "ask for both numbers, not the percentage"
+   ],
+   [
+    "how many runs?",
+    "ask for five and the median"
+   ],
+   [
+    "what were the network and processor conditions?",
+    "ask for them in writing"
+   ],
+   [
+    "was the cache disabled?",
+    "if it was on, the numbers are not comparable"
+   ],
+   [
+    "lab or field?",
+    "do not accept a lab number written as if it were a field one"
+   ],
+   [
+    "what was the single fix made?",
+    "if more than one, there is no percentage to compute"
+   ],
+   [
+    "the bytes before and after?",
+    "ask for them from curl, not from an estimate"
+   ],
+   [
+    "was the page opened by eye?",
+    "ask for a screenshot after the optimisation"
+   ],
+   [
+    "what is not measured?",
+    "if there is no line, the report is incomplete"
+   ]
+  ]
+ },
+ "268": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five sentences that sum up the chapter",
+  "id": "h268"
+ },
+ "269": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "Performance is five numbers, and every number has a different fix.",
+   "The limits are official, and the measurement is at the 75th percentile, not at the average.",
+   "Images, compression, the cache and the JavaScript: four fixes, each with its number.",
+   "The lab tells you what to fix, and the field tells you whether people are suffering.",
+   "What is not measured gets written, and a report holding a clear limit is one a decision can be built on."
+  ]
+ },
+ "270": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's handover list",
+  "id": "h270"
+ },
+ "271": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The thing",
+   "Where"
+  ],
+  "rows": [
+   [
+    "1",
+    "the numbers of five runs per page",
+    "perf.json"
+   ],
+   [
+    "2",
+    "the resource list and its timings",
+    "resources.txt"
+   ],
+   [
+    "3",
+    "the headers before and after",
+    "the curl output"
+   ],
+   [
+    "4",
+    "the image size table",
+    "the table in 24.1"
+   ],
+   [
+    "5",
+    "the page scan",
+    "audit.txt"
+   ],
+   [
+    "6",
+    "the before and after screenshots",
+    "img/heavy-crop.png and fast-crop.png"
+   ],
+   [
+    "7",
+    "the final report",
+    "the template in 24.3"
+   ]
+  ]
+ },
+ "272": {
+  "kind": "codecap",
+  "html": "Seven things, each a file or a table. A handover without these files is words, and one with them is work anyone can repeat."
+ },
+ "273": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's numbers in one table",
+  "id": "h273"
+ },
+ "274": {
+  "kind": "table",
+  "head": [
+   "The number",
+   "Before",
+   "After",
+   "The source"
+  ],
+  "rows": [
+   [
+    "LCP",
+    "10,796 ms",
+    "944 ms",
+    "measure.js, 5 runs"
+   ],
+   [
+    "FCP",
+    "8,100 ms",
+    "268 ms",
+    "the same"
+   ],
+   [
+    "TBT",
+    "58 ms",
+    "0",
+    "the same"
+   ],
+   [
+    "the bytes",
+    "2,273,551",
+    "127,687",
+    "transferSize"
+   ],
+   [
+    "the images",
+    "1,744,966",
+    "125,318",
+    "the table in 24.1"
+   ],
+   [
+    "CSS",
+    "525,564",
+    "54,864",
+    "the gzip header"
+   ],
+   [
+    "CLS (the banner page)",
+    "0.0633",
+    "0 (with reserved space)",
+    "cls.js"
+   ],
+   [
+    "LCP on a fast network",
+    "—",
+    "180 ms",
+    "net.js"
+   ]
+  ]
+ },
+ "275": {
+  "kind": "codecap",
+  "html": "Eight numbers, every one with a command and a source. That is what gets handed over, not the sentence \"we improved performance\"."
+ },
+ "276": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The last thing",
+  "html": "If you remember one number from this chapter, let it be: 10.8 seconds and 0.9 seconds for the same content. The difference is not in the design or in the server, the difference is in four things, each with a command that shows it. And when someone tells you \"the site is slow\", ask them: slow in which number?"
+ }
+}
