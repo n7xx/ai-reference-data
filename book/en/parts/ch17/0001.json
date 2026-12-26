@@ -1,0 +1,420 @@
+{
+ "0": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter covers",
+  "id": "h0"
+ },
+ "1": {
+  "kind": "p",
+  "html": "If all your work is one file on the desktop called final_v3_ok.zip, you know the problem. Who changed this line? Why did the site go down after the edit? How do you get back to the version that worked on Thursday? And who approved this change before it went in? Those four questions are Git's job, not the job of helper tools."
+ },
+ "2": {
+  "kind": "p",
+  "html": "The chapter splits the subject into three layers. In the first you build a repository from scratch with your own hands: the first commit, a branch, a change, a push, a conflict, a resolution, a merge. In the second you see how the agent does the same work in 2026, where exactly it goes wrong, and how you review its branch before it goes in. In the third you open the lid: how a commit is stored, what rebase actually does, how you bring back deleted work, and how you find the commit that broke the project with bisect."
+ },
+ "3": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The shape is fixed",
+  "html": "Three layers in order: from zero, at work, under the lid. Every subject has a “by hand” line, an “with the agent” line, and a line for “where the agent goes wrong and how you check”."
+ },
+ "4": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The evidence is real",
+  "html": "Every command in the chapter was actually run on 26 December 2026 on a real repository, the numbers in the tables are times measured in milliseconds, and the screenshots come from a real terminal, not a drawing."
+ },
+ "5": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "No server",
+  "html": "Everything in this chapter is on your own machine: git only, no internet. The remote you will work against is an empty folder on the same machine, and that is enough to see everything actually happen."
+ },
+ "6": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to read this chapter",
+  "html": "If this is your first time opening a terminal, read the whole first layer and run the steps in order, because each step depends on the one before it. If you are a working developer with a repository already, go to the third layer: it has recovering deleted work, bisect, and the hook that stops a secret from being committed. And if you review agent work, the second layer is what will protect you."
+ },
+ "7": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter map",
+  "id": "h7"
+ },
+ "8": {
+  "kind": "p",
+  "html": "Six sections. The ones marked “from zero” you read in order; the ones marked “under the lid” you open when you need them."
+ },
+ "9": {
+  "kind": "table",
+  "variant": "idx",
+  "head": [
+   "The section",
+   "What it answers",
+   "The layer"
+  ],
+  "rows": [
+   [
+    "17.1",
+    "Why do you need a saved copy of every step, not one final copy?",
+    "From zero"
+   ],
+   [
+    "17.2",
+    "The ten terms that repeat through the chapter, before any command.",
+    "From zero"
+   ],
+   [
+    "17.3",
+    "The hands-on example: nine steps from an empty folder to a pushed, merged branch, with evidence for each step.",
+    "From zero"
+   ],
+   [
+    "17.4",
+    "The same work in 2026 with the agent: the request, the check, the expected mistake, and the verification.",
+    "At work"
+   ],
+   [
+    "17.5",
+    "The review table, the gate before the merge, and exercises with their answers.",
+    "At work"
+   ],
+   [
+    "17.6",
+    "Under the lid: what is inside a commit, merge against rebase, recovery, bisect, and hooks.",
+    "Under the lid"
+   ]
+  ]
+ },
+ "10": {
+  "kind": "h",
+  "level": 2,
+  "text": "Numbers from the example in the chapter",
+  "id": "h10"
+ },
+ "11": {
+  "kind": "p",
+  "html": "These numbers were measured on the repository you will build in section 17.3, not taken from a book or an article."
+ },
+ "12": {
+  "kind": "stats",
+  "items": [
+   {
+    "v": "3",
+    "l": "milliseconds for the first commit, and 2 for the add command"
+   },
+   {
+    "v": "46",
+    "l": "objects inside .git after 15 commits"
+   },
+   {
+    "v": "6.04",
+    "l": "kilobytes, the repository's size after compression, down from 184"
+   },
+   {
+    "v": "124",
+    "l": "milliseconds for bisect to find the wrong commit"
+   }
+  ]
+ },
+ "13": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Before you start",
+  "html": "The example needs on your machine: git (the version it was measured on: 2.34.1) and bash. You do not need a GitHub account, or internet, or an SSH key. The remote in the example is an empty folder called origin.git next to your project, and it is a real remote that accepts push and fetch exactly like any remote on the internet."
+ },
+ "14": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you will do by hand, step by step",
+  "id": "h14"
+ },
+ "15": {
+  "kind": "p",
+  "html": "Section 17.3 has nine steps, and each step has an output you see with your own eyes before moving to the next. The time next to each step is the time it actually took me to run it on the same machine."
+ },
+ "16": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "The time",
+   "What you see at the end of it"
+  ],
+  "rows": [
+   [
+    "1",
+    "A repository and the first commit",
+    "1 + 2 + 3 ms",
+    "829f390 and a clean tree on main"
+   ],
+   [
+    "2",
+    "A remote and a new branch",
+    "9 ms",
+    "a feature/empty-cart branch tracking the remote"
+   ],
+   [
+    "3",
+    "A small change and a clear commit",
+    "5 ms",
+    "git diff before the commit, and one line in the log"
+   ],
+   [
+    "4",
+    "Pushing the branch and asking for review",
+    "7 ms",
+    "the branch on the remote, and a diff measured in lines"
+   ],
+   [
+    "5",
+    "Reviewing the diff line by line",
+    "2 ms",
+    "the full diff of two files, no hidden line"
+   ],
+   [
+    "6",
+    "A conflict and its resolution",
+    "3 ms",
+    "CONFLICT, markers in the file, then a merge commit"
+   ],
+   [
+    "7",
+    "Tidying the history before the merge",
+    "7 ms",
+    "a clean rebase, and a reflog holding every step"
+   ],
+   [
+    "8",
+    "The merge and deleting the branch",
+    "5 ms",
+    "a merge commit on main, and the branch deleted from the machine"
+   ],
+   [
+    "9",
+    "Recovering lost work",
+    "2 ms",
+    "the commit fully back from the reflog"
+   ]
+  ]
+ },
+ "17": {
+  "kind": "p",
+  "html": "This order is the order of real work: you make a branch, you change, you review, you merge, and then you protect yourself from the mistake. If your time is tight, run only 1, 3 and 9, because they teach you the three that make the difference: how to save, how to read the diff, and how to go back."
+ },
+ "18": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Git is not GitHub",
+  "html": "Git is a program on your machine that stores history, and GitHub is a site that hosts Git repositories and adds review and permission rules on top. You can work for years with Git and no GitHub, and you cannot work on GitHub without Git. That is why this chapter is all Git, and whatever platform you land on will have the same commands."
+ },
+ "19": {
+  "kind": "h",
+  "level": 2,
+  "text": "Six commands you will type every day",
+  "id": "h19"
+ },
+ "20": {
+  "kind": "p",
+  "html": "You do not need to memorise a long list. These six cover 90% of the day, and the rest you look up with git help when you need it."
+ },
+ "21": {
+  "kind": "table",
+  "head": [
+   "The command",
+   "What it says",
+   "When"
+  ],
+  "rows": [
+   [
+    "git status",
+    "where you are and what has changed",
+    "before anything"
+   ],
+   [
+    "git diff",
+    "what exactly is about to be saved",
+    "before every commit"
+   ],
+   [
+    "git add",
+    "choose what goes in",
+    "after you read the diff"
+   ],
+   [
+    "git commit",
+    "record the change with a message",
+    "every small step"
+   ],
+   [
+    "git log --oneline --graph",
+    "the shape of the history",
+    "before any merge"
+   ],
+   [
+    "git reflog",
+    "everything that happened",
+    "when you feel something is lost"
+   ]
+  ]
+ },
+ "22": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to know you are ready to start",
+  "id": "h22"
+ },
+ "23": {
+  "kind": "p",
+  "html": "This chapter needs no previous experience, but it needs three things on your machine. If all three are there, start straight from 17.1."
+ },
+ "24": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The command that confirms it",
+   "What you should see"
+  ],
+  "rows": [
+   [
+    "Git installed",
+    "git --version",
+    "a line with git version 2.x"
+   ],
+   [
+    "Your name and email set",
+    "git config --global user.name",
+    "your name, and the email under it"
+   ],
+   [
+    "An empty folder for the exercise",
+    "mkdir proj &amp;&amp; cd proj",
+    "an empty folder with nothing in it"
+   ]
+  ]
+ },
+ "25": {
+  "kind": "p",
+  "html": "If git --version comes back with nothing, install it from Git's official site before you carry on. And if the name and email are not set, the first commit gets recorded under the wrong name, and that stays in the history forever."
+ },
+ "26": {
+  "kind": "h",
+  "level": 2,
+  "text": "The difference between Git and the platforms around it",
+  "id": "h26"
+ },
+ "27": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "What it does",
+   "Who runs it"
+  ],
+  "rows": [
+   [
+    "Git",
+    "stores the history and the branches on your machine",
+    "you, locally"
+   ],
+   [
+    "GitHub / GitLab",
+    "host the repository and add review and rules",
+    "the hosting company"
+   ],
+   [
+    "The CI server",
+    "runs the tests and the deploy on every push",
+    "you or a platform, and chapter 18"
+   ]
+  ]
+ },
+ "28": {
+  "kind": "p",
+  "html": "This order matters at the moment of trouble: if review is not working on the platform, Git on your machine still works. And if the internet drops, Git still works. That is why the chapter builds the local foundation first."
+ },
+ "29": {
+  "kind": "h",
+  "level": 2,
+  "text": "How to practise in half an hour",
+  "id": "h29"
+ },
+ "30": {
+  "kind": "p",
+  "html": "This exercise takes no time and puts the commands in your hand. Do it once before you read the second layer."
+ },
+ "31": {
+  "kind": "table",
+  "head": [
+   "The time",
+   "What you do",
+   "The output"
+  ],
+  "rows": [
+   [
+    "5 minutes",
+    "a repository and the first commit",
+    "one line in git log"
+   ],
+   [
+    "5 minutes",
+    "a branch, a change and a commit",
+    "two commits on a different branch"
+   ],
+   [
+    "5 minutes",
+    "a deliberate conflict on the same line",
+    "&lt;&lt;&lt;&lt;&lt;&lt;&lt; markers in the file"
+   ],
+   [
+    "5 minutes",
+    "resolving the conflict and merging",
+    "a merge commit in the log"
+   ],
+   [
+    "10 minutes",
+    "reset --hard then recovering from the reflog",
+    "the commit back as it was"
+   ]
+  ]
+ },
+ "32": {
+  "kind": "p",
+  "html": "After these half an hour, you will have tried the four things that stop people: the first commit, a branch, a conflict, and recovery. The rest are details you learn while working."
+ },
+ "33": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "34": {
+  "kind": "p",
+  "html": "The first idea: a repository is a diary, not a folder of copies. If you save your work as final_v3 and final_v3_ok, you are saving copies, and nobody knows what changed between them. Git saves a commit: a complete snapshot of every file in the project at one moment, with a message saying why you made the change, your name, the time, and who came before it. That complete snapshot is what makes going back possible without asking anyone."
+ },
+ "35": {
+  "kind": "p",
+  "html": "The second idea: a branch is a sticker, not a copy. When you make a new branch, Git does not copy the project folder. It writes a small file inside .git holding the branch name, and that file's content is one line: the number of the commit the branch stands on. That is why making a branch takes one millisecond, and is not affected by the size of the project."
+ },
+ "36": {
+  "kind": "p",
+  "html": "The third idea: the remote is a second copy of the diary. A remote is not a magic server, it is another repository holding the same diary. When you push, you send the commits it does not have. When you pull, you fetch what it has. And the merge is the moment the two diaries become one diary again."
+ },
+ "37": {
+  "kind": "p",
+  "html": "The fourth idea: review is reading the diff, not reading the file. Reviewing a branch does not mean opening all the files and reading them from the start. It means reading the git diff between the branch and the base branch: only the lines that changed, in their context. That is what makes reviewing 300 lines possible in ten minutes."
+ },
+ "38": {
+  "kind": "figure",
+  "src": null,
+  "alt": "",
+  "caption": "A diagram. This shape is a real output of git log --graph after step 8 in section 17.3: the left column is main, the branch that came off it and came back to it is feature/tax, and the point where it closed is the merge commit."
+ },
+ "39": {
+  "kind": "h",
+  "level": 2,
+  "text": "When to branch, when to merge, and when to reorder",
+  "id": "h39"
+ }
+}
