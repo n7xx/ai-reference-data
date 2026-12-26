@@ -1,0 +1,143 @@
+{
+ "85": {
+  "html": "<b>4 · Computing</b>no copy: it computes and stores and answers <code>MISS</code>"
+ },
+ "86": {
+  "html": "This order is the cause of most surprises: you change something on the server, and see the new thing on your machine, and the client still sees the old. Not because your server is wrong, because the first or second layer holds a copy, and this copy does not know you changed something."
+ },
+ "87": {
+  "html": "That is why the cache policy gets written per layer separately: a short cache on HTML so the layers outside do not keep storing an old copy, and a long cache on files whose name holds a fingerprint because the name changes with every build. And if you need to clear the middlebox's cache right away, that is a command in the provider's panel, and not something happening from the code."
+ },
+ "88": {
+  "title": "Try it yourself",
+  "html": "Open the product page in the browser, and then change the price with the command in step 5. If the page does not open again, you will see the old price. Press refresh with the button that ignores the cache (or open the page in a private window), and you will see the new one. What happened is that the browser served you from its copy, and that is exactly what happens to any visitor you have."
+ },
+ "89": {
+  "text": "The fingerprint or the last-modified date?"
+ },
+ "90": {
+  "html": "There are two ways to confirm the version: the last-modified date (Last-Modified), or a content fingerprint (ETag). Both work, and the difference between them shows in one case: when the file changes twice in the same second. The date's precision is one second, so the second change will not show, and the browser will stay seeing the old copy and reassured it is new. And in the example, the fingerprint is from the content itself, so when the price returns to its old value the old fingerprint returns, and the 304 response."
+ },
+ "91": {
+  "head": [
+   "The comparison",
+   "the last-modified date",
+   "the content fingerprint"
+  ],
+  "rows": [
+   [
+    "the precision",
+    "one second",
+    "it changes with any byte"
+   ],
+   [
+    "if the content returned as it was",
+    "the date changes, and the copy gets counted as new",
+    "the fingerprint returns as it was, and the 304 response"
+   ],
+   [
+    "the cost on the server",
+    "cheap, from the file's information",
+    "needs a computation on the content, or storing the fingerprint with it"
+   ]
+  ]
+ },
+ "92": {
+  "text": "Step 4 · The conditional request: the response with no body (4 minutes)"
+ },
+ "93": {
+  "html": "The cache in the server saves the computing, but the browser still downloads the page complete every time. The answer is that the browser says “I have a copy with this fingerprint”, and the server answers “it is the same, nothing new” without sending a body at all. This is called a conditional request, and the response is called 304."
+ },
+ "94": {
+  "text": "$ ETAG=$(grep -i '^etag:' h1.txt | tr -d '\\r' | cut -d' ' -f2)\n$ curl -s -o /dev/null -w 'code=%{http_code} time=%{time_total}s bytes=%{size_download}\\n' \\\n    -H \"If-None-Match: $ETAG\" http://localhost:3555/product/1\ncode=304 time=0.000692s bytes=0\ncode=304 time=0.000520s bytes=0\ncode=304 time=0.000512s bytes=0"
+ },
+ "95": {
+  "html": "Three requests, zero bytes, and less than a millisecond. This is the most important number in the chapter: zero bytes. And the difference is not small when you count it over a hundred requests. I tried this question myself twice: once with the current version's fingerprint, and once with an old fingerprint after the price changed:"
+ },
+ "96": {
+  "text": "$ for i in $(seq 1 100); do curl -s -o /dev/null -w '%{size_download}' \\\n    -H \"If-None-Match: $ETAG\" http://localhost:3555/product/1; done | paste -sd+ | bc\n0\n\n$ body_bytes_200=$(stat -c%s b1.html); echo $((body_bytes_200 * 100))\n537400"
+ },
+ "97": {
+  "html": "A hundred requests with a right fingerprint: 0 bytes. A hundred requests with an old fingerprint: 537400 bytes, because the server answers 200 with the page complete every time. Meaning the wrong fingerprint protects nothing, and makes every request download the page from scratch. That is why the fingerprint must be generated from the content itself, not from a fixed number in the code."
+ },
+ "98": {
+  "text": "Step 5 · Changing the price: invalidating the cache (3 minutes)"
+ },
+ "99": {
+  "html": "Now change the price, and see what the cache does:"
+ },
+ "100": {
+  "text": "$ curl -s -X POST -H 'Content-Type: application/json' -d '{\"price\":699}' \\\n    http://localhost:3555/admin/price\n{\"price\":699,\"version\":2}\n\n$ curl -s -D h3.txt -o b3.html -w 'code=%{http_code} time=%{time_total}s\\n' \\\n    http://localhost:3555/product/1\ncode=200 time=0.018723s\nETag: \"633f0c762693a013\"\nX-Cache: MISS"
+ },
+ "101": {
+  "html": "The price changed, and the fingerprint changed from 3845b75563ce9753 to 633f0c762693a013, and the cache came back MISS because the invalidation deleted the old copy. If we had not deleted it, the client would stay seeing 749 for a full 60 seconds after the price became 699. These sixty seconds are acceptable on a product page, and not acceptable in a price, and completely refused in an account balance."
+ },
+ "102": {
+  "title": "The rule you choose the TTL with",
+  "html": "Ask one question: if this number stayed old for such a period, what is the worst that happens? An informational page: an hour is fine. A price: minutes. A balance or a permission: zero, meaning no cache or instant invalidation. And the TTL is not a substitute for invalidation, it is the maximum error you can live with."
+ },
+ "103": {
+  "alt": "The headers as the browser saw them",
+  "caption": "A screenshot · 26 December 2026. The headers as the browser actually received them: above, a 304 response with no body, and below, a 200 response with the fingerprint and the compression's type and the compressed body's size (501 bytes)."
+ },
+ "104": {
+  "text": "Step 6 · Synchronous and asynchronous (4 minutes)"
+ },
+ "105": {
+  "html": "This is the most important decision in the chapter. The request makes an invoice, and invoices take time. There are two routes in the server: one doing the work while the client waits, and one throwing the work into a queue and answering right away:"
+ },
+ "106": {
+  "text": "$ curl -s -X POST -w '\\ncode=%{http_code} time=%{time_total}s\\n' \\\n    http://localhost:3555/order-sync\n{\"ok\":true,\"invoice\":\"sync-1798246614733.invoice.txt\",\"waitedMs\":340}\ncode=200 time=0.340463s\n\n$ curl -s -D h4.txt -X POST -H 'Content-Type: application/json' -d '{}' \\\n    http://localhost:3555/order -w '\\ncode=%{http_code} time=%{time_total}s\\n'\n{\"job\":\"job-1a885f96\",\"state\":\"queued\"}\ncode=202 time=0.001059s\nLocation: /job/job-1a885f96\nX-Response-Ms: 1"
+ },
+ "107": {
+  "html": "The same work, and two completely different responses: 340 milliseconds with the client waiting, or 1 millisecond with the client gone and the work in the queue. The code 202 means “received, and will execute”, and with it a Location going to a place you can ask about the work's state from. And the difference is not cosmetic: in 340 milliseconds, the server is not able to serve another request, and if the crowding is 100 requests a second, the queue will grow until the memory falls."
+ },
+ "108": {
+  "alt": "Synchronous and asynchronous",
+  "caption": "A screenshot · 26 December 2026. Left: a 202 response in 1 millisecond from the server, and the client takes the invoice from the status page later. Right: the same work the synchronous way, 340 milliseconds with the server busy. Below: the status log the page reads, from “waiting” to “done”."
+ },
+ "109": {
+  "text": "When 202 and when 200"
+ },
+ "110": {
+  "html": "The 202 response is not a substitute for 200, it is a promise. 200 means “the work finished, this is the result”. 202 means “I received the request, and it will execute, and this is a way you know what happened”. And this difference makes a difference in the interface: with 200, the client sees the invoice right away. With 202, the client goes to a status page, and this page asks about the work's number."
+ },
+ "111": {
+  "head": [
+   "The question",
+   "The synchronous response",
+   "The asynchronous response"
+  ],
+  "rows": [
+   [
+    "what comes back to the client",
+    "the result itself",
+    "the work's number and a Location"
+   ],
+   [
+    "if the work fails",
+    "the request itself fails, and the client retries",
+    "the work retries by itself, and the client asks about the state"
+   ],
+   [
+    "if the server closes midway",
+    "the client sees an error, and does not know what happened",
+    "the work is still in the queue, and continues"
+   ],
+   [
+    "suitable for",
+    "work under half a second, and a result needed right away",
+    "work taking seconds, or talking to an outside service"
+   ]
+  ]
+ },
+ "112": {
+  "html": "And the rule that settles it: if the operation takes more than 300 milliseconds and does not need an instant result, turn it into a queue. Under the 300 milliseconds, the synchronous is simpler and less code, and all the queue's complexity is not deserved. And in between, between 300 milliseconds and a second, the decision depends on the crowding: if the server serves many requests at the same time, the queue protects you, and if the load is light, the synchronous is enough."
+ },
+ "113": {
+  "text": "The queue under pressure: the depth and the workers and the timeout"
+ },
+ "114": {
+  "html": "The queue keeps working as long as the work finishes faster than what enters it. The moment the incoming becomes faster than the outgoing, the queue lengthens, and this length is the first sign there is a problem, and the first thing that gets forgotten because it does not show on the screen."
+ }
+}
