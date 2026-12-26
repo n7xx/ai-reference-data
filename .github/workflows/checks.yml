@@ -1,0 +1,34 @@
+name: link checks
+
+# Weekly, and on demand. The job only writes checks.json: it never edits an
+# entry, a status or a date. A human opens the candidates it lists.
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: run the check
+        run: node scripts/check-links.mjs
+      - name: commit checks.json
+        run: |
+          git config user.name "n7xx"
+          git config user.email "n7xx@users.noreply.github.com"
+          git add checks.json
+          if git diff --cached --quiet; then
+            echo "no change in checks.json"
+          else
+            git commit -m "checks: weekly link run $(date -u +%Y-%m-%d)"
+            git push
+          fi
