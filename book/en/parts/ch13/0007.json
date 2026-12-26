@@ -1,0 +1,202 @@
+{
+ "180": {
+  "html": "Two things get forgotten in interfaces that talk to browsers and other services. The first: the browser prevents any site from reading a response from another source unless the interface allowed it. And this is not protection for the server, it is protection for the user: it stops a strange site from reading their data from another site with an open session."
+ },
+ "181": {
+  "head": [
+   "The setting",
+   "Its meaning",
+   "The risk"
+  ],
+  "rows": [
+   [
+    "Access-Control-Allow-Origin: *",
+    "any site reads the response",
+    "forbidden with cookies, and a risk with sensitive data"
+   ],
+   [
+    "a defined list of sources",
+    "the sites you allowed only",
+    "the right safety, and it needs upkeep with every new domain"
+   ],
+   [
+    "Allow-Credentials: true",
+    "the cookies get sent",
+    "forbidden with *, and it needs a defined source"
+   ]
+  ]
+ },
+ "182": {
+  "html": "And the second: the webhook, which is another service calling your interface when an event happens. The problem is that the address is exposed, so anyone can send you a fake request. The answer is that every request gets sent with a signature (HMAC) computed with a shared key, and you compute it again and compare. Without the signature, anyone who knows the address can tell you “this customer paid”."
+ },
+ "183": {
+  "title": "The webhook repeats",
+  "html": "The services that send webhooks retry if you do not answer quickly. Meaning your interface must repeat safely: the same event may arrive twice. The answer is that you store the event's id and refuse what you saw before, and answer 200 quickly and do the work afterwards."
+ },
+ "184": {
+  "text": "The new version: the same resource with an extra field"
+ },
+ "185": {
+  "html": "The easiest way to break an old client is to add a field in the same version and change the response's shape. And the way that works is for the version to be in the route, and the old one to stay running. The shape you use:"
+ },
+ "186": {
+  "text": "GET /v1/items/1        ->  {\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250}\nGET /v2/items/1        ->  {\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"currency\":\"EGP\",\"stock\":12}"
+ },
+ "187": {
+  "html": "The second version added two fields, and the first is as it is. The old client is not affected, and the new client uses the new route. And if you want to remove a field from the old one, you announce a period (90 days for example), and add a header saying this version will stop, and after that you switch it off."
+ },
+ "188": {
+  "head": [
+   "The decision",
+   "When you use it",
+   "The cost"
+  ],
+  "rows": [
+   [
+    "a version in the route",
+    "a breaking change, or a wide audience",
+    "repeated routes, and maintaining two versions"
+   ],
+   [
+    "a version in a header",
+    "the same reason, and you want one route",
+    "harder in testing and caching"
+   ],
+   [
+    "a new optional field",
+    "an extension that does not break",
+    "nothing, if the client handles the unknown"
+   ],
+   [
+    "a direct change",
+    "an internal interface where all its consumers are with you",
+    "acceptable but it needs a simultaneous deploy"
+   ]
+  ]
+ },
+ "189": {
+  "text": "The evidence: the same key twice"
+ },
+ "190": {
+  "html": "I built this interface and tried it. The same request twice with the same key, and then with another key, and I asked the server's state to see the number of orders actually created:"
+ },
+ "191": {
+  "text": "$ curl -s -X POST -H \"Idempotency-Key: 7f3c1a9e-…\" -d '{\"qty\":2}' .../orders\n{\"id\":1,\"items\":2}                                    # 201\n\n$ curl -s -D- -X POST -H \"Idempotency-Key: 7f3c1a9e-…\" -d '{\"qty\":2}' .../orders\nHTTP/1.1 200 OK\nidempotency-replayed: true\n{\"id\":1,\"items\":2,\"replayed\":true}\n\n$ curl -s -X POST -H \"Idempotency-Key: other-key-2\" -d '{\"qty\":1}' .../orders\n{\"id\":2,\"items\":1}\n\n$ curl -s .../state\n{\"orders\":2}\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -d '{\"qty\":1}' .../orders\n400"
+ },
+ "192": {
+  "html": "Three requests with the same key, and a fourth request with a new key, and the result is two orders only. The second returned the same response word for word with a header saying it was replayed. And the request with no key was refused with 400, because this operation changes something, and without a key there is no guarantee it will not execute twice."
+ },
+ "193": {
+  "text": "The evidence: the webhook's signature"
+ },
+ "194": {
+  "html": "The signature gets computed with HMAC-SHA256 over the request body with a shared key. I tried a right signature and a wrong signature on the same body:"
+ },
+ "195": {
+  "text": "$ SIG=$(printf '%s' '{\"event\":\"paid\",\"order\":1}' | openssl dgst -sha256 -hmac 'whsec_test_123' -hex | awk '{print $2}')\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H \"X-Signature: $SIG\" -d '{\"event\":\"paid\",\"order\":1}' .../hook\n200\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H \"X-Signature: deadbeef\" -d '{\"event\":\"paid\",\"order\":1}' .../hook\n401"
+ },
+ "196": {
+  "html": "The same body, and the signature is what made the difference. And note that the comparison in the code uses a constant-time comparison (timingSafeEqual), not a normal text comparison, so the time the comparison takes gives no hint about the right characters."
+ },
+ "197": {
+  "text": "The evidence: a preliminary request for the sources"
+ },
+ "198": {
+  "html": "Before any request that changes something on another source, the browser sends a preliminary request (OPTIONS) asking: is it allowed or not? The answer to this request is what defines whether the browser will continue or stop:"
+ },
+ "199": {
+  "text": "$ curl -s -D- -o /dev/null -X OPTIONS -H 'Origin: https://shop.example.com' \\\n    -H 'Access-Control-Request-Method: POST' .../items\nHTTP/1.1 204 No Content\naccess-control-allow-origin: https://shop.example.com\naccess-control-allow-methods: GET,POST\naccess-control-allow-headers: content-type,idempotency-key\naccess-control-max-age: 600\nvary: origin\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X OPTIONS -H 'Origin: https://evil.example' .../items\n403"
+ },
+ "200": {
+  "html": "The allowed source got 204 with headers telling it what to do, and the second source got 403. And vary: origin matters: it tells the cache that the response differs by source, so a source's response does not get stored and sent to another source."
+ },
+ "201": {
+  "text": "The interface's limits: the size and the time and the count"
+ },
+ "202": {
+  "html": "The interface protects itself with limits, and these limits are part of the contract not an internal detail. The client must know them from the documentation, and the server must apply them:"
+ },
+ "203": {
+  "head": [
+   "The limit",
+   "The usual value",
+   "The answer when it is crossed"
+  ],
+  "rows": [
+   [
+    "the request body's size",
+    "1 megabyte, and less in JSON",
+    "413"
+   ],
+   [
+    "the request's time",
+    "10 seconds as a maximum",
+    "504 or 408"
+   ],
+   [
+    "the request count per source",
+    "60 in a minute",
+    "429 with retry-after"
+   ],
+   [
+    "the page's size",
+    "50 elements as an upper limit",
+    "the value gets clamped, not refused"
+   ],
+   [
+    "the repetition key's duration",
+    "24 hours",
+    "after that the request becomes a new operation"
+   ]
+  ]
+ },
+ "204": {
+  "html": "And in these limits there is a detail that makes a difference: clamping is more suitable than refusing in some things, and refusing is more suitable in others. limit=999 gets clamped to 50 and returns 200, because the client is asking for data and the server is protecting itself. As for a body larger than the limit, it gets refused with 413, because accepting it means the server is reading something it cannot handle. And the difference in the two is written in the contract, not left to discovery."
+ },
+ "205": {
+  "text": "Uploading files: an interface of a different shape"
+ },
+ "206": {
+  "html": "Files are not JSON, and they have their rules. The request becomes of type multipart/form-data, and the limit gets counted in bytes, and the file's type gets checked from its content not from its name:"
+ },
+ "207": {
+  "head": [
+   "The rule",
+   "Why",
+   "The check"
+  ],
+  "rows": [
+   [
+    "a size limit before reading",
+    "a large file eats the server's memory",
+    "upload a file larger than the limit: it must be 413"
+   ],
+   [
+    "checking the content's type",
+    "the file's name gets forged, and the content is the truth",
+    "upload a text file named .png: it must be refused"
+   ],
+   [
+    "a file name generated at your side",
+    "the client's name may hold a path",
+    "upload a file named ../../x"
+   ],
+   [
+    "storing outside the server",
+    "the files grow and the disk fills",
+    "look at the storage place in the settings"
+   ],
+   [
+    "a temporary link for download",
+    "the files are not public permanently",
+    "open the link after the period ends"
+   ]
+  ]
+ },
+ "208": {
+  "html": "And the most dangerous mistake in uploading is not the size, it is trusting the file's name. The name coming from the client may hold ../ or an executable extension. The rule: your file name gets generated at your side, and the original name gets stored in the database for display only, and does not enter any path on the disk."
+ },
+ "209": {
+  "text": "Testing the webhook locally"
+ }
+}
