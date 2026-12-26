@@ -1,0 +1,219 @@
+{
+ "177": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The mistake",
+   "What it looks like in the report",
+   "The check"
+  ],
+  "rows": [
+   [
+    "1",
+    "a lab number presented as a field one",
+    "\"LCP at users is 1.2 seconds\"",
+    "ask: from a webmaster tool, or from your own machine?"
+   ],
+   [
+    "2",
+    "\"we improved performance by 40%\" with no number",
+    "a percentage with no measure named",
+    "ask for both numbers: before and after, and the name of the measure"
+   ],
+   [
+    "3",
+    "a single measurement",
+    "\"we did the optimisation and it worked\"",
+    "ask for five runs and the median"
+   ],
+   [
+    "4",
+    "an improvement that harms something else",
+    "\"we made the images smaller\" and the images are now pixelated",
+    "open the page with your own eyes, not only the numbers"
+   ],
+   [
+    "5",
+    "a tool score instead of a user number",
+    "\"the score is now 100\"",
+    "the score measures specific things that are not the user experience; ask for the five numbers"
+   ]
+  ]
+ },
+ "182": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The check",
+   "How to confirm"
+  ],
+  "rows": [
+   [
+    "1",
+    "the five numbers are there",
+    "TTFB, FCP, LCP, CLS and TBT"
+   ],
+   [
+    "2",
+    "every number carries the number of runs",
+    "five, and the median"
+   ],
+   [
+    "3",
+    "the conditions are written",
+    "network, processor, cache, screen"
+   ],
+   [
+    "4",
+    "lab or field is written",
+    "an explicit line"
+   ],
+   [
+    "5",
+    "one fix in each comparison",
+    "before/after with a single change"
+   ],
+   [
+    "6",
+    "the size before and after",
+    "bytes from curl or transferSize"
+   ],
+   [
+    "7",
+    "the headers before and after",
+    "Content-Encoding and Cache-Control"
+   ],
+   [
+    "8",
+    "the page was opened by eye",
+    "a screenshot after the optimisation"
+   ],
+   [
+    "9",
+    "what was not measured is written",
+    "a line at the end of the report"
+   ],
+   [
+    "10",
+    "the last number can be measured again",
+    "the command is written in the report"
+   ]
+  ]
+ },
+ "184": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "does a tool score of 100 mean the site is fast?",
+    "No. The score summarises specific things, and it is not a substitute for the five numbers or for the user experience."
+   ],
+   [
+    "does the cache improve the first visit?",
+    "No. The cache helps the second visit and the ones after it; the first visit comes down from the server."
+   ],
+   [
+    "does compression help images?",
+    "No. Images are compressed already, and gzip helps text (HTML, CSS and JS)."
+   ],
+   [
+    "does resizing images always lower the quality?",
+    "No. Resizing to the real display dimensions does not lower the quality the user sees, because it never displays more than that."
+   ],
+   [
+    "does TTFB improve if you compress the files?",
+    "It can improve a little because the response is smaller, but the original problem, if the server is slow, will not be solved by compression."
+   ],
+   [
+    "can I measure INP without users?",
+    "No. INP needs a real interaction. TBT is a lab proxy for interaction, and it is not the same number."
+   ],
+   [
+    "is one number enough for a comparison?",
+    "No. Five runs and the median, otherwise the number is open to outliers."
+   ],
+   [
+    "does improving performance guarantee appearing in search?",
+    "No. There is no promise of appearing, and this chapter is about measurement, not ranking."
+   ]
+  ]
+ },
+ "188": {
+  "kind": "table",
+  "head": [
+   "What the report says",
+   "The problem",
+   "The question you ask"
+  ],
+  "rows": [
+   [
+    "\"we improved performance by 40%\"",
+    "a percentage with no measure named",
+    "which number improved? TTFB or LCP?"
+   ],
+   [
+    "\"LCP at users is 1.2 seconds\"",
+    "a lab number written as if it were a field one",
+    "where is this number from? A webmaster tool, or your machine?"
+   ],
+   [
+    "\"we did the optimisation and it worked\"",
+    "a single run",
+    "how many runs? And what is the median?"
+   ],
+   [
+    "\"the score is now 100\"",
+    "a tool score instead of user numbers",
+    "what are the five numbers?"
+   ],
+   [
+    "\"the images are lighter now\"",
+    "with no bytes",
+    "how many bytes before, and how many after?"
+   ]
+  ]
+ },
+ "190": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the shape that works\nPage: heavy.html\nConditions: 1.6 megabit network | 4× processor | cache disabled | 390×844 screen\nBefore: TTFB 155 | FCP 8100 | LCP 10796 | CLS 0 | TBT 58 | 2,273,551 bytes\nThe fix: images resized and served as WebP (1,744,966 ← 125,318)\nAfter: TTFB 155 | FCP 268 | LCP 944 | CLS 0 | TBT 0 | 127,687 bytes\nRuns: 5, and the number shown is the median\nLab or field: lab\nNot measured: the real INP, and user data"
+ },
+ "193": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Lab measurement",
+   "Field measurement",
+   "What differs"
+  ],
+  "rows": [
+   [
+    "who measures",
+    "you on your machine",
+    "your visitors on their machines",
+    "the devices and networks are different"
+   ],
+   [
+    "the number of results",
+    "five runs",
+    "thousands of visits",
+    "the field shows you a distribution, not a number"
+   ],
+   [
+    "control",
+    "full",
+    "none",
+    "the lab says what to fix, the field says who is suffering"
+   ],
+   [
+    "the number relied on",
+    "the median of the runs",
+    "the 75th percentile",
+    "the two explain different things"
+   ]
+  ]
+ }
+}
