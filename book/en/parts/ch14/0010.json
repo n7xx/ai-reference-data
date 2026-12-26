@@ -1,0 +1,440 @@
+{
+ "264": {
+  "items": [
+   "Slowness is mostly a query not a server",
+   "The index and the join and the transaction are cheaper than an upgrade",
+   "The constraint in the database protects more than the code"
+  ]
+ },
+ "265": {
+  "text": "The chapter's terms"
+ },
+ "266": {
+  "html": "table · row · primary key · foreign key · index · query plan · transaction · constraint · WAL · keyset pagination",
+  "text": "table · row · primary key · foreign key · index · query plan · transaction · constraint · WAL · keyset pagination"
+ },
+ "267": {
+  "text": "Test yourself"
+ },
+ "268": {
+  "items": [
+   "Why does the index speed the read? Because it is an ordered tree that reaches the row in 3 or 4 steps instead of reading all the rows",
+   "Why is the transaction faster in writing? Because the commit gets done once instead of 200 times"
+  ]
+ },
+ "269": {
+  "text": "The chapter's terms"
+ },
+ "270": {
+  "head": [
+   "The term",
+   "In English",
+   "The meaning in a line"
+  ],
+  "rows": [
+   [
+    "جدول",
+    "table",
+    "a group of rows with the same columns"
+   ],
+   [
+    "صف",
+    "row",
+    "one record inside the table"
+   ],
+   [
+    "مفتاح أساسي",
+    "primary key",
+    "the row's id that does not repeat"
+   ],
+   [
+    "مفتاح أجنبي",
+    "foreign key",
+    "a reference to a row in another table"
+   ],
+   [
+    "قيد",
+    "constraint",
+    "a rule the table itself enforces"
+   ],
+   [
+    "فهرس",
+    "index",
+    "an extra order that reaches the row fast"
+   ],
+   [
+    "خطة التنفيذ",
+    "query plan",
+    "the way the database chose to execute"
+   ],
+   [
+    "مسح كامل",
+    "full scan",
+    "reading all the rows"
+   ],
+   [
+    "بحث بالفهرس",
+    "index search",
+    "reaching the needed rows only"
+   ],
+   [
+    "معاملة",
+    "transaction",
+    "a group of operations all or nothing"
+   ],
+   [
+    "حفظ",
+    "commit",
+    "confirming the transaction on the disk"
+   ],
+   [
+    "تراجع",
+    "rollback",
+    "cancelling the transaction and going back"
+   ],
+   [
+    "عزل",
+    "isolation",
+    "how much a transaction sees of another's work"
+   ],
+   [
+    "سجل الكتابة المسبقة",
+    "WAL",
+    "writing into a log first so the read does not stop"
+   ],
+   [
+    "ترقيم بالمؤشر",
+    "keyset pagination",
+    "the next page starting from the last id"
+   ],
+   [
+    "N+1",
+    "N+1 queries",
+    "a query for the list and a query per row"
+   ],
+   [
+    "تجمع اتصالات",
+    "connection pool",
+    "open connections reused"
+   ],
+   [
+    "ترحيل",
+    "migration",
+    "a numbered file changing the table's shape"
+   ]
+  ]
+ },
+ "271": {
+  "text": "Eight mistakes that repeat"
+ },
+ "272": {
+  "head": [
+   "The mistake",
+   "What happens after it",
+   "The correction"
+  ],
+  "rows": [
+   [
+    "an index on every column",
+    "the writing slows and the disk grows",
+    "an index on the real filter columns only"
+   ],
+   [
+    "a commit inside a loop",
+    "a write 142 times slower",
+    "one transaction around the loop"
+   ],
+   [
+    "a foreign key not enabled",
+    "references to rows that are not there",
+    "PRAGMA foreign_keys=ON on every connection"
+   ],
+   [
+    "SELECT * in the API",
+    "extra data and a sensitive column leaking",
+    "explicit columns"
+   ],
+   [
+    "a loop bringing the relation",
+    "21 queries for a page",
+    "an explicit join or prefetch"
+   ],
+   [
+    "a large OFFSET",
+    "the last page very slow",
+    "keyset on an indexed column"
+   ],
+   [
+    "money in a decimal type",
+    "piastre differences in the reports",
+    "a whole number in piastres"
+   ],
+   [
+    "a copy with cp while writing",
+    "a corrupt copy you discover on the day you need it",
+    ".backup and testing that the copy opens"
+   ]
+  ]
+ },
+ "273": {
+  "text": "Test yourself"
+ },
+ "274": {
+  "html": "Eight questions, and the answer next to every one. Cover the answer first, and answer out loud, and then compare."
+ },
+ "275": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "What is the difference between SCAN and SEARCH in the plan?",
+    "the first reads all the rows, and the second reaches the needed ones with the index"
+   ],
+   [
+    "Why is an index on the status column weak?",
+    "because the values are few and repeated, so half the table comes back"
+   ],
+   [
+    "What prevents N+1?",
+    "an explicit join instead of a query per row"
+   ],
+   [
+    "Why is one transaction faster in writing?",
+    "because the disk confirmation gets done once instead of hundreds of times"
+   ],
+   [
+    "What does ACID mean?",
+    "atomicity and consistency and isolation and durability"
+   ],
+   [
+    "What prevents a reference to a customer that is not there?",
+    "an enabled foreign key"
+   ],
+   [
+    "When do you use keyset?",
+    "when the pagination is deep or the data is large"
+   ],
+   [
+    "What is the first thing you do if the database is slow?",
+    "take the slow query's execution plan, not upgrade the server"
+   ]
+  ]
+ },
+ "276": {
+  "text": "Exercises, and their answers"
+ },
+ "277": {
+  "html": "Four exercises on the same database in the lab. The answer is written under every exercise, but try first."
+ },
+ "278": {
+  "html": "<b>The exercise:</b> you have a query filtering by <code>status='paid'</code> and <code>customer_id=5</code>, and the plan is <code>SCAN</code>. Make an index that serves it. <b>The answer:</b> a composite index <code>(customer_id, status)</code>, and the customer first because it reduces the result more. If the queries often start with the status, another index on <code>(status, customer_id)</code>, and you cannot serve the two with one index."
+ },
+ "279": {
+  "html": "<b>The exercise:</b> a page showing 50 orders and the customer's name, and it takes 51 queries. Fix it. <b>The answer:</b> one query with a <code>JOIN</code> on <code>customers</code>. If the code is an ORM, <code>select_related</code>. The result: one trip instead of 51, and the time from 0.29 to 0.03 on 20 rows."
+ },
+ "280": {
+  "html": "<b>The exercise:</b> an operation storing an order and 3 items, and it takes 180 milliseconds. <b>The answer:</b> the four inserts inside one transaction: <code>BEGIN</code>, the inserts, <code>COMMIT</code>. The time drops from hundreds of milliseconds to a fraction of a millisecond, because you pay the disk confirmation's price once."
+ },
+ "281": {
+  "html": "<b>The exercise:</b> an orders table holding 2 million rows, and page number 5000 is slow. <b>The answer:</b> keyset: <code>WHERE id &gt; last_id ORDER BY id LIMIT 20</code> with an index on <code>id</code>. If you need “go to page 5000”, that is a trade-off: cursor pagination does not support jumping, and the jump gets done with a precomputed calculation or a search."
+ },
+ "282": {
+  "text": "Interview questions"
+ },
+ "283": {
+  "head": [
+   "The question",
+   "What the answerer is after"
+  ],
+  "rows": [
+   [
+    "how do you find a slow query?",
+    "an execution plan, a row count, a measured time, not a feeling"
+   ],
+   [
+    "what is the difference between a normal and a unique index?",
+    "the unique prevents repetition and mostly allows one NULL value"
+   ],
+   [
+    "when do you not use an index?",
+    "a column with few values, a small table, or writing more than reading"
+   ],
+   [
+    "what is the problem with SELECT *?",
+    "extra data, and breaking when the table changes, and columns leaking"
+   ],
+   [
+    "what happens in a commit?",
+    "a confirmation on the disk, and that is what costs"
+   ],
+   [
+    "what is the difference between a transaction and a connection?",
+    "the connection is a pipe, and the transaction is a unit of work inside the pipe"
+   ],
+   [
+    "how do you prevent buying twice?",
+    "a repetition key, and a unique constraint on the operation"
+   ],
+   [
+    "when do you split the table?",
+    "after trying the index and the query and the archiving, and with a known cost"
+   ]
+  ]
+ },
+ "284": {
+  "text": "A seven-day plan"
+ },
+ "285": {
+  "head": [
+   "The day",
+   "What you do",
+   "The output"
+  ],
+  "rows": [
+   [
+    "1",
+    "install SQLite and make two tables with a relation",
+    "a database holding data"
+   ],
+   [
+    "2",
+    "run EXPLAIN QUERY PLAN on a query with no index",
+    "you saw SCAN with your own eyes"
+   ],
+   [
+    "3",
+    "add an index and measure before and after",
+    "two written numbers"
+   ],
+   [
+    "4",
+    "write an N+1 loop and fix it with a join",
+    "the query count from 21 to 1"
+   ],
+   [
+    "5",
+    "write 200 rows with a commit per row, and then with a transaction",
+    "a difference you measured yourself"
+   ],
+   [
+    "6",
+    "test the constraints: a reference that is not there, and a repetition, and an empty value",
+    "three real errors"
+   ],
+   [
+    "7",
+    "take a copy with .backup, open it, and count the rows",
+    "a tried backup"
+   ]
+  ]
+ },
+ "286": {
+  "text": "The chapter's command dictionary"
+ },
+ "287": {
+  "head": [
+   "The command",
+   "What it answers",
+   "The expected result"
+  ],
+  "rows": [
+   [
+    "sqlite3 file.db \".schema\"",
+    "the tables' shape",
+    "a complete CREATE TABLE"
+   ],
+   [
+    "sqlite3 file.db \"EXPLAIN QUERY PLAN SELECT ...\"",
+    "the plan",
+    "SCAN or SEARCH"
+   ],
+   [
+    "sqlite3 file.db \"CREATE INDEX name ON t(col)\"",
+    "an index",
+    "no output, and the plan changes"
+   ],
+   [
+    "sqlite3 file.db \"PRAGMA foreign_keys=ON\"",
+    "enabling the constraint",
+    "the wrong reference gets refused"
+   ],
+   [
+    "sqlite3 file.db \"PRAGMA journal_mode=WAL\"",
+    "the log mode",
+    "wal"
+   ],
+   [
+    "sqlite3 file.db \".backup out.db\"",
+    "a consistent copy",
+    "a sound copy file"
+   ],
+   [
+    "sqlite3 file.db \"SELECT count(*) FROM t\"",
+    "the row count",
+    "a number"
+   ],
+   [
+    "sqlite3 file.db \"BEGIN; ...; COMMIT;\"",
+    "a transaction",
+    "all the inserts or nothing"
+   ]
+  ]
+ },
+ "288": {
+  "text": "The chapter's sources"
+ },
+ "289": {
+  "head": [
+   "The source",
+   "I used it in",
+   "The link"
+  ],
+  "rows": [
+   [
+    "SQLite · Query Planning",
+    "the indexes and EXPLAIN QUERY PLAN",
+    "sqlite.org/optoverview.html"
+   ],
+   [
+    "SQLite · CREATE INDEX",
+    "the composite indexes",
+    "sqlite.org/lang_createindex.html"
+   ],
+   [
+    "SQLite · Transactions",
+    "the transactions and the commit",
+    "sqlite.org/lang_transaction.html"
+   ],
+   [
+    "SQLite · Foreign Keys",
+    "enabling the constraint",
+    "sqlite.org/foreignkeys.html"
+   ],
+   [
+    "SQLite · WAL",
+    "the log mode",
+    "sqlite.org/wal.html"
+   ],
+   [
+    "SQLite · Backup",
+    "the backup",
+    "sqlite.org/backup.html"
+   ],
+   [
+    "Use The Index, Luke",
+    "the shape of the index and the query",
+    "use-the-index-luke.com"
+   ]
+  ]
+ },
+ "290": {
+  "title": "What this chapter does not cover",
+  "html": "Replication and distribution over more than one server have details different in every database, and this chapter explains the idea and the decision not every database's settings. And the distributed databases (Cassandra and DynamoDB) have a chapter in the advanced part. And row level security is in the security chapter."
+ },
+ "291": {
+  "title": "The last line",
+  "html": "The database is not a black box, it is a tree and pages and a log. When you know this shape, the app's slowness becomes a question with an answer: open the plan, look at the pages being read, and count the queries. What remains after that is not an upgrade, it is a written and measured decision."
+ }
+}
