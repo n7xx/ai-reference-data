@@ -1,0 +1,164 @@
+{
+ "44": {
+  "kind": "p",
+  "html": "The elements panel shows you the page's tree as the browser sees it, not as the file is written. The difference matters: if JavaScript changes something, the tree changes and the file does not. And if an image is missing, the tag stays in the tree, but the image itself is not drawn."
+ },
+ "45": {
+  "kind": "h",
+  "level": 3,
+  "text": "What came out of the page",
+  "id": "h45"
+ },
+ "47": {
+  "kind": "codecap",
+  "html": "Four pieces of information from one read: the title, the h1, the image, and the price box. The image at <code>natural: 0</code> means the browser found no file to draw, and the price box is empty because the script did not run."
+ },
+ "48": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to use it in diagnosis",
+  "id": "h48"
+ },
+ "49": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "You find the element by eye on the page, press Inspect, and it takes you to it in the tree.",
+   "You look at the tag and the attributes: is the path right? Are the dimensions there? Is the text there?",
+   "You see whether JavaScript changed it: is the element in the tree and not in the original file?",
+   "You change a value in the tree and look at the result, without touching the file. That change is temporary and goes on reload."
+  ]
+ },
+ "50": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Changing the tree is not a fix",
+  "html": "The elements panel lets you change text or hide an element and see the result immediately. That is useful for experimenting, and it is not a fix: the moment you reload, everything goes back. The fix is in the file, and the confirmation is after the reload."
+ },
+ "51": {
+  "kind": "h",
+  "level": 3,
+  "text": "The missing image: three different answers",
+  "id": "h51"
+ },
+ "52": {
+  "kind": "table",
+  "head": [
+   "What you saw",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "the path is wrong",
+    "the image exists under another name, or in another folder"
+   ],
+   [
+    "the image does not exist at all",
+    "you need to add it, or remove the tag"
+   ],
+   [
+    "the image exists and the path is right",
+    "the problem is the server or the permissions, and look at the network"
+   ]
+  ]
+ },
+ "53": {
+  "kind": "p",
+  "html": "And in this case, the browser draws a placeholder frame for the missing image, and the alternative text (alt) shows in its place. The alternative text here is \"sample flyer\", and that is what the user with a screen reader sees, and it is also what shows when the image is missing. A small thing that makes a difference."
+ },
+ "54": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the read from the DOM on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 (<code>document.title</code>, <code>document.images</code>, <code>naturalWidth</code>) · the behaviour of missing images and alternative text from MDN's documentation (26 December 2026)."
+ },
+ "55": {
+  "kind": "h",
+  "level": 2,
+  "text": "The fourth panel: the storage",
+  "id": "h55"
+ },
+ "56": {
+  "kind": "p",
+  "html": "The storage panel (Application in Chrome) shows you the cookies, the local storage (localStorage), the session storage (sessionStorage), the cache, and the service worker. This is the panel that explains many things that show up for the user with no known source: why I am signed in without signing in, why the cart is empty after I came back, and why old settings are still in place after the code changed."
+ },
+ "57": {
+  "kind": "h",
+  "level": 3,
+  "text": "What came out of the page",
+  "id": "h57"
+ },
+ "58": {
+  "kind": "code",
+  "lang": null,
+  "text": "# a read from the page, 26 December 2026\ncookie: \"\"\nstorage: []"
+ },
+ "59": {
+  "kind": "codecap",
+  "html": "Both are empty, even though the script holds two lines that write a cookie and a local storage entry. The cause is the same: the two lines come after the line that failed, so they never ran. <b>The absence of storage here is not a setting, it is the result of an error.</b>"
+ },
+ "60": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to read this panel right",
+  "id": "h60"
+ },
+ "62": {
+  "kind": "h",
+  "level": 3,
+  "text": "A problem that repeats: an old setting still working",
+  "id": "h62"
+ },
+ "63": {
+  "kind": "p",
+  "html": "Someone says \"I changed the colour in the code and nothing changed\". The usual cause is that the browser reads the value from the local storage before reading it from the code. The answer is not to clear the storage every time, the answer is to know when that storage is written and when it is read."
+ },
+ "64": {
+  "kind": "p",
+  "html": "And when working with an agent, this is a question that has to be asked: \"where is this stored?\" If the answer is \"in localStorage\", then the test has to start from clean storage, otherwise you will be testing an old copy and saying the fix does not work."
+ },
+ "65": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A safety rule that has to be said",
+  "html": "The storage panel shows you sensitive values: a sign-in token, and a session cookie. Do not screenshot this panel into a report, do not paste it into a chat, and do not share it with any agent working on the code. If you need to tell someone there is a token, say there is a token, without the value."
+ },
+ "66": {
+  "kind": "h",
+  "level": 3,
+  "text": "A cookie is not one thing",
+  "id": "h66"
+ },
+ "68": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the read from <code>document.cookie</code> and <code>localStorage</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 · the cookie attributes (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>) from MDN's documentation (26 December 2026)."
+ },
+ "69": {
+  "kind": "h",
+  "level": 2,
+  "text": "The experiment's surroundings: the screen, the network and the device",
+  "id": "h69"
+ },
+ "70": {
+  "kind": "p",
+  "html": "The tools hold something that gets forgotten: you can simulate a device and a network without leaving your desk. The page that looks good on your screen can be broken on a phone, and the request that comes back in 200 milliseconds for you can take 3 seconds on a slow network."
+ },
+ "71": {
+  "kind": "h",
+  "level": 3,
+  "text": "The device mode",
+  "id": "h71"
+ },
+ "72": {
+  "kind": "p",
+  "html": "The elements panel has a button that turns the page into a phone size: width and height, pixel density, and the kind of touch. The numbers you pick are not a mood: 390×844 is a common size, 360×740 is widespread on older devices, and 768 for tablets. Try all three, and look at the element that goes off the screen or gets cut."
+ },
+ "73": {
+  "kind": "h",
+  "level": 3,
+  "text": "Throttling the network and the processor",
+  "id": "h73"
+ },
+ "74": {
+  "kind": "p",
+  "html": "The network panel has a setting to simulate a slow network (Slow 3G, Fast 3G), and elsewhere you can throttle the processor. These numbers are not an estimate: they are ready-made profiles in the browser. And if you want a specific number, there are scripts that set the speed and the latency themselves, like the one in the performance chapter."
+ }
+}
