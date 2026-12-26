@@ -1,0 +1,239 @@
+{
+ "240": {
+  "kind": "p",
+  "html": "4. The alert comes after repeated failure, not after one failure. In our experiment the service fell at 01:26:58, the alert went out at 01:27:04 after three failures, and the service came back at 01:27:16. Too much signal means no signal."
+ },
+ "241": {
+  "kind": "p",
+  "html": "5. Size is not evidence of the backup. Two backups 3 seconds apart, the size 180,224 bytes in both, one holding 5,000 rows and the other 3,500. What makes the difference: the fingerprint and the row count."
+ },
+ "242": {
+  "kind": "p",
+  "html": "6. The integrity check says the file is sound, not that the data is complete. After deleting 1,500 rows, the database answered “ok”. The row count is what exposed the incident."
+ },
+ "243": {
+  "kind": "p",
+  "html": "7. A safe restore has an order. Stop the writing, take a backup of the current state, restore, confirm the numbers, bring the service back, write down what happened. The restore in our experiment took 1,032 milliseconds."
+ },
+ "244": {
+  "kind": "p",
+  "html": "8. The bill has five lines, and the sixth is the limit. Data transfer, requests, storage, backups, and compute time. And the limit that stops the work is more dangerous than the money, because its cost is a site that is down, not a bigger bill."
+ },
+ "245": {
+  "kind": "p",
+  "html": "9. The agent is excellent at mechanical work, and weak at “the result is right”. Always ask it: what was the number you saw, and what command produced it? Without a number, what it says is an opinion."
+ },
+ "246": {
+  "kind": "p",
+  "html": "10. The thing that gets forgotten is checking the alert itself. A monitoring system sending somewhere nobody reads works perfectly and nobody will hear. Stop something with your own hands once and see whether the alert reached you."
+ },
+ "247": {
+  "kind": "h",
+  "level": 2,
+  "text": "The terms table",
+  "id": "h247"
+ },
+ "249": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test yourself",
+  "id": "h249"
+ },
+ "250": {
+  "kind": "p",
+  "html": "Ten questions. Answer before you read the answer, and the answer is under each question in small type."
+ },
+ "252": {
+  "kind": "h",
+  "level": 2,
+  "text": "Worked exercises",
+  "id": "h252"
+ },
+ "253": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 1: compute a project's usage",
+  "id": "h253"
+ },
+ "254": {
+  "kind": "p",
+  "html": "A site with 20,000 visits a month, a page size of 400 kilobytes, and 22 requests per visit. Compute the data transfer and the requests, and say which limit gets exceeded first on a plan with 100 GB of transfer and one million requests."
+ },
+ "255": {
+  "kind": "p",
+  "html": "The answer: data transfer = 20,000 × 0.4 = 8,000 megabytes = 8 gigabytes, which is 8% of the limit. Requests = 20,000 × 22 = 440,000, which is 44% of the limit. Both are under the limit, and requests are the closer one. If visits grow 2.3 times, requests exceed the limit, and data transfer stays under 20 GB. The takeaway: watch the requests, and cut their number by compressing images and merging files before you think about upgrading the plan."
+ },
+ "256": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 2: read a log and produce the verdict",
+  "id": "h256"
+ },
+ "257": {
+  "kind": "p",
+  "html": "A log with 500 requests: 480 with code 200, and 20 with code 500, and p50 = 0.4 milliseconds, and p95 = 180 milliseconds, and a maximum of 3,200 milliseconds. What verdict can you give, and what can you not?"
+ },
+ "258": {
+  "kind": "p",
+  "html": "The answer, what you can say: 4% of requests return a server error, and that is a big share needing an immediate check. And the time is not evenly distributed: the middle is very fast (0.4 ms), but 5% of requests take more than 180 ms, and the slowest one 3.2 seconds. Meaning there is a slow path or query dragging the tail. What you cannot say: the cause of the 500s, or that the service is “slow overall”, because the middle is fast. What you do: group the 500s by path, and look at the slow path on its own."
+ },
+ "259": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 3: a backup plan for a small project",
+  "id": "h259"
+ },
+ "260": {
+  "kind": "p",
+  "html": "A 60-megabyte database, a shop with 30 orders a day, and the owner saying “losing an order is impossible”. Write a backup plan in four lines."
+ },
+ "262": {
+  "kind": "h",
+  "level": 2,
+  "text": "Interview questions",
+  "id": "h262"
+ },
+ "263": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question"
+  ],
+  "rows": [
+   [
+    "1",
+    "how do you know the site is up without opening it yourself? and what does that check not measure?"
+   ],
+   [
+    "2",
+    "the service falls every day at the same time, and you are not there. What do you do before tomorrow?"
+   ],
+   [
+    "3",
+    "what is the difference between alerting on the first failure and alerting after 3 failures, and when do you choose each?"
+   ],
+   [
+    "4",
+    "you have daily backups, and how do you confirm they work without causing an incident?"
+   ],
+   [
+    "5",
+    "what is the difference between the integrity check and the row count, and why are both needed?"
+   ],
+   [
+    "6",
+    "your bill doubled in a month and you do not know why. What are the first three things you look at?"
+   ]
+  ]
+ },
+ "264": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter does not cover",
+  "id": "h264"
+ },
+ "265": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Where it lives, or why it was left out"
+  ],
+  "rows": [
+   [
+    "instant replication and recovery between regions",
+    "advanced infrastructure, and it needs more than a small project"
+   ],
+   [
+    "managed automatic backups in cloud databases",
+    "covered when you choose the database, and every provider does it differently"
+   ],
+   [
+    "security and breaches",
+    "a separate subject. A backup is not a substitute for security, and a breached backup is not a backup"
+   ],
+   [
+    "the legal side of keeping and deleting data",
+    "a legal subject that differs by country, and not this chapter's work"
+   ],
+   [
+    "measuring the user experience from different countries",
+    "needs tools and checking from more than one place, and all the numbers here are from one machine"
+   ],
+   [
+    "advanced monitoring (distributed tracing, dashboards, metrics)",
+    "a wider subject, and its foundation is what is in 20.1, 20.2 and 20.3"
+   ]
+  ]
+ },
+ "266": {
+  "kind": "h",
+  "level": 2,
+  "text": "Take it with you: the operations card",
+  "id": "h266"
+ },
+ "267": {
+  "kind": "p",
+  "html": "This page is not for reading, it is for printing. If something happens and you are not focused, you will not remember the chapter, you will remember the card. Print it and put it where you can find it."
+ },
+ "268": {
+  "kind": "table",
+  "head": [
+   "The moment",
+   "The command or the question",
+   "The number expected"
+  ],
+  "rows": [
+   [
+    "the site will not open",
+    "curl -sS -m 5 http://host/healthz",
+    "code 200 + \"status\":\"ok\", or 000 meaning no answer"
+   ],
+   [
+    "what was the last thing that happened",
+    "the last 20 lines of the server log",
+    "the last code other than 200, and its time"
+   ],
+   [
+    "is the data there?",
+    "SELECT count(*) FROM orders;",
+    "the expected number from before the incident"
+   ],
+   [
+    "before any fix",
+    "a backup of the current state + fingerprint + row count",
+    "a file that opens, holding the same row count"
+   ],
+   [
+    "the rollback",
+    "./restore.sh backups/&lt;the last sound backup&gt;",
+    "the rows are back, the integrity is sound, and the service answers 200"
+   ]
+  ]
+ },
+ "269": {
+  "kind": "p",
+  "html": "And three numbers you have to know about your project before any incident, without opening anything: the expected row count in the core table, when the last sound backup was, and the limit that stops your plan (requests, or data transfer, or money). Whoever does not know those three is looking for them in the middle of an incident, and that is the worst time to search."
+ },
+ "270": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Where to find the trail after an incident",
+  "html": "The experiment leaves four files on disk: logs/access.log for every request (283 lines), and logs/checks.log for every check (18 lines), and logs/backups.log for every backup (two lines), and logs/alerts.jsonl for every alert that went out (two lines). These are the first thing you open after any incident."
+ },
+ "271": {
+  "kind": "p",
+  "html": "And these files grow. Our access.log reached 34 kilobytes after 283 requests in one night, and that is a small number because the experiment is small. On a real site the same file reaches a gigabyte in weeks, so set up a weekly rotation (logrotate or a line in cron) before the disk fills, and have the backup take the old logs with it instead of leaving them on the same machine."
+ },
+ "272": {
+  "kind": "h",
+  "level": 2,
+  "text": "The sources",
+  "id": "h272"
+ },
+ "274": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The last line of the chapter",
+  "html": "A site that goes down while you sleep is not a disaster if you know before the client does, and if you have a tried backup, and if your bill is known. Those three things are not rare skills, they are simple routine work done once and repeated. Whoever does it sleeps easy, and whoever does not sits waiting for the phone."
+ }
+}

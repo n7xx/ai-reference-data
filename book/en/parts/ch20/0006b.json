@@ -1,0 +1,221 @@
+{
+ "248": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "What it means",
+   "Where we saw it in the chapter"
+  ],
+  "rows": [
+   [
+    "health check",
+    "a periodic check asking the service a question with a known answer",
+    "20.1 and 20.3"
+   ],
+   [
+    "/healthz",
+    "a dedicated path returning the service's state, version and uptime",
+    "20.1"
+   ],
+   [
+    "code 000",
+    "no answer at all: the connection itself failed",
+    "20.3"
+   ],
+   [
+    "code 500",
+    "the request reached the code and the code fell over",
+    "20.2 and 20.3"
+   ],
+   [
+    "p50",
+    "the middle: half the requests are faster than this number",
+    "20.2"
+   ],
+   [
+    "p95",
+    "95% of requests are faster than this number",
+    "20.2"
+   ],
+   [
+    "consecutive failure",
+    "the number of failed checks in a row before the alert goes out",
+    "20.3"
+   ],
+   [
+    "recovery message",
+    "an alert sent when the service comes back, so you close the incident with confidence",
+    "20.3"
+   ],
+   [
+    "fingerprint (sha256)",
+    "a long number computed from the file's content, and any change in it changes the number",
+    "20.4"
+   ],
+   [
+    "integrity check",
+    "a command confirming the file is readable and structurally sound, not that the data is complete",
+    "20.5"
+   ],
+   [
+    "RPO",
+    "the most data you accept losing, and the backup frequency controls it",
+    "20.5"
+   ],
+   [
+    "RTO",
+    "the most time you accept the service being down",
+    "20.5"
+   ],
+   [
+    "incident report",
+    "five boxes: what happened, the cause, the fix, why the discovery was late, what will change",
+    "20.6"
+   ],
+   [
+    "data transfer",
+    "the gigabytes leaving the server for visitors",
+    "20.8 and 20.9"
+   ],
+   [
+    "plan limit",
+    "a number that, once exceeded, stops the service or makes it wait rather than billing you",
+    "20.8 and 20.9"
+   ]
+  ]
+ },
+ "251": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "1",
+    "why is the home page not a sufficient check?",
+    "because it opens from the cache or from an intermediary server even when the service is down"
+   ],
+   [
+    "2",
+    "what is the difference between 000 and 500?",
+    "000 is no connection at all, 500 is the request arriving and the code falling over"
+   ],
+   [
+    "3",
+    "why do we read p95 and not the average?",
+    "the average hides the few slow requests people waited on"
+   ],
+   [
+    "4",
+    "why does the alert wait for 3 failures?",
+    "so a passing failure does not create noise that makes you ignore the alerts"
+   ],
+   [
+    "5",
+    "two backups of the same size, how do you tell them apart?",
+    "by the fingerprint and the row count"
+   ],
+   [
+    "6",
+    "the integrity check said “ok” after deleting 1,500 rows, why?",
+    "because it checks the file's structure, not the completeness of the data"
+   ],
+   [
+    "7",
+    "what is the first thing you do before a restore?",
+    "take a backup of the current state and stop the writing"
+   ],
+   [
+    "8",
+    "what is the difference between RPO and RTO?",
+    "RPO is data you can lose, RTO is time you can wait"
+   ],
+   [
+    "9",
+    "when does the free plan cost you more than the paid one?",
+    "when you exceed a limit and stop, so the cost is a site that is down, not money"
+   ],
+   [
+    "10",
+    "what question exposes the agent's report?",
+    "what was the number you saw, and what command produced it?"
+   ]
+  ]
+ },
+ "261": {
+  "kind": "p",
+  "html": "The answer: (1) a backup every hour, because “losing an order is impossible” means an RPO under an hour. (2) After every backup: the row count + a fingerprint + the integrity check, and a line written in a log. (3) Retention: 48 hourly backups + a daily for 30 days + a monthly for 12 months, and the old one does not get deleted before the newer one is confirmed sound. (4) A backup in another place off the machine, and a trial restore into a separate file every month, and the acceptable recovery time (RTO) agreed with the owner. The cost: 60 MB × 50 backups ≈ 3 gigabytes, which is under six cents a month at 0.0185 dollars per gigabyte of storage."
+ },
+ "273": {
+  "kind": "table",
+  "head": [
+   "The source",
+   "What it supports in the chapter",
+   "When it was read"
+  ],
+  "rows": [
+   [
+    "vercel.com/pricing",
+    "the free plan's limits, the paid plan's price, and the behaviour on exceeding",
+    "26 December 2026"
+   ],
+   [
+    "developers.cloudflare.com/workers/platform/pricing",
+    "the 5 dollar minimum, and no charge for data transfer",
+    "26 December 2026"
+   ],
+   [
+    "neon.com/pricing",
+    "the free plan's limits for storage and outgoing",
+    "26 December 2026"
+   ],
+   [
+    "digitalocean.com/pricing/droplets",
+    "the prices of small servers and their data transfer",
+    "26 December 2026"
+   ],
+   [
+    "developers.cloudflare.com/r2/pricing",
+    "the storage and operations price, and that outgoing is free",
+    "26 December 2026"
+   ],
+   [
+    "RFC 9110 (HTTP Semantics)",
+    "the meanings of the status codes 200, 404 and 500",
+    "December 2026"
+   ],
+   [
+    "RFC 9111 (HTTP Caching)",
+    "caching and Cache-Control, and why a page can open from an old copy",
+    "December 2026"
+   ],
+   [
+    "RFC 6234",
+    "the definition of sha256 used in the backup fingerprint",
+    "December 2026"
+   ],
+   [
+    "sqlite.org/backup.html",
+    "the consistent backup command from a running database",
+    "December 2026"
+   ],
+   [
+    "sqlite.org/pragma.html",
+    "PRAGMA integrity_check and what it means",
+    "December 2026"
+   ],
+   [
+    "RFC 8259",
+    "the JSON format used in the log line",
+    "December 2026"
+   ],
+   [
+    "the output of a local machine (a server, a watcher, backups, a restore)",
+    "every number measured in the chapter",
+    "26 December 2026"
+   ]
+  ]
+ }
+}
