@@ -1,0 +1,391 @@
+{
+ "130": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "The command or the evidence"
+  ],
+  "rows": [
+   [
+    "1",
+    "did all the stages run, and was any stage skipped?",
+    "the pipeline log, and the stage count"
+   ],
+   [
+    "2",
+    "did the deploy actually happen, or did the pipeline stop at the build?",
+    "curl -s :port/version"
+   ],
+   [
+    "3",
+    "is the running version the one in the log?",
+    "the version number in the response"
+   ],
+   [
+    "4",
+    "the health check after the deploy, not before it?",
+    "curl -s :port/health"
+   ],
+   [
+    "5",
+    "is the rollback tried, or only written on paper?",
+    "./rollback.sh once"
+   ]
+  ]
+ },
+ "131": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Git docs · <span class=\"ltr\" dir=\"ltr\">git-scm.com/docs/githooks</span> · GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions</span> · actionlint · <span class=\"ltr\" dir=\"ltr\">github.com/rhysd/actionlint</span> · hadolint · <span class=\"ltr\" dir=\"ltr\">github.com/hadolint/hadolint</span> · and output from a real project on 26 December 2026."
+ },
+ "132": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · At work"
+ },
+ "133": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.4.1 The agent writes a Dockerfile",
+  "id": "h133"
+ },
+ "134": {
+  "kind": "p",
+  "html": "The request you make: “write a Dockerfile for Node 22 that builds this app, runs as a user and not root, has a healthcheck, and does not build files it does not need”. The specific request is what produces a limited Dockerfile."
+ },
+ "135": {
+  "kind": "p",
+  "html": "What the agent does: it picks a base image, orders the COPY and RUN lines, adds USER and HEALTHCHECK, and tries to shrink the size."
+ },
+ "136": {
+  "kind": "p",
+  "html": "The expected mistake: it leaves FROM node:latest, writes ADD . . instead of COPY, and puts ENV DATABASE_URL=... inside the Dockerfile, which is the worst mistake on the list because the secret enters an image layer and stays there. And it leaves the app running as root, because that is the default in most images."
+ },
+ "137": {
+  "kind": "p",
+  "html": "The check in a minute: hadolint Dockerfile must print zero notes, and then grep -n \"ENV\\|ARG\" Dockerfile must show no secret value. If there is a latest, reject it straight away."
+ },
+ "138": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.4.2 The agent writes the workflow",
+  "id": "h138"
+ },
+ "139": {
+  "kind": "p",
+  "html": "The request: “write a GitHub Actions workflow: clean install, test, build, and deploy only after the test, and do not run on anything but main”."
+ },
+ "140": {
+  "kind": "p",
+  "html": "What the agent does: it writes a YAML file with jobs and steps, adds caching, and uses ready-made actions for checkout and setup."
+ },
+ "141": {
+  "kind": "p",
+  "html": "The expected mistake: it writes old action versions like actions/checkout@v3, it lets deploy run without needs: test so it deploys even when the test failed, it puts secrets in run: as text instead of ${{ secrets.* }}, and it runs the workflow on every branch."
+ },
+ "142": {
+  "kind": "p",
+  "html": "The check in a minute: actionlint .github/workflows/ci.yml, and then open the file and look for three things: needs: on the deploy job, branches: [main], and every secret written as ${{ secrets.NAME }}."
+ },
+ "143": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.4.3 The agent fixes a red pipeline",
+  "id": "h143"
+ },
+ "144": {
+  "kind": "p",
+  "html": "The request: “the pipeline failed at the test stage, read the log and fix the cause, and do not edit the test so it passes”."
+ },
+ "145": {
+  "kind": "p",
+  "html": "What the agent does: it reads the end of the log, tries to reproduce the failure locally, and fixes the code or the test."
+ },
+ "146": {
+  "kind": "p",
+  "html": "The expected mistake, and the most famous one in this work: it edits the test instead of fixing the code. Or it skips the failing test, or adds continue-on-error so the pipeline goes green. All of it makes the indicator green while the mistake is still there."
+ },
+ "147": {
+  "kind": "p",
+  "html": "The check in a minute: git diff on the files that changed. If test.js or the pipeline settings were edited, ask why before anything else. A real failure gets fixed in the code, not in the measurement."
+ },
+ "148": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.4.4 The agent deploys and rolls back",
+  "id": "h148"
+ },
+ "149": {
+  "kind": "p",
+  "html": "The request: “deploy the new version, confirm /version returns it and /health answers. If anything is wrong, roll back in the same minute”."
+ },
+ "150": {
+  "kind": "p",
+  "html": "What the agent does: it runs the deploy script, reads the answer from the server, and decides whether to continue or roll back."
+ },
+ "151": {
+  "kind": "p",
+  "html": "The expected mistake: it says “deployed” because the command returned 0, without asking the server. Or it rolls back without confirming the old version came up, leaving the service down while feeling reassured. Or it deletes the old version “to tidy up”."
+ },
+ "152": {
+  "kind": "p",
+  "html": "The check in a minute: ask for the output of curl -s :port/version after the deploy and after the rollback. The number must change in the first and come back in the second. If there are no two numbers, there was no deploy."
+ },
+ "153": {
+  "kind": "h",
+  "level": 2,
+  "text": "18.4.5 The agent picks the base image",
+  "id": "h153"
+ },
+ "154": {
+  "kind": "p",
+  "html": "The request: “pick a base image for this app, say why, and the numbers come from the registry, not from memory”."
+ },
+ "155": {
+  "kind": "p",
+  "html": "What the agent does: it thinks about compatibility before size: alpine uses musl, not glibc, and there are prebuilt libraries that fail on it. The careful agent says that, and the hurried one picks the smallest and nothing else."
+ },
+ "156": {
+  "kind": "p",
+  "html": "The expected mistake: it picks alpine for a project with a library that needs build tools, then starts adding apk add until the image is bigger than slim, or it picks the full node:22 “for safety” at 389.8 megabytes, holding tools it does not need at run time."
+ },
+ "157": {
+  "kind": "p",
+  "html": "The check in a minute: the real numbers from the registry on 26 December 2026: node:22 is 389.8 megabytes, node:22-slim 76.3, node:22-alpine 58.7, node:22.11-alpine 51.7. The decision: start from the smallest that actually runs, test your libraries on it, and if you need build tools use a two-stage build instead of growing the runtime image."
+ },
+ "158": {
+  "kind": "h",
+  "level": 2,
+  "text": "The commit message in this work",
+  "id": "h158"
+ },
+ "159": {
+  "kind": "p",
+  "html": "Commits in infrastructure get read months later, during an incident, and the person looking for the cause at that moment is not you. A weak message turns the incident into an hour instead of ten minutes."
+ },
+ "160": {
+  "kind": "table",
+  "head": [
+   "A weak message",
+   "A message that works"
+  ],
+  "rows": [
+   [
+    "fix ci",
+    "ci: pin actions/checkout to v4 and gate deploy on test"
+   ],
+   [
+    "docker stuff",
+    "docker: copy lockfile first so npm ci hits the layer cache"
+   ],
+   [
+    "update config",
+    "config: read DATABASE_URL from env, drop the sqlite default"
+   ],
+   [
+    "rollback",
+    "deploy: roll back v3 to v2 after /health stopped answering"
+   ]
+  ]
+ },
+ "161": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten review questions, each with a command",
+  "id": "h161"
+ },
+ "162": {
+  "kind": "p",
+  "html": "This is the table that protects you when the agent says “done”. Every question has an answer you check with a command or a file, not with an opinion."
+ },
+ "163": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "The command or the evidence"
+  ],
+  "rows": [
+   [
+    "1",
+    "is any secret written in the code or the Dockerfile?",
+    "grep -rn \"KEY\\|TOKEN\\|PASSWORD\" --include=*.js --include=Dockerfile ."
+   ],
+   [
+    "2",
+    "is the base image pinned to a version, or latest?",
+    "grep \"^FROM\" Dockerfile"
+   ],
+   [
+    "3",
+    "does the app run as root inside the image?",
+    "grep \"^USER\" Dockerfile"
+   ],
+   [
+    "4",
+    "does the deploy wait on the test?",
+    "grep -A2 \"deploy:\" .github/workflows/*.yml"
+   ],
+   [
+    "5",
+    "does the workflow run on the right branches?",
+    "grep -A3 \"on:\" .github/workflows/*.yml"
+   ],
+   [
+    "6",
+    "is there a default value that gets into production?",
+    "grep -rn \"||\" src/"
+   ],
+   [
+    "7",
+    "were the tests edited in the same commit?",
+    "git show --stat HEAD"
+   ],
+   [
+    "8",
+    "is the version on the server the one in the log?",
+    "curl -s :port/version"
+   ],
+   [
+    "9",
+    "is the rollback actually tried?",
+    "./rollback.sh then curl /version"
+   ],
+   [
+    "10",
+    "does the container shut down cleanly on SIGTERM?",
+    "a log showing draining then closed cleanly"
+   ]
+  ]
+ },
+ "164": {
+  "kind": "h",
+  "level": 2,
+  "text": "Human review against agent review",
+  "id": "h164"
+ },
+ "165": {
+  "kind": "p",
+  "html": "Both read the same diff, but each sees something different. That difference is not a flaw, it is why both are needed."
+ },
+ "166": {
+  "kind": "table",
+  "head": [
+   "The dimension",
+   "What people notice",
+   "What the agent notices"
+  ],
+  "rows": [
+   [
+    "secrets",
+    "a strange value in a settings file",
+    "a known key pattern like AKIA or sk-"
+   ],
+   [
+    "permissions",
+    "“why does this need access to that database?”",
+    "a user inside the image, and USER missing"
+   ],
+   [
+    "intent",
+    "does this change solve the original problem?",
+    "does this change match the request?"
+   ],
+   [
+    "impact",
+    "will this break something else today?",
+    "does this match the lint rules and the schema?"
+   ]
+  ]
+ },
+ "167": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to answer the agent in this work",
+  "html": "Do not rely on “review your work”. Say: “show me hadolint on the Dockerfile, actionlint on the workflow, the output of curl -s :port/version before and after the deploy, and git show --stat for the commit”. Four outputs close the door on most of the expected mistakes in this section."
+ },
+ "168": {
+  "kind": "h",
+  "level": 2,
+  "text": "The things the agent will not do on its own",
+  "id": "h168"
+ },
+ "169": {
+  "kind": "p",
+  "html": "There is work in a pipeline that is no use to hand to the agent, and the moment you leave it to it, it fails silently. These four specifically."
+ },
+ "170": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Why",
+   "How you confirm"
+  ],
+  "rows": [
+   [
+    "the registry key",
+    "it does not go into any file",
+    "in the platform's settings, and a grep over the diff"
+   ],
+   [
+    "the image name and tag",
+    "the default tag is latest",
+    "the tag = the version number in the workflow"
+   ],
+   [
+    "the resource limits",
+    "the container takes everything available",
+    "docker run --memory and --cpus"
+   ],
+   [
+    "who can deploy",
+    "anyone with write access",
+    "a protected branch and an approval before the merge"
+   ]
+  ]
+ },
+ "171": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> hadolint rules · <span class=\"ltr\" dir=\"ltr\">github.com/hadolint/hadolint#rules</span> · actionlint · <span class=\"ltr\" dir=\"ltr\">github.com/rhysd/actionlint</span> · GitHub Actions docs · <span class=\"ltr\" dir=\"ltr\">docs.github.com/actions/using-workflows</span> · and examples from a real project on 26 December 2026."
+ },
+ "172": {
+  "kind": "p",
+  "html": "18.5 · The template, the gate and the exercises",
+  "text": "18.5 · The template, the gate and the exercises"
+ },
+ "173": {
+  "kind": "h",
+  "level": 2,
+  "text": "The request template that produces clean work",
+  "id": "h173"
+ },
+ "174": {
+  "kind": "p",
+  "html": "The agent writes better when the request names the constraints, not when it describes the result. This template is four lines, and each line closes a door you saw in 18.4."
+ },
+ "175": {
+  "kind": "code",
+  "lang": null,
+  "text": "Write a Dockerfile for Node 22 serving this project:\n- the base image pinned to a version, latest is banned\n- a clean install from package-lock, and layers ordered so the code can change without the install rerunning\n- run as a user, not root, with a HEALTHCHECK on /health\n- no secret or settings value inside the file; all of it from the environment\n- when you are done: print the hadolint output, and it has to be empty"
+ },
+ "176": {
+  "kind": "p",
+  "html": "The last line is the important one: you are not asking for a file, you are asking for a file with evidence that it is clean. An agent that knows there is a measurement at the end behaves differently from one that hands over and walks away."
+ },
+ "177": {
+  "kind": "h",
+  "level": 2,
+  "text": "A gate before the push: the hook that blocks a secret",
+  "id": "h177"
+ },
+ "178": {
+  "kind": "p",
+  "html": "This gate runs on your machine before the push, so it stops the secret going out at all. The file is called pre-push, it lives in .git-hooks/, and you tell Git to read from there with git config core.hooksPath .git-hooks."
+ },
+ "179": {
+  "kind": "code",
+  "lang": null,
+  "text": "#!/usr/bin/env bash\nset -u\nPATTERNS='AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9_-]{20,}'\nFAIL=0\nwhile read -r local_ref local_sha remote_ref remote_sha; do\n  [ \"$local_sha\" = \"0000000000000000000000000000000000000000\" ] && continue\n  for f in $(git diff-tree --no-commit-id --name-only -r \"$local_sha\"); do\n    if git show \"$local_sha:$f\" 2>/dev/null | grep -Eq \"$PATTERNS\"; then\n      echo \"pre-push: secret in $f (commit ${local_sha:0:7})\"; FAIL=1\n    fi\n  done\ndone\nif [ \"$FAIL\" = 1 ]; then echo \"pre-push: push rejected\"; exit 1; fi\necho \"pre-push: clean\""
+ }
+}
