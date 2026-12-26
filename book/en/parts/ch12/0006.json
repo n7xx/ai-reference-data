@@ -1,0 +1,155 @@
+{
+ "147": {
+  "html": "On the same server I added a /crash route that closes the process immediately. The result from the client's side was that the request came back with no response at all (the code 000 means no response). And from the log's side, the most important thing is what is not there:"
+ },
+ "149": {
+  "html": "The log holds the start-up line and nothing else. There is no line saying the request arrived, and no line saying the process exited, and no reason. Meaning whoever hunts the cause of the outage afterwards has no trace at all: they know the process stopped, and they do not know why or when. And that is exactly the difference between a server that gets diagnosed and a server that gets guessed at: a line before the request, and a line after it, and a line on exit, and code that receives the exit signal and shuts down calmly instead of vanishing."
+ },
+ "150": {
+  "text": "How to read a log of a hundred lines"
+ },
+ "151": {
+  "html": "The log is not read from the first to the last. When you arrive at a pile of lines, this is the order that reaches the cause fastest:"
+ },
+ "152": {
+  "items": [
+   "Start from the end. The last 50 lines hold the moment it stopped. tail -50 app.log.",
+   "Look for 500 codes. grep \" 500 \" app.log: those are the requests that failed from the server, and they are the first suspects.",
+   "Look at the time. If there is a line with a time larger than the limit you set, that is the request slowing everyone down.",
+   "Pick one request id. Take the id of the first failed request, and look it up: you will find its whole journey, and from it know where it failed.",
+   "Look at what was there a minute before the fall. The log tells the cause before the result: retries, or a timeout, or memory near its limit."
+  ]
+ },
+ "153": {
+  "html": "And if the log is not structured, this order will not work. One line per request with five fields is the least that makes the log useful, and it makes the difference between a diagnosis in a minute and a diagnosis in an hour."
+ },
+ "154": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you log a line per request with five fields, measure RSS after repeated load, and take any important state out of the process.",
+    "the log holds a line per request, and RSS is stable after the third load"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask for a structured log and a request id, and ask it to show you the log after running it, not a description of the log.",
+    "you run it yourself and see the lines, and look up one request id among them"
+   ],
+   [
+    "the agent's mistake here",
+    "it puts the sessions in a variable inside the process, or logs the errors only without the successful requests, so it cannot rebuild what happened.",
+    "the check: do a restart, and see whether the session stayed or not"
+   ]
+  ]
+ },
+ "155": {
+  "items": [
+   "Add a request id to every request, and print it in the log and in the response header.",
+   "Run a repeated load five times and measure RSS: ps -o rss= -p PID after each time.",
+   "Look in the code for any state stored in a variable: sessions, counters, queues. If it is supposed to stay, move it to an outside store."
+  ]
+ },
+ "156": {
+  "html": "Source: Node's documentation for process.memoryUsage · Python's documentation for /proc/self/statm · the numbers from an actual run on 26 December 2026. The lines in the log example are written in the same shape as the structured log used in the experiment."
+ },
+ "157": {
+  "html": "Second layer · at work"
+ },
+ "158": {
+  "text": "The request you give the agent"
+ },
+ "159": {
+  "html": "A vague request produces a server that works and whose contents are unknown. This formula closes the doors that open later:"
+ },
+ "160": {
+  "title": "A ready request",
+  "html": "Make a server in [Node / Python / the language] holding exactly these routes: [the list of routes]. Every route answers with the right status code, and any route not in the list answers 404. The port comes from an environment variable, and gets printed in the log at start-up. No synchronous operation inside a route. Every request gets logged in a line holding: the request id, the method, the path, the response code, and the time. And add a /health route answering ok. And when you are done, show me the curl output for every route, and the curl output on a route that does not exist."
+ },
+ "161": {
+  "html": "The last sentence is the difference between a handoff holding evidence and a handoff holding words. Without it you will take a code file and a message saying “done”, and you will not know whether the wrong route answers 404 or 200."
+ },
+ "162": {
+  "text": "The check: six steps before you say done"
+ },
+ "163": {
+  "html": "<b>Run the server and read the first line.</b> It must say which port it is listening on. If it does not, the log is incomplete from the first moment."
+ },
+ "164": {
+  "html": "<b>Request every route.</b> <code>curl -s -o /dev/null -w \"%{http_code}\"</code> for each one: the right status code for every route."
+ },
+ "165": {
+  "html": "<b>Request a route that does not exist.</b> It must be 404. If it returned 200, you have a route catching everything."
+ },
+ "166": {
+  "html": "<b>Look at the type header.</b> <code>curl -sI</code>: a JSON response must be <code>application/json</code>, and Arabic must have <code>charset=utf-8</code>."
+ },
+ "167": {
+  "html": "<b>Test the blocking.</b> Run a slow route, and request a fast route at the same moment, and compare its time alone."
+ },
+ "168": {
+  "html": "<b>Read the log after all that.</b> You must find a line per request, holding a request id. If the log holds only the errors, you will not be able to rebuild what happened."
+ },
+ "169": {
+  "text": "A load test in five minutes"
+ },
+ "170": {
+  "html": "You do not need a paid tool to know how much your server holds. The tool I used in the chapter is 40 lines: it opens a defined number of connections, sends a number of requests, records every request's time, and calculates the median and the slowest request. The whole idea is that you measure from the client's side, as the user sees it:"
+ },
+ "172": {
+  "html": "And what you read after running it is three numbers, not one: requests a second (how much the server answers), the median (the time half the requests are under), and the slowest request (what the user feels). The three numbers that came out of my server:"
+ },
+ "173": {
+  "head": [
+   "The load",
+   "Requests a second",
+   "The median",
+   "The slowest request",
+   "The note"
+  ],
+  "rows": [
+   [
+    "500 requests, 20 concurrent, a JSON route",
+    "3497",
+    "4 ms",
+    "32 ms",
+    "an empty server, a small response"
+   ],
+   [
+    "1000 requests, 100 concurrent, a JSON route",
+    "4902",
+    "16 ms",
+    "54 ms",
+    "the concurrency rose, and the time rose a little"
+   ],
+   [
+    "100 requests, 50 concurrent, a route sleeping 100 ms",
+    "441",
+    "112 ms",
+    "120 ms",
+    "the time is the sleep itself, there is no queue"
+   ],
+   [
+    "500 requests, 200 concurrent, the same route",
+    "1333",
+    "119 ms",
+    "160 ms",
+    "four times the concurrency, and the time roughly the same"
+   ]
+  ]
+ },
+ "174": {
+  "html": "And the last row is the most important lesson: when I raised the concurrency from 50 to 200, the time did not collapse. The reason is that the route sleeps, and sleeping does not consume the processor, so the server absorbs all the connections and each one gets its share. And if that route had been computing instead of sleeping, the time would rise with every increase in concurrency, and that is the difference between a stable server and a server that falls over under load."
+ },
+ "175": {
+  "title": "These numbers are not your numbers",
+  "html": "Every number in this table was measured on my machine, with a simple server, on the local network. Your machine is faster or slower, and your network is faster or slower, and your server holds a database and other services. What travels between projects is not the number, it is the method: the same tool, the same shape of route, and the same three numbers. Measure at your end, and write your numbers, and compare them with yourself after every change."
+ },
+ "176": {
+  "text": "The servers faults table"
+ }
+}
