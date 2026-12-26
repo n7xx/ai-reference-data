@@ -1,0 +1,3583 @@
+{
+ "number": 9,
+ "slug": "9",
+ "title_ar": "الأطر والمكونات والحالة والتوجيه",
+ "title_en": "Frameworks, Components, State and Routing",
+ "running_head": "Chapter 9 · Frameworks, Components, State and Routing",
+ "opener": {
+  "kicker": "الاطــر والمكونــات",
+  "title": "الأطر والمكونات والحالة والتوجيه",
+  "lead": "لما الصفحة بتكبر، الشغل بيتحول من «اكتب HTML» لـ «مين بيملك البيانات، ومين بيرسمها، وامتى». الفصل ده بيبني تطبيق صغير مرتين: مرة بإطار (React)، ومرة بجافاسكريبت عادي، وبيقيس الاتنين بنفس الادوات. والنتيجة مش «الاطار احسن» ولا «الاطار وحش»، النتيجة ان كل واحد بيكسب في حالة مختلفة، والفصل ده بيوريك تقيس حالتك انت."
+ },
+ "words": 7849,
+ "minutes": 41,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "A framework is not magic, it is an agreement on three things: how to split the interface into components, how data moves between them, and how the screen updates when the data changes. Once you understand those three, you can work with any framework, and you can decide you do not need one at all.",
+   "text": "A framework is not magic, it is an agreement on three things: how to split the interface into components, how data moves between them, and how the screen updates when the data changes. Once you understand those three, you can work with any framework, and you can decide you do not need one at all.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "And in this chapter there is one small application we build both ways: a task list with a heading, an add form, a list of items, a second page, and a link between them. Small on purpose so the numbers compare. And every number in the chapter comes from a real run in Chrome 159 on 26 December 2026, on the same machine, with the same scenario.",
+   "text": "And in this chapter there is one small application we build both ways: a task list with a heading, an add form, a list of items, a second page, and a link between them. Small on purpose so the numbers compare. And every number in the chapter comes from a real run in Chrome 159 on 26 December 2026, on the same machine, with the same scenario.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The component",
+   "html": "A function that takes data and returns a piece of the interface. That piece repeats and changes without you touching the rest of the page.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The state",
+   "html": "The data that changes while you work: the tasks, the text in the field, and the current page. Where it lives is what decides the application's behaviour.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Routing",
+   "html": "The link in the address bar is the source: every page has an address, and the address stays right after a refresh, a copy, and going back.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "The first layer (from zero) builds the application with the framework and measures every step. The second layer (at work) shows you the same work with an agent, the mistakes it makes, and the check that catches them. The third layer (under the hood) explains how the framework knows to update the screen, and when the framework is the wrong answer.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "What it is about",
+    "What you will be able to do after it"
+   ],
+   "rows": [
+    [
+     "9.1",
+     "the component: a function returning an interface",
+     "split a page into components, and know who draws what"
+    ],
+    [
+     "9.2",
+     "the props: data goes down",
+     "pass data to a component, and tell a prop from a state"
+    ],
+    [
+     "9.3",
+     "the state: the data that changes",
+     "update state without changing the original, and understand why"
+    ],
+    [
+     "9.4",
+     "lists and keys",
+     "choose a key right, and measure the difference on screen"
+    ],
+    [
+     "9.5",
+     "routing: the address is the state",
+     "make pages with links, and understand where state gets lost"
+    ],
+    [
+     "9.6",
+     "the same application in ordinary JavaScript",
+     "compare the size, the time and the number of changes"
+    ],
+    [
+     "9.7",
+     "the same work with an agent in 2026",
+     "write the request that produces clean components"
+    ],
+    [
+     "9.8",
+     "when the framework is the wrong answer",
+     "decide with evidence, not with mood"
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The application we will work on",
+   "html": "“Today's tasks”: a heading, an add form, three tasks, a button on each task, and an “about the app” page. Both (the framework and the JavaScript) do exactly the same thing. The framework version: React 19.3.1 and react-router-dom 7.18.8, built with esbuild 0.28.2. The second version: 60 lines of JavaScript in one file.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "First layer · from zero",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.1 The component: a function returning an interface",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "A component is simpler than its name: a function that takes data, and returns a piece of the interface. If the same function returns the same shape every time, you have gained something: you write the shape once, and use it twenty times.",
+   "text": "A component is simpler than its name: a function that takes data, and returns a piece of the interface. If the same function returns the same shape every time, you have gained something: you write the shape once, and use it twenty times.",
+   "i": 12
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function TaskItem({ task, onToggle }) {\n  return (\n    <li className={task.done ? 'done' : ''}>\n      <button type=\"button\" onClick={() => onToggle(task.id)}>\n        {task.done ? 'undo' : 'done'}\n      </button>\n      <span>{task.title}</span>\n    </li>\n  );\n}",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "This function takes a task, and returns a list item holding a button and text. When it is called three times with three tasks, three items come out. And it holds not one line doing createElement or appendChild: the framework is what turns this shape into real elements.",
+   "text": "This function takes a task, and returns a list item holding a button and text. When it is called three times with three tasks, three items come out. And it holds not one line doing createElement or appendChild: the framework is what turns this shape into real elements.",
+   "i": 14
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The measurement: who draws how many times",
+   "id": "h15",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "I put a counter in every component, and pressed one button on the first task. The real result:",
+   "text": "I put a counter in every component, and pressed one button on the first task. The real result:",
+   "i": 16
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The component",
+    "The render count",
+    "Why"
+   ],
+   "rows": [
+    [
+     "Home",
+     "1",
+     "it is the one holding the state, so changing it renders it"
+    ],
+    [
+     "Header",
+     "1",
+     "inside Home, so it rendered with it"
+    ],
+    [
+     "TaskList",
+     "1",
+     "the same reason"
+    ],
+    [
+     "TaskItem",
+     "3",
+     "one per task, and all three rendered with the list"
+    ]
+   ],
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "Meaning one press = 6 component render operations, and the page tree holds 27 elements. That number is what you will compare later with the second version, and you will see that “the framework renders a lot of things” is not accurate: it renders the components, and changes one element on screen. The difference between rendering and actually changing is this whole chapter.",
+   "text": "Meaning one press = 6 component render operations, and the page tree holds 27 elements. That number is what you will compare later with the second version, and you will see that “the framework renders a lot of things” is not accurate: it renders the components, and changes one element on screen. The difference between rendering and actually changing is this whole chapter.",
+   "i": 18
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The splitting rule</b> a component gets split when it has a meaning of its own, not when the code gets long. A button holding an icon and text that repeats in twenty places = a component. A <code>div</code> box wrapping one thing = not a component, it is styling.",
+   "i": 19
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take a page you have, and split it by meaning: a top, a list, an item, a form. Not by appearance.",
+    "If a component is called only once and holds no logic, ask: what does it add? If nothing, remove it.",
+    "Record the component count before and after. If it doubled and the work did not, the splitting is excessive."
+   ],
+   "i": 20
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.1.5 A component against an ordinary function",
+   "id": "h21",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "A component is a function, but not just any function. The difference is that the framework calls it, and expects one thing from it: a description of the interface. You do not call it yourself, and you do not touch its result.",
+   "text": "A component is a function, but not just any function. The difference is that the framework calls it, and expects one thing from it: a description of the interface. You do not call it yourself, and you do not touch its result.",
+   "i": 22
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "An ordinary function",
+    "A component"
+   ],
+   "rows": [
+    [
+     "who calls it",
+     "you, in a defined place",
+     "the framework, on every render"
+    ],
+    [
+     "what it returns",
+     "a value",
+     "a description of an interface"
+    ],
+    [
+     "how many times it runs",
+     "once per call",
+     "once per render, and possibly many times"
+    ],
+    [
+     "side effects",
+     "acceptable",
+     "forbidden inside the render"
+    ],
+    [
+     "state",
+     "none",
+     "it has state of its own"
+    ]
+   ],
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "The last line is the one that makes the difference at work: a component runs many times, and each time it must return the same description if the data is the same. That is why any side work inside it (a network request, a write to storage, editing an outside variable) repeats with every render, and the result is strange behaviour nobody understands.",
+   "text": "The last line is the one that makes the difference at work: a component runs many times, and each time it must return the same description if the data is the same. That is why any side work inside it (a network request, a write to storage, editing an outside variable) repeats with every render, and the result is strange behaviour nobody understands.",
+   "i": 24
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The render rule</b> inside the component: calculate and return. No network requests, no writing, and no editing outside variables. Those things belong in an update function or in an effect that runs after the render.",
+   "i": 25
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.1.6 Why the framework needs a build step",
+   "id": "h26",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "The file you write is not what the browser runs. You write components holding JSX (a shape resembling HTML inside JavaScript), and the browser does not understand this shape. The step between them is called the build, and it turns your components into ordinary JavaScript.",
+   "text": "The file you write is not what the browser runs. You write components holding JSX (a shape resembling HTML inside JavaScript), and the browser does not understand this shape. The step between them is called the build, and it turns your components into ordinary JavaScript.",
+   "i": 27
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The stage",
+    "What happens",
+    "What comes out"
+   ],
+   "rows": [
+    [
+     "writing",
+     ".jsx files holding components",
+     "readable code, holding no DOM calls"
+    ],
+    [
+     "transformation",
+     "the build tool compiles JSX",
+     "ordinary function calls"
+    ],
+    [
+     "bundling",
+     "it gathers all the files and libraries",
+     "one file"
+    ],
+    [
+     "minification",
+     "it removes the spaces and the long names",
+     "268689 bytes in our example"
+    ],
+    [
+     "running",
+     "the browser executes the resulting file",
+     "the tree on screen"
+    ]
+   ],
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "And why does that matter? Because half the problems that reach production are not in the code, they are in this step: a development build uploaded, a path not configured, or a library not included in the bundle. And this chapter shows you how to measure the output, not predict it.",
+   "text": "And why does that matter? Because half the problems that reach production are not in the code, they are in this step: a development build uploaded, a path not configured, or a library not included in the bundle. And this chapter shows you how to measure the output, not predict it.",
+   "i": 29
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The development build sign</b> if the bundle holds warnings in the console, or its size is double what you expected, or the load speed is strange, the first thing you look at: did you actually build a production version?",
+   "i": 30
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.1.7 What the framework does not do",
+   "id": "h31",
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "The framework organises updating the screen. And that is it. There are many things you expect from it that it does not do, and each of them turns into a problem after handoff:",
+   "text": "The framework organises updating the screen. And that is it. There are many things you expect from it that it does not do, and each of them turns into a problem after handoff:",
+   "i": 32
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Does the framework do it?",
+    "Who is responsible"
+   ],
+   "rows": [
+    [
+     "updating the screen when the data changes",
+     "yes",
+     "the framework"
+    ],
+    [
+     "checking the data coming from the server",
+     "no",
+     "you, at the boundaries"
+    ],
+    [
+     "preventing mistakes in types",
+     "no",
+     "TypeScript or a manual check"
+    ],
+    [
+     "keyboard access and screen readers",
+     "partly",
+     "you: right tags and focus order"
+    ],
+    [
+     "bundle size",
+     "partly controlled",
+     "you: the choice of libraries"
+    ],
+    [
+     "performance on a slow network",
+     "no",
+     "you: measuring and reducing"
+    ],
+    [
+     "security (user text in the page)",
+     "partly",
+     "you: textContent and no innerHTML"
+    ]
+   ],
+   "i": 33
+  },
+  {
+   "kind": "sym",
+   "html": "<b>What gets forgotten</b> the team feels the framework covers everything, so it stops asking about the things outside its responsibility. And this table says them plainly: five of seven responsibilities are on you, and the framework will not think in your place.",
+   "i": 34
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Components and Props</span> and <span class=\"ltr\" dir=\"ltr\">React · Thinking in React</span> (read 26 December 2026) · the render counts from a local run in Chrome 159, 26 December 2026.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.2 The props: data goes down, and events go up",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "The component takes data from above, and sends events upward. Those two directions are what prevents chaos: the component below does not edit anyone's data above it, it says “this happened” and the one above decides.",
+   "text": "The component takes data from above, and sends events upward. Those two directions are what prevents chaos: the component below does not edit anyone's data above it, it says “this happened” and the one above decides.",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<TaskList tasks={tasks} onToggle={toggle} />\n\nfunction TaskList({ tasks, onToggle }) {\n  return (\n    <ul className=\"list\">\n      {tasks.map((t) => (\n        <TaskItem key={t.id} task={t} onToggle={onToggle} />\n      ))}\n    </ul>\n  );\n}",
+   "i": 38
+  },
+  {
+   "kind": "p",
+   "html": "In these two lines: tasks went down from Home to TaskList, and onToggle went down with it. The component below calls the function, and that function edits the state in the one above. No component writes directly into another component's data.",
+   "text": "In these two lines: tasks went down from Home to TaskList, and onToggle went down with it. The component below calls the function, and that function edits the state in the one above. No component writes directly into another component's data.",
+   "i": 39
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Where it goes",
+    "Who owns it"
+   ],
+   "rows": [
+    [
+     "the task list",
+     "down as a prop",
+     "the top component"
+    ],
+    [
+     "the toggle function",
+     "down as a prop",
+     "the top component"
+    ],
+    [
+     "the field's text",
+     "state inside the component",
+     "the component holding the form"
+    ],
+    [
+     "the current page",
+     "in the page's address",
+     "the browser"
+    ]
+   ],
+   "i": 40
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A prop or a state?",
+   "id": "h41",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "The question that settles 80% of splitting decisions: who changes this data? If the component itself, it is state inside it. If another component, it is a prop. And if more than one component needs it, it goes up to the nearest component that holds them together.",
+   "text": "The question that settles 80% of splitting decisions: who changes this data? If the component itself, it is state inside it. If another component, it is a prop. And if more than one component needs it, it goes up to the nearest component that holds them together.",
+   "i": 42
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The sign you did the opposite</b> when you find a component making a copy of a prop in its state, and then trying to keep them in sync. That copy differs from the original after the first edit, and the application shows something stale. The rule: a prop is displayed as it is, with no copy.",
+   "i": 43
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Passing props through layers",
+   "html": "If a prop goes down five layers to arrive, that is not a fault in the framework, it is a sign that a component in the middle has no purpose, or that the state is in the wrong place. The answer is not a state library, the answer is the tree's arrangement.",
+   "i": 44
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Draw the component tree on paper, and write beside each component the data it takes and the data it owns.",
+    "Any data passing through more than two layers: see whether it can go up to a higher place and come down once.",
+    "Any component making a copy of a prop: remove the copy."
+   ],
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.2.5 Eight mistakes in the first week",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "These mistakes are not language mistakes, they are decisions about place. Each has a clear sign on the screen or in the tree:",
+   "text": "These mistakes are not language mistakes, they are decisions about place. Each has a clear sign on the screen or in the tree:",
+   "i": 47
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The sign",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "a copy of a prop in state",
+     "stale data after the parent is edited",
+     "display the prop as it is"
+    ],
+    [
+     "editing the state directly",
+     "a screen that does not update",
+     "return a new copy"
+    ],
+    [
+     "key={i}",
+     "items rebuilt when adding",
+     "a key from id"
+    ],
+    [
+     "passing setState to the child",
+     "the child knows the parent's state shape",
+     "pass a function with a clear meaning"
+    ],
+    [
+     "state in a component that gets removed",
+     "the work is lost on navigation",
+     "raise it up or into the address"
+    ],
+    [
+     "routing with state",
+     "a link that does not work",
+     "a path in the address"
+    ],
+    [
+     "wrapper components",
+     "props passing 4 layers",
+     "remove the component or raise the state"
+    ],
+    [
+     "a key of Math.random()",
+     "lost focus in the form",
+     "a stable key"
+    ]
+   ],
+   "i": 48
+  },
+  {
+   "kind": "sym",
+   "html": "<b>One rule that gathers them</b> the data has only one place it is written in. If you find the same thing being written in two places, you are facing one of the eight.",
+   "i": 49
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.2.6 The event: a function or a value",
+   "id": "h50",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "When a child component does something, there are two ways: pass it a ready function, or pass it a value and let it act. The difference shows a week later when you need to add a condition.",
+   "text": "When a child component does something, there are two ways: pass it a ready function, or pass it a value and let it act. The difference shows a week later when you need to add a condition.",
+   "i": 51
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// value: the child decides what to do\n<TaskItem task={t} done={t.done} />\n\n// function: the parent decides, the child reports\n<TaskItem task={t} onToggle={toggle} />",
+   "i": 52
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The shape",
+    "Who owns the decision",
+    "When it gets tiring"
+   ],
+   "rows": [
+    [
+     "a value",
+     "the child",
+     "when the decision changes, you edit the child"
+    ],
+    [
+     "a function",
+     "the parent",
+     "when the children multiply, the function repeats"
+    ],
+    [
+     "a function with a clear meaning (onToggle)",
+     "the parent",
+     "rarely"
+    ],
+    [
+     "passing setState itself",
+     "the child knows the state's shape",
+     "the moment the state's shape changes"
+    ]
+   ],
+   "i": 53
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The name makes the difference</b> <code>onToggle</code> or <code>onAdd</code> says the event that happened. <code>setTasks</code> says an internal detail about the parent, and the child does not need to know it. The right name lets the state change without editing the children.",
+   "i": 54
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Passing Props to a Component</span> and <span class=\"ltr\" dir=\"ltr\">React · Sharing State Between Components</span> (read 26 December 2026) · the behaviour from a local run in Chrome 159, 26 December 2026.",
+   "i": 55
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.3 The state: the data that changes",
+   "id": "h56",
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "State is the data that changes while you work. In our application there are two states: the task list, and the field's text. The difference between them is that the first is read in two places, and the second in one. And that is what decides where each one lives.",
+   "text": "State is the data that changes while you work. In our application there are two states: the task list, and the field's text. The difference between them is that the first is read in two places, and the second in one. And that is what decides where each one lives.",
+   "i": 57
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const [tasks, setTasks] = useState(initial);\nconst [text, setText] = useState('');\n\nconst toggle = (id) =>\n  setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "Note { ...t, done: !t.done }: not t.done = !t.done. The reason is not a matter of writing style: the framework compares the old reference with the new one to know what changed. If you edit the element itself, the reference did not change, and the framework will not notice, and the screen will not update. This mistake is called “editing the state directly”, and it is the mistake that wastes the most time in the first week with any framework.",
+   "text": "Note { ...t, done: !t.done }: not t.done = !t.done. The reason is not a matter of writing style: the framework compares the old reference with the new one to know what changed. If you edit the element itself, the reference did not change, and the framework will not notice, and the screen will not update. This mistake is called “editing the state directly”, and it is the mistake that wastes the most time in the first week with any framework.",
+   "i": 59
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The measurement: one press, how many changes on screen",
+   "id": "h60",
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "The difference between “rendering a component” and “changing the screen” is not theoretical, it gets measured. I added a new task at the top of the list, and watched every change in the tree with a MutationObserver. I ran this scenario three times: once with a key from the data, once with a key from the order, and once with the ordinary version:",
+   "text": "The difference between “rendering a component” and “changing the screen” is not theoretical, it gets measured. I added a new task at the top of the list, and watched every change in the tree with a MutationObserver. I ran this scenario three times: once with a key from the data, once with a key from the order, and once with the ordinary version:",
+   "i": 61
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The version",
+    "Elements added",
+    "Elements removed",
+    "What happened on screen"
+   ],
+   "rows": [
+    [
+     "React with the key t.id",
+     "1",
+     "0",
+     "one new element, and the rest as it was"
+    ],
+    [
+     "React with the order key i",
+     "2",
+     "1",
+     "a new element, and one rebuilt"
+    ],
+    [
+     "ordinary JavaScript",
+     "3",
+     "3",
+     "the whole list rebuilt"
+    ]
+   ],
+   "i": 62
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from a local run in Chrome 159, 26 December 2026. The count after adding is 4 elements in all three.",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "These numbers explain two things. The first is that the framework does save work: one element changed instead of three. The second is that the wrong key cancels part of the benefit: with the order key, the framework considers the element in the first place to be the same one that was there, so it gives it new data and rebuilds the one after it. The result is 3 changes instead of 1.",
+   "text": "These numbers explain two things. The first is that the framework does save work: one element changed instead of three. The second is that the wrong key cancels part of the benefit: with the order key, the framework considers the element in the first place to be the same one that was there, so it gives it new data and rebuilds the one after it. The result is 3 changes instead of 1.",
+   "i": 64
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The right key</b> the key must be stable and identify the element, not its place. <code>t.id</code> is right, <code>i</code> is wrong, and <code>Math.random()</code> is the worst: it makes every element new on every render, so the screen flickers and the form loses focus.",
+   "i": 65
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The state that gets updated wrong",
+   "id": "h66",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "Three mistakes repeat, and they all show the same way: the screen does not update.",
+   "text": "Three mistakes repeat, and they all show the same way: the screen does not update.",
+   "i": 67
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "What happens"
+   ],
+   "rows": [
+    [
+     "t.done = true on an element in the state",
+     "the reference did not change, so no render"
+    ],
+    [
+     "tasks.push(newTask)",
+     "the same array, so no render"
+    ],
+    [
+     "computing the value from the old state in the same function",
+     "the old value is what gets used, so the result is short"
+    ]
+   ],
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "And the fix in all three is one: return a new copy. {...t, done: true}, and [...tasks, newTask], and use the update function setTasks((ts) =&gt; ...) instead of reading tasks from outside.",
+   "text": "And the fix in all three is one: return a new copy. {...t, done: true}, and [...tasks, newTask], and use the update function setTasks((ts) =&gt; ...) instead of reading tasks from outside.",
+   "i": 69
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Put a counter in every component, and press one button. If more than expected rendered, see where the state is.",
+    "If the screen does not update: look for a direct edit of the state, or push and sort on the array.",
+    "Open the tree in the browser, and add an element at the top. If all the elements changed, the key is wrong."
+   ],
+   "i": 70
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.3.5 Every letter you type renders the tree",
+   "id": "h71",
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "Where the state lives decides how many components render on every letter. The text in the field is state in Home, and Home is the parent of the whole list. That is why every letter the user types renders the components below it:",
+   "text": "Where the state lives decides how many components render on every letter. The text in the field is state in Home, and Home is the parent of the whole list. That is why every letter the user types renders the components below it:",
+   "i": 72
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The operation",
+    "The component render count",
+    "The detail"
+   ],
+   "rows": [
+    [
+     "typing 5 letters in the field",
+     "30",
+     "Home 5, Header 5, TaskList 5, TaskItem 15"
+    ],
+    [
+     "a press on a task",
+     "6",
+     "Home 1, Header 1, TaskList 1, TaskItem 3"
+    ],
+    [
+     "typing 5 letters with memo on the top",
+     "25",
+     "Home 5, TaskList 5, TaskItem 15, and the top zero"
+    ]
+   ],
+   "i": 73
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from a local run in Chrome 159, 26 December 2026. The counters inside the components.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "The number 30 for five letters is what explains the feeling “the app is heavy while I type”. It is not a slow machine, the tree renders 6 times on every letter. And the answer is not always memo: the first is to move the state to a nearer place, meaning the form component itself, and then the state does not reach the list at all.",
+   "text": "The number 30 for five letters is what explains the feeling “the app is heavy while I type”. It is not a slow machine, the tree renders 6 times on every letter. And the answer is not always memo: the first is to move the state to a nearer place, meaning the form component itself, and then the state does not reach the list at all.",
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Three answers, and their right order",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The answer",
+    "Brings the number down to",
+    "When you use it"
+   ],
+   "rows": [
+    [
+     "moving the state to the form component",
+     "the letters render the form only",
+     "first, always: simple and costs nothing"
+    ],
+    [
+     "memo on the components that do not change",
+     "30 → 25 in the measurement",
+     "when a component takes the same props and does not change"
+    ],
+    [
+     "splitting the list into a component of its own with independent state",
+     "the letters do not touch the list",
+     "when the state needs to be read in two places"
+    ]
+   ],
+   "i": 77
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The order matters</b> <code>memo</code> is not the first answer. If the state is in the wrong place, <code>memo</code> eases the pain without removing the cause. The first answer prevents the render, and the second prevents it repeating.",
+   "i": 78
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Put a counter in the components, and type 5 letters. Record the number.",
+    "Move the text's state to the form component, and repeat the measurement.",
+    "If components still render for no reason, add memo one at a time, and measure after each one."
+   ],
+   "i": 79
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.3.6 Derived state: do not store it",
+   "id": "h80",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "Derived state is a value computed from another state: the remaining task count, the applied filter, the total. Storing it in a second state is the most common cause of contradictory data on screen.",
+   "text": "Derived state is a value computed from another state: the remaining task count, the applied filter, the total. Storing it in a second state is the most common cause of contradictory data on screen.",
+   "i": 81
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// wrong: two sources of truth\nconst [tasks, setTasks] = useState(initial);\nconst [remaining, setRemaining] = useState(initial.length);\n\n// right: one source, computed value\nconst remaining = tasks.filter((t) => !t.done).length;",
+   "i": 82
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The value",
+    "State or computed",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the tasks",
+     "state",
+     "it is the source"
+    ],
+    [
+     "the remaining count",
+     "computed",
+     "it changes with every edit, and storing it makes it contradict"
+    ],
+    [
+     "the filtered tasks",
+     "computed",
+     "the filter is state, and the result is not state"
+    ],
+    [
+     "the total",
+     "computed",
+     "the same reason"
+    ],
+    [
+     "the field's text",
+     "state",
+     "there is no other source for it"
+    ]
+   ],
+   "i": 83
+  },
+  {
+   "kind": "p",
+   "html": "And if the calculation is expensive (a large list and a complex filter), there are memoisation tools that keep the result without it becoming a second source of truth. But first: calculate, and see whether there is a problem at all.",
+   "text": "And if the calculation is expensive (a large list and a complex filter), there are memoisation tools that keep the result without it becoming a second source of truth. But first: calculate, and see whether there is a problem at all.",
+   "i": 84
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.3.7 State in storage: when it should survive a refresh",
+   "id": "h85",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "There is data the user expects to find after closing the page: the basket, the draft, the choice. State in memory goes with the page, so the answer is local storage. But storage is not free, and it has cases where the application breaks.",
+   "text": "There is data the user expects to find after closing the page: the basket, the draft, the choice. State in memory goes with the page, so the answer is local storage. But storage is not free, and it has cases where the application breaks.",
+   "i": 86
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const [tasks, setTasks] = useState(() => {\n  const saved = localStorage.getItem('tasks');\n  return saved ? JSON.parse(saved) : initial;\n});\n\nuseEffect(() => {\n  localStorage.setItem('tasks', JSON.stringify(tasks));\n}, [tasks]);",
+   "i": 87
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind",
+    "Where it lives",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the user's choice (basket, draft)",
+     "local storage",
+     "it must survive closing"
+    ],
+    [
+     "data from the server",
+     "a cache with an expiry",
+     "it must update, and storage goes stale"
+    ],
+    [
+     "interface state (open or closed)",
+     "memory",
+     "it does not matter if it stays"
+    ],
+    [
+     "sensitive data (a token)",
+     "not in local storage",
+     "any script in the page can read it"
+    ]
+   ],
+   "i": 88
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Three real problems with storage",
+   "html": "The first is that old data stays after its shape changes, so the application reads a shape that does not exist. The second is that storage is limited, and heavy writing returns an error. The third is that sensitive data in it can be read by any script, so it is not a place for a token.",
+   "i": 89
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The version rule</b> store a version number with the data, and if the number does not match, erase the old and start again. Two lines that save you outages after every application update.",
+   "i": 90
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · State: A Component's Memory</span>, <span class=\"ltr\" dir=\"ltr\">React · Rendering Lists</span> and <span class=\"ltr\" dir=\"ltr\">MDN · MutationObserver</span> (read 26 December 2026) · the count from a local run in Chrome 159, 26 December 2026.",
+   "i": 91
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.4 Routing: the address is the state",
+   "id": "h92",
+   "i": 92
+  },
+  {
+   "kind": "p",
+   "html": "Routing is not “switching pages”. Routing is that the page's address becomes the source of truth: every screen has an address, and the address stays right when someone copies it, or refreshes, or presses the back button.",
+   "text": "Routing is not “switching pages”. Routing is that the page's address becomes the source of truth: every screen has an address, and the address stays right when someone copies it, or refreshes, or presses the back button.",
+   "i": 93
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<HashRouter>\n  <Routes>\n    <Route path=\"/\" element={<Home />} />\n    <Route path=\"/about\" element={<About />} />\n    <Route path=\"/task/:id\" element={<TaskDetail />} />\n  </Routes>\n</HashRouter>",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "I tried the three things that make the difference: navigation, a direct link, and going back. The real result:",
+   "text": "I tried the three things that make the difference: navigation, a direct link, and going back. The real result:",
+   "i": 95
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The test",
+    "The result",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "pressing the “about the app” link",
+     "the address became #/about, and the screen showed “about the app”",
+     "navigation works without loading a new page"
+    ],
+    [
+     "opening index.html#/about directly",
+     "it showed “about the app”",
+     "the direct link works"
+    ],
+    [
+     "I added a task (there were 4), then went and came back",
+     "it came back with 3 tasks",
+     "the state was lost"
+    ]
+   ],
+   "i": 96
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from a local run in Chrome 159, 26 December 2026.",
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "The third line is the lesson: when I went to another page, the Home component was removed from the tree, and its state with it. When I came back, it was built again with the initial data. That is natural and intended behaviour, and not a fault: the fault is putting data that should stay (a basket, a draft, a filter) in the state of a component that gets removed.",
+   "text": "The third line is the lesson: when I went to another page, the Home component was removed from the tree, and its state with it. When I came back, it was built again with the initial data. That is natural and intended behaviour, and not a fault: the fault is putting data that should stay (a basket, a draft, a filter) in the state of a component that gets removed.",
+   "i": 98
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of data",
+    "The right place",
+    "Why"
+   ],
+   "rows": [
+    [
+     "a filter or the current page",
+     "in the address (query)",
+     "it must survive copying and sharing"
+    ],
+    [
+     "a basket or a draft",
+     "above all the pages, or in storage",
+     "it must survive navigation"
+    ],
+    [
+     "temporary form state",
+     "in the component itself",
+     "it does not matter if it is lost when you leave the page"
+    ],
+    [
+     "data from the server",
+     "a data layer or a cache",
+     "it does not belong to a particular component"
+    ]
+   ],
+   "i": 99
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A mistake that reaches production",
+   "html": "Putting all the state in one place “so it stays simple” makes any small change render the whole application. And the opposite: putting every state inside its component makes the data get lost on the first navigation. The rule: the state lives at the nearest component that holds everything needing it, and page data lives in the address.",
+   "i": 100
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Open any screen, copy the address, and open it in a new tab. If it is not the same screen, the routing is incomplete.",
+    "Add an element, go to another page, and come back. If it is lost, the state is in the wrong place.",
+    "Press back in the browser. It must return to the same screen with the same state that is in the address."
+   ],
+   "i": 101
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.4.5 The filter in the address, not in the state",
+   "id": "h102",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "Anything the user expects to come back to as they left it belongs in the address. The filter is the nearest example: the user chose “the tasks not yet finished”, and sent the link to a colleague. If the filter is in state, the colleague opens the link and sees all the tasks, and the user says “it does not work”.",
+   "text": "Anything the user expects to come back to as they left it belongs in the address. The filter is the nearest example: the user chose “the tasks not yet finished”, and sent the link to a colleague. If the filter is in state, the colleague opens the link and sees all the tasks, and the user says “it does not work”.",
+   "i": 103
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// state: ?done=open\nconst [params, setParams] = useSearchParams();\nconst filter = params.get('done') || 'all';\nconst visible = tasks.filter((t) =\n  filter === 'open' ? !t.done : filter === 'done' ? t.done : true\n);\n\nconst setFilter = (value) =>\n  setParams(value === 'all' ? {} : { done: value });",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "These lines solve three things at once: the link works for the colleague, going back in the browser returns to the same filter, and a refresh does not lose the choice. And there is no extra state in the component.",
+   "text": "These lines solve three things at once: the link works for the colleague, going back in the browser returns to the same filter, and a refresh does not lose the choice. And there is no extra state in the component.",
+   "i": 105
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The data",
+    "In the state",
+    "In the address"
+   ],
+   "rows": [
+    [
+     "the current page",
+     "a link that does not work",
+     "a link that works, and sharing"
+    ],
+    [
+     "the filter or the order",
+     "lost on refresh",
+     "stays"
+    ],
+    [
+     "the page number in a long list",
+     "back does not work",
+     "back works"
+    ],
+    [
+     "text in a search field",
+     "temporarily acceptable",
+     "stays if the search gets shared"
+    ]
+   ],
+   "i": 106
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The dividing line</b> data the user expects to find as they left it = the address. Temporary data that does not matter if lost = state. And the text in a search field sits between the two: keep it in state, and send the request to the address when the user presses search.",
+   "i": 107
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.4.6 Shared layout and nested routes",
+   "id": "h108",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "When two pages have the same top and side menu, the layout gets written once in a parent route, and the pages switch inside it:",
+   "text": "When two pages have the same top and side menu, the layout gets written once in a parent route, and the pages switch inside it:",
+   "i": 109
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<Route element={<Layout />}>\n  <Route path=\"/\" element={<Home />} />\n  <Route path=\"/about\" element={<About />} />\n  <Route path=\"/task/:id\" element={<TaskDetail />} />\n</Route>",
+   "i": 110
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "With no parent route",
+    "With a parent route"
+   ],
+   "rows": [
+    [
+     "the top and the menu",
+     "written in every page",
+     "once in the layout"
+    ],
+    [
+     "an edit in the layout",
+     "an edit in every page",
+     "an edit in one place"
+    ],
+    [
+     "the layout's state (an open menu)",
+     "lost on every navigation",
+     "stays because the layout is not removed"
+    ],
+    [
+     "scrolling and focus",
+     "repeated in every page",
+     "done once"
+    ]
+   ],
+   "i": 111
+  },
+  {
+   "kind": "sym",
+   "html": "<b>An important difference</b> the layout is not removed on navigation, so its state stays. The page inside it is removed, so its state gets lost (as you saw in 9.4). And that is what decides where you put the state.",
+   "i": 112
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React Router · Routes and Route</span>, <span class=\"ltr\" dir=\"ltr\">React Router · HashRouter</span> and <span class=\"ltr\" dir=\"ltr\">MDN · History API</span> (read 26 December 2026) · the behaviour from a local run in Chrome 159, 26 December 2026.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.5 The same application in ordinary JavaScript",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "The same screen exactly: a heading, a form, three tasks, a button on each task. The difference is there is no framework. The render function builds the whole tree from the state every time, with no comparison at all:",
+   "text": "The same screen exactly: a heading, a form, three tasks, a button on each task. The difference is there is no framework. The render function builds the whole tree from the state every time, with no comparison at all:",
+   "i": 115
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function render() {\n  window.__renders.render++;\n  root.replaceChildren(\n    h('header', {}, [h('h1', {}, 'Today tasks')]),\n    h('form', { onSubmit: add }, [ ... ]),\n    h('ul', { class: 'list' }, state.tasks.map((t) =>\n      h('li', { class: t.done ? 'done' : '' }, [ ... ])\n    ))\n  );\n}",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "This version is about 60 lines, and its whole size is 2144 bytes (HTML + CSS + JS in one file). The framework version is 268689 bytes of minified JavaScript. The difference is 125 times, and that is not a measure on its own: you are paying the difference for things you will see below.",
+   "text": "This version is about 60 lines, and its whole size is 2144 bytes (HTML + CSS + JS in one file). The framework version is 268689 bytes of minified JavaScript. The difference is 125 times, and that is not a measure on its own: you are paying the difference for things you will see below.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The numbers side by side",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "with the framework",
+    "ordinary JavaScript",
+    "The difference"
+   ],
+   "rows": [
+    [
+     "the file size",
+     "268689 bytes",
+     "2144 bytes",
+     "the framework 125 times"
+    ],
+    [
+     "the request count",
+     "2",
+     "1",
+     "one extra request"
+    ],
+    [
+     "DOMContentLoaded",
+     "77 ms",
+     "21 ms",
+     "the framework 3.6 times"
+    ],
+    [
+     "load",
+     "77 ms",
+     "24 ms",
+     "the framework 3.2 times"
+    ],
+    [
+     "elements in the tree",
+     "27",
+     "23",
+     "4 extra elements"
+    ],
+    [
+     "changes when adding a task",
+     "1 added, 0 removed",
+     "3 added, 3 removed",
+     "the framework changes one element"
+    ]
+   ],
+   "i": 119
+  },
+  {
+   "kind": "codecap",
+   "html": "All the numbers from the same machine and the same browser, 26 December 2026. The sizes from the files themselves, and the times from <code>performance</code> in the browser.",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "Read that table properly. The framework was 56 ms slower on the first load, and saved two changes on every update. If the application holds a large list that updates often, the 56 ms is paid once, and the saving repeats. And if the application is a page holding three elements that do not change, you paid 266 kilobytes for a benefit that does not exist.",
+   "text": "Read that table properly. The framework was 56 ms slower on the first load, and saved two changes on every update. If the application holds a large list that updates often, the 56 ms is paid once, and the saving repeats. And if the application is a page holding three elements that do not change, you paid 266 kilobytes for a benefit that does not exist.",
+   "i": 121
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The rule that works</b> the framework wins when there is a lot of state that changes, components sharing data, and a team writing together. And it loses when the page is static or nearly static, and the interaction in it is little. The decision is not taste, it is a calculation: how many changes a minute, how many developers, and how much size is acceptable.",
+   "i": 122
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Measure the bundle size that actually reaches the user, not the size of node_modules.",
+    "Measure the first load time on a slow network, not on your machine.",
+    "Count the changes on screen in your most active interaction. If it is little, the framework is not earning its price."
+   ],
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.5.5 Why the difference is not always important",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "The numbers in 9.5 say the framework was 56 ms slower on the first load, and saved two changes on every update. The right question is not “which is better”, it is “how often does each of them happen in your application”.",
+   "text": "The numbers in 9.5 say the framework was 56 ms slower on the first load, and saved two changes on every update. The right question is not “which is better”, it is “how often does each of them happen in your application”.",
+   "i": 125
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of application",
+    "Updates a minute",
+    "Who wins"
+   ],
+   "rows": [
+    [
+     "a landing page",
+     "zero",
+     "ordinary JavaScript, by a difference of 266 kilobytes"
+    ],
+    [
+     "a blog",
+     "few",
+     "ordinary JavaScript, or a framework with rendering on the server"
+    ],
+    [
+     "a dashboard holding filters",
+     "dozens",
+     "the framework, because every update saves work"
+    ],
+    [
+     "a chat application",
+     "hundreds",
+     "the framework, and the saving repeats every second"
+    ],
+    [
+     "a small widget in a large page",
+     "few",
+     "ordinary JavaScript, and the widget needs no bundle"
+    ]
+   ],
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "And the calculation is simple: if the application does 100 updates in a session, and the saving is 2 changes per update, you saved 200 changes in the tree against 266 kilobytes. And if it does 3 updates, you paid 266 kilobytes for 6 changes.",
+   "text": "And the calculation is simple: if the application does 100 updates in a session, and the saving is 2 changes per update, you saved 200 changes in the tree against 266 kilobytes. And if it does 3 updates, you paid 266 kilobytes for 6 changes.",
+   "i": 127
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The number that gets forgotten",
+   "html": "266 kilobytes is not a large number on wifi, and it is a large number on a slow network in a distant province. The decision must be calculated on the user's network, not yours.",
+   "i": 128
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.5.6 When you write the tool yourself",
+   "id": "h129",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "The ordinary version in 9.5 holds a small h function that builds an element, and a render function that builds the tree. The question: when do you write something like this yourself, and when do you use a library?",
+   "text": "The ordinary version in 9.5 holds a small h function that builds an element, and a render function that builds the tree. The question: when do you write something like this yourself, and when do you use a library?",
+   "i": 130
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "Write it yourself",
+    "Use a library"
+   ],
+   "rows": [
+    [
+     "one page, simple interaction",
+     "yes",
+     "you do not need one"
+    ],
+    [
+     "a widget in many pages",
+     "possible",
+     "if there is something ready at the same size"
+    ],
+    [
+     "long lists that update often",
+     "no",
+     "yes, precise updating is a lot of work"
+    ],
+    [
+     "a team that changes",
+     "no",
+     "yes, the library is known and the alternatives documented"
+    ]
+   ],
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "And the dividing line is simple: if you are writing a comparison between the old tree and the new one, you are writing a framework. And if you rebuild the whole tree, you do not need a framework, you need a display function like the one in this file (2144 bytes).",
+   "text": "And the dividing line is simple: if you are writing a comparison between the old tree and the new one, you are writing a framework. And if you rebuild the whole tree, you do not need a framework, you need a display function like the one in this file (2144 bytes).",
+   "i": 132
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The danger in the hand-written tool",
+   "html": "A tool written by your own hand does not come with things ready: no keys, no preserved focus, and no precise updating. And you are the one who will uncover them all in production, one by one, at the user's expense.",
+   "i": 133
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.5.7 Build tools: the simple choice",
+   "id": "h134",
+   "i": 134
+  },
+  {
+   "kind": "p",
+   "html": "The build tool is what turns your files into one file the browser understands. The difference between them is not in appearance, it is in speed and settings. In the application in this chapter I used esbuild, and this is its real time:",
+   "text": "The build tool is what turns your files into one file the browser understands. The difference between them is not in appearance, it is in speed and settings. In the application in this chapter I used esbuild, and this is its real time:",
+   "i": 135
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The operation",
+    "The time",
+    "The note"
+   ],
+   "rows": [
+    [
+     "building the production version (React + the router)",
+     "79 ms",
+     "262.4 kilobytes of output"
+    ],
+    [
+     "building after a small edit",
+     "98 ms",
+     "roughly the same size"
+    ]
+   ],
+   "i": 136
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from esbuild 0.28.2, 26 December 2026.",
+   "i": 137
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The option",
+    "Wins at",
+    "Struggles at"
+   ],
+   "rows": [
+    [
+     "esbuild",
+     "speed, and few settings",
+     "advanced things like smart bundle splitting"
+    ],
+    [
+     "tools built on Rollup",
+     "flexibility of splitting and plugins",
+     "the settings, and the first build time"
+    ],
+    [
+     "with no tool",
+     "there is no build at all",
+     "not practical with libraries"
+    ]
+   ],
+   "i": 138
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The rule</b> the tool is not the goal. The goal is one minified file holding only what the application needs. If the tool lets you see the size and hold it, it is enough.",
+   "i": 139
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">esbuild · Getting started</span>, <span class=\"ltr\" dir=\"ltr\">MDN · PerformanceNavigationTiming</span> and <span class=\"ltr\" dir=\"ltr\">React · Start a New React Project</span> (read 26 December 2026) · the sizes and times from a local run, 26 December 2026.",
+   "i": 140
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.6 The complete application, step by step",
+   "id": "h141",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "The order you build an application in a framework with is not random, and it is the same order that keeps the application editable a month later. These are the steps I walked, and with each step the measurement that proves it works.",
+   "text": "The order you build an application in a framework with is not random, and it is the same order that keeps the application editable a month later. These are the steps I walked, and with each step the measurement that proves it works.",
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step one: the initial data",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const initial = [\n  { id: 1, title: 'Review order 124', done: false },\n  { id: 2, title: 'Ship the products page', done: true },\n  { id: 3, title: 'Team meeting', done: false },\n];",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "Every element gets an id from day one. If you start without an id, you will use the order as a key, and you will fall into the problem in 9.3 a week later. And the initial value sits outside the component, so it is not made again on every render.",
+   "text": "Every element gets an id from day one. If you start without an id, you will use the order as a key, and you will fall into the problem in 9.3 a week later. And the initial value sits outside the component, so it is not made again on every render.",
+   "i": 145
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step two: the tree",
+   "id": "h146",
+   "i": 146
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The component",
+    "Takes",
+    "Returns"
+   ],
+   "rows": [
+    [
+     "Home",
+     "nothing",
+     "the state + the whole screen"
+    ],
+    [
+     "Header",
+     "the task count",
+     "a heading and a line"
+    ],
+    [
+     "TaskList",
+     "the tasks + the toggle function",
+     "a list"
+    ],
+    [
+     "TaskItem",
+     "a task + the toggle function",
+     "a list item"
+    ],
+    [
+     "About",
+     "nothing",
+     "a static page"
+    ]
+   ],
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "This tree is measured against the work: every component has a reason to exist. Header takes one number, and TaskItem is called once per task. If you add a component called Page wrapping everything and doing nothing, you have added a prop-passing layer for zero.",
+   "text": "This tree is measured against the work: every component has a reason to exist. Header takes one number, and TaskItem is called once per task. If you add a component called Page wrapping everything and doing nothing, you have added a prop-passing layer for zero.",
+   "i": 148
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step three: the state and where it lives",
+   "id": "h149",
+   "i": 149
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const [tasks, setTasks] = useState(initial);\nconst [text, setText] = useState('');\n\nconst toggle = (id) =>\n  setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));\n\nconst add = (e) => {\n  e.preventDefault();\n  if (!text.trim()) return;\n  setTasks((ts) => [{ id: Date.now(), title: text, done: false }, ...ts]);\n  setText('');\n};",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "Three decisions in these lines: the list in Home because it is read in Header and TaskList, the text in the same component because it is read in the form only, and adding puts the element at the top with prepend because that is what the user expects. And every update returns a new copy, with no editing in place.",
+   "text": "Three decisions in these lines: the list in Home because it is read in Header and TaskList, the text in the same component because it is read in the form only, and adding puts the element at the top with prepend because that is what the user expects. And every update returns a new copy, with no editing in place.",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step four: routing",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<HashRouter>\n  <Routes>\n    <Route path=\"/\" element={<Home />} />\n    <Route path=\"/about\" element={<About />} />\n    <Route path=\"/task/:id\" element={<TaskDetail />} />\n  </Routes>\n</HashRouter>",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "I used HashRouter because the application is a file on disk, and there is no server answering the routes. In a real project with a server, BrowserRouter produces cleaner addresses, but it needs the server to answer with index.html on any route, and that is a thing often forgotten that produces a 404 after deploy.",
+   "text": "I used HashRouter because the application is a file on disk, and there is no server answering the routes. In a real project with a server, BrowserRouter produces cleaner addresses, but it needs the server to answer with index.html on any route, and that is a thing often forgotten that produces a 404 after deploy.",
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step five: the build",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ npx esbuild src/index.jsx --bundle --minify --format=iife \\\n    --define:process.env.NODE_ENV='\"production\"' --outfile=bundle.js\n  bundle.js  262.4kb\nDone in 79ms",
+   "i": 156
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from esbuild 0.28.2, 26 December 2026. The final size is 268689 bytes on disk.",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "Note --define:process.env.NODE_ENV='\"production\"'. Without it, React builds the development version holding warnings and inspection tools, and its size is several times larger. The size anyone talks about is the production version's size, and this is the way you reach it.",
+   "text": "Note --define:process.env.NODE_ENV='\"production\"'. Without it, React builds the development version holding warnings and inspection tools, and its size is several times larger. The size anyone talks about is the production version's size, and this is the way you reach it.",
+   "i": 158
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "The output",
+    "The measurement",
+    "If it is not there"
+   ],
+   "rows": [
+    [
+     "the data",
+     "a list holding ids",
+     "3 elements",
+     "wrong keys a week later"
+    ],
+    [
+     "the tree",
+     "5 components",
+     "6 render operations per press",
+     "prop passing with no reason"
+    ],
+    [
+     "the state",
+     "its place defined",
+     "3 tasks, empty text",
+     "a screen that does not update"
+    ],
+    [
+     "routing",
+     "3 routes",
+     "a direct link that works",
+     "one page, or a 404"
+    ],
+    [
+     "the build",
+     "a production bundle",
+     "262 kilobytes",
+     "warnings and double the size"
+    ]
+   ],
+   "i": 159
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Start with the data, and give every element an id from day one.",
+    "Write the tree on paper before you write code.",
+    "Define where each state lives, and write it in a comment above the component.",
+    "Build the production version, and measure the size, and compare it with the development version."
+   ],
+   "i": 160
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.6.6 A decision sheet: framework or nothing",
+   "id": "h161",
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "This decision is made with numbers, and written on a sheet, so nobody reopens it a month later. The sheet holds five questions, and each has a number from your own project.",
+   "text": "This decision is made with numbers, and written on a sheet, so nobody reopens it a month later. The sheet holds five questions, and each has a number from your own project.",
+   "i": 162
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "Your number",
+    "The decision based on it"
+   ],
+   "rows": [
+    [
+     "how many screens?",
+     "1-3",
+     "ordinary JavaScript is enough"
+    ],
+    [
+     "how much interaction on the screen?",
+     "fewer than 5",
+     "ordinary JavaScript is enough"
+    ],
+    [
+     "is there data shared between components?",
+     "yes, a lot",
+     "the framework makes it easier"
+    ],
+    [
+     "how many developers will write?",
+     "3 or more",
+     "the framework prevents chaos"
+    ],
+    [
+     "the acceptable size for the user?",
+     "under 100 kilobytes",
+     "the framework needs trimming, or nothing"
+    ]
+   ],
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "And on the other side, there are three cases where the framework is clearly the wrong answer:",
+   "text": "And on the other side, there are three cases where the framework is clearly the wrong answer:",
+   "i": 164
+  },
+  {
+   "kind": "sym",
+   "html": "<b>1. A display page</b> its content is text and images. The size you will pay (268689 bytes in our example) does not come back with a benefit, because there is no state that changes.",
+   "i": 165
+  },
+  {
+   "kind": "sym",
+   "html": "<b>2. A widget inside an existing page</b> the whole bundle gets loaded for one widget. The answer here is ordinary JavaScript, or a framework of smaller size, not a complete bundle.",
+   "i": 166
+  },
+  {
+   "kind": "sym",
+   "html": "<b>3. A team not agreed on the tree</b> a framework will not organise disorganised work. If there is no agreement on who owns what, the state will spread across twenty places, and the framework becomes the cause of the complexity rather than its answer.",
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.6.7 Build mistakes that reach production",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "Build mistakes do not show in the test, because the test is on your machine and has different settings. These five repeat:",
+   "text": "Build mistakes do not show in the test, because the test is on your machine and has different settings. These five repeat:",
+   "i": 169
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The sign",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "a development build in production",
+     "warnings in the console, and a large size",
+     "a production build with the environment defined"
+    ],
+    [
+     "a path not configured",
+     "404s after deploy",
+     "a relative path, or correct settings"
+    ],
+    [
+     "the server does not answer the routes",
+     "refreshing any non-main page = 404",
+     "an index.html answer on every route"
+    ],
+    [
+     "a large library for a small use",
+     "a large bundle and a simple thing",
+     "a smaller alternative, or a local implementation"
+    ],
+    [
+     "a build with no minification",
+     "a size several times larger",
+     "minification in the build command"
+    ]
+   ],
+   "i": 170
+  },
+  {
+   "kind": "p",
+   "html": "The third mistake is the most widespread: the application works perfectly as you move through links, and the moment someone refreshes on /about they get a 404. The reason is that the server is looking for a file called about, not for the application.",
+   "text": "The third mistake is the most widespread: the application works perfectly as you move through links, and the moment someone refreshes on /about they get a 404. The reason is that the server is looking for a file called about, not for the application.",
+   "i": 171
+  },
+  {
+   "kind": "sym",
+   "html": "<b>A check after every deploy</b> open a direct link to an internal page, and refresh on it. If it does not work, the problem is in the server, not the code. This check takes two seconds, and saves a call with the customer.",
+   "i": 172
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.6.8 Testing: the screen or the details",
+   "id": "h173",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "A screen test asks the user's question: “if I add a task, does it show?”. And it does not ask “does this element carry the task-item class?”. The second test breaks with any styling edit, and the first stays working.",
+   "text": "A screen test asks the user's question: “if I add a task, does it show?”. And it does not ask “does this element carry the task-item class?”. The second test breaks with any styling edit, and the first stays working.",
+   "i": 174
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The test",
+    "What it catches",
+    "When it breaks"
+   ],
+   "rows": [
+    [
+     "add a task, see it in the list",
+     "the form, the state and the display",
+     "when the behaviour actually changes"
+    ],
+    [
+     "press done, see the state changed",
+     "the event and the update",
+     "when the behaviour changes"
+    ],
+    [
+     "open a direct link",
+     "the routing",
+     "when the route changes"
+    ],
+    [
+     "the element carries a certain class",
+     "the styling",
+     "with any appearance edit"
+    ],
+    [
+     "the call count of an internal function",
+     "the internal execution",
+     "with any reorganisation"
+    ]
+   ],
+   "i": 175
+  },
+  {
+   "kind": "p",
+   "html": "And on the other side, there are things that must be measured with a number rather than behaviour: the count of changes in the tree, the count of component renders, and the bundle size. Those are not functional tests, they are performance measurements, and their place is in the manual check in 9.9.",
+   "text": "And on the other side, there are things that must be measured with a number rather than behaviour: the count of changes in the tree, the count of component renders, and the bundle size. Those are not functional tests, they are performance measurements, and their place is in the manual check in 9.9.",
+   "i": 176
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The order of priorities</b> test the behaviour the user does, and measure performance with numbers. And both before handoff, not after.",
+   "i": 177
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Quick Start</span>, <span class=\"ltr\" dir=\"ltr\">esbuild · Build API</span> and <span class=\"ltr\" dir=\"ltr\">React Router · Picking a Router</span> (read 26 December 2026) · all the numbers from a local run, 26 December 2026.",
+   "i": 178
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Second layer · at work",
+   "i": 179
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The spine: five subjects in three rows",
+   "id": "h180",
+   "i": 180
+  },
+  {
+   "kind": "p",
+   "html": "That table is the whole chapter compressed: each subject, how it is done by hand, how it is done with an agent in 2026, the mistake it makes, and the check that catches it.",
+   "text": "That table is the whole chapter compressed: each subject, how it is done by hand, how it is done with an agent in 2026, the mistake it makes, and the check that catches it.",
+   "i": 181
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The subject",
+    "By hand",
+    "With an agent",
+    "The agent's mistake",
+    "The check"
+   ],
+   "rows": [
+    [
+     "splitting components",
+     "split by meaning, 5 components for a page",
+     "it makes a component for every div",
+     "20 components with no purpose, and props passing 4 layers",
+     "the component count, and the deepest prop passing"
+    ],
+    [
+     "the props",
+     "data goes down, events go up",
+     "it calls the parent's function from inside the child",
+     "a component editing another component's data",
+     "look for a direct edit of the props"
+    ],
+    [
+     "the state",
+     "a new copy on every update",
+     "it does push and t.x = y",
+     "a screen that does not update, or updates by luck",
+     "look for push, splice and = on the state"
+    ],
+    [
+     "the keys",
+     "a key from the data",
+     "it uses index",
+     "rebuilt elements, and lost focus in the form",
+     "count the changes when adding an element at the top"
+    ],
+    [
+     "routing",
+     "the address is the state",
+     "it makes pages in state, with no address",
+     "a link that does not work, and back erasing the work",
+     "open a direct link, and go back after adding"
+    ]
+   ],
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first subject: splitting components",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "p",
+   "html": "By hand: you split by meaning. The page holds a top, a list, an item and a form, so those are the components. Five for a small page, and each has a reason.",
+   "text": "By hand: you split by meaning. The page holds a top, a list, an item and a form, so those are the components. Five for a small page, and each has a reason.",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: if you say “make a task app in React”, it returns 20 components, among them TaskListWrapper, TaskItemContainer and PageLayout. The work works, the files are many, and any edit touches five files.",
+   "text": "With an agent: if you say “make a task app in React”, it returns 20 components, among them TaskListWrapper, TaskItemContainer and PageLayout. The work works, the files are many, and any edit touches five files.",
+   "i": 185
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> components with no meaning, and props passing four layers to arrive. The result is that every new field gets added in four files, and any newcomer sits an hour working out who owns what.",
+   "i": 186
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Count the components, and count the files. If the components are more than the logical elements on the screen, there is inflation.",
+    "If a prop passes more than two layers, there is a component in the middle with no purpose.",
+    "Ask the agent to delete a component and say what broke. If nothing broke, that component was extra."
+   ],
+   "i": 187
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The second subject: the props",
+   "id": "h188",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "By hand: the data goes down as a prop, and the events go up as a function. The child component does not edit the parent's state, it calls the parent's function.",
+   "text": "By hand: the data goes down as a prop, and the events go up as a function. The child component does not edit the parent's state, it calls the parent's function.",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: it passes setTasks itself to the child, or makes a copy of the prop in the child's state and syncs it with useEffect. Both work in the test, and both become a source of mistakes a week later.",
+   "text": "With an agent: it passes setTasks itself to the child, or makes a copy of the prop in the child's state and syncs it with useEffect. Both work in the test, and both become a source of mistakes a week later.",
+   "i": 190
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> a copy of the prop in the state: <code>const [local, setLocal] = useState(task)</code>. The moment the parent changes the task, the old copy stays on screen, and the user sees data that does not exist.",
+   "i": 191
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Look for useState(prop) in the code. Every one is a possible problem.",
+    "Look for a useEffect syncing a prop with a state. Most likely the state is not needed.",
+    "Change the data from the parent, and see whether the screen updates."
+   ],
+   "i": 192
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The third subject: the state",
+   "id": "h193",
+   "i": 193
+  },
+  {
+   "kind": "p",
+   "html": "By hand: every update returns a new copy, the array gets built again, and the element gets copied with {...t}.",
+   "text": "By hand: every update returns a new copy, the array gets built again, and the element gets copied with {...t}.",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: it writes tasks.push(t) and t.done = !t.done, because that is the code it knows from JavaScript. The screen does not update, so it puts setTasks([...tasks]) to “force” the render, and the problem stays where it was.",
+   "text": "With an agent: it writes tasks.push(t) and t.done = !t.done, because that is the code it knows from JavaScript. The screen does not update, so it puts setTasks([...tasks]) to “force” the render, and the problem stays where it was.",
+   "i": 195
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> a direct edit + a forced render. The measurement that catches it: a counter in the components, and a <code>MutationObserver</code> on the tree. If the screen updated after the “force” rather than after the edit itself, there is a direct edit.",
+   "i": 196
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "grep -n \"push\\|splice\\|=.*\\.done\" in the component files.",
+    "If you find setState([...state]) with no clear reason, that is a sign of a direct edit.",
+    "Try editing an element, and see whether the screen updates with no trick."
+   ],
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fourth subject: the keys",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "By hand: the key from the data (id), and it is stable, and does not change between two renders.",
+   "text": "By hand: the key from the data (id), and it is stable, and does not change between two renders.",
+   "i": 199
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: key={i} or key={Math.random()}. The first makes the reuse wrong, and the second rebuilds everything on every render.",
+   "text": "With an agent: key={i} or key={Math.random()}. The first makes the reuse wrong, and the second rebuilds everything on every render.",
+   "i": 200
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> <code>key={index}</code>. The measurement: adding an element at the top = 2 added and 1 removed, against 1 added and 0 removed with the right key. And the third, <code>Math.random()</code>, is worse: every element new on every render, and the form loses focus.",
+   "i": 201
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "grep -n \"key={\" and look at the value.",
+    "Add an element at the top, and watch the changes. If more than one element changed, the key is wrong.",
+    "Try typing in a field inside a list that updates, and see whether the focus stays."
+   ],
+   "i": 202
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fifth subject: routing",
+   "id": "h203",
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "By hand: every screen has a route, and the data that must stay gets stored in the address or above the pages.",
+   "text": "By hand: every screen has a route, and the data that must stay gets stored in the address or above the pages.",
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "With an agent: it does the switching with state (const [page, setPage] = useState('home')). The work looks right, and the link does not work, and going back erases the work.",
+   "text": "With an agent: it does the switching with state (const [page, setPage] = useState('home')). The work looks right, and the link does not work, and going back erases the work.",
+   "i": 205
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The agent's mistake</b> routing with state instead of an address. The measurement: I added a task (there were 4), went to another page and came back, and found 3. The state was inside a component removed from the tree.",
+   "i": 206
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Copy the address and open it in a new tab. The same screen?",
+    "Add an element, go and come back. Did the state stay?",
+    "Press back. Did it return to the same place?"
+   ],
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A complete task from start to finish",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "A real task: a screen holding a list, a form and routing, built with an agent. This order is what prevents rework, and the output on each line is what you can review.",
+   "text": "A real task: a screen holding a list, a form and routing, built with an agent. This order is what prevents rework, and the output on each line is what you can review.",
+   "i": 209
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The minute",
+    "What you do",
+    "The output in your hand",
+    "If it is not there"
+   ],
+   "rows": [
+    [
+     "0",
+     "write the tree and the places",
+     "a component list, and where each state lives",
+     "the agent will invent the tree"
+    ],
+    [
+     "4",
+     "define the routes",
+     "3 routes, and the filter in the address",
+     "routing with state, and a link that does not work"
+    ],
+    [
+     "8",
+     "receive the code",
+     "the component files",
+     "you will review nothing"
+    ],
+    [
+     "12",
+     "count the components",
+     "the component count against the logical parts",
+     "inflation and prop passing with no reason"
+    ],
+    [
+     "16",
+     "check the keys",
+     "a key from the data",
+     "a rebuild on every add"
+    ],
+    [
+     "20",
+     "check the state",
+     "no useState(prop) and no push",
+     "a screen that does not update"
+    ],
+    [
+     "24",
+     "count the changes",
+     "1 added, 0 removed when adding",
+     "the key is wrong"
+    ],
+    [
+     "28",
+     "open a direct link",
+     "the right screen first time",
+     "the routing is incomplete"
+    ],
+    [
+     "32",
+     "try navigation and back",
+     "the state that should stay stayed",
+     "the state is in the wrong place"
+    ],
+    [
+     "36",
+     "build the production version",
+     "the bundle size",
+     "a development build in production"
+    ],
+    [
+     "40",
+     "hand over",
+     "the numbers + the tree + the links",
+     "a handoff with no evidence is not a handoff"
+    ]
+   ],
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A thirty-day plan for a team",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The week",
+    "The work",
+    "The number measured",
+    "The risk"
+   ],
+   "rows": [
+    [
+     "the first",
+     "agreement on the tree and where the state lives",
+     "the component count, and the deepest prop passing",
+     "an agreement with no enforcement"
+    ],
+    [
+     "the first",
+     "a banned list: key={i}, useState(prop) and push",
+     "the count of violations in review",
+     "a list in a file nobody reads"
+    ],
+    [
+     "the second",
+     "keys from the data in every list",
+     "the changes when adding (1/0)",
+     "a correct key that is not stable"
+    ],
+    [
+     "the second",
+     "routing in the address for every screen",
+     "a direct link that works for every route",
+     "routes that do not work after deploy"
+    ],
+    [
+     "the third",
+     "moving the state to the right place",
+     "the render count for typing 5 letters",
+     "the order flipping: memo before the arrangement"
+    ],
+    [
+     "the fourth",
+     "a production build and measuring the size",
+     "the bundle size, and the requests",
+     "libraries not used"
+    ]
+   ],
+   "i": 212
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The week that falls over</b> the third. When the state spreads again while you are fixing problems, the tree changes and everything breaks. The answer is to finish the tree first, and then move the state.",
+   "i": 213
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Managing State</span>, <span class=\"ltr\" dir=\"ltr\">React · Rendering Lists</span> and <span class=\"ltr\" dir=\"ltr\">React Router · Guides</span> (read 26 December 2026) · the measurements from a local run in Chrome 159, 26 December 2026.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.7 The same work with an agent in 2026",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The agent writes components quickly, and that is exactly why the mistakes become repetitive: the same shape, the same mistake, in twenty files. The request written right defines the tree, the state and the keys before it asks for code.",
+   "text": "The agent writes components quickly, and that is exactly why the mistakes become repetitive: the same shape, the same mistake, in twenty files. The request written right defines the tree, the state and the keys before it asks for code.",
+   "i": 216
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A bad request",
+    "A good request"
+   ],
+   "rows": [
+    [
+     "“make a task app in React”",
+     "“5 components only: Home, Header, TaskList, TaskItem and About. No wrapper components just for the sake of it”"
+    ],
+    [
+     "no place for the state",
+     "“the state in Home, the text in the same component, and no copy of a prop in state”"
+    ],
+    [
+     "no keys",
+     "“the key from task.id, and index or Math.random() banned”"
+    ],
+    [
+     "no routing",
+     "“3 routes: / and /about and /task/:id, and the address is the state”"
+    ],
+    [
+     "no output",
+     "“send: the component count, the change count when adding a task at the top, and the bundle size”"
+    ]
+   ],
+   "i": 217
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What the agent does when the request is vague",
+   "id": "h218",
+   "i": 218
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "What it looks like in the code",
+    "What happens"
+   ],
+   "rows": [
+    [
+     "keys from the order",
+     "key={i}",
+     "rebuilt elements, and lost focus"
+    ],
+    [
+     "a copy of the prop",
+     "useState(task)",
+     "stale data on the screen"
+    ],
+    [
+     "a direct edit",
+     "tasks.push(t)",
+     "a screen that does not update, and a forced render"
+    ],
+    [
+     "routing with state",
+     "useState('home')",
+     "a link that does not work, and back erasing the work"
+    ],
+    [
+     "wrapper components",
+     "TaskListWrapper",
+     "props passing 4 layers"
+    ]
+   ],
+   "i": 219
+  },
+  {
+   "kind": "p",
+   "html": "Those five are not language mistakes, they are architectural decisions. And the agent makes them because they are faster to generate, not because it does not know the alternative. That is why the request must define the decision, not the result.",
+   "text": "Those five are not language mistakes, they are architectural decisions. And the agent makes them because they are faster to generate, not because it does not know the alternative. That is why the request must define the decision, not the result.",
+   "i": 220
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The check after every handoff</b> three commands and two reads: <code>grep</code> on <code>key={i}</code>, <code>useState(</code> and <code>push(</code>, reading the tree in the browser after adding an element, and opening a direct link. If those three pass, the work is reviewable.",
+   "i": 221
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Why does every component exist? If a component has no answer, remove it.",
+    "Where is every state, and why in that place?",
+    "What happens to the state if the user goes to another page and comes back?",
+    "If you are not sure about one of the three, say “not sure”."
+   ],
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.7.5 Reviewing the agent's handoff: five minutes",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "Once the agent hands over, there are five things read quickly that tell you whether you are facing ready work or a draft. Each has one command or one action:",
+   "text": "Once the agent hands over, there are five things read quickly that tell you whether you are facing ready work or a draft. Each has one command or one action:",
+   "i": 224
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The command or action",
+    "What it tells you"
+   ],
+   "rows": [
+    [
+     "the keys",
+     "grep -n \"key={\"",
+     "if there is i or random, the work is a draft"
+    ],
+    [
+     "copies of props",
+     "grep -n \"useState(\"",
+     "if a prop is in there, the state is duplicated"
+    ],
+    [
+     "the direct edit",
+     "grep -n \"push\\|splice\"",
+     "if they are on the state, the screen will not update"
+    ],
+    [
+     "routing",
+     "open a direct link",
+     "if it does not work, the routing is in state"
+    ],
+    [
+     "the size",
+     "a production build + wc -c",
+     "if it is large for no reason, there are unused libraries"
+    ]
+   ],
+   "i": 225
+  },
+  {
+   "kind": "p",
+   "html": "Those five are not a substitute for reading the code, but they catch 80% of what reaches production in framework applications. And each of them returns a number or a yes/no, so there is no discussion about “the work is nice”.",
+   "text": "Those five are not a substitute for reading the code, but they catch 80% of what reaches production in framework applications. And each of them returns a number or a yes/no, so there is no discussion about “the work is nice”.",
+   "i": 226
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.7.6 Questions to ask before you accept",
+   "id": "h227",
+   "i": 227
+  },
+  {
+   "kind": "p",
+   "html": "These questions expose the decisions that do not show in the code, and they pay back quickly. One of them prevents a week of work.",
+   "text": "These questions expose the decisions that do not show in the code, and they pay back quickly. One of them prevents a week of work.",
+   "i": 228
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer that reassures",
+    "The answer that worries"
+   ],
+   "rows": [
+    [
+     "where is every state, and why there?",
+     "a defined place for each, with a reason",
+     "“in the components” with no detail"
+    ],
+    [
+     "what happens if the user goes to a page and comes back?",
+     "the important data stays",
+     "“it does not matter” or “I do not know”"
+    ],
+    [
+     "why this key?",
+     "from the data because it persists",
+     "“because of the order” or “it does not matter”"
+    ],
+    [
+     "what is the largest place that gets re-rendered?",
+     "a number from a counter",
+     "“the framework handles it”"
+    ],
+    [
+     "how big is the bundle, and what is in it?",
+     "a number, and a library list",
+     "“not large”"
+    ],
+    [
+     "what are you not sure about?",
+     "a short, clear list",
+     "“it is all fine”"
+    ]
+   ],
+   "i": 229
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The last question is the important one</b> an agent that knows the limits of its work hands over work that lasts. And an agent that says “it is all fine” hands you misplaced confidence, and you are the one who pays.",
+   "i": 230
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Thinking in React</span>, <span class=\"ltr\" dir=\"ltr\">React · Preserving and Resetting State</span> and <span class=\"ltr\" dir=\"ltr\">React Router · Guides</span> (read 26 December 2026) · the behaviour from a local run in Chrome 159, 26 December 2026.",
+   "i": 231
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Third layer · under the hood",
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.8 Under the hood: how the framework knows to update the screen",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "p",
+   "html": "The framework does not rebuild the page from scratch. It does something simpler and cleverer: it calls your functions (the components), takes a new description of the tree from them, compares the new description with the old, and changes only the difference on screen. This step is called reconciliation.",
+   "text": "The framework does not rebuild the page from scratch. It does something simpler and cleverer: it calls your functions (the components), takes a new description of the tree from them, compares the new description with the old, and changes only the difference on screen. This step is called reconciliation.",
+   "i": 234
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram 1 · from a state change to a change on screen",
+   "atoms": [],
+   "i": 235
+  },
+  {
+   "kind": "steps",
+   "items": [
+    {
+     "n": "1",
+     "html": "<span><b>An event</b>: a button press calls a state update function</span>"
+    },
+    {
+     "n": "2",
+     "html": "<span><b>Rendering the components</b>: the framework calls the affected components and takes a new description</span>"
+    },
+    {
+     "n": "3",
+     "html": "<span><b>Comparison</b>: the new description is compared with the old element by element, and the keys are what say “this is the same element”</span>"
+    },
+    {
+     "n": "4",
+     "html": "<span><b>An actual change</b>: only the difference gets applied to the real tree</span>"
+    }
+   ],
+   "i": 236
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Step 2 is what makes “the framework renders a lot” true, and step 4 is what makes the work in the browser small. Both are true at the same time.",
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Why the key changes everything",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "In step 3, the framework asks: is this element the same one that was here? The key is the answer. If the key is from the order, the framework considers the element in the first place to be the same one, so it gives it new data, and rebuilds the one after it. And if the key is from the data, it knows the new element and adds only one.",
+   "text": "In step 3, the framework asks: is this element the same one that was here? The key is the answer. If the key is from the order, the framework considers the element in the first place to be the same one, so it gives it new data, and rebuilds the one after it. And if the key is from the data, it knows the new element and adds only one.",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "And the measurement in 9.3 shows you the difference: 1 added and 0 removed with the right key, against 2 added and 1 removed with the order key. The difference is not cosmetic: an element that was rebuilt loses its internal state (focus, typed text, open state).",
+   "text": "And the measurement in 9.3 shows you the difference: 1 added and 0 removed with the right key, against 2 added and 1 removed with the order key. The difference is not cosmetic: an element that was rebuilt loses its internal state (focus, typed text, open state).",
+   "i": 240
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When the framework becomes the wrong answer",
+   "id": "h241",
+   "i": 241
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "What the framework gives you",
+    "What you pay"
+   ],
+   "rows": [
+    [
+     "a static display page",
+     "nothing",
+     "266 kilobytes, and 56 ms extra on load"
+    ],
+    [
+     "a content site with text and images",
+     "component splitting you do not need",
+     "a build and tools, and complexity for nothing"
+    ],
+    [
+     "a small widget inside an existing page",
+     "it may be larger than the problem",
+     "a whole bundle for one widget"
+    ],
+    [
+     "an application with a lot of state and components sharing it",
+     "precise updating, and clear splitting",
+     "learning time, and an acceptable size"
+    ],
+    [
+     "a team of 3 developers on the same screens",
+     "a written agreement on the shape",
+     "rules that must be learned"
+    ]
+   ],
+   "i": 242
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The decision made backwards",
+   "html": "Most projects pick a framework before knowing the size of the problem. And the measurement that decides is simple: how many interactions a minute, how many developers, and how much size is acceptable. If the answers are small, ordinary JavaScript works, and its size is 2144 bytes like the one in 9.5.",
+   "i": 243
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The framework is not a religious decision</b> the same application was built both ways in this chapter. The framework won on changes (1 against 3), and JavaScript won on size (2144 against 268689) and time (21 against 77 ms). The decision depends on which you pay more: size and time once, or the changes every day.",
+   "i": 244
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write down the number of screens, the number of interactions on a screen, and the number of developers.",
+    "Build one screen both ways if you are unsure. The time you spend on the test is less than a year on the wrong framework.",
+    "Measure the size and time yourself on a slow network, not from blog numbers."
+   ],
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.9 Checking the application in five minutes",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "This check is done before any handoff, and every line returns a number or a yes/no. The first five are done in the browser, and the rest with commands:",
+   "text": "This check is done before any handoff, and every line returns a number or a yes/no. The first five are done in the browser, and the rest with commands:",
+   "i": 247
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "How",
+    "The limit"
+   ],
+   "rows": [
+    [
+     "a direct link",
+     "copy the address and open it in a new tab",
+     "the same screen"
+    ],
+    [
+     "going back",
+     "add an element, go to a page, come back",
+     "the work is there"
+    ],
+    [
+     "the keys",
+     "add an element at the top, and watch the changes",
+     "1 added, 0 removed"
+    ],
+    [
+     "focus",
+     "type in a field inside a list that updates",
+     "the focus stays"
+    ],
+    [
+     "the render count",
+     "a counter in the components, 5 letters",
+     "a number that is expected and understood"
+    ],
+    [
+     "the banned list",
+     "grep on key={i}, useState( and push(",
+     "0"
+    ],
+    [
+     "the bundle",
+     "a production build and measuring the size",
+     "understood and justified"
+    ],
+    [
+     "with no bundle",
+     "turn JavaScript off",
+     "the main content showing"
+    ]
+   ],
+   "i": 248
+  },
+  {
+   "kind": "sym",
+   "html": "<b>Why these eight</b> each of them catches a mistake that reaches production in real applications: a link that does not work, work that gets lost, elements that flicker, a form that loses focus, a slow screen, and a large bundle. And the check takes five minutes, and one mistake takes a day.",
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "9.10 The large list: when the tree gets tired",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "Every update goes through three stages: rendering the components, comparison, and a change in the tree. The cost rises with the element count, and rises more with the number of changes in a large list.",
+   "text": "Every update goes through three stages: rendering the components, comparison, and a change in the tree. The cost rises with the element count, and rises more with the number of changes in a large list.",
+   "i": 251
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The size",
+    "What changes when adding an element",
+    "What catches the problem"
+   ],
+   "rows": [
+    [
+     "10 elements",
+     "one element",
+     "nothing, it is normal"
+    ],
+    [
+     "100 elements",
+     "one element with the right key",
+     "nothing, the measurement says 1 added"
+    ],
+    [
+     "1000 elements",
+     "one element, but the render itself has become expensive",
+     "splitting the list, and precise updating"
+    ],
+    [
+     "1000 elements with an order key",
+     "every element after it",
+     "the right key first"
+    ]
+   ],
+   "i": 252
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The right order for handling it</b> a right key, then moving the state, then <code>memo</code>, and then splitting the list. Any advanced answer before those three is a patch.",
+   "i": 253
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · Reconciliation</span>, <span class=\"ltr\" dir=\"ltr\">React · Render and Commit</span> and <span class=\"ltr\" dir=\"ltr\">MDN · DOM</span> (read 26 December 2026) · the measurements from a local run in Chrome 159, 26 December 2026.",
+   "i": 254
+  },
+  {
+   "kind": "summary",
+   "num": "3",
+   "items": [],
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The tool map: the question takes you where",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "Where you go",
+    "What you look for"
+   ],
+   "rows": [
+    [
+     "a screen that does not update",
+     "the code",
+     "push, splice, = on the state"
+    ],
+    [
+     "stale data displayed",
+     "the component",
+     "useState(prop)"
+    ],
+    [
+     "elements that flicker",
+     "the list",
+     "a key from the order or random"
+    ],
+    [
+     "a link that does not work",
+     "the routes",
+     "routing with state instead of a path"
+    ],
+    [
+     "work lost on navigation",
+     "where the state lives",
+     "state in a component that gets removed"
+    ],
+    [
+     "a slow screen while you type",
+     "the render counter",
+     "state in a high component"
+    ],
+    [
+     "a large bundle",
+     "the build command",
+     "a development build, extra libraries"
+    ],
+    [
+     "a 404 after deploy",
+     "the server",
+     "an index.html answer"
+    ]
+   ],
+   "i": 257
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h258",
+   "i": 258
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "Its meaning in a line"
+   ],
+   "rows": [
+    [
+     "مكون",
+     "component",
+     "a function that takes data and returns a piece of the interface"
+    ],
+    [
+     "خاصية",
+     "props",
+     "data going down from a component to a component"
+    ],
+    [
+     "حالة",
+     "state",
+     "data that changes inside the component and renders it again"
+    ],
+    [
+     "رسم",
+     "render",
+     "calling the component to produce a new description of the interface"
+    ],
+    [
+     "مقارنة",
+     "reconciliation",
+     "comparing the new description with the old to define the difference"
+    ],
+    [
+     "مفتاح",
+     "key",
+     "a stable identifier for the element in the list, deciding reuse"
+    ],
+    [
+     "توجيه",
+     "routing",
+     "binding the address to a screen, with the address as the source"
+    ],
+    [
+     "لينك مباشر",
+     "deep link",
+     "an address that opens a particular screen first time"
+    ],
+    [
+     "حالة مشتركة",
+     "shared state",
+     "data more than one component needs, so it goes up to the nearest parent"
+    ],
+    [
+     "تمرير بالطبقات",
+     "prop drilling",
+     "a prop passing many layers to arrive"
+    ],
+    [
+     "حزمة",
+     "bundle",
+     "the final file that reaches the user"
+    ],
+    [
+     "بناء انتاج",
+     "production build",
+     "a minified version with no development tools"
+    ],
+    [
+     "تعديل مباشر",
+     "mutation",
+     "changing data in place, so the framework does not notice"
+    ],
+    [
+     "اعادة استخدام",
+     "reuse",
+     "the framework using the same screen element instead of building a new one"
+    ]
+   ],
+   "i": 259
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h260",
+   "i": 260
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · What is the difference between a prop and a state?",
+   "id": "h261",
+   "i": 261
+  },
+  {
+   "kind": "p",
+   "html": "A prop comes from outside the component and it does not edit it. A state is inside it and it changes it, and that makes it render again.",
+   "text": "A prop comes from outside the component and it does not edit it. A state is inside it and it changes it, and that makes it render again.",
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · Why does t.done = true not update the screen?",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "p",
+   "html": "Because the reference did not change, so the framework does not notice. The right way is {...t, done: true}.",
+   "text": "Because the reference did not change, so the framework does not notice. The right way is {...t, done: true}.",
+   "i": 264
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · What is the difference between key={t.id} and key={i}?",
+   "id": "h265",
+   "i": 265
+  },
+  {
+   "kind": "p",
+   "html": "The first identifies the element itself, so one element gets added on an add (1 added, 0 removed). The second identifies the place, so it rebuilds the one after it (2 added, 1 removed).",
+   "text": "The first identifies the element itself, so one element gets added on an add (1 added, 0 removed). The second identifies the place, so it rebuilds the one after it (2 added, 1 removed).",
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · I added a task, went to a page and came back, why did it come back with 3?",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "p",
+   "html": "Because the state was inside a component removed from the tree. Data that must stay belongs above the pages or in the address.",
+   "text": "Because the state was inside a component removed from the tree. Data that must stay belongs above the pages or in the address.",
+   "i": 268
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "5 · What marks a production build?",
+   "id": "h269",
+   "i": 269
+  },
+  {
+   "kind": "p",
+   "html": "Minification, and removing the development tools with --define:process.env.NODE_ENV. Without it the bundle grows and warnings appear.",
+   "text": "Minification, and removing the development tools with --define:process.env.NODE_ENV. Without it the bundle grows and warnings appear.",
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "6 · When is the framework the wrong answer?",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "When the page is static and the interaction is little. The measurement: 268689 bytes and 77 ms against 2144 bytes and 21 ms, against a benefit that does not exist on a page that does not change.",
+   "text": "When the page is static and the interaction is little. The measurement: 268689 bytes and 77 ms against 2144 bytes and 21 ms, against a benefit that does not exist on a page that does not change.",
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "7 · Why do wrapper components do harm?",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "p",
+   "html": "Because they add prop-passing layers with no meaning, so every new field gets added in more than one file.",
+   "text": "Because they add prop-passing layers with no meaning, so every new field gets added in more than one file.",
+   "i": 274
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "8 · Routing with state or with the address?",
+   "id": "h275",
+   "i": 275
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "9 · Why is a key of Math.random() worse than index?",
+   "id": "h276",
+   "i": 276
+  },
+  {
+   "kind": "p",
+   "html": "Because the key changes on every render, so the framework considers every element new each time: it rebuilds the whole list, the form loses focus, and the screen flickers.",
+   "text": "Because the key changes on every render, so the framework considers every element new each time: it rebuilds the whole list, the form loses focus, and the screen flickers.",
+   "i": 277
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "10 · When will memo not help?",
+   "id": "h278",
+   "i": 278
+  },
+  {
+   "kind": "p",
+   "html": "When the component takes props that change on every render, or when the state itself is inside it. The measurement in the chapter: memo on the top saved 5 renders out of 30, but the state itself stayed in the top component.",
+   "text": "When the component takes props that change on every render, or when the state itself is inside it. The measurement in the chapter: memo on the top saved 5 renders out of 30, but the state itself stayed in the top component.",
+   "i": 279
+  },
+  {
+   "kind": "p",
+   "html": "With the address. The direct link works, and copying, sharing and going back all rely on it.",
+   "text": "With the address. The direct link works, and copying, sharing and going back all rely on it.",
+   "i": 280
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, and their answers",
+   "id": "h281",
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "p",
+   "html": "You have a list holding 50 elements, and the keys are from the order. Add an element at the top and measure the changes, then change the key and measure again.",
+   "text": "You have a list holding 50 elements, and the keys are from the order. Add an element at the top and measure the changes, then change the key and measure again.",
+   "i": 283
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Watch with a MutationObserver on the container.",
+    "With the order key: 2 added and 1 removed (in our small example), and the difference grows with the list's length.",
+    "With a key from the data: 1 added and 0 removed.",
+    "The decision: a key from the data, always."
+   ],
+   "i": 284
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2",
+   "id": "h285",
+   "i": 285
+  },
+  {
+   "kind": "p",
+   "html": "An application loses the work when the user moves between two pages. Propose where the state should live, and measure.",
+   "text": "An application loses the work when the user moves between two pages. Propose where the state should live, and measure.",
+   "i": 286
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The state goes up to a component above the routes, or into localStorage.",
+    "The measurement: add an element (there were 4), go and come back. You must find 4.",
+    "And open a direct link. The right screen must open."
+   ],
+   "i": 287
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3",
+   "id": "h288",
+   "i": 288
+  },
+  {
+   "kind": "p",
+   "html": "A project is a static display page, and the client asks for React “so it stays modern”. Make the comparison that settles the decision.",
+   "text": "A project is a static display page, and the client asks for React “so it stays modern”. Make the comparison that settles the decision.",
+   "i": 289
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Build one screen both ways, and measure the size and the time.",
+    "Count the interactions on the screen. If they are few, the benefit from the framework does not exist.",
+    "Show the table: 268689 and 77 ms against 2144 and 21 ms, and the changes 1 against 3.",
+    "The decision stays with the client, but with information, not with taste."
+   ],
+   "i": 290
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 4",
+   "id": "h291",
+   "i": 291
+  },
+  {
+   "kind": "p",
+   "html": "An agent handed you 20 components for a page holding 4 parts. Run the check that proves the inflation.",
+   "text": "An agent handed you 20 components for a page holding 4 parts. Run the check that proves the inflation.",
+   "i": 292
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Count the components: 20 against 4 logical parts.",
+    "Calculate the deepest prop passing. If it is more than two layers, there are wrapper components.",
+    "Delete a wrapper component, and see how many files changed. If zero, the component was extra."
+   ],
+   "i": 293
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 5",
+   "id": "h294",
+   "i": 294
+  },
+  {
+   "kind": "p",
+   "html": "You have a filter in state, and the user complains that the link does not open the same screen. Do the fix and the check.",
+   "text": "You have a filter in state, and the user complains that the link does not open the same screen. Do the fix and the check.",
+   "i": 295
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Move the filter to the page's address (query string) instead of state.",
+    "Open the link in a new tab, and see the same screen with the same filter.",
+    "Refresh the page, and see the filter stay.",
+    "Press back, and see it return to the previous filter."
+   ],
+   "i": 296
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 6",
+   "id": "h297",
+   "i": 297
+  },
+  {
+   "kind": "p",
+   "html": "A counter says the tree renders 30 times in 5 letters. Propose two answers in order, and measure the difference.",
+   "text": "A counter says the tree renders 30 times in 5 letters. Propose two answers in order, and measure the difference.",
+   "i": 298
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Move the text's state to the form component, so the letters do not touch the list.",
+    "Add memo on the top: in the measurement the number dropped from 30 to 25 (the top became zero).",
+    "The rule: the first answer prevents the render, and the second prevents it repeating."
+   ],
+   "i": 299
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Likely questions",
+   "id": "h300",
+   "i": 300
+  },
+  {
+   "kind": "p",
+   "html": "What happens when the state changes? The affected components render again, and the framework compares the new description with the old, and changes only the difference in the tree.",
+   "text": "What happens when the state changes? The affected components render again, and the framework compares the new description with the old, and changes only the difference in the tree.",
+   "i": 301
+  },
+  {
+   "kind": "p",
+   "html": "Why is editing the state directly forbidden? Because the comparison relies on the reference. If you edit in place, the reference stays as it was, and there is no update.",
+   "text": "Why is editing the state directly forbidden? Because the comparison relies on the reference. If you edit in place, the reference stays as it was, and there is no update.",
+   "i": 302
+  },
+  {
+   "kind": "p",
+   "html": "When do you raise the state up? When more than one component needs it. It goes up to the nearest component holding them together, and comes down as a prop.",
+   "text": "When do you raise the state up? When more than one component needs it. It goes up to the nearest component holding them together, and comes down as a prop.",
+   "i": 303
+  },
+  {
+   "kind": "p",
+   "html": "Why is routing with the address better than with state? Because the address can be copied, shared and survives a refresh, and state does not.",
+   "text": "Why is routing with the address better than with state? Because the address can be copied, shared and survives a refresh, and state does not.",
+   "i": 304
+  },
+  {
+   "kind": "p",
+   "html": "How do you measure that the framework saves work? By counting the changes in the tree with a MutationObserver in a fixed scenario, and comparing with the ordinary version.",
+   "text": "How do you measure that the framework saves work? By counting the changes in the tree with a MutationObserver in a fixed scenario, and comparing with the ordinary version.",
+   "i": 305
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A quick decision table",
+   "id": "h306",
+   "i": 306
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "If you see this",
+    "The likely cause",
+    "The check"
+   ],
+   "rows": [
+    [
+     "a screen that does not update",
+     "a direct edit of the state",
+     "look for push and = on the state"
+    ],
+    [
+     "stale data on screen",
+     "a copy of a prop in state",
+     "grep useState("
+    ],
+    [
+     "elements that flicker",
+     "an unstable key",
+     "key={Math.random()}"
+    ],
+    [
+     "a form that loses focus",
+     "rebuilding the list's elements",
+     "a key from the order"
+    ],
+    [
+     "a link that does not work",
+     "routing with state",
+     "open a direct link"
+    ],
+    [
+     "work lost on navigation",
+     "state in a component that gets removed",
+     "add, go, come back"
+    ],
+    [
+     "a 404 after deploy",
+     "the server does not answer the routes",
+     "refresh an internal page"
+    ],
+    [
+     "a large bundle",
+     "a development build or an extra library",
+     "measure the size, and read the list"
+    ]
+   ],
+   "i": 307
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h308",
+   "i": 308
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers",
+    "The link"
+   ],
+   "rows": [
+    [
+     "React · Components and Props",
+     "components and props",
+     "react.dev/learn/passing-props-to-a-component"
+    ],
+    [
+     "React · State: A Component's Memory",
+     "state and updating",
+     "react.dev/learn/state-a-components-memory"
+    ],
+    [
+     "React · Rendering Lists",
+     "lists and keys",
+     "react.dev/learn/rendering-lists"
+    ],
+    [
+     "React · Reconciliation",
+     "comparison and reuse",
+     "react.dev/learn/preserving-and-resetting-state"
+    ],
+    [
+     "React Router · Routes",
+     "routes and routing",
+     "reactrouter.com/start/declarative/routing"
+    ],
+    [
+     "esbuild · Getting started",
+     "the build and the size",
+     "esbuild.github.io/getting-started/"
+    ],
+    [
+     "MDN · MutationObserver",
+     "watching tree changes",
+     "developer.mozilla.org/en-US/docs/Web/API/MutationObserver"
+    ]
+   ],
+   "i": 309
+  },
+  {
+   "kind": "codecap",
+   "html": "All these sources were read on 26 December 2026. The links are written without https at the front for brevity.",
+   "i": 310
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h311",
+   "i": 311
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Managing large state",
+   "html": "There is a reference to where state lives, but the specialised libraries (Redux and its like) have their own chapter.",
+   "i": 312
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Rendering on the server",
+   "html": "The chapter builds in the browser. Rendering on the server and hydrating the state are a separate subject.",
+   "i": 313
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Testing",
+   "html": "The check here is by measurement and watching. Testing components with specialised tools has its own chapter.",
+   "i": 314
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Types with the framework",
+   "html": "Prop and event types build on the previous chapter, and have no details here.",
+   "i": 315
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "One last thing",
+   "html": "The framework does not write your application, it organises the way the screen updates. What separates an application that lives from one that needs fixing every week is the same thing in every chapter: clear decisions, numbers to measure by, and a check you do before handoff.",
+   "i": 316
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A check list before handoff",
+   "id": "h317",
+   "i": 317
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "How",
+    "The limit"
+   ],
+   "rows": [
+    [
+     "the tree is agreed",
+     "a written component list",
+     "every component has a reason"
+    ],
+    [
+     "every state's place is defined",
+     "a comment above every component",
+     "no duplicated state"
+    ],
+    [
+     "the keys are from the data",
+     "grep \"key={\"",
+     "0 index, 0 random"
+    ],
+    [
+     "no copies of props",
+     "grep \"useState(\"",
+     "0 props inside state"
+    ],
+    [
+     "no direct edit",
+     "grep \"push\\|splice\"",
+     "0 on the state"
+    ],
+    [
+     "the changes when adding",
+     "MutationObserver",
+     "1 added, 0 removed"
+    ],
+    [
+     "a direct link works",
+     "open an internal route in a new tab",
+     "the same screen"
+    ],
+    [
+     "the state stays",
+     "add, go, come back",
+     "the work is there"
+    ],
+    [
+     "the bundle size",
+     "a production build + a measurement",
+     "understood and justified"
+    ],
+    [
+     "with no JS",
+     "turn JavaScript off",
+     "the main content showing"
+    ]
+   ],
+   "i": 318
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Three notes from the measurement",
+   "id": "h319",
+   "i": 319
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The first: the framework is not slow</b> 77 ms against 21 ms on the first load. The difference is 56 ms, and that is less than one large image on an ordinary page. The real problem is not that number, it is 30 renders in five letters when the state is in the wrong place.",
+   "i": 320
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The second: the key makes more difference than the size</b> changing the key from the order to the data brought the changes down from 3 to 1, and the framework itself did not change. Meaning a large part of “the framework is slow” is a decision in the code, not in the library.",
+   "i": 321
+  },
+  {
+   "kind": "sym",
+   "html": "<b>The third: the state decides everything</b> where the state lives decided the render count, decided whether the work gets lost on navigation, and decided whether the link works. The library will not fix a wrong state place, and it will not break it either.",
+   "i": 322
+  },
+  {
+   "kind": "p",
+   "html": "And one last thing to note: every number in this chapter was measured on a small application on purpose. Your application is larger, and the numbers will differ, but the method is the same: a counter, a fixed scenario, and a comparison before and after. What changes is the numbers, and what stays is the question: how many changes happened, and how many of them had to happen? And if the number comes out large and you do not know from where, start by taking a state out of a component and putting it in the one above it, and measure again. Optimising without measuring becomes guessing, and guessing at work costs the whole team's time.",
+   "text": "And one last thing to note: every number in this chapter was measured on a small application on purpose. Your application is larger, and the numbers will differ, but the method is the same: a counter, a fixed scenario, and a comparison before and after. What changes is the numbers, and what stays is the question: how many changes happened, and how many of them had to happen? And if the number comes out large and you do not know from where, start by taking a state out of a component and putting it in the one above it, and measure again. Optimising without measuring becomes guessing, and guessing at work costs the whole team's time.",
+   "i": 323
+  },
+  {
+   "kind": "sym",
+   "html": "<b>If you do one thing after this chapter</b> open your application, put a counter in three components, and type 5 letters in the nearest field. The number that comes out is your starting line, and from it you know whether you need to move a state, or need <code>memo</code>, or need to leave it as it is.",
+   "i": 324
+  },
+  {
+   "kind": "summary",
+   "num": "9",
+   "items": [],
+   "i": 325
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
