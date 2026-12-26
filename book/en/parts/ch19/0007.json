@@ -1,0 +1,474 @@
+{
+ "265": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The numbers",
+  "html": "The server's address, the exact records needed, and the current TTL value. If one of those is not in your hand, do not press."
+ },
+ "266": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The plan",
+  "html": "Who watches the first hour, what they count as a failure, and who decides to roll back. A name is not enough, it has to be a specific person."
+ },
+ "267": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The rollback",
+  "html": "The old record is saved and photographed, and you know how to put it back in two commands. No switch without a picture of the old record."
+ },
+ "268": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The alert",
+  "html": "Who will know if the site falls over? If the answer is “I'll feel it”, then there is no alert. An outside check and an alert are the answer."
+ },
+ "269": {
+  "kind": "h",
+  "level": 2,
+  "text": "The first hour after the switch",
+  "id": "h269"
+ },
+ "270": {
+  "kind": "p",
+  "html": "The switch is not the end of the work, it is the start of watching. The first hour is what you check, in this order:"
+ },
+ "271": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "After 5 minutes: dig +short @1.1.1.1 site and @8.8.8.8. If both return the new address, the answer has reached the two that matter most.",
+   "After 10 minutes: curl -sSI https://site/. Code 200, the certificate sound, and no strange redirect.",
+   "After 15 minutes: open the site in a browser from another network (a phone). The browser keeps things the commands cannot see.",
+   "Through the hour: watch the log. If the request count is lower than expected, the name has not reached many people yet.",
+   "At the end of the hour: try the alert yourself. Stop the service for a minute, see whether the alert arrived, then bring it back."
+  ]
+ },
+ "272": {
+  "kind": "p",
+  "html": "And if the switch turns out wrong, the rollback is not like a rollback in code. You put the old record back, and then you wait for the cache to run out at people's machines, which means the mistake stays visible to particular people for the length of the TTL you had set. That is why the number in 19.2 is not a technical number: it is how long the mistake lasts if one happens. And the check in the list above exists so that nobody needs the rollback at all."
+ },
+ "273": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The lesson that gets forgotten",
+  "html": "An alert you have not tried is not an alert, it is a hope. The check on the fifth line is the difference between the two, and it takes a minute."
+ },
+ "274": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl --resolve</code>, <code>curl -I</code> and <code>openssl</code>, 26 December 2026 · the curl documentation for the <code>--resolve</code> option · hosting providers' documentation on verifying the domain before the switch · the practice of pre-launch checklists."
+ },
+ "275": {
+  "kind": "summary",
+  "num": "19",
+  "items": [
+   {
+    "t": "Three things to remember",
+    "body": []
+   }
+  ]
+ },
+ "276": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "Publishing is four things: a name, a machine, a certificate, and content. The check walks them in order.",
+   "A complete version in a folder + one pointer = a rollback in seconds. Copies on top of each other = a rollback with risk.",
+   "The evidence comes from the page, not the log. Any internal number can lie."
+  ]
+ },
+ "277": {
+  "kind": "rich",
+  "cls": "ec-t",
+  "html": "The terms that were introduced"
+ },
+ "278": {
+  "kind": "p",
+  "html": "DNS · A · AAAA · CNAME · MX · TXT · NS · TTL · resolver · VPS · CDN · Cache HIT · TLS · SAN · HSTS · health check · rollback · symlink switch · egress",
+  "text": "DNS · A · AAAA · CNAME · MX · TXT · NS · TTL · resolver · VPS · CDN · Cache HIT · TLS · SAN · HSTS · health check · rollback · symlink switch · egress"
+ },
+ "279": {
+  "kind": "rich",
+  "cls": "ec-t",
+  "html": "Two quick questions"
+ },
+ "280": {
+  "kind": "p",
+  "html": "What is the first command you run when the site falls over after a deploy? curl -I on /healthz, and then the version number. Why do we lower the TTL before changing the domain? So the cache lets go of the old answer quickly, and the change arrives faster."
+ },
+ "281": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's terms",
+  "id": "h281"
+ },
+ "282": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "In English",
+   "What it means in a line"
+  ],
+  "rows": [
+   [
+    "domain",
+    "Domain",
+    "the name you buy and control the records of"
+   ],
+   [
+    "A record",
+    "A record",
+    "ties the name to an IPv4 address"
+   ],
+   [
+    "CNAME record",
+    "CNAME record",
+    "ties the name to another name, not to an address"
+   ],
+   [
+    "the lifetime",
+    "TTL",
+    "how many seconds the cache keeps the answer"
+   ],
+   [
+    "resolver",
+    "Resolver",
+    "the server that translates the name for you"
+   ],
+   [
+    "a full server",
+    "VPS",
+    "a machine you rent, and you are responsible for everything in it"
+   ],
+   [
+    "a distribution network",
+    "CDN",
+    "copies of your files in places near people"
+   ],
+   [
+    "a cache hit",
+    "Cache HIT",
+    "the answer came from a stored copy, not from the origin"
+   ],
+   [
+    "certificate",
+    "TLS certificate",
+    "a file proving this name is yours, and encrypting the connection"
+   ],
+   [
+    "the certificate's names",
+    "SAN",
+    "every name the certificate covers"
+   ],
+   [
+    "forcing HTTPS",
+    "HSTS",
+    "a setting that makes the browser refuse http after the first visit"
+   ],
+   [
+    "health check",
+    "Health check",
+    "a small path that answers 200 if the service is up"
+   ],
+   [
+    "rollback",
+    "Rollback",
+    "returning the running version to a previous one"
+   ],
+   [
+    "the pointer switch",
+    "Symlink switch",
+    "moving one pointer from one version to another"
+   ],
+   [
+    "outgoing data",
+    "Egress",
+    "the data leaving the server for the world, and much of it is billed"
+   ]
+  ]
+ },
+ "283": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test yourself",
+  "id": "h283"
+ },
+ "284": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Q 1",
+  "html": "Your site returns 503 after a deploy, and you changed no code. What are the first two commands you run? The answer: first curl -sSI https://site/healthz to learn whether the service itself answers, and second readlink current or the version number on the page to learn which version is running. If both are sound, the problem is in the network or the intermediary, and if the check returns 503 then the program has fallen over and needs a rollback or a restart."
+ },
+ "285": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Q 2",
+  "html": "You changed an A record, and an hour later some people still reach the old server. Why, and what should you have done before the change? The answer: because the caches around the world hold the old answer until its period runs out, and the intermediaries do not ask before that. What you should have done: lower the TTL to 300 seconds a day before the change, check from two different servers after the change, and write in the deploy plan that the change is not instant."
+ },
+ "286": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Q 3",
+  "html": "What is the difference between 304 and 200 in the cache context, and why is 304 cheaper? The answer: 200 means “this is the complete version, take it”. 304 means “the version you have is still right, change nothing”. The second is cheaper because no content bytes travel, only one network round. The real measurement in the example was 1,065 bytes against zero."
+ },
+ "287": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Q 4",
+  "html": "A self-signed certificate encrypts the connection. So why does the browser refuse it? The answer: because encryption alone is not enough; you need to know who you are talking to. A self-signed certificate has no known authority that vouched for it, so anyone can make one with the same name, and the browser cannot tell you apart from them."
+ },
+ "288": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Q 5",
+  "html": "An agent deployed a new version and said “done”. What is the least evidence you accept? The answer: a value read from the page itself (such as the version number) with a request without a cache, or a screenshot of the page, together with the names of the files that changed. A number in a log or a “done” is not evidence, because the header itself can lie, as happened in 19.7."
+ },
+ "289": {
+  "kind": "h",
+  "level": 2,
+  "text": "Worked exercises",
+  "id": "h289"
+ },
+ "290": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 1: work out the compression ratio",
+  "id": "h290"
+ },
+ "291": {
+  "kind": "p",
+  "html": "The page is 1,065 bytes, and compressed 581 bytes. What percentage was saved, and is it worth it? The answer: the difference is 484 bytes, and the ratio 484 ÷ 1,065 = 0.454, which is 45.4%. On a small page like this the saving is half a kilobyte, and it does not show in the time. On a 300-kilobyte page the same ratio saves about 137 kilobytes, and that makes a difference on a mobile network. The rule: compression wins with size, and having it is almost free."
+ },
+ "292": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 2: how to know the cache is the cause",
+  "id": "h292"
+ },
+ "293": {
+  "kind": "p",
+  "html": "The client says the change is not showing. Make three requests and decide. The answer: the first request normally, and look at age and cf-cache-status. The second with -H 'Cache-Control: no-cache', and see whether the content changed. The third straight at the server's address (or with --resolve), and see what the origin holds. If the origin holds the new one and the normal request holds the old one, the problem is a cache. If the origin itself holds the old one, the problem is a deploy that has not happened yet, and the cache is innocent."
+ },
+ "294": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 3: a rollback plan in three lines",
+  "id": "h294"
+ },
+ "295": {
+  "kind": "p",
+  "html": "Write a rollback plan for publishing a static site on a server with version folders. The answer: (1) identify the previous version with one command: readlink current before the deploy, and save the output. (2) The rollback command: ln -sfn site/releases/&lt;prev&gt; current.new &amp;&amp; mv -T current.new current. (3) The check: curl -sS https://site/ | grep data-build must return the old version number, together with a /healthz check answering 200. Those three are written into the handoff file before the deploy, not after it."
+ },
+ "296": {
+  "kind": "h",
+  "level": 2,
+  "text": "Interview questions",
+  "id": "h296"
+ },
+ "297": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "What the interviewer is after"
+  ],
+  "rows": [
+   [
+    "what is the difference between a deploy and a release?",
+    "do you separate the code being on the server from it reaching people"
+   ],
+   [
+    "how do you go back to an old version quickly?",
+    "do you have a written, tried plan, or will you improvise at incident time"
+   ],
+   [
+    "when do you put a long cache on a file?",
+    "do you know that has to come with a changing name, or the update will not arrive"
+   ],
+   [
+    "what exactly does the certificate cover?",
+    "do you know what SAN means, and that the name has to be inside it"
+   ],
+   [
+    "how do you confirm the deploy succeeded?",
+    "do you have evidence from four layers, or do you believe a “done”"
+   ],
+   [
+    "what is the most expensive thing in your hosting?",
+    "do you know that outgoing data, backups and counts are billed, not just the machine"
+   ]
+  ]
+ },
+ "298": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's sources",
+  "id": "h298"
+ },
+ "299": {
+  "kind": "table",
+  "head": [
+   "The source",
+   "What was taken from it"
+  ],
+  "rows": [
+   [
+    "the output of dig and dig +trace",
+    "the real records, the TTLs, and the pyramid"
+   ],
+   [
+    "the output of curl -I, -w and --resolve",
+    "the headers, the times, and checking the server before the domain"
+   ],
+   [
+    "the output of openssl s_client",
+    "the certificates, the issuer, the dates, and the verification"
+   ],
+   [
+    "the output of deploy.sh and restore.sh",
+    "the deploy and rollback times"
+   ],
+   [
+    "vercel.com/docs/plans/hobby",
+    "the free plan's numeric limits"
+   ],
+   [
+    "RFC 1035 · RFC 3596 · RFC 1912",
+    "DNS records and the CNAME rules"
+   ],
+   [
+    "RFC 9110 · RFC 9111 · RFC 9113",
+    "status codes, caching, and HTTP/2"
+   ],
+   [
+    "RFC 8297",
+    "the 103 early response"
+   ],
+   [
+    "RFC 5280",
+    "X.509 certificates"
+   ],
+   [
+    "Cloudflare's documentation (cf-cache-status · cf-ray)",
+    "reading the cache state and the region"
+   ]
+  ]
+ },
+ "300": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter does not cover",
+  "id": "h300"
+ },
+ "301": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Setting up servers from scratch",
+  "html": "Installing a system, configuring a firewall and managing users is a whole subject, and needs its own chapter. Here we started from a running program."
+ },
+ "302": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Containers and horizontal scaling",
+  "html": "Docker and Kubernetes and load balancing when there is more than one server. This chapter is one server and one version."
+ },
+ "303": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Prices in detail",
+  "html": "Prices change and differ by country and currency. The numbers here are taken from official pages on a specific day, and the final reference is the provider's page."
+ },
+ "304": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Hosting where you buy a server and manage it",
+  "html": "Contracts, invoices, taxes and shared hosting. The chapter is about the technical publishing, not about buying."
+ },
+ "305": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Monitoring and incidents after launch",
+  "html": "That is the whole story of the next chapter: the log, the alert, the backup, and the cost."
+ },
+ "306": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Paid certificates and their kinds",
+  "html": "The difference between certificate kinds (DV, OV and EV) and the authorities' policies. What is in the chapter is the baseline 99% of sites need."
+ },
+ "307": {
+  "kind": "h",
+  "level": 2,
+  "text": "The quick publish checklist · print it and hang it up",
+  "id": "h307"
+ },
+ "308": {
+  "kind": "p",
+  "html": "Ten steps in order, each with one command. If you stop at one, do not carry on to the next."
+ },
+ "309": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "The command or the evidence"
+  ],
+  "rows": [
+   [
+    "1",
+    "the version was prepared in its own folder",
+    "ls site/releases/"
+   ],
+   [
+    "2",
+    "the pointer moved to the new version",
+    "readlink current"
+   ],
+   [
+    "3",
+    "the service answers",
+    "curl -sI site/healthz → 200"
+   ],
+   [
+    "4",
+    "the version on the page is the one you wanted",
+    "curl -s site/ | grep data-build"
+   ],
+   [
+    "5",
+    "the certificate is sound and covers the name",
+    "openssl s_client -connect site:443 -servername site"
+   ],
+   [
+    "6",
+    "http redirects to https",
+    "curl -sI http://site/ → 301"
+   ],
+   [
+    "7",
+    "the page is visible in a real browser",
+    "a screenshot with its date"
+   ],
+   [
+    "8",
+    "the outside check works",
+    "an alert that reached your phone"
+   ],
+   [
+    "9",
+    "the rollback command is written and tried",
+    "ln -sfn … &amp;&amp; mv -T …"
+   ],
+   [
+    "10",
+    "the handoff file is written",
+    "six lines: version, time, files, check, rollback, owner"
+   ]
+  ]
+ },
+ "310": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The last line of the chapter",
+  "html": "Publishing is not a moment, it is a chain of checks that closes the door on each possibility. Whoever learns to run these checks stays calm at fault time, because what they know is more than what they are guessing."
+ }
+}
