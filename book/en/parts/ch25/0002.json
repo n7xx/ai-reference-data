@@ -1,0 +1,144 @@
+{
+ "8": {
+  "kind": "table",
+  "head": [
+   "The part",
+   "What is in it",
+   "What you come out with"
+  ],
+  "rows": [
+   [
+    "25.1 from zero",
+    "one page holding a JavaScript error and a missing image, and the four panels that show you the cause: the console, the network, the elements, the storage.",
+    "you can open any page and state the cause in one line, not \"there is a problem\"."
+   ],
+   [
+    "25.2 at work",
+    "the verification cycle with the agent: what it sees, what it says without checking, and the commands you run before accepting \"fixed\".",
+    "a checking list, exercises with solutions, and written rules."
+   ],
+   [
+    "25.3 under the hood",
+    "the raw outputs from the page, the limits of measuring without the panel interface, and a report ready to hand over.",
+    "written evidence, and explicit limits."
+   ]
+  ]
+ },
+ "15": {
+  "kind": "h",
+  "level": 2,
+  "text": "The page holding the problem",
+  "id": "h15"
+ },
+ "16": {
+  "kind": "p",
+  "html": "This is an order page for a print shop: a quantity, a paper choice, an email, and a \"continue\" button. It holds a script that works out the price, a sample image, and a line saying the price date. The page looks ordinary, and the problem does not show on screen."
+ },
+ "19": {
+  "kind": "codecap",
+  "html": "The first line at the end is the problem: <code>missingFunction()</code> is not defined anywhere. And the two lines after it will not run, because the error stops the file."
+ },
+ "20": {
+  "kind": "h",
+  "level": 3,
+  "text": "The first panel: the console",
+  "id": "h20"
+ },
+ "21": {
+  "kind": "p",
+  "html": "The moment you open the console, you find four lines. The first line is the important one:"
+ },
+ "23": {
+  "kind": "codecap",
+  "html": "Four lines, and every one of them has a different cause. The first is a JavaScript error, the second and third are missing resources, and the fourth is a line the script itself wrote when the email was wrong."
+ },
+ "24": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to read the first line right",
+  "id": "h24"
+ },
+ "25": {
+  "kind": "p",
+  "html": "\"missingFunction is not defined\" means the file is calling a function that does not exist. If you click the file name next to the line, the browser opens it at that exact line. And that is the most important difference between whoever uses the tools and whoever guesses: the line and the file are written down, you do not need to hunt for them."
+ },
+ "26": {
+  "kind": "p",
+  "html": "And the lesson that keeps repeating: this error is not \"the button does nothing\". The button does something, but the code after it did not run. That is why any report of the kind \"the button does not work\" starts from the console, not from the button."
+ },
+ "28": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the outputs from <code>127.0.0.1:8050/order.html</code> on 26 December 2026, collected through <code>console</code> and <code>pageerror</code> in the browser control protocol · the panel names from Chrome's developer tools interface."
+ },
+ "29": {
+  "kind": "h",
+  "level": 2,
+  "text": "The second panel: the network",
+  "id": "h29"
+ },
+ "30": {
+  "kind": "p",
+  "html": "The console told you there are missing resources, and the network tells you exactly which one and how many. The network panel records every request the page made: the file, the status, the size and the time. Open it before you reload the page, so it records from the start."
+ },
+ "31": {
+  "kind": "figure",
+  "src": "/chapters/ch25/vendor-network-panel.png",
+  "alt": "the network panel in Chrome DevTools",
+  "caption": "An image from Chrome DevTools' official documentation — developer.chrome.com/docs/devtools/network/reference, read on 26 December 2026. The panel with its columns: Name, Status, Type and Waterfall, and the column list open. This image belongs to the browser's vendor, not to me, and it is here to show the shape of the panel."
+ },
+ "32": {
+  "kind": "h",
+  "level": 3,
+  "text": "The real output",
+  "id": "h32"
+ },
+ "33": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the requests as they appeared, 26 December 2026\n200 /order.html\n200 /app.js\n404 /img/missing-sample.png\n404 /favicon.ico"
+ },
+ "34": {
+  "kind": "codecap",
+  "html": "Four requests: two came back 200, and two 404. One of them is the page's image, and the other is the site icon the browser asks for on its own."
+ },
+ "36": {
+  "kind": "h",
+  "level": 3,
+  "text": "An important difference: a 404 is not proof the file is missing elsewhere",
+  "id": "h36"
+ },
+ "37": {
+  "kind": "p",
+  "html": "A 404 means the server has no file at the requested path. The file might exist under a different name, or in another folder, or with a capital letter in the name. The answer is not \"so it does not exist\", the answer is to look at the path the code asks for, and compare it with the real path on disk."
+ },
+ "38": {
+  "kind": "p",
+  "html": "And on this page, the browser asked for img/missing-sample.png, and the file is not in img/. The answer: put the image in, or change the path, or remove the tag if the image is not needed. All three answers are right, and the choice depends on what the page needs."
+ },
+ "39": {
+  "kind": "h",
+  "level": 3,
+  "text": "The column that gets forgotten: the size",
+  "id": "h39"
+ },
+ "40": {
+  "kind": "p",
+  "html": "The network panel has a size column and a time column. On a small page like this it does not matter, but on a page with 40 requests, those two columns are what tell you what is slowing the page. Sorting by size exposes the big image, and sorting by time exposes the request that is waiting."
+ },
+ "41": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something to do in the first minute",
+  "html": "Open the network panel, reload, and sort by size. You will most likely find one request or two making up most of the weight. That is the fastest diagnosis on the web, and it needs no other tool."
+ },
+ "42": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the requests and statuses from <code>127.0.0.1:8050/order.html</code> on 26 December 2026 through the <code>response</code> event in the control protocol · the meaning of 404 from the HTTP status code page (MDN, 26 December 2026)."
+ },
+ "43": {
+  "kind": "h",
+  "level": 2,
+  "text": "The third panel: the elements",
+  "id": "h43"
+ }
+}
