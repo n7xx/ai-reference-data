@@ -1,0 +1,404 @@
+{
+ "40": {
+  "kind": "p",
+  "html": "Take that raw line and break it apart, because every field in it answers a question:"
+ },
+ "41": {
+  "kind": "table",
+  "head": [
+   "The field",
+   "Its value in the line",
+   "What it says at incident time"
+  ],
+  "rows": [
+   [
+    "ts",
+    "01:24:56.130",
+    "the time in milliseconds, and that is what ties the log to an incident in the same second"
+   ],
+   [
+    "method",
+    "GET",
+    "the request type. POST requests at incident time tell a different story"
+   ],
+   [
+    "path",
+    "/healthz",
+    "the path. Grouping it exposes one path causing trouble"
+   ],
+   [
+    "status",
+    "200",
+    "the response code. 500 means a mistake on your side, 404 means a wrong link"
+   ],
+   [
+    "ms",
+    "0.11",
+    "the processing time. Not the network time, and that is an important difference"
+   ],
+   [
+    "release",
+    "v1",
+    "the version. It ties every request to the code version that answered it"
+   ]
+  ]
+ },
+ "42": {
+  "kind": "h",
+  "level": 2,
+  "text": "Three numbers are enough in the first minute",
+  "id": "h42"
+ },
+ "43": {
+  "kind": "p",
+  "html": "You do not need to read 88 lines. You need three things, and all of them come out with one or two commands:"
+ },
+ "44": {
+  "kind": "p",
+  "html": "First: the distribution of codes. 84 requests returned 200, and 4 returned 404. If the second number had been 500 instead of 404, that would have been the headline of the incident. The difference between 404 and 500 is not a detail: 404 means someone is looking for a page that does not exist (usually an old link or a bot probing), and 500 means your code fell over."
+ },
+ "45": {
+  "kind": "p",
+  "html": "Second: the percentiles. The average lies. If 87 requests take a millisecond and one takes a second, the average comes out a number that describes no request that actually happened. That is why we read p50 (the middle: half the requests are faster than that) and p95 (95% are faster than that). Here p50 = 0.56 milliseconds, p95 = 0.77, and the maximum 2.66. Meaning there is no long tail, and the whole service is fast."
+ },
+ "46": {
+  "kind": "p",
+  "html": "Third: the paths that returned 404. Four paths: /p-1 to /p-4. These look like names from a scan or a guessing attempt, not real visitors. When you find one path repeated hundreds of times, that is a bot, and that is a different subject (protection and request limits, not monitoring)."
+ },
+ "47": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Why p95 matters more than the average",
+  "html": "The average hides things. If you have 100 requests: 99 at 10 ms and one at 5 seconds, the average is 60 ms and looks acceptable, but one user waited 5 seconds. p95 tells you: 95% of people waited less than that. And that describes a real experience, not a number on paper."
+ },
+ "48": {
+  "kind": "h",
+  "level": 2,
+  "text": "The log tells the story after the incident too",
+  "id": "h48"
+ },
+ "49": {
+  "kind": "p",
+  "html": "At incident time the log proves what happened, and afterwards it proves what got fixed. That second benefit is less famous and more important: if you fixed something and see no change in the log, then you did not fix it, or you fixed it somewhere other than where the requests are served. In chapter 19 there was an example of exactly that: an old version stored in the cache, the new deploy did happen, but what happens to the user is a third thing."
+ },
+ "50": {
+  "kind": "p",
+  "html": "And there is something the log does not say: why the request failed. The log says 500 on this path at this second. The cause is written in another log (the error log), and the two have to be read together. If you have only one, you know there is pain and you do not know where."
+ },
+ "52": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "53": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r73",
+    "html": "<b>By hand</b> you write one JSON line per request with six fields (time, method, path, code, time taken, version), and put the file somewhere that rotates daily or by size. And you read three numbers out of it: the distribution of codes, p95, and the paths returning 404 or 500."
+   },
+   {
+    "id": "r74",
+    "html": "<b>With the agent in 2026</b> this is one of the agent's best uses: give it the log file and ask for a summary. It will produce the codes, the percentiles and the slowest paths in seconds, and it writes out the commands it used so you can check them. And it can read a raw line and explain every field in it."
+   },
+   {
+    "id": "r75",
+    "html": "<b>Where it goes wrong, and how you check</b> the common mistake is that it computes an average and says “the site is fast”. Or it counts the lines and says “88 requests a day” while it does not know how many hours that file covers, so the number comes out completely wrong. Or it reads a log from a different file than the one the server is writing to right now. The check: ask it what period the file covers, ask for p50 and p95 rather than the average, and confirm the path it read is the same path in the server's settings. And if it says “no errors”, have it show you the count of codes from the file itself, not from memory."
+   }
+  ]
+ },
+ "54": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> a log from a local server on my machine, 26 December 2026 (88 requests) · status codes and their meanings in RFC 9110 section 15 · the JSON format as defined in RFC 8259 · the method for computing percentiles by aggregating over sorted times."
+ },
+ "55": {
+  "kind": "h",
+  "level": 2,
+  "text": "The experiment: we stopped the service and watched what happens",
+  "id": "h55"
+ },
+ "56": {
+  "kind": "p",
+  "html": "The idea is simple: a script that asks /healthz every two seconds. If the answer is not 200, it adds to a counter. If the counter reaches 3, it sends an alert. And if the service comes back, it sends a recovery message. So we would know the numbers, we stopped the process with our own hands, and logged everything with times."
+ },
+ "58": {
+  "kind": "codecap",
+  "html": "The measurement window, the moment it fell, the moment it came back, the number of checks, the last ten checks, the watcher's log, and the alerts that actually arrived. All of it to the second."
+ },
+ "59": {
+  "kind": "p",
+  "html": "Read the numbers in this order, and it tells the whole story:"
+ },
+ "60": {
+  "kind": "table",
+  "head": [
+   "The moment",
+   "The time",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "we started watching",
+    "01:26:53",
+    "the service was up and answering 200"
+   ],
+   [
+    "the service fell",
+    "01:26:58",
+    "from here the answer became code=000"
+   ],
+   [
+    "the alert went out",
+    "01:27:04",
+    "6 seconds after it fell, and after 3 failed checks"
+   ],
+   [
+    "the service came back",
+    "01:27:16",
+    "the first 200 after it fell, and the “recovered” message went out"
+   ],
+   [
+    "we closed the window",
+    "01:27:28",
+    "18 checks, of which 8 failed"
+   ]
+  ]
+ },
+ "61": {
+  "kind": "p",
+  "html": "The important number here is not the 6 seconds. The important number is that 8 checks failed out of 18, and that the counter had to reach 3 before the alert. If we alerted on the first failure, we would have sent false alerts every time the network hiccuped for half a second, and a week later we would have turned the alerts off, and at that point the real incident would pass with nobody seeing it."
+ },
+ "62": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The choking rule: too much signal = no signal",
+  "html": "An alert that fires all the time turns into noise, and noise gets learned and ignored. That is why the “3 failures in a row” rule is not complication, it is the condition for the alert to still mean something a month later. And every alert has to hold: what is down, what was checked, since when, and the consecutive failure count."
+ },
+ "63": {
+  "kind": "h",
+  "level": 2,
+  "text": "What code 000 means",
+  "id": "h63"
+ },
+ "64": {
+  "kind": "p",
+  "html": "In the check, the answer is code=000. That number is not an HTTP code, it is the mark that there was no answer at all: the connection itself failed. The service is not answering with an error, it is not there. The difference between 000 and 500 is a big difference in diagnosis:"
+ },
+ "65": {
+  "kind": "table",
+  "head": [
+   "The answer",
+   "What it means",
+   "The first thing you look at"
+  ],
+  "rows": [
+   [
+    "000",
+    "no connection at all",
+    "is the process running? is the port open? is the machine itself awake?"
+   ],
+   [
+    "500",
+    "it reached the code and fell over",
+    "the error log: the exception that happened"
+   ],
+   [
+    "502 / 504",
+    "the intermediary cannot find what is behind it",
+    "the service behind the intermediary (the port, the version, the network)"
+   ],
+   [
+    "200 but slow",
+    "working, but tired",
+    "the data, the memory, the slow queries"
+   ]
+  ]
+ },
+ "66": {
+  "kind": "h",
+  "level": 2,
+  "text": "What gets checked, and what gets left out",
+  "id": "h66"
+ },
+ "67": {
+  "kind": "p",
+  "html": "A check every two seconds on /healthz from one place tells you one thing: from this place, at this moment, the service answers. It does not tell you the home page works, or that the data is there, or that payment goes through. That is why serious monitoring has several checks, and each asks a different question:"
+ },
+ "68": {
+  "kind": "table",
+  "head": [
+   "The check",
+   "How often",
+   "What it catches"
+  ],
+  "rows": [
+   [
+    "the service answers",
+    "two seconds",
+    "the process falling over, the machine falling over"
+   ],
+   [
+    "the home page returns content",
+    "a minute",
+    "the old version, an error page with a 200 code"
+   ],
+   [
+    "the data has rows",
+    "five minutes",
+    "a deletion, a wrong restore, an empty database"
+   ],
+   [
+    "the purchase path completes",
+    "every hour",
+    "an integration breaking (a payment gateway, email)"
+   ]
+  ]
+ },
+ "69": {
+  "kind": "figure",
+  "src": "/chapters/ch20/status-ok.png",
+  "alt": "",
+  "caption": "The status page with the service up: the answer 200 and the line saying the state, the version and the uptime."
+ },
+ "70": {
+  "kind": "figure",
+  "src": "/chapters/ch20/status-down.png",
+  "alt": "",
+  "caption": "The same page after stopping the service: no answer at all, and the check recording code=000."
+ },
+ "71": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "72": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r94",
+    "html": "<b>By hand</b> you write a short script: a loop every two seconds, <code>curl</code> with a short timeout, a failure counter, and after 3 failures send a message holding the number and the time. And you put the script in a service that starts it automatically if the machine restarts, otherwise the watcher itself dies silently."
+   },
+   {
+    "id": "r95",
+    "html": "<b>With the agent in 2026</b> the agent writes this script in a minute, and adds the things that get forgotten: a short timeout, a counter, a recovery message, and no duplicate alerts. And it can explain why “3 failures” suits better than “one failure”. That is clear work with a big payoff."
+   },
+   {
+    "id": "r96",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent builds a watcher that sends an alert on the first failure, or one that measures from the same machine running the service (so if the machine falls over, the watcher falls with it and nobody knows). Or one that only asks the home page, so the page opens from the cache while the service is down. The check: stop the service with your own hands once and see whether the alert arrived, and after how many seconds, and whether the recovery message arrived. If the alert did not come, the monitoring does not exist, however nice the code is."
+   }
+  ]
+ },
+ "73": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the log of a local watcher (a check every two seconds, a short timeout) and alerts received on a local port, 26 December 2026 · status codes in RFC 9110 section 15 · <code>curl</code>'s <code>-m</code> and <code>-w</code> options from the tool's official guide page."
+ },
+ "74": {
+  "kind": "h",
+  "level": 2,
+  "text": "The first backup: before the incident",
+  "id": "h74"
+ },
+ "75": {
+  "kind": "p",
+  "html": "A backup of a SQLite database is not magic: one command takes a consistent snapshot of the file while it is in use, without stopping the service. And we then measure three things: the size, the fingerprint, and the row count."
+ },
+ "76": {
+  "kind": "code",
+  "lang": null,
+  "text": "backup=/workspace/book/lab/backups/orders-20261226T012452Z.db size_bytes=180224 sha256_16=db0be74236cb0788 rows=5000 integrity=ok copy_ms=6"
+ },
+ "77": {
+  "kind": "codecap",
+  "html": "A backup taken at 01:24:52. The size 180,224 bytes, the fingerprint, the row count 5,000, the integrity check sound, and the copy itself took 6 milliseconds."
+ },
+ "78": {
+  "kind": "p",
+  "html": "And two and a half seconds later, the incident happened: a delete command wiped every row above 3,500. And a second after that, the periodic backup ran again, because it is scheduled at intervals. And this is the second backup:"
+ },
+ "79": {
+  "kind": "code",
+  "lang": null,
+  "text": "backup=/workspace/book/lab/backups/orders-20261226T012455Z.db size_bytes=180224 sha256_16=9f668c62979d182a rows=3500 integrity=ok copy_ms=7"
+ },
+ "80": {
+  "kind": "codecap",
+  "html": "The exact same size: 180,224 bytes. But a different fingerprint, and 3,500 rows. This backup is technically sound, and holds the missing data."
+ },
+ "81": {
+  "kind": "h",
+  "level": 2,
+  "text": "The trap: the backup that carries the damage with it",
+  "id": "h81"
+ },
+ "82": {
+  "kind": "p",
+  "html": "Stop at these two lines. The size is the same. The integrity check says “ok” in both. The real difference is in two things: the fingerprint (sha256) and the row count. And if your check only confirms the size, both backups pass, and the disaster is that you keep only the newest one:"
+ },
+ "83": {
+  "kind": "code",
+  "lang": null,
+  "text": "backups:\nbackups/orders-20261226T012452Z.db rows=5000 size_bytes=180224 sha256_16=db0be74236cb0788\nbackups/orders-20261226T012455Z.db rows=3500 size_bytes=180224 sha256_16=9f668c62979d182a"
+ },
+ "84": {
+  "kind": "codecap",
+  "html": "The list of backups as it is on disk: two backups 3 seconds apart. The newer one holds the damage, and the older one holds the complete data."
+ },
+ "85": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The rule that saves you",
+  "html": "Do not delete an old backup before you have a newer one you are sure is sound by checking. If your retention policy is “keep the last backup only”, then you are keeping the damage and deleting the cure. Keep at least one backup from before the last big change, and one copy away from the machine itself."
+ },
+ "86": {
+  "kind": "p",
+  "html": "And another thing just as important: a backup taken from the same machine that holds the data is not a backup, it is just a snapshot. If the disk dies, the two die together. The backup has to leave this machine, to another place, and if you can, to another place in another country."
+ },
+ "87": {
+  "kind": "h",
+  "level": 2,
+  "text": "What every backup has to hold to be a backup",
+  "id": "h87"
+ },
+ "88": {
+  "kind": "table",
+  "head": [
+   "The field",
+   "How it is computed",
+   "What it protects you from"
+  ],
+  "rows": [
+   [
+    "the backup time",
+    "to the second, in UTC",
+    "choosing the wrong backup when you need one"
+   ],
+   [
+    "the size",
+    "bytes",
+    "a file cut off in the middle (an obviously small size)"
+   ],
+   [
+    "the fingerprint",
+    "sha256 of the first 16 characters",
+    "a file changed without your knowledge, or two different backups with the same size"
+   ],
+   [
+    "the row count",
+    "a count from a core table",
+    "the backup holding incomplete data (like the one above)"
+   ],
+   [
+    "the integrity check",
+    "PRAGMA integrity_check",
+    "a file that reads but is broken inside"
+   ],
+   [
+    "where the backup lives",
+    "a path or a remote link",
+    "the backup dying with the machine"
+   ]
+  ]
+ },
+ "89": {
+  "kind": "p",
+  "html": "The two fields that get forgotten are the fingerprint and the row count, and they are exactly the ones that make the difference in this example. Size is not evidence: a database file with rows deleted from it stays the same size on disk until it is compacted, because the space is freed and not removed."
+ }
+}
