@@ -1,0 +1,141 @@
+{
+ "130": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the fault report\nPage: /order.html    Date: 26 December 2026    Size: 390 pixels\nThe cause: a call to a function that does not exist in app.js, which stopped the rest of the file\nThe effect: the price box is empty, and the cookie and storage were not written\nAlso: the sample image is 404 (the path is wrong)\nThe fix: correcting the call + adding the image\nThe check: a clean console, every request 200 except the icon, the price showing\nNot measured: another browser, and a real screen reader"
+ },
+ "145": {
+  "kind": "h",
+  "level": 3,
+  "text": "Things that get forgotten in testing",
+  "id": "h145"
+ },
+ "146": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The cache: off or on?",
+   "The file you are editing: is it the one being loaded? (one path, not another copy)",
+   "The tab: is there an old tab open on the same site interfering with the storage?",
+   "The extensions: is a browser add-on injecting code and showing up in the console?"
+  ]
+ },
+ "147": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The testing rule",
+  "html": "Before any before/after test, confirm those three are right: cache off, the same link, one tab. If any of them is off, the comparison is meaningless, and you lose time chasing a fix that already works."
+ },
+ "148": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the error's trail and the cache state from <code>trace.js</code> on <code>127.0.0.1:8050/order.html</code> on 26 December 2026 through <code>Runtime.exceptionThrown</code> and <code>response.fromCache()</code> · the behaviour of a hard reload from Chrome's tools documentation (26 December 2026)."
+ },
+ "149": {
+  "kind": "h",
+  "level": 2,
+  "text": "The performance panel: when the problem is speed",
+  "id": "h149"
+ },
+ "150": {
+  "kind": "p",
+  "html": "Everything we have done so far was about function: does the page work or not. There is another kind of problem: the page works, but it takes time. That is where the performance panel comes in, and it records everything that happened from the request until the page went quiet."
+ },
+ "151": {
+  "kind": "h",
+  "level": 3,
+  "text": "What you see in it",
+  "id": "h151"
+ },
+ "153": {
+  "kind": "h",
+  "level": 3,
+  "text": "The difference between it and the network",
+  "id": "h153"
+ },
+ "154": {
+  "kind": "p",
+  "html": "The network tells you when a file arrived. The performance panel tells you what happened after it arrived: when it ran, and when the screen updated. A page whose files are small can still be slow, if the script in it runs for a whole second before drawing anything."
+ },
+ "155": {
+  "kind": "h",
+  "level": 3,
+  "text": "Something important: the numbers here are not user numbers",
+  "id": "h155"
+ },
+ "156": {
+  "kind": "p",
+  "html": "The performance panel measures on your machine and your network. That is why the performance chapter used network and processor throttling, and talks about the difference between lab measurement and field measurement. If you need the numbers that matter to users, those come from the webmaster tools after release, not from your machine."
+ },
+ "157": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The use that makes a difference",
+  "html": "Record once while doing the thing the user is complaining about: loading the page, or tapping a button, or scrolling. A recording not tied to a complaint produces many numbers and no answer."
+ },
+ "158": {
+  "kind": "h",
+  "level": 2,
+  "text": "Cookies: three attributes that protect the session",
+  "id": "h158"
+ },
+ "159": {
+  "kind": "p",
+  "html": "In the case we saw, the server sent a cookie with HttpOnly and SameSite=Lax. Those two attributes are not details: they are what prevents a session being stolen in many cases. And the third attribute gets forgotten too."
+ },
+ "161": {
+  "kind": "p",
+  "html": "And every attribute has a small cost: HttpOnly stops JavaScript reading the cookie (and that is what we saw: document.cookie empty), Secure requires HTTPS, and SameSite=Lax stops the cookie on some requests coming from other sites. The choice depends on how the cookie is used, and the rule: the session always protected, and a tracking cookie set up to suit itself."
+ },
+ "162": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "When working with an agent",
+  "html": "If the agent tells you \"the cookie is not working because it does not show in document.cookie\", that conclusion is wrong in most cases. The right thing is to look at the set-cookie header in the network panel, and to look at it being sent on the requests after it."
+ },
+ "163": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the parts of the performance panel from Chrome's tools interface (26 December 2026) · the difference between lab and field from the web.dev pages (26 December 2026) · the cookie attributes from MDN's documentation (26 December 2026) · the measured <code>set-cookie</code> header from <code>127.0.0.1:8050</code> on the same date."
+ },
+ "164": {
+  "kind": "h",
+  "level": 2,
+  "text": "A special case: the request is blocked by the browser",
+  "id": "h164"
+ },
+ "165": {
+  "kind": "p",
+  "html": "There is a kind of error that gets confused with 404 a lot: the request is sent, the server answers, and the browser refuses the response. That is not a server fault, it is a security policy called CORS. And the difference between it and 404 is the difference between \"there is no file\" and \"there is no permission\"."
+ },
+ "166": {
+  "kind": "h",
+  "level": 3,
+  "text": "What came out of the page",
+  "id": "h166"
+ },
+ "168": {
+  "kind": "codecap",
+  "html": "The server did answer, but the browser did not let the page read the response, because the response holds no <code>Access-Control-Allow-Origin</code> header. The page saw \"failed\" and did not see the data, and the result box stayed empty."
+ },
+ "169": {
+  "kind": "h",
+  "level": 3,
+  "text": "What an \"origin\" means",
+  "id": 169
+ },
+ "170": {
+  "kind": "p",
+  "html": "The origin is those three together: the protocol (http or https), the domain, and the port. 127.0.0.1:8050 and 127.0.0.1:8051 are different origins, because the port is different. The browser treats any difference in the three as \"another origin\", and applies the security policy to it."
+ },
+ "171": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to read the message right",
+  "id": "h171"
+ },
+ "173": {
+  "kind": "h",
+  "level": 3,
+  "text": "The difference between it and 404 and 500",
+  "id": "h173"
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "110": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minute 1 · The report becomes steps",
+  "id": "h110"
+ },
+ "111": {
+  "kind": "p",
+  "html": "Before any tool, you write the steps that reproduce the problem: open the page, type a wrong email, press continue. Those steps are what gets repeated after every change, and without them there is no comparison."
+ },
+ "112": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minutes 2–3 · The console",
+  "id": "h112"
+ },
+ "113": {
+  "kind": "code",
+  "lang": null,
+  "text": "# after the reload\npageerror: missingFunction is not defined\nerror: Failed to load resource: 404 (File not found)\nerror: Failed to load resource: 404 (File not found)\nerror: validation: bad email not-an-email"
+ },
+ "114": {
+  "kind": "p",
+  "html": "The decision: the first error is the cause. The rest are consequences or symptoms. We do not fix the 404 before the error, because the error might be what is preventing something from loading."
+ },
+ "115": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minute 4 · The network",
+  "id": "h115"
+ },
+ "116": {
+  "kind": "code",
+  "lang": null,
+  "text": "200 /order.html   200 /app.js   404 /img/missing-sample.png   404 /favicon.ico"
+ },
+ "117": {
+  "kind": "p",
+  "html": "The decision: the image really is missing, and the icon is cosmetic. The script's 200 means the file arrived, so the error is inside it and not in loading it."
+ },
+ "118": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minute 5 · The elements",
+  "id": "h118"
+ },
+ "119": {
+  "kind": "code",
+  "lang": null,
+  "text": "img: natural=0 (missing-sample.png)   total: \"\""
+ },
+ "120": {
+  "kind": "p",
+  "html": "The decision: the image is not being drawn, and the price box is empty. The second is a direct consequence of the first error."
+ },
+ "121": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minute 6 · The storage",
+  "id": "h121"
+ },
+ "122": {
+  "kind": "code",
+  "lang": null,
+  "text": "cookie: \"\"    storage: []"
+ },
+ "123": {
+  "kind": "p",
+  "html": "The decision: the two lines that write a cookie and a storage entry did not run, because they come after the error. Not a setting, this is an effect."
+ },
+ "124": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minute 7 · The fix",
+  "id": "h124"
+ },
+ "125": {
+  "kind": "p",
+  "html": "You fix the call: either you add the function, or you remove the line if it is not needed. If you removed it, you have to say why, because removing is not a fix if the function was needed."
+ },
+ "126": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minute 8 · The verification",
+  "id": "h126"
+ },
+ "127": {
+  "kind": "code",
+  "lang": null,
+  "text": "# after the fix\nconsole: (clean of the error)\nrequests: 200 /order.html   200 /app.js   200 /quote (POST)   404 /favicon.ico\nDOM: total = \"Server total: 1450 EGP\"\ncookie: \"\"    // HttpOnly, and that is expected"
+ },
+ "128": {
+  "kind": "p",
+  "html": "The decision: the work is done. The error is gone, the request came back 200, the result appeared, and the cookie is not readable from JavaScript because it is protected."
+ },
+ "129": {
+  "kind": "h",
+  "level": 3,
+  "text": "Minutes 9–10 · The report",
+  "id": "h129"
+ },
+ "131": {
+  "kind": "codecap",
+  "html": "Nine lines. Anyone reading them knows what was, what was done, and what is confirmed. That is the difference between work that gets handed over and work that gets talked about."
+ },
+ "132": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> every output from the runs of <code>inspect.js</code> and <code>post.js</code> on <code>127.0.0.1:8050</code> on 26 December 2026 · the meanings of the codes from MDN on the same date."
+ },
+ "133": {
+  "kind": "h",
+  "level": 2,
+  "text": "The error's trail: from the line to the function",
+  "id": "h133"
+ },
+ "134": {
+  "kind": "p",
+  "html": "The console tells you the error's name, and the stack trace tells you which file and which line the error happened on, and who called the function that failed. In this simple case the trace is one line, and that is all you need."
+ },
+ "135": {
+  "kind": "h",
+  "level": 3,
+  "text": "What came out of the page",
+  "id": "h135"
+ },
+ "136": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the error's trail, 26 December 2026\nEXCEPTION Uncaught\n   at (anon) app.js:20:1"
+ },
+ "137": {
+  "kind": "codecap",
+  "html": "The file <code>app.js</code>, line 20, column 1. That is exactly where <code>missingFunction()</code> is called. You do not need to search the file, and you do not need to guess."
+ },
+ "138": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to read a long trace",
+  "id": "h138"
+ },
+ "139": {
+  "kind": "p",
+  "html": "The trace is read from top to bottom: the first line is where the error happened, the one after it is what called that function, and so on until you reach your own code. If the trace holds many library files, look for the first line holding one of your files: that is what you fix."
+ },
+ "140": {
+  "kind": "table",
+  "head": [
+   "What is in the trace",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "app.js:20:1",
+    "your file, line 20"
+   ],
+   [
+    "(anon)",
+    "a function with no name, normal in scripts"
+   ],
+   [
+    "Uncaught",
+    "the error was not caught with try/catch"
+   ],
+   [
+    "library files in the trace",
+    "the error happened inside them, but its cause is usually in your code"
+   ]
+  ]
+ },
+ "141": {
+  "kind": "h",
+  "level": 3,
+  "text": "The cache trap: you are testing an old copy",
+  "id": "h141"
+ },
+ "142": {
+  "kind": "p",
+  "html": "In the same run, app.js was requested twice: the first load, and after reloading the page. The output:"
+ },
+ "143": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the state of app.js on load and on reload\napp.js responses: 200 fromCache=true | 200 fromCache=true"
+ },
+ "144": {
+  "kind": "codecap",
+  "html": "Both from the cache. Meaning if you change the file and forget to disable the cache, you can test the old copy and say \"the fix does not work\". The answer: open the tools and tick \"Disable cache\", or do a hard reload (Ctrl+Shift+R)."
+ }
+}
