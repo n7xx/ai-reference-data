@@ -1,0 +1,1965 @@
+{
+ "category": "models",
+ "entries": [
+  {
+   "id": "claude",
+   "name": "Claude",
+   "nameAr": "كلود",
+   "category": "models",
+   "vendor": "Anthropic",
+   "logoDomain": "anthropic.com",
+   "links": {
+    "site": "https://www.anthropic.com/",
+    "docs": "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.1,
+    "note": "Per 1M tokens: Haiku 5.5 $0.10 in / $0.50 out (doubles above a 100K-token prompt); Sonnet 5.6 $2 / $10; Opus 5.6 $4 / $20; Fable 5.2 $8 / $40. Batch is 50% off. Claude Pro is $20/month, Max $100, Ultra $200."
+   },
+   "platforms": [
+    "web",
+    "mac",
+    "windows",
+    "ios",
+    "android"
+   ],
+   "ar": {
+    "what": "عائلة Claude من Anthropic: Fable 5.2 للمهام الصعبة والـ reasoning الطويل، Opus 5.6 للكود والـ agents اللي بتشتغل لفترة، Sonnet 5.6 للتوازن بين السرعة والسعر، وHaiku 5.5 للتصنيف والاستخراج بكميات كبيرة. كلهم context ناحية مليون token وoutput لحد 128K. متاح عبر API وكل تطبيقات Claude.",
+    "why": "لو شغلك agent بيكتب كود ويعدل ملفات ويرجع يراجع نفسه، Claude هو الاختيار الافتراضي. Opus 5.6 هو الأنسب لمعظم الشغل، وFable 5.2 لما تلاقي Opus لسه بيغلط في منطق معقد. Sonnet 5.6 بيوفر فلوس من غير ما تحس بفرق كبير، وHaiku 5.5 بيرخص أي pipeline تصنيف.",
+    "install": [
+     "اعمل API key من platform.claude.com وحطه في ANTHROPIC_API_KEY",
+     "pip install anthropic",
+     "للـ TypeScript: npm install @anthropic-ai/sdk"
+    ],
+    "firstRun": [
+     "client = anthropic.Anthropic()",
+     "resp = client.messages.create(model='claude-opus-5-6', max_tokens=2048, messages=[{'role':'user','content':'اشرح لي الفرق بين هذين الـ migrations'}])",
+     "اطبع resp.content[0].text"
+    ],
+    "tips": [
+     "حط الـ system prompt والملفات الثابتة في أول الـ prompt وفعل prompt caching: الكتابة 1.25x لكن القراءة من الكاش بتوصل 0.1x من سعر الإدخال (و0.05x أو 0.025x في الموديلات الجديدة)، فالـ agent اللي بيكرر نفس السياق بيوفر أكتر من 80%",
+     "الموديلات من 4.7 وطالع بتستخدم tokenizer جديد بيطلع حوالي 30% tokens زيادة لنفس النص، فميزانيتك لازم تتحسب على ده مش على أرقام النسخ القديمة",
+     "استخدم Batch API لأي شغل مش مستعجل: خصم 50% على الإدخال والإخراج",
+     "اختار effort منخفض للـ Sonnet في المهام البسيطة، والـ thinking شغال دايما فمش هتقدر تقفله في Fable وOpus"
+    ],
+    "prompts": [
+     {
+      "title": "مراجعة diff قبل الـ merge",
+      "body": "You are reviewing a pull request. Read the diff below. List only real defects that would break production, each with file, line, why it breaks, and a minimal fix. Ignore style. If you find nothing, say no blocking issues.\n\n<diff>\n{{DIFF}}\n</diff>"
+     },
+     {
+      "title": "إصلاح تست فاشل",
+      "body": "This test fails intermittently in CI. Here is the test, the code under test, and the last failing log. Find the race, explain it in two sentences, then give the smallest patch that makes it deterministic. Do not refactor anything else.\n\n<test>{{TEST}}</test>\n<code>{{CODE}}</code>\n<log>{{LOG}}</log>"
+     },
+     {
+      "title": "تحويل متطلبات لخطة تنفيذ",
+      "body": "Turn this product request into an implementation plan a mid-level developer can execute without asking questions. Output: data model changes, API changes, migration steps, test list, and the one risky assumption you would validate first.\n\n<request>{{REQUEST}}</request>"
+     }
+    ],
+    "gotchas": [
+     "سعر Haiku 5.5 بيتضاعف لما الـ prompt يعدي 100 ألف token، وده بيتحسب لكل request لوحده، فحتى لو الكاش شغال هتدفع السعر الأعلى",
+     "الكاش الافتراضي 5 دقايق. لو الـ agent بتاعك بينتظر ردود بشرية أطول من كده، اكتب cache بصلاحية ساعة (2x سعر الكتابة) وإلا هتكسر الكاش وتدفع من الأول",
+     "Opus 5.6 وFable 5.2 مش متاحين للمنظمات اللي مشغلة zero data retention، راجع ده قبل ما تصمم عليه",
+     "Fast mode بيضاعف السعر (Fable 5.2 بـ $16/$80) ومش متاح مع Batch"
+    ]
+   },
+   "en": {
+    "what": "Anthropic's Claude line: Fable 5.2 for the hardest reasoning and long-horizon agent work, Opus 5.6 for agentic coding and knowledge work, Sonnet 5.6 as the speed/intelligence balance, and Haiku 5.5 for high-volume classification and extraction. All four carry a 1M-token context window and up to 128K output tokens. Available through the API and the Claude apps.",
+    "why": "If your work is an agent that edits files, runs tests and checks its own output, Claude is the default pick. Start with Opus 5.6 for almost everything; move to Fable 5.2 when your evals on Opus at high effort still fall short. Sonnet 5.6 cuts cost with little practical loss, and Haiku 5.5 makes classification pipelines cheap.",
+    "install": [
+     "Create an API key at platform.claude.com and export ANTHROPIC_API_KEY",
+     "pip install anthropic",
+     "TypeScript: npm install @anthropic-ai/sdk"
+    ],
+    "firstRun": [
+     "client = anthropic.Anthropic()",
+     "resp = client.messages.create(model='claude-opus-5-6', max_tokens=2048, messages=[{'role':'user','content':'Explain the difference between these two migrations'}])",
+     "print(resp.content[0].text)"
+    ],
+    "tips": [
+     "Put the system prompt and stable files first and turn on prompt caching: writes cost 1.25x but hits cost 0.1x of input (0.05x or 0.025x on newer models), so a loop that resends the same context saves over 80%",
+     "Models from 4.7 onward use a tokenizer that produces roughly 30% more tokens for the same text. Budget on that, not on older token counts",
+     "Use the Batch API for anything that can wait: 50% off input and output",
+     "Set effort low on Sonnet for simple steps. Thinking is always on for Fable and Opus, so you cannot switch it off"
+    ],
+    "prompts": [
+     {
+      "title": "Review a diff before merge",
+      "body": "You are reviewing a pull request. Read the diff below. List only real defects that would break production, each with file, line, why it breaks, and a minimal fix. Ignore style. If you find nothing, say no blocking issues.\n\n<diff>\n{{DIFF}}\n</diff>"
+     },
+     {
+      "title": "Fix a flaky test",
+      "body": "This test fails intermittently in CI. Here is the test, the code under test, and the last failing log. Find the race, explain it in two sentences, then give the smallest patch that makes it deterministic. Do not refactor anything else.\n\n<test>{{TEST}}</test>\n<code>{{CODE}}</code>\n<log>{{LOG}}</log>"
+     },
+     {
+      "title": "Requirements to plan",
+      "body": "Turn this product request into an implementation plan a mid-level developer can execute without asking questions. Output: data model changes, API changes, migration steps, test list, and the one risky assumption you would validate first.\n\n<request>{{REQUEST}}</request>"
+     }
+    ],
+    "gotchas": [
+     "Haiku 5.5 doubles its price once a single request goes over 100K prompt tokens, and it is priced per request, so a cache hit does not save you from the higher tier",
+     "The default cache lives 5 minutes. If your agent waits longer than that for a human, write with the 1-hour TTL (2x write price) or you will keep paying full input",
+     "Opus 5.6 and Fable 5.2 are not available to organizations on zero data retention, so check that before designing around them",
+     "Fast mode doubles the price (Fable 5.2 at $16/$80) and does not work with Batch"
+    ]
+   },
+   "alternatives": [
+    "openai-gpt",
+    "gemini"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/pricing",
+    "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "https://www.anthropic.com/pricing"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "openai-gpt",
+   "name": "OpenAI GPT-6",
+   "nameAr": "GPT-6 من OpenAI",
+   "category": "models",
+   "vendor": "OpenAI",
+   "logoDomain": "openai.com",
+   "links": {
+    "site": "https://openai.com/",
+    "docs": "https://platform.openai.com/docs/models/gpt-6.3-astra",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.1,
+    "note": "Per 1M tokens: GPT-6 Luna $0.10 in / $0.50 out; GPT-6.1 Terra $1 / $5; GPT-6.2 Sol $2 / $10; GPT-6.3 Astra $8 / $40. Above 272K input tokens the long-context rate applies to the whole request: Astra $16 / $60. Batch is 50% off, Fast is 2x."
+   },
+   "platforms": [
+    "web",
+    "mac",
+    "windows",
+    "ios",
+    "android"
+   ],
+   "ar": {
+    "what": "عائلة GPT-6: Astra (6.3) هي الflagship للكود المعقد والبحث والتصميم البصري، Sol (6.2) للاستخدام اليومي، Terra (6.1) للشغل الرخيص السريع، وLuna (6) لأرخص طبقة. الـ context ناحية 1.05 مليون token والـ output لحد 128K، وكلهم بياخدوا نص وصورة وصوت كإدخال. متاح عبر API وChatGPT وCodex.",
+    "why": "لو فريقك مبني على OpenAI SDK أو Codex أو Azure، ده الاختيار الطبيعي. Astra بتشتغل كويس مع persistent reasoning عبر أدوات متعددة، وLuna بتخلي التصنيف والاستخراج أرخص من كده مفيش. الفرق الحقيقي عن Claude إن عندك عيلة واحدة بأربع أسعار تغطي كل حاجة.",
+    "install": [
+     "اعمل API key من platform.openai.com وحدد OPENAI_API_KEY",
+     "pip install openai",
+     "الـ SDK بيغطي Responses API وChat Completions"
+    ],
+    "firstRun": [
+     "from openai import OpenAI",
+     "client = OpenAI()",
+     "r = client.responses.create(model='gpt-6.3-astra', input='راجع الـ schema دي واقترح indexes ناقصة')",
+     "print(r.output_text)"
+    ],
+    "tips": [
+     "راقب حد 272 ألف token: أي request أطول من كده بيتحاسب بسعر long على كل الـ tokens، مش الجزء الزيادة بس. قسم المستندات الكبيرة أو لخصها قبل الإرسال",
+     "prompt caching بيوفر 95% على الإدخال المتكرر (Astra: $0.40 بدل $8)، بس لازم يكون أول الـ prompt مطابق بالحرف",
+     "Batch بنص السعر وFlex بنص السعر للشغل اللي مش مستعجل، وFast بيضاعف السعر لما تكون محتاج زمن استجابة أقل",
+     "استخدم reasoning effort من low لـ max؛ لو مش محتاج تفكير عميق، low بيوفر tokens إخراج كتير"
+    ],
+    "prompts": [
+     {
+      "title": "تحويل schema لترحيل آمن",
+      "body": "Here is a Postgres schema and a row count per table. Produce a zero-downtime migration plan: ordered DDL, backfill steps, what locks each step takes, and how to roll back. Flag any step that rewrites a table over 10M rows.\n\n<schema>{{SCHEMA}}</schema>"
+     },
+     {
+      "title": "تشخيص خطأ إنتاج",
+      "body": "This stack trace comes from production. Identify the most likely root cause, the one log line or metric that would confirm it, and a fix that does not require a deploy. If two causes are equally likely, rank them and say what separates them.\n\n<trace>{{TRACE}}</trace>"
+     },
+     {
+      "title": "مراجعة تصميم API",
+      "body": "Review this API design for a mobile client on poor networks. List concrete problems with pagination, idempotency, error shape and versioning, then give the corrected endpoint list. Be specific, no general advice.\n\n<design>{{DESIGN}}</design>"
+     }
+    ],
+    "gotchas": [
+     "عتبة 272K مش سعر تدريجي: أول ما تعديها السعر بيتضاعف على الـ request كله، وده أكتر غلطة بتظهر في فاتورة الشهر الأول",
+     "الـ cached input رخيص جدا لكن بيتصفر لو غيرت حرف في أول الـ prompt، فمتحطش تاريخ أو ID متغير في البداية",
+     "fine-tuning مقفول للحسابات الجديدة من 15 ديسمبر 2026، فمتبنيش خطة على تدريب موديل خاص",
+     "سعر Ultrafast الترويجي لـ GPT-6.2 بينتهي 28 فبراير 2027 وبعدها بيبقى 6 أضعاف السعر العادي"
+    ]
+   },
+   "en": {
+    "what": "The GPT-6 line: Astra (6.3) is the flagship for hard coding, research and visual design; Sol (6.2) is the everyday workhorse; Terra (6.1) is the cheap fast tier; Luna (6) is the floor. All take text, image and audio input, carry a 1.05M-token context window and up to 128K output. Available through the API, ChatGPT and Codex.",
+    "why": "If your stack already speaks the OpenAI SDK, Codex or Azure, this is the path of least resistance. Astra's persistent reasoning holds a goal across many tool calls, and Luna makes bulk classification cheaper than almost anything else. One family with four price points covers most of a product's needs.",
+    "install": [
+     "Create a key at platform.openai.com and export OPENAI_API_KEY",
+     "pip install openai",
+     "The SDK covers both the Responses API and Chat Completions"
+    ],
+    "firstRun": [
+     "from openai import OpenAI",
+     "client = OpenAI()",
+     "r = client.responses.create(model='gpt-6.3-astra', input='Review this schema and propose the missing indexes')",
+     "print(r.output_text)"
+    ],
+    "tips": [
+     "Watch the 272K-token line: any request over it is billed at long-context rates for every token, not just the excess. Chunk or summarize big documents before sending",
+     "Prompt caching cuts cached input to 5% of the rate (Astra: $0.40 instead of $8), but only when the prompt prefix matches exactly",
+     "Batch is half price, Flex is half price for non-urgent work, and Fast doubles the rate when you need lower latency",
+     "Reasoning effort runs low to max. Use low for routine steps; it saves a lot of output tokens"
+    ],
+    "prompts": [
+     {
+      "title": "Schema to safe migration",
+      "body": "Here is a Postgres schema and a row count per table. Produce a zero-downtime migration plan: ordered DDL, backfill steps, what locks each step takes, and how to roll back. Flag any step that rewrites a table over 10M rows.\n\n<schema>{{SCHEMA}}</schema>"
+     },
+     {
+      "title": "Diagnose a production error",
+      "body": "This stack trace comes from production. Identify the most likely root cause, the one log line or metric that would confirm it, and a fix that does not require a deploy. If two causes are equally likely, rank them and say what separates them.\n\n<trace>{{TRACE}}</trace>"
+     },
+     {
+      "title": "Review an API design",
+      "body": "Review this API design for a mobile client on poor networks. List concrete problems with pagination, idempotency, error shape and versioning, then give the corrected endpoint list. Be specific, no general advice.\n\n<design>{{DESIGN}}</design>"
+     }
+    ],
+    "gotchas": [
+     "The 272K threshold is a cliff, not a gradient: crossing it doubles the price of the entire request, which is the most common surprise on a first invoice",
+     "Cached input is cheap but resets the moment the start of the prompt changes, so never put a timestamp or request ID at the top",
+     "Fine-tuning is closed to new users since December 15, 2026, so do not plan around training your own",
+     "Ultrafast promo pricing for GPT-6.2 ends February 28, 2027, then costs 6x standard"
+    ]
+   },
+   "alternatives": [
+    "claude",
+    "gemini"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.openai.com/docs/pricing",
+    "https://platform.openai.com/docs/models/gpt-6.3-astra",
+    "https://platform.openai.com/docs/models/gpt-6-luna",
+    "https://openai.com/api/pricing/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini 4",
+   "nameAr": "جيميناي 4",
+   "category": "models",
+   "vendor": "Google",
+   "logoDomain": "gemini.google.com",
+   "links": {
+    "site": "https://gemini.google.com/",
+    "docs": "https://ai.google.dev/gemini-api/docs/pricing",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 1.5,
+    "note": "Per 1M tokens paid tier: Carbon $4 in / $20 out, Neon $3 / $15, Helium and Hydrogen $1.50 / $7.50. Thinking tokens bill as output. Helium and Hydrogen have a free tier; Carbon and Neon do not. Batch is 50% off."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "عيلة Gemini 4: Carbon للمنطق العميق والهندسة والعلوم، Neon لأقرب مستوى frontier بسرعة أعلى، Helium للشغل الكتير بذكاء عالي وخمس مستويات تفكير، وHydrogen للكود اليومي. كلهم context مليون token وبيتعاملوا مع فيديو وصوت بشكل أصلي. متاح عبر Gemini API وVertex AI.",
+    "why": "أرخص طريقة تجيب مليون token context مع multimodal حقيقي. Neon عند $3/$15 بيدي قيمة عالية جدا، وHelium/Hydrogen مجانيين في الـ free tier فتقدر تجرب قبل ما تدفع. لو شغلك على فيديو أو مستندات طويلة، ده أنسب من Claude وGPT في السعر.",
+    "install": [
+     "اعمل API key من Google AI Studio وحطه في GEMINI_API_KEY",
+     "pip install google-genai",
+     "تقدر كمان تستخدمه من Vertex AI لو انت على GCP"
+    ],
+    "firstRun": [
+     "from google import genai",
+     "client = genai.Client()",
+     "r = client.models.generate_content(model='gemini-4-neon', contents='لخص الـ PDF ده في 10 نقط')",
+     "print(r.text)"
+    ],
+    "tips": [
+     "الـ thinking tokens بتتحسب كإخراج، فنزل مستوى التفكير في المهام البسيطة؛ الفرق في الفاتورة ممكن يكون 3 أضعاف",
+     "الـ implicit caching بيدي خصم 95% (0.075 بدل 1.50) من غير أي إعداد، فخلي الـ prefix ثابت",
+     "الـ free tier بيستخدم محتواك لتحسين المنتج، والـ paid tier لأ. متبعتش بيانات عميل على الـ free",
+     "Batch API بنص السعر، وcontext caching متاح للـ paid بس"
+    ],
+    "prompts": [
+     {
+      "title": "تحليل فيديو لخطأ واجهة",
+      "body": "Watch this screen recording of a user failing to complete checkout. List every point where the UI gives no feedback, the exact timestamp of each, and the smallest UI change that would have unblocked the user.\n\n<video>{{VIDEO}}</video>"
+     },
+     {
+      "title": "مراجعة عقد طويل",
+      "body": "Read this 60-page contract and produce a table of every clause that creates a payment obligation or a termination right, with page number, the trigger, and the amount or notice period. Then list the three clauses I should negotiate.\n\n<doc>{{CONTRACT}}</doc>"
+     },
+     {
+      "title": "كود من مواصفة",
+      "body": "Implement this spec as a single Python module with tests. Use only the standard library. Where the spec is ambiguous, pick the reading that fails loudly rather than silently, and list each ambiguity you resolved.\n\n<spec>{{SPEC}}</spec>"
+     }
+    ],
+    "gotchas": [
+     "كل token بيتحسب، including thinking tokens وsystem instructions بتاعة الـ tools، فالتقدير بالسعر المعلن بس مش كافي",
+     "من 12 يناير 2027 كتابة الكاش بقت 1.25x سعر الإدخال، فلو بتعتمد على الكاش المجاني راجع الحساب",
+     "gemini-4-argon اتشال والطلبات عليه بتتحول لـ Carbon بسعر Carbon، يعني زيادة سعر مفاجئة لو الكود قديم",
+     "Grounding مع Google Search مجاني 5000 طلب شهريا بعدها $14 لكل 1000 وبحد أقصى 1500 طلب يوميا"
+    ]
+   },
+   "en": {
+    "what": "The Gemini 4 family: Carbon for deep reasoning, software engineering and science; Neon for near-frontier work at higher speed; Helium for high-volume work with five thinking levels; Hydrogen for everyday coding. All four take a 1M-token context and handle video and audio natively. Available through the Gemini API and Vertex AI.",
+    "why": "The cheapest way to get a million-token context with real multimodality. Neon at $3/$15 is strong value, and Helium and Hydrogen have a free tier so you can prototype before paying. For video, audio or very long documents, it undercuts Claude and GPT on price.",
+    "install": [
+     "Create a key in Google AI Studio and set GEMINI_API_KEY",
+     "pip install google-genai",
+     "On GCP you can call the same models through Vertex AI"
+    ],
+    "firstRun": [
+     "from google import genai",
+     "client = genai.Client()",
+     "r = client.models.generate_content(model='gemini-4-neon', contents='Summarize this PDF in 10 bullets')",
+     "print(r.text)"
+    ],
+    "tips": [
+     "Thinking tokens bill as output, so lower the thinking level for simple calls; the difference can be 3x on a bill",
+     "Implicit caching gives a 95% discount (0.075 instead of 1.50) with no setup, so keep your prompt prefix stable",
+     "The free tier uses your content to improve products; the paid tier does not. Never send client data on free",
+     "Batch is half price, and context caching is paid-tier only"
+    ],
+    "prompts": [
+     {
+      "title": "Analyze a UX failure video",
+      "body": "Watch this screen recording of a user failing to complete checkout. List every point where the UI gives no feedback, the exact timestamp of each, and the smallest UI change that would have unblocked the user.\n\n<video>{{VIDEO}}</video>"
+     },
+     {
+      "title": "Review a long contract",
+      "body": "Read this 60-page contract and produce a table of every clause that creates a payment obligation or a termination right, with page number, the trigger, and the amount or notice period. Then list the three clauses I should negotiate.\n\n<doc>{{CONTRACT}}</doc>"
+     },
+     {
+      "title": "Spec to code",
+      "body": "Implement this spec as a single Python module with tests. Use only the standard library. Where the spec is ambiguous, pick the reading that fails loudly rather than silently, and list each ambiguity you resolved.\n\n<spec>{{SPEC}}</spec>"
+     }
+    ],
+    "gotchas": [
+     "Every token is billed, including thinking tokens and the tool system instructions, so the headline price is not the whole estimate",
+     "From January 12, 2027 cache writes cost 1.25x the input rate, so re-check any plan built on free caching",
+     "gemini-4-argon is retired and old requests route to Carbon at Carbon prices, a silent price jump in old code",
+     "Search grounding is free for 5,000 queries a month, then $14 per 1,000 with a 1,500/day cap"
+    ]
+   },
+   "alternatives": [
+    "claude",
+    "openai-gpt"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://ai.google.dev/gemini-api/docs/models",
+    "https://gemini.google.com/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "grok",
+   "name": "Grok 4.7",
+   "nameAr": "جروك 4.7",
+   "category": "models",
+   "vendor": "xAI",
+   "logoDomain": "x.ai",
+   "links": {
+    "site": "https://x.ai/",
+    "docs": "https://docs.x.ai/docs/models",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 2,
+    "note": "Grok 4.7: $2 per 1M input tokens, $6 per 1M output tokens, 500K context. Voice, image and video are separate APIs ($0.08/min speech-to-speech, images from $0.02)."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "Grok 4.7 هو الموديل الوحيد الحالي من xAI: flagship للكود وكل حاجة، context نص مليون token، reasoning قابل للتعديل، وtool calling قوي. جانبيه APIs للصوت والصورة والفيديو. متاح عبر API فقط، مفيش أوزان مفتوحة.",
+    "why": "تختاره لما تكون محتاج معلومات لحظية من الويب أو من X في نفس الـ request، أو لما عايز 500K context بسعر أرخص من المنافسين. الـ agentic tool calling بتاعه نظيف والهلوسة قليلة حسب وصف الشركة.",
+    "install": [
+     "اعمل API key من console.x.ai",
+     "أي OpenAI SDK: base_url='https://api.x.ai/v1' والموديل grok-4.7",
+     "ممكن كمان تستخدمه من خلال OpenRouter لو مش عايز حساب مباشر"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url='https://api.x.ai/v1', api_key=XAI_API_KEY)",
+     "r = client.chat.completions.create(model='grok-4.7', messages=[{'role':'user','content':'ايه آخر أخبار الـ release ده؟'}], tools=[{'type':'web_search'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "الموديل مالوش أي علم بأحداث بعد مايو 2026، فلازم تفعل web search أو X search في الـ request، وإلا هيرد بثقة على معلومات قديمة",
+     "الـ reasoning content بيرجع مشفر تلقائيا في Responses API، ولو محتاجه للـ debugging ضيفه صراحة في include",
+     "استخدم aliases زي grok-4.7-latest عشان تاخد التحديثات، وثبت التاريخ لو محتاج نتائج متكررة",
+     "الـ Batch API مش مدعوم على كل الموديلات، راجع صفحة الموديل قبل ما تبني عليه"
+    ],
+    "prompts": [
+     {
+      "title": "بحث لحظي مع مصادر",
+      "body": "Search the web for what changed in this library in the last 30 days. Give me a table of changes that break existing code, each with the version, the break, and the fix. Cite the source URL for each row. If you cannot verify a change, leave it out.\n\n<library>{{LIBRARY}}</library>"
+     },
+     {
+      "title": "مراجعة كود مع أدوات",
+      "body": "Use the repo tools to find every place this function is called, then tell me which call sites pass a null second argument. Return file and line for each, and a patch that adds a default at the function instead of fixing 20 call sites.\n\n<function>{{FUNCTION}}</function>"
+     },
+     {
+      "title": "تحليل خلاف تقني",
+      "body": "Two engineers disagree about whether to use a queue or a cron job here. Read both arguments below, find the factual claim that decides it, check the docs for that claim, and give a verdict with the evidence.\n\n<a>{{ARG_A}}</a>\n<b>{{ARG_B}}</b>"
+     }
+    ],
+    "gotchas": [
+     "مفيش أي إدراك للوقت الحقيقي من غير search tools، وده أكتر سبب لردود غلط في الإنتاج",
+     "logprobs وtop_logprobs مش مدعومين من 4.20 وطالع، وأي كود قديم بيعتمد عليهم هيرجع فاضي بصمت",
+     "معرفتك بالـ cutoff مايو 2026، فأي سؤال عن إصدارات أحدث لازم يمر على search",
+     "الصور لازم تكون أقل من 25MB ومتاحة على HTTPS وتتحمل في 5 ثواني"
+    ]
+   },
+   "en": {
+    "what": "Grok 4.7 is xAI's single current model: a flagship for code and general work with a 500K-token context, configurable reasoning and solid agentic tool calling. Voice, image and video are separate APIs alongside it. API only; no open weights.",
+    "why": "Pick it when the request needs live web or X data in the same call, or when you want 500K context at a lower price than the other frontier labs. Its tool calling is clean and hallucination rates are low by the vendor's account.",
+    "install": [
+     "Create a key at console.x.ai",
+     "Any OpenAI SDK: base_url='https://api.x.ai/v1' with model grok-4.7",
+     "You can also reach it through OpenRouter without a direct account"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url='https://api.x.ai/v1', api_key=XAI_API_KEY)",
+     "r = client.chat.completions.create(model='grok-4.7', messages=[{'role':'user','content':'What changed in the latest release?'}], tools=[{'type':'web_search'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "The model knows nothing after May 2026, so enable web search or X search in the request or it will answer stale facts with full confidence",
+     "Reasoning content comes back encrypted by default on the Responses API; add it to include explicitly if you need it for debugging",
+     "Use aliases like grok-4.7-latest to pick up updates, or pin a dated model when you need reproducible output",
+     "The Batch API is not supported on every model, so check the model page before designing around it"
+    ],
+    "prompts": [
+     {
+      "title": "Live search with sources",
+      "body": "Search the web for what changed in this library in the last 30 days. Give me a table of changes that break existing code, each with the version, the break, and the fix. Cite the source URL for each row. If you cannot verify a change, leave it out.\n\n<library>{{LIBRARY}}</library>"
+     },
+     {
+      "title": "Repo-aware review",
+      "body": "Use the repo tools to find every place this function is called, then tell me which call sites pass a null second argument. Return file and line for each, and a patch that adds a default at the function instead of fixing 20 call sites.\n\n<function>{{FUNCTION}}</function>"
+     },
+     {
+      "title": "Settle a technical argument",
+      "body": "Two engineers disagree about whether to use a queue or a cron job here. Read both arguments below, find the factual claim that decides it, check the docs for that claim, and give a verdict with the evidence.\n\n<a>{{ARG_A}}</a>\n<b>{{ARG_B}}</b>"
+     }
+    ],
+    "gotchas": [
+     "There is no realtime awareness without search tools enabled, which is the most common source of wrong answers in production",
+     "logprobs and top_logprobs are unsupported on 4.20 and newer, so older code that relies on them silently gets nothing",
+     "The knowledge cutoff is May 2026, so anything newer must go through search",
+     "Images must be under 25MB, publicly reachable over HTTPS, and download within 5 seconds"
+    ]
+   },
+   "alternatives": [
+    "openai-gpt",
+    "gemini"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.x.ai/docs/models",
+    "https://x.ai/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "deepseek",
+   "name": "DeepSeek V4",
+   "nameAr": "ديب سيك V4",
+   "category": "models",
+   "vendor": "DeepSeek",
+   "logoDomain": "deepseek.com",
+   "links": {
+    "site": "https://www.deepseek.com/",
+    "docs": "https://api-docs.deepseek.com/quick_start/pricing",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.15,
+    "note": "Per 1M tokens off-peak: V4 Flash $0.15 in / $0.60 out, V4 Pro $0.66 / $1.98. Peak hours double it: Flash $0.30 / $1.20, Pro $1.32 / $3.96. Cache hits are $0.003 and $0.022. Weights are MIT-licensed and free to self-host."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "عيلة DeepSeek V4: Flash بموديل 284 مليار parameter (13 مليار شغالين) وPro بـ 1.6 تريليون (49 مليار شغالين)، الاتنين context مليون token وoutput لحد 384K. الأوزان مفتوحة برخصة MIT، وفيه endpoint متوافق مع Anthropic غير OpenAI.",
+    "why": "أرخص طريقة تشتغل بيها بمستوى قريب من frontier على مهام الكود والـ reasoning، وأرخص بكتير لو جدولت الشغل في الساعات الرخيصة. رخصة MIT معناها تقدر تاخد الموديل على سيرفراتك من غير قيود استخدام تجاري.",
+    "install": [
+     "اعمل API key من platform.deepseek.com",
+     "OpenAI SDK: base_url='https://api.deepseek.com'",
+     "أو Anthropic SDK: base_url='https://api.deepseek.com/anthropic'",
+     "للتحميل المحلي: الأوزان على Hugging Face تحت deepseek-ai/DeepSeek-V4"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url='https://api.deepseek.com', api_key=DEEPSEEK_API_KEY)",
+     "r = client.chat.completions.create(model='deepseek-flash', messages=[{'role':'user','content':'اكتب migration لجدول orders'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "الساعات الرخيصة هي كل وقت ما عدا 01:00-04:00 و06:00-10:00 UTC من الاثنين للجمعة، يعني نص السعر لو ظبطت الـ cron بتاعك على بكين الصبح",
+     "الـ cache hit أرخص 50 مرة من الـ miss، فخلي نفس الـ system prompt في الأول بالحرف لكل request في نفس الدفعة",
+     "الـ thinking شغال افتراضيا في V4. لو محتاج رد سريع ورخيص استخدم non-thinking mode صراحة",
+     "لو عندك كود Claude شغال، غير base_url بس للـ Anthropic-format endpoint وهتشتغل من غير تغيير في الكود"
+    ],
+    "prompts": [
+     {
+      "title": "تحويل كود لـ tests",
+      "body": "Here is a function with no tests. Write pytest tests that would catch the three most likely regressions: an off-by-one in the slice, a None input, and a timezone change. Keep them under 60 lines total.\n\n<code>{{CODE}}</code>"
+     },
+     {
+      "title": "مراجعة أداء استعلام",
+      "body": "This query takes 4 seconds on 2M rows. Explain the plan node that costs the most, then give me two rewrites: one that keeps the same output order, and one that drops it for speed. Include the index DDL each needs.\n\n<query>{{QUERY}}</query>"
+     },
+     {
+      "title": "شرح قرار معماري",
+      "body": "Explain this architecture decision to a new hire in 200 words: what problem it solves, what it costs us, and what would make us reverse it. No buzzwords.\n\n<decision>{{DECISION}}</decision>"
+     }
+    ],
+    "gotchas": [
+     "فرق السعر بين peak وoff-peak مضاعف، وأي job كبير اتشغل في التوقيت الغلط بيدفع الضعف من غير ما تلاحظ",
+     "V4 Pro مش بيدعم الصور، فلو محتاج vision استخدم Flash أو موديل تاني",
+     "حد الـ concurrency 500 لـ Pro و2500 لـ Flash، والـ agents المتوازية بتضرب الحد ده بسرعة",
+     "تشغيل Pro محليا محتاج عنقود GPUs من الجيل الجديد لأن الـ experts بـ FP4، مش سيرفر واحد"
+    ]
+   },
+   "en": {
+    "what": "DeepSeek V4 comes in two open-weight models: Flash at 284B parameters (13B active) and Pro at 1.6T (49B active), both with a 1M-token context and up to 384K output. Weights are MIT-licensed, and the API speaks both OpenAI and Anthropic formats.",
+    "why": "The cheapest way to get near-frontier coding and reasoning, and half that again if you schedule work into the off-peak window. The MIT license means you can take the weights onto your own hardware with no commercial strings.",
+    "install": [
+     "Create a key at platform.deepseek.com",
+     "OpenAI SDK: base_url='https://api.deepseek.com'",
+     "Or Anthropic SDK: base_url='https://api.deepseek.com/anthropic'",
+     "For self-hosting, weights are on Hugging Face under deepseek-ai/DeepSeek-V4"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url='https://api.deepseek.com', api_key=DEEPSEEK_API_KEY)",
+     "r = client.chat.completions.create(model='deepseek-flash', messages=[{'role':'user','content':'Write a migration for the orders table'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "Off-peak is every hour except 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, so shifting a nightly cron to Beijing morning halves the bill",
+     "A cache hit is about 50x cheaper than a miss, so keep the same system prompt byte-identical at the front of every request in a batch",
+     "Thinking is on by default in V4. Switch to non-thinking mode explicitly when you want a fast, cheap answer",
+     "If you already have Claude code working, change base_url to the Anthropic-format endpoint and it runs unchanged"
+    ],
+    "prompts": [
+     {
+      "title": "Code to tests",
+      "body": "Here is a function with no tests. Write pytest tests that would catch the three most likely regressions: an off-by-one in the slice, a None input, and a timezone change. Keep them under 60 lines total.\n\n<code>{{CODE}}</code>"
+     },
+     {
+      "title": "Query performance review",
+      "body": "This query takes 4 seconds on 2M rows. Explain the plan node that costs the most, then give me two rewrites: one that keeps the same output order, and one that drops it for speed. Include the index DDL each needs.\n\n<query>{{QUERY}}</query>"
+     },
+     {
+      "title": "Explain an architecture decision",
+      "body": "Explain this architecture decision to a new hire in 200 words: what problem it solves, what it costs us, and what would make us reverse it. No buzzwords.\n\n<decision>{{DECISION}}</decision>"
+     }
+    ],
+    "gotchas": [
+     "Peak pricing is double, and a large job that runs at the wrong hour silently costs twice as much",
+     "V4 Pro does not accept images, so use Flash or another model for vision",
+     "Concurrency limits are 500 for Pro and 2,500 for Flash, which parallel agents hit quickly",
+     "Running Pro locally needs a cluster of current-generation GPUs because the experts are FP4, not a single server"
+    ]
+   },
+   "alternatives": [
+    "qwen",
+    "glm"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://api-docs.deepseek.com/quick_start/pricing",
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "qwen",
+   "name": "Qwen 4",
+   "nameAr": "كوين 4",
+   "category": "models",
+   "vendor": "Alibaba",
+   "logoDomain": "qwen.ai",
+   "links": {
+    "site": "https://qwen.ai/",
+    "docs": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "github": "https://github.com/QwenLM/Qwen3"
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0.15,
+    "note": "Per 1M tokens, international endpoint: qwen4-max $1.50 in / $4.50 out; qwen3.7-plus $0.40 / $1.60 up to 256K, $1.20 / $4.80 above; qwen3.8-flash $0.15 / $0.47. Global deployment is cheaper: max $1.413 / $4.24, flash $0.113 / $0.382. New accounts get 1M free tokens for 90 days."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "عيلة Qwen 4 من علي بابا: qwen4-max للflagship (reasoning وكود)، qwen3.7-plus للتوازن، وqwen3.8-flash للأرخص والأسرع. كلهم context مليون token. جانبهم أوزان مفتوحة زي Qwen4-35B-A3B وQwen3.8-2.4T-A95B تقدر تشغلها بنفسك.",
+    "why": "أفضل سعر/أداء في السوق للعربي والصيني والإنجليزي مع بعض، ومليون context. ولو محتاج تحكم كامل، الأوزان المفتوحة بتديك موديل قوي على سيرفرك من غير API خارجي. الفلاش بـ $0.15/$0.47 بيخلي أي pipeline كبير رخيص.",
+    "install": [
+     "اعمل حساب على Alibaba Cloud Model Studio وطلع API key",
+     "OpenAI SDK: base_url='https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1' حسب المنطقة، وخده من Model Studio console",
+     "للأوزان المفتوحة: vLLM أو SGLang مع الموديل من Hugging Face"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url=BASE_URL_FROM_CONSOLE, api_key=DASHSCOPE_KEY)",
+     "r = client.chat.completions.create(model='qwen3.8-flash', messages=[{'role':'user','content':'استخرج كل التواريخ من النص ده'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "اختار Global deployment مش International لو مش محتاج بيانات في منطقة معينة: نفس الموديل أرخص بحوالي 6% لـ max و25% لـ flash",
+     "الـ context cache بيخصم 90% من الإدخال المتكرر، فحط التعليمات الكبيرة في الأول مرة واحدة",
+     "qwen4-max ليه حصة مجانية مليون token لمدة 90 يوم من التفعيل، كفاية لتجربة حقيقية",
+     "الـ Batch بنص السعر، وده بيوفر أكتر من الفرق بين الموديلات نفسها في الشغل الكبير"
+    ],
+    "prompts": [
+     {
+      "title": "استخراج بيانات من فواتير",
+      "body": "Extract every line item from these invoices into JSON with fields: description, quantity, unit_price, total, currency. If a field is missing, use null. Do not invent values. Return an array only.\n\n<invoices>{{INVOICES}}</invoices>"
+     },
+     {
+      "title": "رد دعم بالعربي",
+      "body": "Write a support reply in Egyptian Arabic for this complaint. Acknowledge the specific problem, give the fix in numbered steps, and do not promise a refund. Keep it under 120 words and do not sound like a template.\n\n<complaint>{{COMPLAINT}}</complaint>"
+     },
+     {
+      "title": "تحويل كود بين لغتين",
+      "body": "Port this TypeScript module to Python. Keep the same public functions and error types. Where the language differs (dates, null handling), choose the closest behaviour and list each difference at the end.\n\n<code>{{TS_CODE}}</code>"
+     }
+    ],
+    "gotchas": [
+     "سعر qwen3.7-plus بيتغير حسب طول الـ prompt: فوق 256K كل الـ tokens بتتحاسب بسعر أعلى، مش الزيادة بس",
+     "qwen4-max بيتقدم من خلال Model Studio، والأوزان المفتوحة هي Qwen4-35B-A3B وQwen3.8، فمتخططش تشغل الmax على سيرفرك",
+     "الأسعار فيها خصومات مؤقتة (20% على plus مثلا) وبتتشال من غير إشعار، فحسب على السعر الأصلي",
+     "مناطق الخدمة المختلفة ليها أسعار مختلفة لنفس الموديل، وده بيظهر في الفاتورة لو الـ endpoint اتغير"
+    ]
+   },
+   "en": {
+    "what": "Alibaba's Qwen 4 line: qwen4-max as the flagship for reasoning and code, qwen3.7-plus for balance, qwen3.8-flash as the cheap fast tier. All three carry a 1M-token context. Alongside them sit open weights such as Qwen4-35B-A3B and Qwen3.8-2.4T-A95B that you can host yourself.",
+    "why": "The best price-to-performance for Arabic, Chinese and English in one model, with a million-token context. If you need full control, the open weights give you a strong model on your own hardware with no external API. Flash at $0.15/$0.47 makes large pipelines cheap.",
+    "install": [
+     "Create an Alibaba Cloud Model Studio account and API key",
+     "OpenAI SDK: base_url='https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1' for Singapore, taken from the Model Studio console",
+     "For open weights: vLLM or SGLang with the model from Hugging Face"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url=BASE_URL_FROM_CONSOLE, api_key=DASHSCOPE_KEY)",
+     "r = client.chat.completions.create(model='qwen3.8-flash', messages=[{'role':'user','content':'Extract every date from this text'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "Choose Global deployment over International when you have no data-residency requirement: the same model is about 6% cheaper for max and 25% cheaper for flash",
+     "Context caching takes 90% off repeated input, so put the long instructions at the front once",
+     "qwen4-max includes a 1M-token free quota for 90 days after activation, enough for a real pilot",
+     "Batch is half price, which saves more than switching models on large jobs"
+    ],
+    "prompts": [
+     {
+      "title": "Invoice line extraction",
+      "body": "Extract every line item from these invoices into JSON with fields: description, quantity, unit_price, total, currency. If a field is missing, use null. Do not invent values. Return an array only.\n\n<invoices>{{INVOICES}}</invoices>"
+     },
+     {
+      "title": "Arabic support reply",
+      "body": "Write a support reply in Egyptian Arabic for this complaint. Acknowledge the specific problem, give the fix in numbered steps, and do not promise a refund. Keep it under 120 words and do not sound like a template.\n\n<complaint>{{COMPLAINT}}</complaint>"
+     },
+     {
+      "title": "Port code between languages",
+      "body": "Port this TypeScript module to Python. Keep the same public functions and error types. Where the language differs (dates, null handling), choose the closest behaviour and list each difference at the end.\n\n<code>{{TS_CODE}}</code>"
+     }
+    ],
+    "gotchas": [
+     "qwen3.7-plus changes price by prompt length: over 256K the whole request bills at the higher rate, not just the excess",
+     "qwen4-max is served through Model Studio; the open weights are the Qwen4-35B-A3B and Qwen3.8 releases, so do not plan to self-host max",
+     "Prices include temporary discounts (20% on plus, for example) that disappear without notice, so budget on the original price",
+     "Different deployment regions charge different rates for the same model, which shows up when an endpoint changes"
+    ]
+   },
+   "alternatives": [
+    "deepseek",
+    "glm"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+    "https://huggingface.co/Qwen",
+    "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "llama",
+   "name": "Llama 4",
+   "nameAr": "لاما 4",
+   "category": "models",
+   "vendor": "Meta",
+   "logoDomain": "llama.com",
+   "links": {
+    "site": "https://www.llama.com/",
+    "docs": "https://www.llama.com/models/llama-4/",
+    "github": "https://github.com/meta-llama/llama-models"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Weights are free to download under Meta's Llama 4 community license. There is no first-party per-token price; you pay for GPUs or for whichever host you use."
+   },
+   "platforms": [
+    "linux",
+    "mac",
+    "windows"
+   ],
+   "ar": {
+    "what": "Llama 4 في نسختين: Scout بـ context 10 مليون token ومصمم يمشي على H100 واحدة، وMaverick بـ context مليون token وذكاء أعلى شوية. الاتنين multimodal من الأصل (نص وصورة) وأوزانهم مفتوحة.",
+    "why": "تختاره لما تحتاج تشغل موديل على بنيتك التحتية لأسباب قانونية أو خصوصية، أو لما تحتاج context ضخم (10 مليون) على جهاز واحد. مفيش فاتورة tokens، والفريق بيقدر يضبط الموديل على بياناته.",
+    "install": [
+     "نزل الأوزان من llama.com أو Hugging Face",
+     "vLLM أو llama.cpp للتشغيل المحلي",
+     "للـ GGUF: llama.cpp أو LM Studio"
+    ],
+    "firstRun": [
+     "vllm serve meta-llama/Llama-4-Scout-17B-16E-Instruct --tensor-parallel-size 1",
+     "اتصل بـ /v1/chat/completions على المنفذ 8000",
+     "للـ CPU أو Mac: llama-cli -m llama4-scout-q4.gguf -p 'اشرح الـ code ده'"
+    ],
+    "tips": [
+     "الـ 10 مليون context في Scout نظريا جميل، بس الـ KV cache بياكل VRAM بسرعة؛ استخدمه لمستندات كبيرة قليلة مش لمحادثات طويلة كتير",
+     "استخدم quantization Q4 لـ Scout على جهاز واحد، والفرق في الجودة أقل من الفرق في السرعة",
+     "Maverick محتاج multi-GPU، فلو عندك كارت واحد ابدأ بـ Scout",
+     "شغل speculative decoding لو متاح في الـ engine، بيوفر 20-30% في الوقت على نفس الهاردوير"
+    ],
+    "prompts": [
+     {
+      "title": "تحليل مستند ضخم",
+      "body": "You have the full text of a 900-page regulatory filing. Find every mention of a penalty, the clause that triggers it, and the maximum amount. Return a table sorted by amount. Quote the clause number for each.\n\n<doc>{{FILING}}</doc>"
+     },
+     {
+      "title": "مراجعة كود محلي",
+      "body": "Review this module for thread-safety bugs. Assume it runs under gunicorn with 4 workers. For each bug, give the line, the interleaving that triggers it, and a fix that does not add a global lock.\n\n<code>{{CODE}}</code>"
+     },
+     {
+      "title": "توليد بيانات اختبار",
+      "body": "Generate 30 realistic rows of test data for this schema as CSV. Include edge cases: empty strings, unicode Arabic names, a null foreign key, and a duplicate email. No explanation, just the CSV.\n\n<schema>{{SCHEMA}}</schema>"
+     }
+    ],
+    "gotchas": [
+     "Llama 4 أقدم من موجات 2026، ففي المهام الصعبة هتلاقي DeepSeek أو Qwen أو Kimi المفتوحين أقوى منه بنفس الحجم",
+     "الترخيص مش Apache: فيه شروط استخدام تجاري وحد مستخدمين شهري، اقرأه قبل ما تبنيه في منتج",
+     "مفيش سعر API رسمي، فأسعار الـ hosts بتتفاوت كتير ومش كلها بتعلن عن الـ quantization اللي بتستخدمه",
+     "الـ 10M context بيحتاج إعدادات serving خاصة، والـ engine الافتراضي ممكن يرفض الطلب"
+    ]
+   },
+   "en": {
+    "what": "Llama 4 ships in two variants: Scout with a 10M-token context, sized to run on a single H100, and Maverick with a 1M-token context and more capability. Both are natively multimodal for text and images, with open weights.",
+    "why": "Pick it when you must run on your own infrastructure for legal or privacy reasons, or when you need an extreme context window on one machine. There is no token bill, and your team can tune it on your own data.",
+    "install": [
+     "Download the weights from llama.com or Hugging Face",
+     "vLLM or llama.cpp for local serving",
+     "For GGUF, use llama.cpp or LM Studio"
+    ],
+    "firstRun": [
+     "vllm serve meta-llama/Llama-4-Scout-17B-16E-Instruct --tensor-parallel-size 1",
+     "Call /v1/chat/completions on port 8000",
+     "On CPU or Mac: llama-cli -m llama4-scout-q4.gguf -p 'Explain this code'"
+    ],
+    "tips": [
+     "Scout's 10M context is real but the KV cache eats VRAM fast; use it for a few huge documents, not many long chats",
+     "Q4 quantization lets Scout fit on one device, and the quality loss is smaller than the speed gain",
+     "Maverick needs multiple GPUs, so start with Scout if you have one card",
+     "Enable speculative decoding where the engine supports it; it buys 20-30% on the same hardware"
+    ],
+    "prompts": [
+     {
+      "title": "Analyze a huge document",
+      "body": "You have the full text of a 900-page regulatory filing. Find every mention of a penalty, the clause that triggers it, and the maximum amount. Return a table sorted by amount. Quote the clause number for each.\n\n<doc>{{FILING}}</doc>"
+     },
+     {
+      "title": "Local code review",
+      "body": "Review this module for thread-safety bugs. Assume it runs under gunicorn with 4 workers. For each bug, give the line, the interleaving that triggers it, and a fix that does not add a global lock.\n\n<code>{{CODE}}</code>"
+     },
+     {
+      "title": "Generate test data",
+      "body": "Generate 30 realistic rows of test data for this schema as CSV. Include edge cases: empty strings, unicode Arabic names, a null foreign key, and a duplicate email. No explanation, just the CSV.\n\n<schema>{{SCHEMA}}</schema>"
+     }
+    ],
+    "gotchas": [
+     "Llama 4 predates the 2026 wave, so on hard tasks the open DeepSeek, Qwen and Kimi models are stronger at similar size",
+     "The license is not Apache: it carries commercial terms and a monthly-user threshold, so read it before shipping",
+     "There is no official API price, so host prices vary widely and not all of them disclose which quantization they serve",
+     "The 10M context needs specific serving flags, and a default engine may reject the request"
+    ]
+   },
+   "alternatives": [
+    "mistral",
+    "gemma"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://www.llama.com/models/llama-4/",
+    "https://github.com/meta-llama/llama-models"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "mistral",
+   "name": "Mistral Large 4",
+   "nameAr": "ميسترال Large 4",
+   "category": "models",
+   "vendor": "Mistral AI",
+   "logoDomain": "mistral.ai",
+   "links": {
+    "site": "https://mistral.ai/",
+    "docs": "https://docs.mistral.ai/getting-started/models/models_overview/",
+    "github": "https://github.com/mistralai"
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.105,
+    "note": "Per 1M tokens: Mistral 5 Nano $0.105 in / $0.30 out; Mistral 5 Flash $0.21 / $0.60; Mistral Small 4 $0.15 / $0.60; Mistral Large 4 $0.70 / $2.10. Regional EU endpoints add 10%. Batch and priority tiers change the rate."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "عيلة Mistral: Large 4 للمهام الصعبة والكود والأمن السيبراني، 1050 مليار parameter (52 مليار شغالين) وcontext مليون token، وأوزانه منشورة برخصة Mistral Ecosystem Open Weight. معاه Mistral 5 Flash وNano الرخيصين وأوزانهم مفتوحة، وSmall 4 للاستخدام العام، وOCR 4.1 لاستخراج المستندات.",
+    "why": "لو محتاج استضافة داخل أوروبا أو بياناتك متقدرش تطلع منها، Mistral عندها regional endpoints بزيادة 10% بس. وNano بـ $0.105/$0.30 بيدي أرخص طبقة استخراج وتصنيف في السوق تقريبا، والأوزان مفتوحة للنسخ الصغيرة.",
+    "install": [
+     "اعمل API key من console.mistral.ai",
+     "pip install mistralai",
+     "للأوزان المفتوحة: vLLM مع Mistral 5 Flash أو Nano"
+    ],
+    "firstRun": [
+     "from mistralai import Mistral",
+     "client = Mistral(api_key=MISTRAL_API_KEY)",
+     "r = client.chat.complete(model='mistral-large-4', messages=[{'role':'user','content':'راجع العقد ده ولخص الالتزامات'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "لو عندك متطلب EU data residency، فعل الـ regional endpoint: زيادة 10% أرخص من إعادة هندسة الحل",
+     "OCR 4.1 بـ $4 لكل 1000 صفحة، وده غالبا أرخص من بناء pipeline OCR بنفسك",
+     "Nano مناسب للـ routing والتصنيف قبل ما تبعت لـ Large، وبيوفر أكتر من 80% من التكلفة",
+     "الـ Batch والـ priority tiers بيغيروا السعر، فاختار الـ tier في الـ request نفسه مش على مستوى الحساب"
+    ],
+    "prompts": [
+     {
+      "title": "استخراج من PDF ممسوح",
+      "body": "Read this scanned contract and return JSON with: parties, effective_date, term_months, termination_notice_days, governing_law, and a list of payment obligations with amounts and due dates. Use null where the document is silent.\n\n<file>{{PDF}}</file>"
+     },
+     {
+      "title": "تصنيف تذاكر دعم",
+      "body": "Classify each ticket below into one of: billing, bug, feature_request, account, other. Return JSON lines with id and label only. If a ticket fits two, pick the one that determines who acts next.\n\n<tickets>{{TICKETS}}</tickets>"
+     },
+     {
+      "title": "مراجعة أمنية سريعة",
+      "body": "Review this Express route for injection, auth bypass and rate-limit gaps. For each finding: line, attack, and a two-line fix. Skip anything theoretical that needs a compromised server.\n\n<code>{{CODE}}</code>"
+     }
+    ],
+    "gotchas": [
+     "الأسعار في صفحة pricing بتاعة Mistral بتخلط بين خطط Vibe الشخصية وسعر الـ API، فمتقرأش الرقم الغلط",
+     "Large 4 أوزان مفتوحة برخصة Mistral Ecosystem Open Weight مش Apache، و1050 مليار parameter يعني تشغيله محتاج عنقود GPUs",
+     "الـ priority tier أغلى ومش مذكور جنبه في كل الصفحات، راجع السعر قبل ما تفعله",
+     "OCR بيتحاسب بالصفحة مش بالـ token، فالفواتير بتتغير لو المستندات فيها صور كتير"
+    ]
+   },
+   "en": {
+    "what": "The Mistral line: Large 4 for hard work, coding and security, at 1050B parameters with 52B active and a 1M-token context, with weights published under Mistral's own open-weight licence. Mistral 5 Flash and Nano cover the cheap open-weight tier, Small 4 is the generalist, and OCR 4.1 handles document extraction.",
+    "why": "If you need European hosting or data that cannot leave the EU, Mistral's regional endpoints cost only 10% more. Nano at $0.105/$0.30 is one of the cheapest extraction and classification tiers anywhere, and the small models ship open weights.",
+    "install": [
+     "Create a key at console.mistral.ai",
+     "pip install mistralai",
+     "For open weights: vLLM with Mistral 5 Flash or Nano"
+    ],
+    "firstRun": [
+     "from mistralai import Mistral",
+     "client = Mistral(api_key=MISTRAL_API_KEY)",
+     "r = client.chat.complete(model='mistral-large-4', messages=[{'role':'user','content':'Review this contract and summarize the obligations'}])",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "With an EU data-residency requirement, turn on the regional endpoint: 10% is cheaper than re-architecting",
+     "OCR 4.1 costs $4 per 1,000 pages, usually less than building your own OCR pipeline",
+     "Use Nano for routing and classification before escalating to Large; it saves over 80% of the cost",
+     "Batch and priority tiers change the rate, so select the tier per request rather than at account level"
+    ],
+    "prompts": [
+     {
+      "title": "Extract from a scanned PDF",
+      "body": "Read this scanned contract and return JSON with: parties, effective_date, term_months, termination_notice_days, governing_law, and a list of payment obligations with amounts and due dates. Use null where the document is silent.\n\n<file>{{PDF}}</file>"
+     },
+     {
+      "title": "Classify support tickets",
+      "body": "Classify each ticket below into one of: billing, bug, feature_request, account, other. Return JSON lines with id and label only. If a ticket fits two, pick the one that determines who acts next.\n\n<tickets>{{TICKETS}}</tickets>"
+     },
+     {
+      "title": "Quick security review",
+      "body": "Review this Express route for injection, auth bypass and rate-limit gaps. For each finding: line, attack, and a two-line fix. Skip anything theoretical that needs a compromised server.\n\n<code>{{CODE}}</code>"
+     }
+    ],
+    "gotchas": [
+     "Mistral's pricing page mixes the personal Vibe plans with API rates, so it is easy to read the wrong number",
+     "Large 4 ships weights too, but under Mistral's own open-weight licence rather than Apache, and 1050B parameters means a GPU cluster",
+     "The priority tier costs more and is not shown beside every price, so check before enabling it",
+     "OCR bills per page, not per token, so invoices move with how image-heavy your documents are"
+    ]
+   },
+   "alternatives": [
+    "llama",
+    "gemma"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://mistral.ai/pricing/api",
+    "https://docs.mistral.ai/getting-started/models/models_overview/",
+    "https://mistral.ai/pricing",
+    "https://docs.mistral.ai/models/mistral-large-4"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "kimi",
+   "name": "Kimi K3.1 Pro",
+   "nameAr": "كيمي K3.1 Pro",
+   "category": "models",
+   "vendor": "Moonshot AI",
+   "logoDomain": "kimi.com",
+   "links": {
+    "site": "https://www.kimi.com/",
+    "docs": "https://platform.kimi.ai/docs/pricing/chat",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0,
+    "note": "Pay-as-you-go, billed per token with separate cache-hit and cache-write tiers. Kimi's official pricing page rendered no per-token figures when checked on 2026-12-26, so no number is published here rather than a guessed one. Check the console rate card before budgeting. Batch inference is billed at 60% of standard."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "Kimi K3.1 Pro هو flagship Moonshot: موديل 3 تريليون parameter بcontext مليون token وفهم بصري أصلي، متخصص في الكود الطويل والـ agentic work. جنبه Kimi K3 (النسخة المفتوحة) وK3.2 Flash (مش متاح على الـ API للعامة بعد).",
+    "why": "تختاره لما الشغل بيطول: agent بيشتغل ساعات على repo كبير، أو تحليل مالي ومحاسبي محتاج سياق ضخم. الأوزان مفتوحة، فتقدر تبدأ على الـ API وبعدين تنقل على بنيتك التحتية من غير ما تغير الـ prompts.",
+    "install": [
+     "اعمل API key من platform.kimi.ai (أقل شحن $1)",
+     "الـ API متوافق مع OpenAI وAnthropic SDK، فاستخدم الـ base_url من صفحة الـ quickstart",
+     "للأوزان: Hugging Face تحت moonshotai"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url=KIMI_BASE_URL, api_key=MOONSHOT_API_KEY)",
+     "r = client.chat.completions.create(model='kimi-k3.1-pro', messages=[{'role':'user','content':'اقرأ الـ repo ده وقول لي إيه أكبر خطر معماري فيه'}], extra_body={'reasoning_effort':'high'})",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "reasoning_effort بيشتغل low/high/max، وتغييره في نص المحادثة بيكسر الـ prefix cache، فاختاره قبل ما تبدأ",
+     "الكاش التلقائي 5 دقايق افتراضيا؛ لو بينك وبين الـ request أكتر من كده استخدم TTL ساعة عشان متدفعش كتابة كاش كل مرة",
+     "الـ timeout للطلبات غير المتدفقة 900 ثانية، فأي مهمة طويلة لازم stream=true وإلا هتخسر الرد وتدفع",
+     "الـ Batch بـ 60% من السعر، ومناسب لتحليل آلاف الملفات overnight"
+    ],
+    "prompts": [
+     {
+      "title": "مراجعة repo كامل",
+      "body": "Read this repository and answer three things: the module most likely to break first under load, the hidden coupling between the two services, and one change that reduces the blast radius of a bad deploy. Cite file paths.\n\n<repo>{{REPO_TREE_AND_KEY_FILES}}</repo>"
+     },
+     {
+      "title": "تحليل قوائم مالية",
+      "body": "From these three years of statements, build a table of revenue, gross margin, operating cash flow and debt maturity per year, then list the three ratios that deteriorated most and the note in the filings that explains each.\n\n<statements>{{FILINGS}}</statements>"
+     },
+     {
+      "title": "خطة ترحيل طويلة",
+      "body": "Plan a migration of 40 services from one cloud to another over 9 months with a team of 6. Output phases with exit criteria, what runs in parallel, and the first thing that should be rolled back if week 3 slips.\n\n<context>{{CONTEXT}}</context>"
+     }
+    ],
+    "gotchas": [
+     "صفحة الأسعار الرسمية مش بتعرض أرقام الـ tokens حاليا، فأي رقم من موقع تالت مش موثوق؛ راجع الـ console",
+     "kimi-k3.2-flash مش متاح على الـ API العام وبيتباع بالتفاوض بس",
+     "temperature وtop_p ثابتين (1.0 و0.95) وأي قيمة تانية بترجع error، فمتحاولش تضبطهم",
+     "موديلات K2 هتتقفل آخر ديسمبر 2026، وأي كود قديم لازم يتحول لـ K3"
+    ]
+   },
+   "en": {
+    "what": "Kimi K3.1 Pro is Moonshot's flagship: a 3T-class model with a 1M-token context and native vision, aimed at long-horizon coding and agentic knowledge work. Kimi K3 is the open-weight predecessor, and K3.2 Flash is not yet on the public API.",
+    "why": "Choose it when the job runs long: an agent working for hours on a large repo, or financial analysis that needs a huge context. The weights are open, so you can prototype on the API and later move onto your own hardware without rewriting prompts.",
+    "install": [
+     "Create a key at platform.kimi.ai (minimum top-up $1)",
+     "The API is compatible with the OpenAI and Anthropic SDKs; take base_url from the quickstart page",
+     "For weights, see the moonshotai organisation on Hugging Face"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url=KIMI_BASE_URL, api_key=MOONSHOT_API_KEY)",
+     "r = client.chat.completions.create(model='kimi-k3.1-pro', messages=[{'role':'user','content':'Read this repo and tell me its biggest architectural risk'}], extra_body={'reasoning_effort':'high'})",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "reasoning_effort accepts low, high and max, and changing it mid-conversation invalidates the prefix cache, so decide before the session starts",
+     "Automatic caching defaults to a 5-minute TTL; if requests are further apart than that, use the 1-hour TTL or you pay a cache write every time",
+     "Non-streaming requests time out at 900 seconds, so stream anything long or you lose the answer and still pay for it",
+     "Batch inference bills at 60% of standard and suits overnight analysis of thousands of files"
+    ],
+    "prompts": [
+     {
+      "title": "Whole-repo review",
+      "body": "Read this repository and answer three things: the module most likely to break first under load, the hidden coupling between the two services, and one change that reduces the blast radius of a bad deploy. Cite file paths.\n\n<repo>{{REPO_TREE_AND_KEY_FILES}}</repo>"
+     },
+     {
+      "title": "Financial statement analysis",
+      "body": "From these three years of statements, build a table of revenue, gross margin, operating cash flow and debt maturity per year, then list the three ratios that deteriorated most and the note in the filings that explains each.\n\n<statements>{{FILINGS}}</statements>"
+     },
+     {
+      "title": "Long migration plan",
+      "body": "Plan a migration of 40 services from one cloud to another over 9 months with a team of 6. Output phases with exit criteria, what runs in parallel, and the first thing that should be rolled back if week 3 slips.\n\n<context>{{CONTEXT}}</context>"
+     }
+    ],
+    "gotchas": [
+     "The official pricing page currently renders no token figures, so numbers on third-party sites are not trustworthy; read the console",
+     "kimi-k3.2-flash is not on the public API and is sold through sales only",
+     "temperature and top_p are fixed at 1.0 and 0.95, and any other value returns an error, so do not try to tune them",
+     "K2 models retire at the end of December 2026, so any older code must move to K3"
+    ]
+   },
+   "alternatives": [
+    "glm",
+    "deepseek"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.kimi.ai/docs/pricing/chat",
+    "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+    "https://www.kimi.com/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "glm",
+   "name": "GLM-5.4",
+   "nameAr": "GLM-5.4",
+   "category": "models",
+   "vendor": "Z.ai",
+   "logoDomain": "z.ai",
+   "links": {
+    "site": "https://z.ai/",
+    "docs": "https://docs.z.ai/guides/overview/pricing",
+    "github": "https://github.com/zai-org/GLM-5"
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.15,
+    "note": "Per 1M tokens: GLM-5.4 $1.40 in / $4.40 out; GLM-5.3-Flash $0.15 / $0.50; FlashX $0.37 / $1.25. Cached input is $0.26 on the flagship. GLM-4.7-Flash is free. Open weights are on Hugging Face."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "GLM-5.4 هو flagship الجديد من Z.ai، أول موديل مبني على Loop Transformer بيعيد استخدام الطبقات ويعطي عمق تفكير أكبر بنفس عدد الـ parameters، مع context مليون token وإدخال صور وفيديو. النسخ الأصغر Flash وFlashX للشغل الرخيص.",
+    "why": "سعر frontier-ish بأقل من ثلث سعر Claude وGPT: $1.4/$4.4 مع مليون context وأوزان مفتوحة. لو شغلك كود أو تحليل مستندات طويلة والميزانية هي القيد الأساسي، ده أفضل نقطة بداية في السوق الصيني المفتوح.",
+    "install": [
+     "اعمل API key من z.ai",
+     "OpenAI SDK مع الـ base_url من صفحة الـ API docs",
+     "للأوزان: vLLM أو SGLang مع zai-org/GLM-5.4 من Hugging Face"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url=ZAI_BASE_URL, api_key=ZAI_KEY)",
+     "r = client.chat.completions.create(model='glm-5.4', messages=[{'role':'user','content':'حلل الـ logs دي وقول لي سبب الـ spike'}], extra_body={'reasoning_effort':'max'})",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "الإعدادات الموصى بها من الشركة: temperature=1، top_p=0.95، reasoning_effort=max، وthinking شغال دايما",
+     "للـ streaming مع tools فعل tool_stream=true، وإلا الـ tool calls بتوصل متأخرة",
+     "الكاش بيخصم حوالي 80% من الإدخال المتكرر ($0.26 بدل $1.4)، فحط الـ system prompt الطويل في الأول",
+     "GLM-4.7-Flash مجاني تماما، ومناسب للتجارب والـ evals قبل ما تحول على 5.4"
+    ],
+    "prompts": [
+     {
+      "title": "تحليل logs إنتاج",
+      "body": "Here are 500 lines of logs around a latency spike. Identify the first anomalous line, the component that owns it, and whether the cause is upstream or internal. Give one query to confirm and one config change to mitigate.\n\n<logs>{{LOGS}}</logs>"
+     },
+     {
+      "title": "بناء لعبة صغيرة",
+      "body": "Build a single-file HTML game: a 2D platformer with one level, keyboard controls, a coin counter and a win state. No external libraries. Return the complete file, then list the three things you would tune for feel.\n\n<brief>{{BRIEF}}</brief>"
+     },
+     {
+      "title": "تحويل تصميم لكود",
+      "body": "Turn this UI screenshot into a responsive React component using Tailwind. Match spacing and type scale, use semantic HTML, and list any place where the screenshot is ambiguous.\n\n<image>{{SCREENSHOT}}</image>"
+     }
+    ],
+    "gotchas": [
+     "الشركة نفسها بتقول إن الموديل بيدخل في marathon thinking loops أحيانا، فحط حد أقصى للـ output tokens وإلا الطلب بيطول ويكلف",
+     "السرعة بتفرق جدا بين peak وoff-peak: 70-80 token/s في الذروة و200 برة الذروة",
+     "GLM-5.4 موديل 750 مليار parameter، فتشغيله محليا محتاج عنقود GPUs مش سيرفر",
+     "الأسعار بتتغير مع كل إصدار (5 → 5.3 → 5.4) والخصومات مؤقتة، فثبت الموديل بالاسم الكامل"
+    ]
+   },
+   "en": {
+    "what": "GLM-5.4 is Z.ai's new flagship, the first built on a Loop Transformer that reuses layers to get more reasoning depth from the same parameter count, with a 1M-token context and image and video input. Flash and FlashX cover the cheap tier.",
+    "why": "Near-frontier capability at less than a third of Claude or GPT pricing: $1.40/$4.40 with a million-token context and open weights. If your work is code or long documents and budget is the binding constraint, it is the best starting point among the open Chinese labs.",
+    "install": [
+     "Create a key at z.ai",
+     "OpenAI SDK with the base_url from the API docs",
+     "For weights: vLLM or SGLang with zai-org/GLM-5.4 from Hugging Face"
+    ],
+    "firstRun": [
+     "client = OpenAI(base_url=ZAI_BASE_URL, api_key=ZAI_KEY)",
+     "r = client.chat.completions.create(model='glm-5.4', messages=[{'role':'user','content':'Analyze these logs and find the spike cause'}], extra_body={'reasoning_effort':'max'})",
+     "print(r.choices[0].message.content)"
+    ],
+    "tips": [
+     "The vendor's recommended settings are temperature 1, top_p 0.95, reasoning_effort max, with thinking always enabled",
+     "For streaming with tools, set tool_stream=true or tool calls arrive late",
+     "Caching cuts repeated input by about 80% ($0.26 instead of $1.40), so keep the long system prompt at the front",
+     "GLM-4.7-Flash is free, which makes it a good target for experiments and evals before moving to 5.4"
+    ],
+    "prompts": [
+     {
+      "title": "Production log analysis",
+      "body": "Here are 500 lines of logs around a latency spike. Identify the first anomalous line, the component that owns it, and whether the cause is upstream or internal. Give one query to confirm and one config change to mitigate.\n\n<logs>{{LOGS}}</logs>"
+     },
+     {
+      "title": "Build a small game",
+      "body": "Build a single-file HTML game: a 2D platformer with one level, keyboard controls, a coin counter and a win state. No external libraries. Return the complete file, then list the three things you would tune for feel.\n\n<brief>{{BRIEF}}</brief>"
+     },
+     {
+      "title": "Design to code",
+      "body": "Turn this UI screenshot into a responsive React component using Tailwind. Match spacing and type scale, use semantic HTML, and list any place where the screenshot is ambiguous.\n\n<image>{{SCREENSHOT}}</image>"
+     }
+    ],
+    "gotchas": [
+     "The vendor itself notes the model can fall into marathon thinking loops, so cap max output tokens or a single call runs long and expensive",
+     "Throughput swings hard: 70-80 tokens/s at peak versus up to 200 off-peak",
+     "GLM-5.4 is a 750B-parameter model, so local deployment means a GPU cluster, not a server",
+     "Prices move with each release (5, 5.3, 5.4) and discounts are temporary, so pin the exact model name"
+    ]
+   },
+   "alternatives": [
+    "qwen",
+    "kimi"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.z.ai/guides/overview/pricing",
+    "https://docs.z.ai/guides/llm/glm-5.4",
+    "https://huggingface.co/zai-org/GLM-5.4"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "minimax",
+   "name": "MiniMax M4",
+   "nameAr": "ميني ماكس M4",
+   "category": "models",
+   "vendor": "MiniMax",
+   "logoDomain": "minimax.io",
+   "links": {
+    "site": "https://www.minimax.io/",
+    "docs": "https://platform.minimax.io/docs/pricing",
+    "github": ""
+   },
+   "pricing": {
+    "model": "paid",
+    "fromUsd": 0.15,
+    "note": "Per 1M tokens: MiniMax-M4 $0.80 in / $3.10 out, cache read $0.05; M4-Highspeed $1.60 / $6.20; M3.1-Flash $0.15 / $0.60. US-hosted endpoints cost about 1.5x. Model weights are announced but not yet downloadable."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "MiniMax M4 موديل 2.74 تريليون parameter (66 مليار شغالين) multimodal من الأصل، context مليون token، ومتخصص في الكود الطويل. معاه M4-Highspeed بنفس الجودة وسرعة 2-3 أضعاف، وM3.1-Flash الرخيص.",
+    "why": "أرخص موديل مليون-context في السوق تقريبا: $0.80/$3.10 للـ M4 و$0.15/$0.60 للـ Flash. الـ API متوافق مع Anthropic وOpenAI، فتقدر تجربه بدل Claude في يوم واحد من غير ما تعيد كتابة الـ client.",
+    "install": [
+     "اعمل API key من platform.minimax.io",
+     "Anthropic SDK: base_url='https://api.minimax.io/anthropic'",
+     "أو OpenAI SDK: base_url='https://api.minimax.io/v1'"
+    ],
+    "firstRun": [
+     "client = Anthropic(base_url='https://api.minimax.io/anthropic', api_key=MINIMAX_KEY)",
+     "r = client.messages.create(model='MiniMax-M4', max_tokens=2000, messages=[{'role':'user','content':'راجع الـ component ده وقول لي مشاكل الـ state'}])",
+     "print(r.content[0].text)"
+    ],
+    "tips": [
+     "الـ cache read بـ $0.05، أي 16 ضعف أرخص من الإدخال العادي، فكرر نفس الـ prefix في كل طلب",
+     "Highspeed بيضاعف السعر تقريبا مقابل 2-3 أضعاف السرعة؛ استخدمه في الـ interactive بس",
+     "لو عندك متطلب بيانات أمريكية، فيه endpoint خاص بـ US hosting بسعر أعلى 50%",
+     "M3 القديم عليه خصم 50% دائم، وده أرخص من M3.1 لو المهمة بسيطة"
+    ],
+    "prompts": [
+     {
+      "title": "مراجعة state في React",
+      "body": "Review this component for state bugs: stale closures, effects that re-run, and derived state stored twice. Give the minimal diff for each, and do not introduce a state library.\n\n<code>{{COMPONENT}}</code>"
+     },
+     {
+      "title": "تلخيص محادثة طويلة",
+      "body": "Summarize this 300-message support thread into: the customer problem in one line, what was already tried, what is still unresolved, and the next reply to send. Keep the reply in the customer's language.\n\n<thread>{{THREAD}}</thread>"
+     },
+     {
+      "title": "توليد tests للـ API",
+      "body": "Write integration tests for these five endpoints covering auth failure, validation error, not-found, conflict and success. Use pytest and a fixture that rolls back the transaction.\n\n<endpoints>{{SPEC}}</endpoints>"
+     }
+    ],
+    "gotchas": [
+     "الشركة بتقول open-weight لكن الأوزان نفسها لسه مش منشورة، فمتخططش على self-hosting قبل ما تنزل فعلا",
+     "Highspeed أغلى بشكل ملحوظ، وفاتورة الـ agent اللي بيستخدمه على طول بتتضاعف",
+     "US hosting بيتم فيه فك التشفير في أمريكا، فلو بياناتك لازم تفضل في منطقة تانية استخدم الـ endpoint الافتراضي",
+     "الـ legacy M3 بيغير سعره حسب طول الـ input (512K حد فاصل)، فالحساب مش خطي"
+    ]
+   },
+   "en": {
+    "what": "MiniMax M4 is a 2.74T-parameter model (66B active) that is natively multimodal, with a 1M-token context and a focus on long-horizon coding. M4-Highspeed offers the same quality at 2-3x the speed, and M3.1-Flash is the cheap tier.",
+    "why": "One of the cheapest million-token models available: $0.80/$3.10 for M4 and $0.15/$0.60 for Flash. The API speaks Anthropic and OpenAI formats, so you can trial it against Claude in a day without rewriting the client.",
+    "install": [
+     "Create a key at platform.minimax.io",
+     "Anthropic SDK: base_url='https://api.minimax.io/anthropic'",
+     "Or OpenAI SDK: base_url='https://api.minimax.io/v1'"
+    ],
+    "firstRun": [
+     "client = Anthropic(base_url='https://api.minimax.io/anthropic', api_key=MINIMAX_KEY)",
+     "r = client.messages.create(model='MiniMax-M4', max_tokens=2000, messages=[{'role':'user','content':'Review this component for state bugs'}])",
+     "print(r.content[0].text)"
+    ],
+    "tips": [
+     "Cache reads cost $0.05, about 16x cheaper than input, so repeat the same prefix on every call",
+     "Highspeed roughly doubles the price for 2-3x the speed; keep it for interactive paths",
+     "If you need US data handling, there is a US-hosted endpoint at about 1.5x the price",
+     "Legacy M3 carries a permanent 50% discount, which can be cheaper than M3.1 for simple tasks"
+    ],
+    "prompts": [
+     {
+      "title": "React state review",
+      "body": "Review this component for state bugs: stale closures, effects that re-run, and derived state stored twice. Give the minimal diff for each, and do not introduce a state library.\n\n<code>{{COMPONENT}}</code>"
+     },
+     {
+      "title": "Summarize a long thread",
+      "body": "Summarize this 300-message support thread into: the customer problem in one line, what was already tried, what is still unresolved, and the next reply to send. Keep the reply in the customer's language.\n\n<thread>{{THREAD}}</thread>"
+     },
+     {
+      "title": "Generate API tests",
+      "body": "Write integration tests for these five endpoints covering auth failure, validation error, not-found, conflict and success. Use pytest and a fixture that rolls back the transaction.\n\n<endpoints>{{SPEC}}</endpoints>"
+     }
+    ],
+    "gotchas": [
+     "The vendor calls it open-weight but the weights are not downloadable yet, so do not plan self-hosting around it",
+     "Highspeed is meaningfully more expensive, and an agent that always uses it doubles the bill",
+     "US hosting decrypts in the United States, so use the default endpoint if your data must stay elsewhere",
+     "Legacy M3 changes price by input length at the 512K boundary, so cost is not linear"
+    ]
+   },
+   "alternatives": [
+    "glm",
+    "qwen"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.minimax.io/docs/pricing",
+    "https://platform.minimax.io/docs/guides/models-intro",
+    "https://www.minimax.io/"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "cohere",
+   "name": "Command A+",
+   "nameAr": "Command A+ من Cohere",
+   "category": "models",
+   "vendor": "Cohere",
+   "logoDomain": "cohere.com",
+   "links": {
+    "site": "https://cohere.com/",
+    "docs": "https://docs.cohere.com/docs/models",
+    "github": ""
+   },
+   "pricing": {
+    "model": "freemium",
+    "fromUsd": 0,
+    "note": "Command A+ is free on trial and production keys until you hit rate limits. Production at scale runs through Model Vault, priced by GPU-hour: L4 $3.00, A100 40GB $3.25, H100 80GB $6.25, B200 $9.75, with promotional rates through March 2027. There is no public per-token price."
+   },
+   "platforms": [
+    "web"
+   ],
+   "ar": {
+    "what": "Command A+ هو أقوى موديل في عيلة Command: 218 مليار parameter (25 مليار شغالين)، context 128 ألف token وoutput 64 ألف، بيدخل نص وصورة، وبيدعم 48 لغة منهم العربي. معاه Command A Reasoning وVision وTranslate وRerank 5.",
+    "why": "تختاره لما العميل بتاعك مؤسسة كبيرة عايزة الموديل جوه بنيتها التحتية أو على سيرفرات معزولة، مش API عام. الـ trial مجاني لحد حدود الـ rate، وModel Vault بيشغل الموديل على GPUs مخصصة بسعر الساعة، وده مناسب للقطاع الحكومي والبنوك.",
+    "install": [
+     "سجل على cohere.com وطلع Trial key من الـ dashboard",
+     "pip install cohere",
+     "للإنتاج: Production key أو Model Vault deployment"
+    ],
+    "firstRun": [
+     "import cohere",
+     "co = cohere.ClientV2(api_key=COHERE_KEY)",
+     "r = co.chat(model='command-a-plus-05-2026', messages=[{'role':'user','content':'لخص السياسة دي في 5 نقط'}])",
+     "print(r.message.content[0].text)"
+    ],
+    "tips": [
+     "استخدم Rerank 5 مع الـ RAG: بيرجع أفضل المقاطع جوه كل مستند، وده بيقلل الـ tokens اللي بتبعتها للموديل",
+     "Command A+ بيدخل على B200 واحدة أو 2x H100، فتكلفة الـ Model Vault أقل من موديلات أكبر بنفس الجودة",
+     "الـ trial key مجاني لكن مش مسموح للإنتاج، ومعدل الـ rate منخفض جدا؛ للاختبار المحلي كويس",
+     "فعل الـ citations لو بتشتغل على مستندات، عشان كل جملة ترجع لمصدرها"
+    ],
+    "prompts": [
+     {
+      "title": "RAG مع مصادر",
+      "body": "Answer using only the documents below. Every sentence that states a fact must end with the document id in brackets. If the documents do not answer the question, say so and list what is missing.\n\n<docs>{{DOCS}}</docs>\n<question>{{QUESTION}}</question>"
+     },
+     {
+      "title": "ترجمة محافظ عليها المصطلح",
+      "body": "Translate this policy from English to Arabic. Keep defined terms in English on first use with the Arabic in parentheses, preserve numbering, and do not soften obligations. Flag any sentence with no exact Arabic equivalent.\n\n<text>{{POLICY}}</text>"
+     },
+     {
+      "title": "تصنيف مستندات مؤسسية",
+      "body": "Classify each document as invoice, purchase order, contract or statement. Return JSON with id, type, and the field that decided it. If two types are plausible, choose the one that determines the approval workflow.\n\n<docs>{{DOCS}}</docs>"
+     }
+    ],
+    "gotchas": [
+     "مفيش سعر token معلن للموديلات الحالية؛ التسعير إما اشتراك مؤسسي أو GPU-hour، فالتكلفة مش بتتحسب زي المنافسين",
+     "الـ trial key مجاني لكنه محدود جدا ومش للإنتاج، وأي حمل حقيقي لازم Production access",
+     "context 128K أصغر من المنافسين اللي بيقدموا مليون، فالمستندات الضخمة محتاجة تقسيم",
+     "الـ Model Vault بيتحاسب على الساعة حتى لو الموديل idle، فالتكلفة بتكمل لو نسيت تقفل الـ deployment"
+    ]
+   },
+   "en": {
+    "what": "Command A+ is the top of Cohere's Command line: 218B parameters with 25B active, a 128K-token context and 64K output, text and image input, and support for 48 languages including Arabic. It sits alongside Command A Reasoning, Vision, Translate and Rerank 5.",
+    "why": "Choose it when an enterprise customer needs the model inside their own infrastructure or an isolated deployment rather than a public API. Trial keys are free up to rate limits, and Model Vault runs the model on dedicated GPUs by the hour, which suits banks and government work.",
+    "install": [
+     "Sign up at cohere.com and create a Trial key from the dashboard",
+     "pip install cohere",
+     "For production: a Production key or a Model Vault deployment"
+    ],
+    "firstRun": [
+     "import cohere",
+     "co = cohere.ClientV2(api_key=COHERE_KEY)",
+     "r = co.chat(model='command-a-plus-05-2026', messages=[{'role':'user','content':'Summarize this policy in 5 bullets'}])",
+     "print(r.message.content[0].text)"
+    ],
+    "tips": [
+     "Pair it with Rerank 5 in RAG: it returns the most relevant passages inside each document, which cuts the tokens you send to the model",
+     "Command A+ fits on one B200 or two H100s, so Model Vault cost stays below larger models at similar quality",
+     "Trial keys are free but not licensed for production and rate limits are low; they are for local evaluation only",
+     "Turn on citations for document work so every claim carries its source"
+    ],
+    "prompts": [
+     {
+      "title": "RAG with sources",
+      "body": "Answer using only the documents below. Every sentence that states a fact must end with the document id in brackets. If the documents do not answer the question, say so and list what is missing.\n\n<docs>{{DOCS}}</docs>\n<question>{{QUESTION}}</question>"
+     },
+     {
+      "title": "Term-preserving translation",
+      "body": "Translate this policy from English to Arabic. Keep defined terms in English on first use with the Arabic in parentheses, preserve numbering, and do not soften obligations. Flag any sentence with no exact Arabic equivalent.\n\n<text>{{POLICY}}</text>"
+     },
+     {
+      "title": "Classify enterprise documents",
+      "body": "Classify each document as invoice, purchase order, contract or statement. Return JSON with id, type, and the field that decided it. If two types are plausible, choose the one that determines the approval workflow.\n\n<docs>{{DOCS}}</docs>"
+     }
+    ],
+    "gotchas": [
+     "There is no published per-token price for current models; pricing is an enterprise contract or GPU-hours, so you cannot cost it the way you cost rivals",
+     "Trial keys are free but heavily limited and not for production; real load needs Production access",
+     "The 128K context is smaller than the million-token competition, so huge document sets need chunking",
+     "Model Vault bills by the hour even when the model is idle, so a deployment you forget to tear down keeps costing"
+    ]
+   },
+   "alternatives": [
+    "claude",
+    "mistral"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://docs.cohere.com/docs/models",
+    "https://cohere.com/pricing",
+    "https://docs.cohere.com/docs/command-a-plus"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "gpt-oss",
+   "name": "gpt-oss",
+   "nameAr": "gpt-oss",
+   "category": "models",
+   "vendor": "OpenAI",
+   "logoDomain": "openai.com",
+   "links": {
+    "site": "https://openai.com/",
+    "docs": "https://platform.openai.com/docs/models/gpt-oss-120b",
+    "github": "https://github.com/openai/gpt-oss"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Weights are free under Apache 2.0: gpt-oss-120b needs about 80GB (one H100 or MI300X) and gpt-oss-20b fits in 16GB. No first-party per-token price; you pay for the GPU or the host."
+   },
+   "platforms": [
+    "linux",
+    "mac",
+    "windows"
+   ],
+   "ar": {
+    "what": "gpt-oss هو الموديل المفتوح من OpenAI في نسختين: 120b بـ 117 مليار parameter (5.1 مليار شغالين) وبياخد H100 واحدة، و20b بـ 21 مليار (3.6 شغالين) وبيشتغل في 16GB. الاتنين Apache 2.0 وcontext 131,072 token، وبيستخدموا صيغة harmony للـ prompts.",
+    "why": "تختاره لما تحتاج reasoning وtool calling على سيرفرك من غير ما تدفع API، وبترخيص تجاري حر. الـ 20b ممتاز للـ edge والأجهزة اللي مش قادرة تجيب موديل كبير، والـ 120b بيدي جودة قريبة من الموديلات المدفوعة على جهاز واحد.",
+    "install": [
+     "نزل من Hugging Face: openai/gpt-oss-120b أو openai/gpt-oss-20b",
+     "vLLM أو Ollama أو llama.cpp للتشغيل",
+     "pip install openai-harmony لو هتبني الـ prompts بنفسك"
+    ],
+    "firstRun": [
+     "ollama run gpt-oss:20b",
+     "أو vllm serve openai/gpt-oss-120b",
+     "اتصل بـ /v1/chat/completions زي أي OpenAI endpoint"
+    ],
+    "tips": [
+     "لازم تستخدم harmony response format. لو استخدمت chat template عادي، الموديل هيرد بشكل مكسور من غير ما يفهمك ليه",
+     "الـ MXFP4 quantization جزء من التصميم مش حل مشكلة، فمتشيلهاش وتحاول ترجع BF16 عشان الجودة",
+     "reasoning effort فيه low/medium/high؛ low بيوفر tokens كتير في المهام البسيطة",
+     "الـ 20b بياخد 16GB بس، وده يخليه مثالي على لابتوب أو جهاز مكتبي بكارت واحد"
+    ],
+    "prompts": [
+     {
+      "title": "استخراج JSON دقيق",
+      "body": "Extract fields into this JSON schema. Return only valid JSON. If a field is absent in the source, use null. Do not normalize units; keep the original string and put the parsed number in a sibling field.\n\n<schema>{{SCHEMA}}</schema>\n<text>{{TEXT}}</text>"
+     },
+     {
+      "title": "مراجعة كود محلي",
+      "body": "Find the bug in this function. State the input that triggers it, the line, and a fix. Then write one test that fails before the fix and passes after.\n\n<code>{{CODE}}</code>"
+     },
+     {
+      "title": "أداة CLI بـ tools",
+      "body": "Write a Python CLI that reads a CSV, validates three columns, and calls this HTTP endpoint per row with retry and backoff. Include a dry-run flag and structured logging. No third-party libraries beyond requests.\n\n<spec>{{SPEC}}</spec>"
+     }
+    ],
+    "gotchas": [
+     "من غير harmony format الموديل بيطلع نص غير متوقع، وأغلب شكاوى الجودة سببها ده مش الموديل نفسه",
+     "الـ knowledge cutoff يونيو 2024، فهو متأخر جدا في أي حاجة عن إصدارات المكتبات",
+     "120b محتاج 80GB VRAM فعلية؛ تشغيله على 2x24GB محتاج sharding ومش هيبقى بنفس السرعة",
+     "مفيش vision ولا audio، نص بس"
+    ]
+   },
+   "en": {
+    "what": "gpt-oss is OpenAI's open-weight pair: 120b with 117B parameters (5.1B active) that fits one H100, and 20b with 21B (3.6B active) that runs in 16GB. Both are Apache 2.0 with a 131,072-token context and both expect the harmony prompt format.",
+    "why": "Pick it when you want reasoning and tool calling on your own server with no API bill and a permissive commercial license. The 20b is good for edge and desktop, and the 120b delivers near-paid-model quality on a single GPU.",
+    "install": [
+     "Download from Hugging Face: openai/gpt-oss-120b or openai/gpt-oss-20b",
+     "Serve with vLLM, Ollama or llama.cpp",
+     "pip install openai-harmony if you build prompts yourself"
+    ],
+    "firstRun": [
+     "ollama run gpt-oss:20b",
+     "Or: vllm serve openai/gpt-oss-120b",
+     "Call /v1/chat/completions like any OpenAI endpoint"
+    ],
+    "tips": [
+     "Use the harmony response format. With a plain chat template the model returns malformed output and it looks like a quality problem",
+     "MXFP4 quantization is part of the design, not a workaround, so do not strip it expecting better quality in BF16",
+     "reasoning effort accepts low, medium and high; low saves a lot of tokens on simple tasks",
+     "The 20b needs only 16GB, which makes it practical on a laptop or a single-card desktop"
+    ],
+    "prompts": [
+     {
+      "title": "Strict JSON extraction",
+      "body": "Extract fields into this JSON schema. Return only valid JSON. If a field is absent in the source, use null. Do not normalize units; keep the original string and put the parsed number in a sibling field.\n\n<schema>{{SCHEMA}}</schema>\n<text>{{TEXT}}</text>"
+     },
+     {
+      "title": "Local code review",
+      "body": "Find the bug in this function. State the input that triggers it, the line, and a fix. Then write one test that fails before the fix and passes after.\n\n<code>{{CODE}}</code>"
+     },
+     {
+      "title": "CLI with tool calls",
+      "body": "Write a Python CLI that reads a CSV, validates three columns, and calls this HTTP endpoint per row with retry and backoff. Include a dry-run flag and structured logging. No third-party libraries beyond requests.\n\n<spec>{{SPEC}}</spec>"
+     }
+    ],
+    "gotchas": [
+     "Without the harmony format the model produces unexpected output, and most quality complaints trace to this rather than the model",
+     "The knowledge cutoff is June 2024, which is very stale for anything about library versions",
+     "120b needs a real 80GB of VRAM; splitting it across 2x24GB requires sharding and loses speed",
+     "No vision and no audio; text only"
+    ]
+   },
+   "alternatives": [
+    "gemma",
+    "llama"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://platform.openai.com/docs/models/gpt-oss-120b",
+    "https://github.com/openai/gpt-oss",
+    "https://huggingface.co/openai/gpt-oss-120b"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "gemma",
+   "name": "Gemma 4",
+   "nameAr": "جيما 4",
+   "category": "models",
+   "vendor": "Google",
+   "logoDomain": "ai.google.dev",
+   "links": {
+    "site": "https://ai.google.dev/gemma",
+    "docs": "https://ai.google.dev/gemma/docs/core",
+    "github": ""
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Weights are free to download and use commercially under the Gemma terms. No first-party per-token price; you pay for hardware. Sizes: E2B, E4B, 12B, 26B A4B and 31B."
+   },
+   "platforms": [
+    "linux",
+    "mac",
+    "windows"
+   ],
+   "ar": {
+    "what": "Gemma 4 عيلة من جوجل بأحجام E2B وE4B (لل موبايل والمتصفح)، 12B، 26B A4B (MoE بيشغل 4 مليار بس)، و31B dense. الموديلات الصغيرة context 128K والمتوسطة 256K، وفيها فهم نص وصورة وفيديو وصوت، وكلها بأوزان مفتوحة.",
+    "why": "أحسن اختيار لما الموديل لازم يشتغل على الجهاز نفسه: موبايل، لابتوب، أو متصفح. النسخ QAT الرسمية بتخلي E2B يشتغل في أقل من 3GB، وده بيغطي حالات offline وprivacy مش ممكنة مع API.",
+    "install": [
+     "نزل من Kaggle أو Hugging Face",
+     "Ollama أو llama.cpp للـ GGUF",
+     "للموبايل: LiteRT-LM مع النسخ mobile"
+    ],
+    "firstRun": [
+     "ollama run gemma4:12b",
+     "أو llama-cli -m gemma-4-12b-qat-q4_0.gguf -p 'لخص النص ده'",
+     "للـ Python: transformers مع trust_remote_code"
+    ],
+    "tips": [
+     "استخدم نسخ QAT الرسمية (qat-q4_0-gguf) بدل quantization عادي: الجودة أعلى بنفس الحجم",
+     "الموديلات فيها Multi-Token Prediction ومعاها draft model، فشغل speculative decoding وهتاخد سرعة أعلى من غير خسارة جودة",
+     "26B A4B بيشغل 4 مليار parameter لكل token، فسرعته زي موديل 4B بجودة قريبة من 26B، لكن لازم تحمل 26B في الرام",
+     "E2B/E4B بيدعموا الصوت أصلا، وده نادر في الأحجام دي"
+    ],
+    "prompts": [
+     {
+      "title": "مساعد offline على اللابتوب",
+      "body": "You are an offline coding assistant. Given this error and the file, give the two most likely causes and the exact command to test each. Do not suggest installing anything that needs the network.\n\n<error>{{ERROR}}</error>\n<file>{{FILE}}</file>"
+     },
+     {
+      "title": "تفريغ صوتي منظم",
+      "body": "Transcribe this audio into speaker-labelled turns with timestamps. Then list every action item with the person responsible. If a speaker is unclear, mark them speaker_unknown rather than guessing.\n\n<audio>{{AUDIO}}</audio>"
+     },
+     {
+      "title": "وصف صورة للـ accessibility",
+      "body": "Describe this screenshot for a screen reader in under 80 words: what the screen is, the primary action, and any state the user must know (errors, disabled buttons, selected tab). No decorative detail.\n\n<image>{{IMAGE}}</image>"
+     }
+    ],
+    "gotchas": [
+     "الـ context 128K في الموديلات الصغيرة بس، و256K في المتوسطة؛ متفترضش مليون",
+     "ترخيص Gemma مش Apache، فيه شروط استخدام مقبولة لازم توافق عليها قبل التوزيع التجاري",
+     "E2B معناها effective parameters: الـ embeddings بتخلي الذاكرة المطلوبة 11.4GB في BF16، أكبر بكتير من الاسم",
+     "الـ 31B محتاج 70GB في BF16، فمش هيدخل كارت استهلاكي من غير quantization"
+    ]
+   },
+   "en": {
+    "what": "Gemma 4 comes in E2B and E4B for phones and browsers, a 12B, a 26B A4B mixture-of-experts that activates 4B, and a 31B dense model. The small models carry a 128K context and the medium ones 256K, with text, image, video and audio input on the multimodal sizes.",
+    "why": "The pick when the model has to run on the device: phone, laptop or browser. The official QAT checkpoints put E2B under 3GB, which covers offline and privacy cases an API cannot.",
+    "install": [
+     "Download from Kaggle or Hugging Face",
+     "Ollama or llama.cpp for GGUF",
+     "On mobile, LiteRT-LM with the mobile checkpoints"
+    ],
+    "firstRun": [
+     "ollama run gemma4:12b",
+     "Or: llama-cli -m gemma-4-12b-qat-q4_0.gguf -p 'Summarize this text'",
+     "In Python: transformers with trust_remote_code"
+    ],
+    "tips": [
+     "Use the official QAT checkpoints (qat-q4_0-gguf) instead of generic quantization; quality holds up better at the same size",
+     "The models ship with Multi-Token Prediction and a matching draft model, so enable speculative decoding for free speed",
+     "26B A4B activates 4B parameters per token, so it runs at 4B speed with near-26B quality, but all 26B must be resident in memory",
+     "E2B and E4B accept audio natively, which is rare at this size"
+    ],
+    "prompts": [
+     {
+      "title": "Offline laptop assistant",
+      "body": "You are an offline coding assistant. Given this error and the file, give the two most likely causes and the exact command to test each. Do not suggest installing anything that needs the network.\n\n<error>{{ERROR}}</error>\n<file>{{FILE}}</file>"
+     },
+     {
+      "title": "Structured audio transcript",
+      "body": "Transcribe this audio into speaker-labelled turns with timestamps. Then list every action item with the person responsible. If a speaker is unclear, mark them speaker_unknown rather than guessing.\n\n<audio>{{AUDIO}}</audio>"
+     },
+     {
+      "title": "Accessible image description",
+      "body": "Describe this screenshot for a screen reader in under 80 words: what the screen is, the primary action, and any state the user must know (errors, disabled buttons, selected tab). No decorative detail.\n\n<image>{{IMAGE}}</image>"
+     }
+    ],
+    "gotchas": [
+     "Only the small models get 128K context and the medium ones 256K; do not assume a million",
+     "The Gemma license is not Apache; it carries acceptable-use terms you must accept before commercial distribution",
+     "E2B means effective parameters: its embeddings push BF16 memory to 11.4GB, far above what the name suggests",
+     "The 31B needs about 70GB in BF16, so it will not fit a consumer card without quantization"
+    ]
+   },
+   "alternatives": [
+    "llama",
+    "gpt-oss"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://ai.google.dev/gemma/docs/core",
+    "https://ai.google.dev/gemma"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "nemotron",
+   "name": "Nemotron 3.5 Lightning",
+   "nameAr": "نيموترون 3.5 Lightning",
+   "category": "models",
+   "vendor": "NVIDIA",
+   "logoDomain": "nvidia.com",
+   "links": {
+    "site": "https://www.nvidia.com/",
+    "docs": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "github": "https://github.com/NVIDIA-NeMo/Nemotron"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Weights are free under the OpenMDW 1.1 license. 30B total with 3B active parameters; validated at 256K context on one H100 and 1M on 8xH100. No per-token price."
+   },
+   "platforms": [
+    "linux"
+   ],
+   "ar": {
+    "what": "Nemotron 3.5 Lightning موديل 30 مليار parameter (3 مليار شغالين) من NVIDIA، هجين بين Mamba-2 وMoE وAttention، بيشتغل 256K context على H100 واحدة ومليون token على 8 كروت. متخصص في الـ agentic tool use والـ long context.",
+    "why": "تختاره لما عايز موديل طويل السياق على هاردوير واحد: 30B بحجم صغير وسرعة عالية، ورخصة تجارية مفتوحة. معاه أدوات NVIDIA زي NeMo Gym للتقييم، وده بيخليه سهل في بيئات enterprise اللي عندها NVIDIA أصلا.",
+    "install": [
+     "نزل من Hugging Face: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+     "vLLM أو SGLang للتشغيل",
+     "للـ NVFP4: النسخة المضغوطة الرسمية على NGC"
+    ],
+    "firstRun": [
+     "vllm serve nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --max-model-len 262144",
+     "اتصل بـ /v1/chat/completions على المنفذ 8000",
+     "للـ 1M: TP8 + expert parallel مع VLLM_ALLOW_LONG_MAX_MODEL_LEN=1"
+    ],
+    "tips": [
+     "قلل max-model-len لو الذاكرة ضيقة؛ 256K كافية لمعظم الحالات وبتوفر KV cache كبير",
+     "فعل speculative decoding: الموديل متدرب عليه وبيوفر وقت ملحوظ على نفس الكارت",
+     "استخدم نسخة NVFP4 لو عندك Blackwell، بتوفر ذاكرة من غير خسارة كبيرة",
+     "الـ 3B active معناها سرعة موديل صغير، فمتحسبش التكلفة على 30B"
+    ],
+    "prompts": [
+     {
+      "title": "agent بأدوات على مستندات",
+      "body": "You have tools: search_docs, read_file, and run_python. Answer the question using at least two of them. Show each tool call, and finish with the answer plus the files you relied on.\n\n<question>{{QUESTION}}</question>"
+     },
+     {
+      "title": "تحليل logs طويل",
+      "body": "Here are 200K tokens of server logs. Find every request that took over 2 seconds, group them by endpoint, and identify the shared dependency. Output a table and one hypothesis to test.\n\n<logs>{{LOGS}}</logs>"
+     },
+     {
+      "title": "استخراج من مستندات متعددة",
+      "body": "From these documents, build one table of contractual obligations per vendor: obligation, deadline, penalty, and the page it appears on. If two documents conflict, keep both rows and flag the conflict.\n\n<docs>{{DOCS}}</docs>"
+     }
+    ],
+    "gotchas": [
+     "بيدعم 6 لغات بس (إنجليزي وأوروبي وياباني)، فالعربي مش مدعوم رسميا",
+     "الـ 1M context على 8 كروت H100، وده مش سيرفر واحد ولا سعر بسيط",
+     "رخصة OpenMDW 1.1 مش Apache، اقرأ شروطها قبل التوزيع",
+     "الموديل مش frontier في المعرفة العامة، فمتعتمدش عليه في أسئلة ثقافية أو تاريخية"
+    ]
+   },
+   "en": {
+    "what": "Nemotron 3.5 Lightning is a 30B-parameter model with 3B active, built by NVIDIA on a hybrid Mamba-2, MoE and attention stack. It holds 256K context on one H100 and 1M across eight, and is tuned for agentic tool use and long context.",
+    "why": "Pick it when you want a long-context model on hardware you already own: 30B is small and fast, the license allows commercial use, and it slots into NVIDIA's NeMo tooling for evaluation. It is a practical default in NVIDIA-heavy enterprises.",
+    "install": [
+     "Download from Hugging Face: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+     "Serve with vLLM or SGLang",
+     "For NVFP4, use the official compressed checkpoint on NGC"
+    ],
+    "firstRun": [
+     "vllm serve nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --max-model-len 262144",
+     "Call /v1/chat/completions on port 8000",
+     "For 1M: TP8 with expert parallel and VLLM_ALLOW_LONG_MAX_MODEL_LEN=1"
+    ],
+    "tips": [
+     "Lower max-model-len when memory is tight; 256K covers most work and saves a lot of KV cache",
+     "Enable speculative decoding, which the model was trained for and which buys real time on the same card",
+     "Use the NVFP4 build on Blackwell to save memory with little quality loss",
+     "3B active means small-model speed, so do not estimate cost as if all 30B run per token"
+    ],
+    "prompts": [
+     {
+      "title": "Document agent with tools",
+      "body": "You have tools: search_docs, read_file, and run_python. Answer the question using at least two of them. Show each tool call, and finish with the answer plus the files you relied on.\n\n<question>{{QUESTION}}</question>"
+     },
+     {
+      "title": "Long log analysis",
+      "body": "Here are 200K tokens of server logs. Find every request that took over 2 seconds, group them by endpoint, and identify the shared dependency. Output a table and one hypothesis to test.\n\n<logs>{{LOGS}}</logs>"
+     },
+     {
+      "title": "Multi-document extraction",
+      "body": "From these documents, build one table of contractual obligations per vendor: obligation, deadline, penalty, and the page it appears on. If two documents conflict, keep both rows and flag the conflict.\n\n<docs>{{DOCS}}</docs>"
+     }
+    ],
+    "gotchas": [
+     "It supports six languages only (English plus five European languages and Japanese); Arabic is not official",
+     "The 1M context needs eight H100s, which is neither one server nor a simple price",
+     "The OpenMDW 1.1 license is not Apache; read its terms before distributing",
+     "It is not a frontier knowledge model, so do not lean on it for general or historical questions"
+    ]
+   },
+   "alternatives": [
+    "granite",
+    "llama"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "https://github.com/NVIDIA-NeMo/Nemotron"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  },
+  {
+   "id": "granite",
+   "name": "Granite 4.2",
+   "nameAr": "جرانيت 4.2",
+   "category": "models",
+   "vendor": "IBM",
+   "logoDomain": "ibm.com",
+   "links": {
+    "site": "https://www.ibm.com/granite",
+    "docs": "https://huggingface.co/blog/ibm-granite/granite-4-2",
+    "github": "https://github.com/ibm-granite"
+   },
+   "pricing": {
+    "model": "open-source",
+    "fromUsd": 0,
+    "note": "Apache 2.0, free weights in 3B, 8B and 30B dense sizes with a 512K-token context. No per-token price; you pay for hardware or a host."
+   },
+   "platforms": [
+    "linux",
+    "mac",
+    "windows"
+   ],
+   "ar": {
+    "what": "Granite 4.2 من IBM: ثلاثة أحجام dense (3B و8B و30B) متربين على reasoning وtool calling، context 512K، ورخصة Apache 2.0. معاهم Granite Switch اللي بيضيف قدرات زي RAG والـ guardrails من غير إعادة تدريب.",
+    "why": "تختاره في البيئات المؤسسية اللي بتشتغل on-prem أو في سحابة سيادية: Apache 2.0 بالكامل، حجم صغير بيشتغل على كارت واحد، وشهادة ISO 42001 للـ AI governance. مش الأقوى، لكنه الأسهل في الموافقة الأمنية.",
+    "install": [
+     "نزل من Hugging Face تحت ibm-granite",
+     "vLLM أو Ollama للتشغيل",
+     "Granite Switch للـ adapters الجاهزة"
+    ],
+    "firstRun": [
+     "ollama run granite4:8b",
+     "أو vllm serve ibm-granite/granite-4.2-8b",
+     "OpenAI-compatible endpoint جاهز من الـ engine"
+    ],
+    "tips": [
+     "فعل low-effort thinking للمهام البسيطة: بيوفر tokens من غير ما تفقد الجودة في التصنيف والاستخراج",
+     "الـ 8B و30B اتدربوا بـ agentic RL، فالـ tool calling عندهم أفضل بكتير من 3B اللي مالوش نفس التدريب",
+     "استخدم Granite Switch لو محتاج RAG أو safety في نفس الـ checkpoint بدل ما تشغل موديلين",
+     "512K context على 30B بيحتاج KV cache كبير، فاختبر الـ max-model-len قبل الإنتاج"
+    ],
+    "prompts": [
+     {
+      "title": "استخراج مؤسسي منظم",
+      "body": "Extract the fields below from this document into JSON. Return null for anything not stated. Do not infer dates or amounts. If a value is ambiguous, put it in a warnings array instead of the field.\n\n<schema>{{SCHEMA}}</schema>\n<doc>{{DOC}}</doc>"
+     },
+     {
+      "title": "مراجعة سياسة داخلية",
+      "body": "Check this internal policy against the requirements list. For each requirement, say met, partially met or missing, and quote the sentence that decides it. Do not rewrite the policy.\n\n<policy>{{POLICY}}</policy>\n<requirements>{{REQS}}</requirements>"
+     },
+     {
+      "title": "tool calling على أنظمة داخلية",
+      "body": "You have tools to read tickets and update their status. Find open tickets older than 7 days with no owner, propose an owner from the team list based on past assignments, and show the exact tool calls before making any change.\n\n<team>{{TEAM}}</team>"
+     }
+    ],
+    "gotchas": [
+     "مش frontier: في المهام المعقدة DeepSeek وQwen وGLM هيتفوقوا عليه بوضوح",
+     "3B من غير agentic RL، فمتستخدمهوش في tool calling معقد",
+     "512K context مذكور كسقف، لكن على 30B الذاكرة المطلوبة كبيرة والـ throughput بينزل",
+     "الـ Granite Switch بيضيف طبقة تعقيد في النشر، ومش كل الفرق عندها خبرة فيها"
+    ]
+   },
+   "en": {
+    "what": "IBM's Granite 4.2 comes in three dense sizes, 3B, 8B and 30B, post-trained for reasoning and tool calling with a 512K-token context, all under Apache 2.0. Granite Switch adds capabilities such as RAG and guardrails without retraining.",
+    "why": "Choose it in enterprises running on-prem or in a sovereign cloud: fully Apache 2.0, small enough for one card, and backed by ISO 42001 certification for AI governance. It is not the strongest model, but it is the easiest to get through security review.",
+    "install": [
+     "Download from Hugging Face under ibm-granite",
+     "Serve with vLLM or Ollama",
+     "Use Granite Switch for the ready-made adapters"
+    ],
+    "firstRun": [
+     "ollama run granite4:8b",
+     "Or: vllm serve ibm-granite/granite-4.2-8b",
+     "The engine exposes an OpenAI-compatible endpoint"
+    ],
+    "tips": [
+     "Turn on low-effort thinking for simple tasks; it saves tokens without losing quality on classification and extraction",
+     "The 8B and 30B went through agentic RL, so their tool calling is much better than the 3B, which skipped that stage",
+     "Use Granite Switch when you need RAG or safety in one checkpoint instead of running two models",
+     "512K context on the 30B needs a large KV cache, so test max-model-len before production"
+    ],
+    "prompts": [
+     {
+      "title": "Structured enterprise extraction",
+      "body": "Extract the fields below from this document into JSON. Return null for anything not stated. Do not infer dates or amounts. If a value is ambiguous, put it in a warnings array instead of the field.\n\n<schema>{{SCHEMA}}</schema>\n<doc>{{DOC}}</doc>"
+     },
+     {
+      "title": "Policy compliance check",
+      "body": "Check this internal policy against the requirements list. For each requirement, say met, partially met or missing, and quote the sentence that decides it. Do not rewrite the policy.\n\n<policy>{{POLICY}}</policy>\n<requirements>{{REQS}}</requirements>"
+     },
+     {
+      "title": "Tool calls on internal systems",
+      "body": "You have tools to read tickets and update their status. Find open tickets older than 7 days with no owner, propose an owner from the team list based on past assignments, and show the exact tool calls before making any change.\n\n<team>{{TEAM}}</team>"
+     }
+    ],
+    "gotchas": [
+     "It is not frontier: on complex tasks DeepSeek, Qwen and GLM are clearly stronger",
+     "The 3B skipped agentic RL, so do not use it for complex tool calling",
+     "512K is the ceiling, but on the 30B the memory cost is large and throughput drops",
+     "Granite Switch adds a deployment layer, and not every team has experience operating it"
+    ]
+   },
+   "alternatives": [
+    "nemotron",
+    "llama"
+   ],
+   "verifiedAt": "2026-12-26",
+   "sources": [
+    "https://huggingface.co/blog/ibm-granite/granite-4-2",
+    "https://www.ibm.com/granite",
+    "https://github.com/ibm-granite"
+   ],
+   "depth": "full",
+   "verdict": {
+    "ar": "",
+    "en": ""
+   },
+   "signals": {
+    "githubStars": 0,
+    "lastRelease": "",
+    "popularity": ""
+   }
+  }
+ ]
+}
