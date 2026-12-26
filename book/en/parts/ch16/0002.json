@@ -1,0 +1,218 @@
+{
+ "25": {
+  "html": "The second answer: the orders that take time (like an occasion cake) get taken from the customer, and they are told “it will reach you in an hour”, and the customer leaves. That is the background job: the work runs after the response is done. And its problem is that the work may fail while you are not looking, so it needs a log and retries."
+ },
+ "26": {
+  "html": "The third answer: the restaurant does not store the meat in the kitchen, it stores it in a big fridge outside. That is the files: the heavy things get stored in a dedicated place, and the code keeps only an address at them. And its problem is that anyone could put a poisoned thing in the fridge if there is no checking."
+ },
+ "27": {
+  "html": "The fourth answer: the waiter tells the customer “your order is ready” instead of the customer asking every minute. That is real time: the server talks to the browser when something new happens. And its problem is that this open connection costs, and you must know how to close it."
+ },
+ "28": {
+  "html": "The complete journey of one request: the browser asks, the cache decides to answer from the ready copy or to compute, and the heavy work goes to a queue, and the files get stored outside, and the new thing reaches the browser without it asking."
+ },
+ "29": {
+  "html": "<b>1 · The browser</b>sends the page request, with “do I have a copy with such-and-such?”"
+ },
+ "30": {
+  "html": "←"
+ },
+ "31": {
+  "html": "<b>2 · The cache</b>if the copy is there and fresh, it answers right away without computing"
+ },
+ "32": {
+  "html": "←"
+ },
+ "33": {
+  "html": "<b>3 · The queue</b>the heavy work gets written to the queue and an immediate response comes back"
+ },
+ "34": {
+  "html": "←"
+ },
+ "35": {
+  "html": "<b>4 · The files and the stream</b>the files in a dedicated place, and the new thing sent to the browser by itself"
+ },
+ "36": {
+  "html": "The point that gets missed: the four are not alternatives to each other, and their jobs differ. The cache saves computing time, and the queue saves waiting time, and the files protect the server from heavy storage, and the stream saves the repeated questions. Every one has its place, and the common mistake is for someone to use one in the other's place."
+ },
+ "37": {
+  "title": "The difference that decides everything",
+  "html": "The cache stores a result, and the queue stores an intention to execute. This difference is what makes you choose one of them: if your work only reads, a cache. If it changes something (sends an email, makes an invoice, transfers money), a queue. And there is no caching of something that changes per user without a key separating them, and that is the fault we will see with evidence in 16.6.2."
+ },
+ "38": {
+  "text": "16.2 · The eight terms"
+ },
+ "39": {
+  "html": "These terms will repeat through the chapter. Read them once here, and come back to this table when you need. Every term has next to it the sentence you would say if someone asked you in an interview."
+ },
+ "40": {
+  "head": [
+   "The term",
+   "What it means in a line"
+  ],
+  "rows": [
+   [
+    "Cache-Control",
+    "the server's header telling the browser and the middlebox: store this copy how long, and who is allowed to store it."
+   ],
+   [
+    "ETag",
+    "a short fingerprint of the version. The browser sends it in the next request, and if it is the same the server answers 304 with no body."
+   ],
+   [
+    "TTL",
+    "the period the copy stays fresh. After it, it becomes “stale” and needs confirming with the server before being delivered."
+   ],
+   [
+    "invalidation",
+    "you deleting the old copy when the data changes, instead of waiting for the TTL to run out."
+   ],
+   [
+    "queue",
+    "a list of work waiting. The request enters it and returns an immediate response, and the worker takes from it one by one."
+   ],
+   [
+    "worker",
+    "a separate program reading from the queue and executing. If it falls, the work stays in the queue until it comes back up."
+   ],
+   [
+    "idempotency",
+    "that running the same operation twice gives the same result as once. Its key is that background work repeats, so it must not do something twice."
+   ],
+   [
+    "SSE",
+    "a one-way channel from the server to the browser over ordinary HTTP. The server sends events, and the browser listens without asking."
+   ]
+  ]
+ },
+ "41": {
+  "html": "These terms are not theory definitions: every one of them will be measured in front of you in the coming section, in milliseconds and in bytes."
+ },
+ "42": {
+  "text": "When to use what: ten decisions"
+ },
+ "43": {
+  "html": "After you understood the four, the decision goes back to two questions: does this response hold someone's data? and does this work change something or only read? This table is ten real situations, and the decision a respectable team takes in every one, and the reason in a line."
+ },
+ "44": {
+  "head": [
+   "The situation",
+   "The decision",
+   "Why"
+  ],
+  "rows": [
+   [
+    "an informational page changing every week",
+    "an hour of cache + invalidation on deploy",
+    "an old copy of it is not a disaster"
+   ],
+   [
+    "a product page holding a price",
+    "60 seconds of cache + a fingerprint + must-revalidate",
+    "a wrong price loses money and trust"
+   ],
+   [
+    "a user's basket",
+    "private + Vary + a short cache",
+    "personal data, and the mistake in it is a scandal"
+   ],
+   [
+    "an account balance or a statement",
+    "no-store",
+    "any old copy here is wrong, even by a minute"
+   ],
+   [
+    "a JS or CSS file whose name holds a fingerprint",
+    "a year + immutable",
+    "the name changes with every build, so the old copy will not be requested"
+   ],
+   [
+    "a product image with the same name",
+    "a week + invalidation on change",
+    "the name is fixed, so the invalidation is what protects you"
+   ],
+   [
+    "sending a welcome email",
+    "a queue",
+    "it changes something outside the server, and the response does not need to wait for it"
+   ],
+   [
+    "generating a PDF invoice",
+    "a queue + a state + a link to the result",
+    "it takes seconds, and the client does not have to wait"
+   ],
+   [
+    "a notification inside the page",
+    "SSE",
+    "the new thing goes from the server to the page, and no response is needed"
+   ],
+   [
+    "stock in an admin panel",
+    "SSE or a poll every 5 seconds",
+    "urgent, but not instant to the degree of an open connection"
+   ]
+  ]
+ },
+ "45": {
+  "html": "And if you do not know what to choose, start with the simplest: no cache. Then add a cache on the slowest route, and measure before and after. A cache added without measuring becomes complexity, and a cache added after measuring becomes a number in the report."
+ },
+ "46": {
+  "title": "Where this decision gets written",
+  "html": "Not in your head. Write it in a table in the project, or in a comment above every route in the code. The benefit is not for reading, the benefit is that anyone editing after you knows this decision was taken and is not an oversight. And in review, the question becomes “why did you change this policy?” instead of “why did you forget to add a cache?”."
+ },
+ "47": {
+  "text": "Headers you will see in the commands and not in the table"
+ },
+ "48": {
+  "head": [
+   "The header",
+   "Where it comes from",
+   "What it says"
+  ],
+  "rows": [
+   [
+    "X-Cache",
+    "the server, in the example",
+    "HIT or MISS: was the copy delivered or computed"
+   ],
+   [
+    "X-Response-Ms",
+    "the server, in the example",
+    "the processing time inside the server, without the network"
+   ],
+   [
+    "Location",
+    "a 202 and a 302 response",
+    "where to go: the status page or the page after sign-in"
+   ],
+   [
+    "Retry-After",
+    "a 429 and a 503 response",
+    "wait how long before trying again"
+   ],
+   [
+    "Content-Range",
+    "a 206 response",
+    "this part is of a total of what"
+   ]
+  ]
+ },
+ "49": {
+  "html": "These things are not an official specification like Cache-Control, but they are what you will see in every command in the chapter, and it matters to know who sends them: the headers starting with X- in this example are written in the code so you see the server's decision, and are not part of HTTP itself."
+ },
+ "50": {
+  "html": "Before you start, prepare two things: a terminal for the server to stay open, and a second terminal for all the commands. And if you have jq installed, you will use it in two steps only, and any command holding jq will have the alternative without it next to it."
+ },
+ "51": {
+  "text": "Step 1 · Running the server (2 minutes)"
+ },
+ "52": {
+  "html": "The server uses http and crypto and zlib only, and all of them are inside Node with no install. Open the demo16 folder and run it:"
+ },
+ "53": {
+  "text": "$ node server.js\ndemo16 on http://localhost:3555"
+ },
+ "54": {
+  "html": "Leave this terminal open, and open a second terminal for all the coming commands. The server writes every request into an access.log file, with one line per request holding the route and the code and the time in milliseconds. This line is what you will come back to in every step."
+ }
+}
