@@ -1,0 +1,235 @@
+{
+ "67": {
+  "html": "Three mistakes repeat, and they all show the same way: the screen does not update."
+ },
+ "68": {
+  "head": [
+   "The mistake",
+   "What happens"
+  ],
+  "rows": [
+   [
+    "t.done = true on an element in the state",
+    "the reference did not change, so no render"
+   ],
+   [
+    "tasks.push(newTask)",
+    "the same array, so no render"
+   ],
+   [
+    "computing the value from the old state in the same function",
+    "the old value is what gets used, so the result is short"
+   ]
+  ]
+ },
+ "69": {
+  "html": "And the fix in all three is one: return a new copy. {...t, done: true}, and [...tasks, newTask], and use the update function setTasks((ts) =&gt; ...) instead of reading tasks from outside."
+ },
+ "70": {
+  "items": [
+   "Put a counter in every component, and press one button. If more than expected rendered, see where the state is.",
+   "If the screen does not update: look for a direct edit of the state, or push and sort on the array.",
+   "Open the tree in the browser, and add an element at the top. If all the elements changed, the key is wrong."
+  ]
+ },
+ "71": {
+  "text": "9.3.5 Every letter you type renders the tree"
+ },
+ "72": {
+  "html": "Where the state lives decides how many components render on every letter. The text in the field is state in Home, and Home is the parent of the whole list. That is why every letter the user types renders the components below it:"
+ },
+ "73": {
+  "head": [
+   "The operation",
+   "The component render count",
+   "The detail"
+  ],
+  "rows": [
+   [
+    "typing 5 letters in the field",
+    "30",
+    "Home 5, Header 5, TaskList 5, TaskItem 15"
+   ],
+   [
+    "a press on a task",
+    "6",
+    "Home 1, Header 1, TaskList 1, TaskItem 3"
+   ],
+   [
+    "typing 5 letters with memo on the top",
+    "25",
+    "Home 5, TaskList 5, TaskItem 15, and the top zero"
+   ]
+  ]
+ },
+ "74": {
+  "html": "A real output from a local run in Chrome 159, 26 December 2026. The counters inside the components."
+ },
+ "75": {
+  "html": "The number 30 for five letters is what explains the feeling “the app is heavy while I type”. It is not a slow machine, the tree renders 6 times on every letter. And the answer is not always memo: the first is to move the state to a nearer place, meaning the form component itself, and then the state does not reach the list at all."
+ },
+ "76": {
+  "text": "Three answers, and their right order"
+ },
+ "77": {
+  "head": [
+   "The answer",
+   "Brings the number down to",
+   "When you use it"
+  ],
+  "rows": [
+   [
+    "moving the state to the form component",
+    "the letters render the form only",
+    "first, always: simple and costs nothing"
+   ],
+   [
+    "memo on the components that do not change",
+    "30 → 25 in the measurement",
+    "when a component takes the same props and does not change"
+   ],
+   [
+    "splitting the list into a component of its own with independent state",
+    "the letters do not touch the list",
+    "when the state needs to be read in two places"
+   ]
+  ]
+ },
+ "78": {
+  "html": "<b>The order matters</b> <code>memo</code> is not the first answer. If the state is in the wrong place, <code>memo</code> eases the pain without removing the cause. The first answer prevents the render, and the second prevents it repeating."
+ },
+ "79": {
+  "items": [
+   "Put a counter in the components, and type 5 letters. Record the number.",
+   "Move the text's state to the form component, and repeat the measurement.",
+   "If components still render for no reason, add memo one at a time, and measure after each one."
+  ]
+ },
+ "80": {
+  "text": "9.3.6 Derived state: do not store it"
+ },
+ "81": {
+  "html": "Derived state is a value computed from another state: the remaining task count, the applied filter, the total. Storing it in a second state is the most common cause of contradictory data on screen."
+ },
+ "83": {
+  "head": [
+   "The value",
+   "State or computed",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the tasks",
+    "state",
+    "it is the source"
+   ],
+   [
+    "the remaining count",
+    "computed",
+    "it changes with every edit, and storing it makes it contradict"
+   ],
+   [
+    "the filtered tasks",
+    "computed",
+    "the filter is state, and the result is not state"
+   ],
+   [
+    "the total",
+    "computed",
+    "the same reason"
+   ],
+   [
+    "the field's text",
+    "state",
+    "there is no other source for it"
+   ]
+  ]
+ },
+ "84": {
+  "html": "And if the calculation is expensive (a large list and a complex filter), there are memoisation tools that keep the result without it becoming a second source of truth. But first: calculate, and see whether there is a problem at all."
+ },
+ "85": {
+  "text": "9.3.7 State in storage: when it should survive a refresh"
+ },
+ "86": {
+  "html": "There is data the user expects to find after closing the page: the basket, the draft, the choice. State in memory goes with the page, so the answer is local storage. But storage is not free, and it has cases where the application breaks."
+ },
+ "88": {
+  "head": [
+   "The kind",
+   "Where it lives",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the user's choice (basket, draft)",
+    "local storage",
+    "it must survive closing"
+   ],
+   [
+    "data from the server",
+    "a cache with an expiry",
+    "it must update, and storage goes stale"
+   ],
+   [
+    "interface state (open or closed)",
+    "memory",
+    "it does not matter if it stays"
+   ],
+   [
+    "sensitive data (a token)",
+    "not in local storage",
+    "any script in the page can read it"
+   ]
+  ]
+ },
+ "89": {
+  "title": "Three real problems with storage",
+  "html": "The first is that old data stays after its shape changes, so the application reads a shape that does not exist. The second is that storage is limited, and heavy writing returns an error. The third is that sensitive data in it can be read by any script, so it is not a place for a token."
+ },
+ "90": {
+  "html": "<b>The version rule</b> store a version number with the data, and if the number does not match, erase the old and start again. Two lines that save you outages after every application update."
+ },
+ "91": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React · State: A Component's Memory</span>, <span class=\"ltr\" dir=\"ltr\">React · Rendering Lists</span> and <span class=\"ltr\" dir=\"ltr\">MDN · MutationObserver</span> (read 26 December 2026) · the count from a local run in Chrome 159, 26 December 2026."
+ },
+ "92": {
+  "text": "9.4 Routing: the address is the state"
+ },
+ "93": {
+  "html": "Routing is not “switching pages”. Routing is that the page's address becomes the source of truth: every screen has an address, and the address stays right when someone copies it, or refreshes, or presses the back button."
+ },
+ "95": {
+  "html": "I tried the three things that make the difference: navigation, a direct link, and going back. The real result:"
+ },
+ "96": {
+  "head": [
+   "The test",
+   "The result",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "pressing the “about the app” link",
+    "the address became #/about, and the screen showed “about the app”",
+    "navigation works without loading a new page"
+   ],
+   [
+    "opening index.html#/about directly",
+    "it showed “about the app”",
+    "the direct link works"
+   ],
+   [
+    "I added a task (there were 4), then went and came back",
+    "it came back with 3 tasks",
+    "the state was lost"
+   ]
+  ]
+ },
+ "97": {
+  "html": "A real output from a local run in Chrome 159, 26 December 2026."
+ },
+ "98": {
+  "html": "The third line is the lesson: when I went to another page, the Home component was removed from the tree, and its state with it. When I came back, it was built again with the initial data. That is natural and intended behaviour, and not a fault: the fault is putting data that should stay (a basket, a draft, a filter) in the state of a component that gets removed."
+ }
+}
