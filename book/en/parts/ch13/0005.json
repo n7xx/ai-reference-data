@@ -1,0 +1,185 @@
+{
+ "120": {
+  "text": "The documentation: the least that works"
+ },
+ "121": {
+  "html": "Documentation written after the code is always incomplete. The least that works for an internal or public interface:"
+ },
+ "122": {
+  "head": [
+   "The thing",
+   "What it must hold",
+   "Who uses it"
+  ],
+  "rows": [
+   [
+    "the route and the method",
+    "a real request example, and a real response example",
+    "anyone using the interface for the first time"
+   ],
+   [
+    "the fields",
+    "the type, required or optional, the constraints",
+    "the client while building the screen"
+   ],
+   [
+    "the errors",
+    "every code and its meaning, and the error body's shape",
+    "the client while handling failure"
+   ],
+   [
+    "the limits",
+    "the request size, the request count, the timeouts",
+    "anyone running a load or a test"
+   ],
+   [
+    "the version",
+    "the current version, and the switch-off policy",
+    "the team while planning an update"
+   ]
+  ]
+ },
+ "123": {
+  "text": "Checking the inputs: fixed rules"
+ },
+ "124": {
+  "html": "Checking is not a detail in the route, it is part of the contract. The rules get written once and applied to every route:"
+ },
+ "125": {
+  "head": [
+   "The input",
+   "The rule",
+   "What happens if it is crossed"
+  ],
+  "rows": [
+   [
+    "a text field",
+    "a maximum length, and trimming the spaces",
+    "422 with the field's name"
+   ],
+   [
+    "a number",
+    "its type right, and its range known",
+    "422, not 500"
+   ],
+   [
+    "an id in the route",
+    "a positive whole number",
+    "400 before any query"
+   ],
+   [
+    "a date",
+    "ISO 8601 in UTC",
+    "422 with a clear reason"
+   ],
+   [
+    "a value from a list",
+    "one of the allowed values",
+    "422 with the available values"
+   ],
+   [
+    "the request body",
+    "valid JSON, holding the required fields",
+    "400 for the wrong text, and 422 for the incomplete"
+   ]
+  ]
+ },
+ "126": {
+  "html": "And in these rules there is a detail that separates a respectful interface from an annoying one: the check happens before any work. If the id in the route is not a number, there is no point asking the database; answer 400 right away. And if the text field is longer than the limit, refuse it before storing it. This order protects the server, and makes the error message accurate."
+ },
+ "127": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the rules of the names and the dates and the money on one page, and decide the version policy before the first client.",
+    "every route follows the rules, and the dates are UTC, and the money is whole numbers"
+   ],
+   [
+    "with an agent in 2026",
+    "you give it the rules as a list, and ask it to stick to them, and ask it to show you the resulting routes.",
+    "you read the route list and compare it with the rules"
+   ],
+   [
+    "the agent's mistake here",
+    "it changes the response's shape on the same route, so the old clients break without an announcement.",
+    "the check: does any change in the shape have a new version or not"
+   ]
+  ]
+ },
+ "128": {
+  "items": [
+   "Write a rules page for the interface: names, dates, money, errors, versions.",
+   "Review your routes against the rules, and fix what violates them before a client builds on it.",
+   "Define a version policy: how long the old version stays running after the new one."
+  ]
+ },
+ "129": {
+  "html": "Source: ISO 8601 for the dates · RFC 9457 for the error shape · MDN's documentation for UTF-8 encoding in the Content-Type header · these naming rules are used in many public interfaces, and are in the Stripe and GitHub documentation for their APIs."
+ },
+ "130": {
+  "html": "The second layer · at work"
+ },
+ "131": {
+  "text": "The request you give the agent"
+ },
+ "132": {
+  "title": "A ready request",
+  "html": "Make an interface in [REST / RPC / a single query] for these resources: [the list of resources and fields]. For every resource: reading a list with pagination, and reading one, and creating, and editing, and deleting. The status codes: 200 and 201 and 204 and 304 and 400 and 404 and 422 and 500. All the errors in one shape application/problem+json holding type and title and status, and the field errors in errors. Add etag for the single read, and link for the list. It is forbidden to return 200 with an error in the body. And when you are done, show me the curl outputs for every one of these cases."
+ },
+ "133": {
+  "html": "The last sentence is what makes the difference. Without it the handoff is code and a message saying “done”, and you do not know whether 422 returns or it turns everything into 400. When you ask for the outputs explicitly, you have a real sample to verify."
+ },
+ "134": {
+  "text": "The check: eight steps"
+ },
+ "135": {
+  "html": "<b>Read the raw response.</b> <code>curl -s -D-</code> on the list: the status code, and the headers, and the body's shape."
+ },
+ "136": {
+  "html": "<b>Request a resource that does not exist.</b> It must be 404 in the unified error shape, not 200 with an empty body."
+ },
+ "137": {
+  "html": "<b>Send incomplete data.</b> It must be 422, holding the names of the missing fields."
+ },
+ "138": {
+  "html": "<b>Create a resource.</b> It must be 201 with <code>location</code>, and after it a <code>GET</code> on that address returns it."
+ },
+ "139": {
+  "html": "<b>Test the cache.</b> Take the <code>etag</code>, and request again with it: it must be 304."
+ },
+ "140": {
+  "html": "<b>Test the pagination.</b> Request a small page, and follow the <code>link</code> or the <code>next_cursor</code>."
+ },
+ "141": {
+  "html": "<b>Test the limits.</b> Send a large body and many requests quickly, and look for 413 and 429."
+ },
+ "142": {
+  "html": "<b>Test the repetition.</b> Send the same create request twice with the same key, and see whether one resource got created or two."
+ },
+ "143": {
+  "text": "A check script: the eight in one command"
+ },
+ "144": {
+  "html": "The manual check gets forgotten. The answer is to turn the eight into a script that runs in a second, and prints PASS or FAIL for every check. This is the script I used on the interface in the chapter, and it works for any interface following the same contract:"
+ },
+ "145": {
+  "text": "code(){ curl -s -o /dev/null -w \"%{http_code}\" \"$@\"; }\nt(){ [ \"$2\" = \"$3\" ] && pass \"$1\" || fail \"$1\" \"$2\"; }\n\nt \"list returns 200\"            \"$(code \"$B/items?limit=2\")\" 200\nt \"missing resource 404\"       \"$(code \"$B/items/999\")\" 404\nt \"incomplete data 422\"        \"$(code -X POST -d '{\"name\":\"\"}' \"$B/items\")\" 422\nt \"create 201\"                 \"$(code -X POST -d '{\"name\":\"كوب\",\"price\":90}' \"$B/items\")\" 201\nET=$(curl -s -D- -o /dev/null \"$B/items/1\" | tr -d '\\r' | awk '/^etag:/{print $2}')\nt \"request with ETag 304\"      \"$(code -H \"If-None-Match: $ET\" \"$B/items/1\")\" 304\nt \"delete 204\"                 \"$(code -X DELETE \"$B/items/3\")\" 204\nt \"link header there\"          \"$(curl -s -D- -o /dev/null \"$B/items?limit=2\" | grep -ci '^link:')\" 1\nt \"error is problem+json\"      \"$(curl -s -D- -o /dev/null \"$B/items/999\" | grep -ci 'application/problem+json')\" 1"
+ },
+ "146": {
+  "html": "And the result on the interface once it was complete:"
+ },
+ "147": {
+  "text": "$ bash check-api.sh http://127.0.0.1:8030\nPASS  list returns 200\nPASS  missing resource returns 404\nPASS  incomplete data returns 422\nPASS  create returns 201\nPASS  request with ETag returns 304\nPASS  delete returns 204\nPASS  the list holds a link header\nPASS  the error is in the problem+json shape"
+ },
+ "148": {
+  "html": "Eight PASS does not mean the interface is perfect, it means the contract you wrote was verified at the shape level. This script goes in the deploy line, and if one check fails, the deploy stops. And that is the biggest gain: the check became automatic, and does not depend on someone remembering to try it."
+ },
+ "149": {
+  "text": "Automated testing: what you actually test"
+ }
+}
