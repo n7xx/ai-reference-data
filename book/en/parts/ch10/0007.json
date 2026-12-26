@@ -1,0 +1,159 @@
+{
+ "153": {
+  "html": "So that the matter is measured rather than felt, the page holds one long word with no spaces: https://shop.example.com/offers/2026/winter-clearance?ref=newsletter. I measured its width at 390 pixels before any edit and after it, and the difference is what decides whether the page will scroll horizontally or not:"
+ },
+ "154": {
+  "head": [
+   "The measurement",
+   "Before",
+   "After",
+   "What changed"
+  ],
+  "rows": [
+   [
+    "the word's own width",
+    "579 pixels",
+    "356 pixels",
+    "overflow-wrap:anywhere on the container"
+   ],
+   [
+    "the page's width",
+    "975 pixels",
+    "390 pixels",
+    "the page became the screen's width"
+   ],
+   [
+    "horizontal scroll",
+    "present",
+    "none",
+    "scrollWidth became equal to clientWidth"
+   ]
+  ]
+ },
+ "155": {
+  "html": "Note that the number that changed is not the font or the size: the same text in the same font. What changed is that the browser is now allowed to break the word anywhere when there is no space. And if you put that break on all the text, you will find ordinary words breaking in their middle, so put it on the elements holding links or codes or emails, not on all the paragraphs."
+ },
+ "156": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for <code>@font-face</code>, <code>line-height</code> and <code>overflow-wrap</code> (read 26 December 2026) · the CSS Fonts Level 4 specification · the measurements from the experiment page, Chrome 159.0.8154.58."
+ },
+ "157": {
+  "html": "First layer · from zero"
+ },
+ "158": {
+  "text": "The idea from zero: a 60 centimetre door"
+ },
+ "159": {
+  "html": "If a building's door is 60 centimetres, everyone gets through except someone in a wheelchair. Not because they cannot, because the door was not made for them. A developer makes the same door when putting a div shaped like a button: the mouse works, and the keyboard does not know how to reach it at all. It is not a fault in the user, it is a fault in the door."
+ },
+ "160": {
+  "html": "And there is an important thing: accessibility is not “an addition after you finish”. Most of it comes for free if you use the right element from the start. A real button comes with: it is reachable with the keyboard, it is activated with Enter and space, the screen reader says “button”, and its place in the accessibility tree is known. A div shaped like a button comes with none of those."
+ },
+ "161": {
+  "text": "The term: the accessibility tree and the accessible name"
+ },
+ "162": {
+  "html": "The browser builds from the HTML something other than the appearance: an accessibility tree, and that is what the screen reader reads. This tree does not see the CSS, it sees the meaning. An h2 becomes “heading”, and a div becomes “text”, and a button becomes “button” with a name. And the accessible name is what the screen reader pronounces: the button's text, or aria-label if the button has no text."
+ },
+ "163": {
+  "text": "The spine of this subject"
+ },
+ "164": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "the right HTML elements, a logical heading order, a clear :focus-visible, measured contrast and sizes.",
+    "Tab from the top of the page to its end without stopping in empty space, and every button has a name."
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it to use button, h2 and main, and to produce an automated check result plus a Tab result, not “it is fine now”.",
+    "the count of automated violations, the count of elements the keyboard reaches, and the measured contrast."
+   ],
+   [
+    "the agent's mistake here",
+    "it writes div role=\"button\" with no tabindex, or outline:none, or leaves the automated check saying “clean” when it is not clean.",
+    "the check: count the Tab stops, measure the contrast with the formula, and read the accessibility tree."
+   ]
+  ]
+ },
+ "165": {
+  "text": "Step 11: the right element gives meaning for free"
+ },
+ "166": {
+  "html": "The first page used a div for the heading and span role=\"button\" for the button. The automated check (axe-core 4.14.1) at 1280 pixels produced two violations, and both about the page's landmarks: there is no main, and eight content parts are not inside any landmark. But the most important thing is not the two violations, it is what the accessibility tree said:"
+ },
+ "167": {
+  "text": "// the accessibility tree of the first version\nbanner\nheading «كل المنتجات المتاحة»\nStaticText «أسعار شاملة…»\nStaticText «لمبة LED ١٢ واط»\nStaticText «إضاءة بيضا دافية…»\nbutton «أضف للسلة»"
+ },
+ "168": {
+  "text": "// the accessibility tree of the fixed version\nlink «تخطى للقائمة»\nbanner\nmain · holding 15 elements"
+ },
+ "169": {
+  "html": "In the first version the card's heading «لمبة LED ١٢ واط» came out StaticText, meaning ordinary text rather than a heading. Someone using a screen reader and not seeing the screen cannot jump from heading to heading: they find the whole page as one block of text. And when it became an h2, it became a heading to jump to. The difference is not in the appearance: the difference is in the tree."
+ },
+ "170": {
+  "title": "The button that says “button” and is not a button",
+  "html": "In the first version, role=\"button\" made the tree say “button”, but Tab went from the last link straight to body: the button is not in the keyboard path at all. ARIA changes the name, it does not add behaviour. If you are not going to use button, you will write the behaviour by hand, and that is what gets forgotten."
+ },
+ "171": {
+  "text": "Step 12: the keyboard is the real test"
+ },
+ "172": {
+  "html": "The test is not an opinion: press Tab six times and record where you stopped. This is the result in the two versions:"
+ },
+ "173": {
+  "head": [
+   "Tab",
+   "The first version",
+   "The fixed version"
+  ],
+  "rows": [
+   [
+    "1",
+    "the «الرئيسية» link with no visual marker",
+    "the «تخطى للقائمة» link with a clear outline"
+   ],
+   [
+    "2",
+    "the «المنتجات» link",
+    "the «الرئيسية» link"
+   ],
+   [
+    "3",
+    "the «تواصل» link",
+    "the «المنتجات» link"
+   ],
+   [
+    "4",
+    "body — meaning the page is finished",
+    "the «تواصل» link"
+   ],
+   [
+    "5",
+    "—",
+    "the first «أضف للسلة» button"
+   ],
+   [
+    "6",
+    "—",
+    "the second «أضف للسلة» button"
+   ]
+  ]
+ },
+ "174": {
+  "html": "The first version has three buttons that are not in the keyboard path at all, and all its links carry outline:none so there is no visual marker telling the user where they are. The fixed version has a clear 3 pixel outline on every element:"
+ },
+ "175": {
+  "alt": "The add to basket button with the focus outline after keyboard navigation",
+  "caption": "Screenshot 26 December 2026 · with the keyboard — a 3 pixel outline in #743E87, with a 2 pixel gap from the button after it, and :focus-visible equal to true."
+ },
+ "176": {
+  "alt": "The same button after a mouse press with no outline",
+  "caption": "Screenshot 26 December 2026 · with the mouse — the same button after a mouse press: no outline, and :focus-visible equal to false, and the computed outline none."
+ }
+}
