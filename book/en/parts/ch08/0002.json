@@ -1,0 +1,204 @@
+{
+ "41": {
+  "html": "<b>The practical result</b> if someone has only the resulting file, they run code with no protection at all. All the protection happened on your machine before upload. And it also means whoever edits the code has to edit the <code>.ts</code> files, not the JS."
+ },
+ "42": {
+  "text": "What the error actually says"
+ },
+ "43": {
+  "html": "The tsc message is not philosophy. It has four parts: the file, the line and column, the code, and the text. Take this line from a real run:"
+ },
+ "45": {
+  "head": [
+   "The part",
+   "In the example",
+   "What it says"
+  ],
+  "rows": [
+   [
+    "the place",
+    "bad.ts(5,19)",
+    "the file, line 5, column 19"
+   ],
+   [
+    "the code",
+    "TS2322",
+    "a type that does not match the required type. The most common code you will see"
+   ],
+   [
+    "the text",
+    "Type 'string' is not assignable to type 'number'",
+    "the value is text, and this place asks for a number"
+   ]
+  ]
+ },
+ "46": {
+  "html": "And after a while you will know the codes without reading the text: TS2322 wrong type, TS2339 property that does not exist, TS2554 wrong number of arguments, TS18048 possibly undefined, TS7006 a parameter with no type. Those five cover most of what you will see on an ordinary working day."
+ },
+ "47": {
+  "items": [
+   "Write the shape once in one place, and import it in the other files. Two declarations of the same thing will conflict a month later.",
+   "Use the union instead of string for anything with limited values: the status, the type, the size.",
+   "Make the field optional only if it really may be absent. A needless optional makes every use need a check."
+  ]
+ },
+ "48": {
+  "text": "Six errors you will see in your first week"
+ },
+ "49": {
+  "html": "I wrote one file holding six mistakes of the kind that repeats with everyone starting out, and ran the strict compiler:"
+ },
+ "51": {
+  "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. Six errors, six different codes."
+ },
+ "52": {
+  "head": [
+   "The code",
+   "The mistake",
+   "The fix"
+  ],
+  "rows": [
+   [
+    "TS2322",
+    "a value not among the union",
+    "correct the value, or add it to the union if it really exists"
+   ],
+   [
+    "TS2741",
+    "a required field missing in the object",
+    "add the field, or make it optional if it really may be missing"
+   ],
+   [
+    "TS7015",
+    "indexing an array with a text key",
+    "use a number, or Record if the key really is text"
+   ],
+   [
+    "TS18047",
+    "reading a value that may be null",
+    "check before use, or use ?."
+   ],
+   [
+    "TS2339",
+    "modifying a readonly value",
+    "remove as const, or make a new copy"
+   ],
+   [
+    "TS2322 (void)",
+    "using the result of a function that returns void",
+    "do not assign the result, that function returns nothing"
+   ]
+  ]
+ },
+ "53": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Object Types</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · Understanding errors</span> (read 26 December 2026) · the resulting file and the errors from <code>tsc</code> 7.0.2, 26 December 2026."
+ },
+ "54": {
+  "text": "8.3 The strict mode: the difference in numbers"
+ },
+ "55": {
+  "html": "TypeScript has a flag called strict. When it is off, many errors do not appear at all. I made one file holding two cases: a value that may be undefined, and a function with a parameter that has no type, and ran the file twice, once with the flag and once without:"
+ },
+ "56": {
+  "head": [
+   "The command",
+   "The error count",
+   "The errors"
+  ],
+  "rows": [
+   [
+    "--strict false",
+    "0",
+    "none. The file passes"
+   ],
+   [
+    "--strict true",
+    "2",
+    "TS18048 and TS7006"
+   ]
+  ]
+ },
+ "58": {
+  "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. The same file, the same command, and the only difference is the flag."
+ },
+ "59": {
+  "html": "The first error is the one that brings sites down: find returns a product or undefined, and the code reads maybe.price straight away. In the ordinary mode this passes, and at runtime it throws a TypeError if the element is not there. The second error is the one that lets any slip in without anyone noticing."
+ },
+ "60": {
+  "head": [
+   "The flag",
+   "What it turns on",
+   "What it prevents"
+  ],
+  "rows": [
+   [
+    "strictNullChecks",
+    "the difference between a type and that type + null",
+    "reading a property on a value that may be empty"
+   ],
+   [
+    "noImplicitAny",
+    "any is forbidden unless you write it",
+    "a parameter or variable with no type, which becomes any silently"
+   ],
+   [
+    "strictFunctionTypes",
+    "more exact matching for functions",
+    "passing a function with a near shape rather than a matching one"
+   ],
+   [
+    "strictPropertyInitialization",
+    "every class property gets defined",
+    "an empty property read before it is set"
+   ]
+  ]
+ },
+ "61": {
+  "title": "The big migration problem",
+  "html": "If you turn strict on over an old project, you may find hundreds of errors in one day. That is not a reason to switch it off. The method that works: strict on the new files from the start, and the old files added one by one as someone touches them."
+ },
+ "62": {
+  "html": "<b>Why strictness hurts at first</b> because it exposes work that was working by luck. Code that reads a value that may be empty was working because the value happened to be there in the test, not because the code was sound. Strictness tells you the truth before the customer does."
+ },
+ "63": {
+  "items": [
+   "Run --strict true on one small file, and look at the errors. Do not run it on the whole project and get scared.",
+   "Every new file: strict from the first line.",
+   "Every old file someone touched: add it to the strict file list the same day.",
+   "Measure the count: the number of strict files, and the number of remaining errors. The number must come down every week."
+  ]
+ },
+ "64": {
+  "text": "8.3.5 Classes and functions: two places everyone gets wrong"
+ },
+ "65": {
+  "html": "The strict mode catches two things that often get called “a TypeScript problem” when they are not: a class property that is never defined, and a function passed with the wrong shape."
+ },
+ "68": {
+  "html": "A real output, 26 December 2626. The property is declared with no value, and strictness refuses it."
+ },
+ "69": {
+  "html": "This error is not complexity, it is the same mistake that shows up at runtime as Cannot read properties of undefined (reading 'push'). The difference is that here you learn it while you write, and there you learn it when someone presses the button. The fix is one line: items: string[] = [];."
+ },
+ "70": {
+  "html": "And the second case: a complete function type. I wrote type Handler, and passed three functions, one of them with a parameter of the wrong type:"
+ },
+ "73": {
+  "html": "A real output, 26 December 2026. The first two functions passed, and the third was refused because of the parameter's type."
+ },
+ "74": {
+  "html": "Notice something: the first function has only one parameter, and the compiler accepted it. That is intended: a function that takes fewer arguments can stand in for one that takes more. What is not acceptable is that a parameter that exists has a different type, and that is what lets qty arrive as text and be calculated wrong."
+ },
+ "75": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript · tsconfig reference: strict</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript · strictNullChecks</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · noImplicitAny</span> (read 26 December 2026) · the count and the errors from <code>tsc</code> 7.0.2, 26 December 2026."
+ },
+ "76": {
+  "text": "8.4 Narrowing: unknown against any"
+ },
+ "77": {
+  "html": "There are two types in TypeScript that take any value: any and unknown. Both accept everything, and the difference is in what comes after: any lets you use the value straight away, and unknown stops you until you check its type. That difference is the difference between a type that protects and a type that hides."
+ },
+ "78": {
+  "html": "I wrote two functions in one file. The first takes unknown and checks, and the second takes any and uses it straight away:"
+ }
+}
