@@ -1,0 +1,258 @@
+{
+ "150": {
+  "html": "Automated testing of an interface is not testing code, it is testing the contract. What you test is five things, and all of them get verified with one request:"
+ },
+ "151": {
+  "head": [
+   "The test",
+   "What it proves",
+   "It fails when"
+  ],
+  "rows": [
+   [
+    "the status code",
+    "the contract is applied",
+    "someone changed a response code without announcing"
+   ],
+   [
+    "the body's shape",
+    "the fields and their types are fixed",
+    "a field got removed or its type changed"
+   ],
+   [
+    "the error's shape",
+    "the client can handle failure",
+    "a new route answers in a different shape"
+   ],
+   [
+    "the pagination",
+    "the lists will not fall",
+    "someone removed limit or next_cursor"
+   ],
+   [
+    "the repetition",
+    "the operation does not execute twice",
+    "someone removed the repetition key from a route"
+   ]
+  ]
+ },
+ "152": {
+  "html": "And the script above is the simplest form of this test. In a large project, the same checks get written with a testing tool, and run with every change, and fail the deploy if the contract broke. The idea is one: the contract gets verified automatically, not by visual review."
+ },
+ "153": {
+  "text": "The check tools: curl and jq"
+ },
+ "154": {
+  "html": "All the checking in the chapter was done with a tool present on any machine: curl. And with it jq for reading long responses. The two commands are enough for most of the work:"
+ },
+ "155": {
+  "text": "# the status code only\ncurl -s -o /dev/null -w \"%{http_code}\\n\" URL\n\n# the full headers\ncurl -s -D- -o /dev/null URL\n\n# the response body formatted\ncurl -s URL | jq .\n\n# one field from the response\ncurl -s URL | jq -r '.data[0].name'\n\n# count the elements in the list\ncurl -s URL | jq '.data | length'"
+ },
+ "156": {
+  "html": "And jq is what turns the response from a long text into a defined question. Instead of reading 200 lines, you ask “what is the first element's name” or “what is the element count”. And in automated checking, this is what lets the script verify one value only, and fail if it changed."
+ },
+ "157": {
+  "text": "Measuring the interface: three numbers"
+ },
+ "158": {
+  "html": "An interface's performance is measured with three numbers for every route: the median, and the slowest request, and the request count a second. And the same tools from the past chapter work here, but on an API route not a page:"
+ },
+ "159": {
+  "head": [
+   "The route",
+   "What it measures",
+   "When it should worry you"
+  ],
+  "rows": [
+   [
+    "GET /items with a page",
+    "the read's speed",
+    "when the median crosses 100 milliseconds locally"
+   ],
+   [
+    "GET /items/1",
+    "reading one resource",
+    "when it becomes slower than the list"
+   ],
+   [
+    "POST /items",
+    "the write's speed",
+    "when it becomes much slower than the read"
+   ],
+   [
+    "GET with ETag",
+    "the cache's efficiency",
+    "when it takes the same time as the full response"
+   ]
+  ]
+ },
+ "160": {
+  "html": "And the last row is the one that gets forgotten: if the request with etag returns 304 in the same time as the full response, then the cache saves nothing at the server level, but it saves bytes on the network. This difference shows when you measure both and record the two numbers next to each other."
+ },
+ "161": {
+  "text": "Code review: five questions on any new route"
+ },
+ "162": {
+  "html": "When someone adds a new route, these five questions reveal most of the problems before the deploy:"
+ },
+ "163": {
+  "items": [
+   "What does it answer on success and on failure? If the answer is “200 in both cases”, the route is not ready.",
+   "If the data is incomplete, does it return the field names? The client needs to know what to show the user.",
+   "If the request arrives twice, what happens? If the route changes something and there is no repetition key, that is a risk.",
+   "If the data grew, how many elements does it return? Any list without a limit will fall one day.",
+   "If this thing changed after a month, how do you announce it? If there is no answer, the project is not ready for clients."
+  ]
+ },
+ "164": {
+  "html": "And these questions are not theory: every one of them has a check in section 13.6, and any “do not know” in them means the route needs work before anyone builds on it."
+ },
+ "165": {
+  "text": "The interfaces faults table"
+ },
+ "166": {
+  "head": [
+   "The symptom",
+   "The likely cause",
+   "The check"
+  ],
+  "rows": [
+   [
+    "everything returns 200",
+    "the error is inside the body, and the status code is fixed",
+    "curl -o /dev/null -w \"%{http_code}\" on a failing case"
+   ],
+   [
+    "the client does not know how to show the error",
+    "every route answers in a different shape",
+    "compare the error shapes in two routes"
+   ],
+   [
+    "requests get made twice",
+    "a retry on POST with no repetition key",
+    "send the same request twice with the same key"
+   ],
+   [
+    "an old app broke after a deploy",
+    "a breaking change in the same version",
+    "compare the old response's shape with the new one"
+   ],
+   [
+    "a large list falls",
+    "no pagination",
+    "request the list with no limit and measure the size"
+   ],
+   [
+    "no cache and every request goes to the server",
+    "no etag and no cache-control",
+    "curl -sI on a fixed resource"
+   ],
+   [
+    "one script locks the interface",
+    "no limit on the requests",
+    "100 requests in a minute and look at the answers"
+   ],
+   [
+    "the date is wrong for the user",
+    "a local date instead of UTC",
+    "look at the date's shape in the response"
+   ]
+  ]
+ },
+ "167": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the contract before the code, and check the eight yourself, and record the outputs.",
+    "every case in the contract has a real output"
+   ],
+   [
+    "with an agent in 2026",
+    "you use the request formula, and ask for the outputs, and compare them yourself.",
+    "the handoff holds outputs, and you counted them"
+   ],
+   [
+    "the agent's mistake here",
+    "it answers 200 on everything, and leaves the errors as free text, and forgets the pagination and the cache.",
+    "the check: the eight steps, not a look at the code"
+   ]
+  ]
+ },
+ "168": {
+  "items": [
+   "Write the contract in one file before the code, and make it a reference for the agent and for you.",
+   "Make the handoff hold curl outputs for every case, not a screenshot from a demo interface.",
+   "Check the eight, and record the result, and make it part of the review of any change."
+  ]
+ },
+ "169": {
+  "html": "Source: RFC 9110 and RFC 9457 · RFC 8288 for the Link header · the check list built on the cases built and measured in sections 13.1 to 13.3."
+ },
+ "170": {
+  "html": "The third layer · under the hood"
+ },
+ "171": {
+  "text": "Repetition: the problem and the answer"
+ },
+ "172": {
+  "html": "If the client sent POST /orders and the network cut before the response, the client does not know whether the request arrived or not. If it re-sends, two orders may get created. And if it does not, the request may get lost. The answer is not in the client, the answer is in the interface: an idempotency key sent with the request, and the interface keeps it and its result."
+ },
+ "173": {
+  "text": "POST /orders\nIdempotency-Key: 7f3c1a9e-4b2d-4f6a-9c1e-2a5b8d0f4c11\n{\"itemId\":1,\"qty\":2}\n\n# the first time: 201 + the new order\n# the same key again: the same response word for word, and no new order"
+ },
+ "174": {
+  "html": "And the rules that make the key work: the key gets generated at the client (not the server), and gets sent with every attempt for the same operation, and the server keeps the key with the response for enough time (24 hours at least). And if the first request is still running, the second request answers 409 instead of executing again."
+ },
+ "175": {
+  "title": "The key is not a substitute for the restriction",
+  "html": "The repetition key stops the same operation from executing twice, and does not stop two different operations with the same content. If the user wants to order the same item twice, those are two legitimate orders and two different keys. That is why the key gets generated for every “purchase intention” not for every item."
+ },
+ "176": {
+  "text": "Retrying: when and how"
+ },
+ "177": {
+  "html": "Retrying without rules adds to the problem. The rules that work: retry on temporary errors only (503 and 504 and a network timeout), not on 400 nor 422, because the latter will not succeed by repetition. And wait an increasing time between attempts (1 second, 2, 4, 8), and put a small random jitter so all the clients do not retry at the same moment."
+ },
+ "178": {
+  "head": [
+   "The case",
+   "Does it retry?",
+   "Why"
+  ],
+  "rows": [
+   [
+    "503 / 504",
+    "yes, with an increasing time",
+    "the server is busy or the service is temporarily unavailable"
+   ],
+   [
+    "a connection timeout",
+    "yes, if the operation repeats safely",
+    "it does not know whether it arrived, and the key protects from repetition"
+   ],
+   [
+    "400 / 422",
+    "no",
+    "the request itself is wrong, and repetition will return the same wrong"
+   ],
+   [
+    "401 / 403",
+    "no",
+    "an authentication or permission problem, and repetition will not solve it"
+   ],
+   [
+    "429",
+    "after the defined period",
+    "the retry-after header says how long to wait"
+   ]
+  ]
+ },
+ "179": {
+  "text": "The limits and the sources: CORS and webhooks"
+ }
+}
