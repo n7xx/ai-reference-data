@@ -1,0 +1,131 @@
+{
+ "20": {
+  "kind": "p",
+  "html": "And that is also why one number from your own machine is not a measurement. Your machine is not like other people's machines, and your network is not like theirs. Lab measurement tells you what to fix, and field measurement tells you whether people are actually suffering. This chapter does the first, and says plainly that it does not do the second."
+ },
+ "21": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "TTFB is not one of the core vitals, and why it matters",
+  "html": "web.dev says TTFB is a foundational number measuring connection time and the server's response, and that it precedes every other number in a page visit. Meaning if TTFB is bad, everything after it is bad, and there is no point optimising images while you wait for the server to answer. That is why the first thing to look at in any performance investigation is the server, not the images."
+ },
+ "22": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> web.dev — Largest Contentful Paint (26 December 2026) · web.dev — Interaction to Next Paint (26 December 2026) · web.dev — Cumulative Layout Shift (26 December 2026) · web.dev — Time to First Byte (26 December 2026) · web.dev — Web Vitals (26 December 2026)."
+ },
+ "23": {
+  "kind": "h",
+  "level": 2,
+  "text": "The experiment: the same page, twice",
+  "id": "h23"
+ },
+ "24": {
+  "kind": "p",
+  "html": "I built two pages for the same company with exactly the same text. The first is written the way most projects come out: a large image, a huge stylesheet, a script in the head, and no compression and no cache. And the second is the same page after four fixes. Both on a local server, and with the same measurement tool."
+ },
+ "26": {
+  "kind": "h",
+  "level": 3,
+  "text": "The measurement tool",
+  "id": "h26"
+ },
+ "27": {
+  "kind": "p",
+  "html": "A script that runs a real browser, and sets four things on it before opening the page: a slow network (1.6 megabits down, 150 milliseconds latency), the processor throttled four times, the cache disabled, and a phone screen of 390 by 844. And it reads the numbers from the browser's own interface, not from an estimate."
+ },
+ "29": {
+  "kind": "codecap",
+  "html": "The network, the processor, the cache and the screen: four things that have to be set before any comparison. If you set one and leave the other, the numbers cannot be compared, and you will reach wrong conclusions."
+ },
+ "30": {
+  "kind": "h",
+  "level": 3,
+  "text": "The result, five times per page",
+  "id": "h30"
+ },
+ "31": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ node measure.js 5\nname   ttfb  fcp    lcp  cls   tbt   bytes    reqs\nheavy   155  8100  10796    0    58  2273551     6\n       lcp runs: 10804, 10796, 10784, 10776, 10796\n       tbt runs: 58, 51, 59, 51, 58\nfast    155   268    944    0     0   127687     5\n       lcp runs: 960, 944, 968, 944, 924\n       tbt runs: 0, 0, 0, 0, 0"
+ },
+ "32": {
+  "kind": "codecap",
+  "html": "The numbers are in milliseconds, the bytes come from <code>transferSize</code>, and the value shown is the median of five runs. The five runs above show the numbers are nearly stable: the biggest LCP spread on the heavy page is 28 milliseconds across runs, which makes the comparison one you can rely on."
+ },
+ "34": {
+  "kind": "figure",
+  "src": "/chapters/ch24/heavy-crop.png",
+  "alt": "the heavy page on a phone screen",
+  "caption": "Screenshot 26-12-2026 — 127.0.0.1:8040/heavy.html on a 390 pixel screen. LCP 10,796 milliseconds, and 2,273,551 bytes."
+ },
+ "35": {
+  "kind": "figure",
+  "src": "/chapters/ch24/fast-crop.png",
+  "alt": "the optimised page on a phone screen",
+  "caption": "Screenshot 26-12-2026 — 127.0.0.1:8041/fast.html. The same content, LCP 944 milliseconds, and 127,687 bytes."
+ },
+ "36": {
+  "kind": "h",
+  "level": 3,
+  "text": "The four fixes, each with its number",
+  "id": "h36"
+ },
+ "38": {
+  "kind": "codecap",
+  "html": "The difference between 1.7 megabytes and 125 kilobytes is not magic: resizing to the actual display size (1,200 pixels instead of 2,400), and then WebP. And the CSS: 525 kilobytes of text, and compression alone brought it to 54 kilobytes, meaning a tenth of the size without removing a single line."
+ },
+ "39": {
+  "kind": "h",
+  "level": 3,
+  "text": "And CLS: the number that does not show in this experiment",
+  "id": "h39"
+ },
+ "40": {
+  "kind": "p",
+  "html": "Notice that CLS came out zero on both pages. That is not because the design is sound, it is because the images on the heavy page arrived before the first paint, so nothing shifted after the user saw it. To show you when that number does happen, I made a third small page with a banner inserted 700 milliseconds after load, and measured it with the same tool:"
+ },
+ "41": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ node cls.js\ncls.html CLS = 0.0633"
+ },
+ "42": {
+  "kind": "codecap",
+  "html": "0.0633 is smaller than the limit (0.1), but the number is not zero: an element appeared after the paint and shifted what was under it. The fix is not \"make the banner appear faster\", the fix is reserving space for it from the start (<code>min-height</code> on the container) so no shift happens at all."
+ },
+ "43": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The most important line in the experiment",
+  "html": "TTFB was the same number on both pages: 155 milliseconds. Meaning all the optimisations changed neither the server's response nor a single byte of it. If your weak number is TTFB, images and compression will not help you, and you need to look at the server or the database. Every number has its own fix, and the wrong fix costs time and does nothing."
+ },
+ "44": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the measurements from <code>127.0.0.1:8040</code> and <code>127.0.0.1:8041</code> on 26 December 2026 with the <code>measure.js</code> script (five runs per page) · the metric limits from web.dev (26 December 2026) · image handling with Pillow, and compression with gzip on the local server."
+ },
+ "45": {
+  "kind": "h",
+  "level": 2,
+  "text": "The four fixes from the inside: headers and sizes",
+  "id": "h45"
+ },
+ "46": {
+  "kind": "p",
+  "html": "The four fixes that made the difference are not tips, they are four changes in the files and the headers. And each one has a command that shows it."
+ },
+ "47": {
+  "kind": "h",
+  "level": 3,
+  "text": "1. Compression: the difference between 525 kilobytes and 54",
+  "id": "h47"
+ },
+ "48": {
+  "kind": "p",
+  "html": "The stylesheet on the heavy page is 525,564 bytes, and holds 6,000 unused rules. CSS is text, and text compresses very well, because the rules repeat. Look at the difference in the response itself:"
+ },
+ "49": {
+  "kind": "code",
+  "lang": null,
+  "text": "# with no compression\n$ curl -sS -D - -o /dev/null http://127.0.0.1:8040/heavy.css\nContent-type: text/css\nContent-Length: 525564\n# with compression\n$ curl -sS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8041/heavy.css\nContent-Type: text/css\nContent-Encoding: gzip\nContent-Length: 54864"
+ }
+}
