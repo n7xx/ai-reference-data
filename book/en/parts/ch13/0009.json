@@ -1,0 +1,429 @@
+{
+ "240": {
+  "head": [
+   "The field",
+   "Why",
+   "An example"
+  ],
+  "rows": [
+   [
+    "the route and the templates",
+    "you know which resource gets tired most",
+    "/items/{id} not /items/17"
+   ],
+   [
+    "the status code",
+    "it separates success from failure at the client",
+    "200 and 404 and 422 and 500"
+   ],
+   [
+    "the time",
+    "you find the slow route",
+    "in milliseconds"
+   ],
+   [
+    "the request id",
+    "you tie the client's complaint to the request",
+    "in the log and in the response header"
+   ],
+   [
+    "the version",
+    "you know which version the client uses",
+    "v1 or v2"
+   ],
+   [
+    "the caller's identity",
+    "you separate a client's complaint from a general problem",
+    "the app's id not the password"
+   ]
+  ]
+ },
+ "241": {
+  "html": "And what must not be recorded at all: the full request body (it holds personal data), and the keys, and the tokens. The log gets read by many people, and gets kept in another place, and any secret that enters it stays in it."
+ },
+ "242": {
+  "text": "Market patterns: what you actually see"
+ },
+ "243": {
+  "html": "The three patterns are not theories, they are used in interfaces working every day. This table is not a recommendation, it is a map you know from it what you will find at work:"
+ },
+ "244": {
+  "head": [
+   "The company / the type",
+   "The prevailing pattern",
+   "What you notice"
+  ],
+  "rows": [
+   [
+    "Stripe",
+    "REST + repetition keys",
+    "resource routes, and detailed errors, and a repetition key for every payment operation"
+   ],
+   [
+    "GitHub",
+    "REST + GraphQL",
+    "two versions of the same data: REST for the resources and GraphQL for the screens that gather"
+   ],
+   [
+    "Twilio",
+    "RPC with clear names",
+    "the route names the operation (Messages and Calls) because the operation is the base"
+   ],
+   [
+    "internal interfaces between two services",
+    "RPC",
+    "the two sides are yours, so simplicity and speed matter more than the public shape"
+   ],
+   [
+    "public interfaces for developers",
+    "REST + documentation",
+    "ready tools, and a community that knows the shape, and easier support"
+   ]
+  ]
+ },
+ "245": {
+  "html": "And the note that repeats: the big companies mix, and they do not consider mixing a fault. The fault is for the same information to have two sources in two different shapes. What these companies do is write the pattern decision in the documentation, and stick to it in every new route."
+ },
+ "246": {
+  "text": "Frequent questions about the patterns"
+ },
+ "247": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "does REST have to be JSON?",
+    "no, REST is a style in the naming and the actions, and the shape is JSON or XML or other"
+   ],
+   [
+    "do I have to use every HTTP action?",
+    "no, GET and POST and DELETE cover most things"
+   ],
+   [
+    "when do I use PUT instead of PATCH?",
+    "PUT when you send the complete resource, and PATCH when you send the changed fields only"
+   ],
+   [
+    "does GraphQL make REST unnecessary?",
+    "no, the two work together, and many companies use both"
+   ],
+   [
+    "what is the difference between 401 and 403 in practice?",
+    "401 means sign in, and 403 means your account is not allowed"
+   ],
+   [
+    "should I return the error message in Arabic?",
+    "better a fixed English message for the code, and the translated text at the client"
+   ],
+   [
+    "how do I make a new version without breaking?",
+    "a version in the route, and the old one stays running with an announcement period"
+   ]
+  ]
+ },
+ "248": {
+  "text": "Solved exercises"
+ },
+ "249": {
+  "html": "Exercise 1: an interface returning 200 with {\"error\":\"not found\"} when the resource is not there. What is wrong and how do you fix it? The answer: the status code says success, so the tracking and the cache and the client all treat the response as success. The fix: 404 with a unified error body, and the client reads status not free text."
+ },
+ "250": {
+  "html": "Exercise 2: a screen opening with 7 requests, and every request taking 300 milliseconds on a slow network. What is the first thing you do? The answer: count the requests first: 7 trips at 300 milliseconds means 2.1 seconds in the worst case. The answer is not speeding up the server, it is gathering what can be gathered into one request, or returning one tree for the screen, and then measuring the time again."
+ },
+ "251": {
+  "html": "Exercise 3: a client complaining they paid twice. What do you look for? The answer: does the payment route take a repetition key? Does the client send it on every attempt? Does the server keep the response with the key? If any of them is no, that is the cause. And the fix is in the interface not in the client."
+ },
+ "252": {
+  "text": "A check list before deploy"
+ },
+ "253": {
+  "head": [
+   "#",
+   "The thing",
+   "The check"
+  ],
+  "rows": [
+   [
+    "1",
+    "every route answers with the right status code",
+    "curl -w \"%{http_code}\" for every case"
+   ],
+   [
+    "2",
+    "the error shape is one in all the routes",
+    "compare two errors from two routes"
+   ],
+   [
+    "3",
+    "the error is in the problem+json shape",
+    "curl -D- on a resource that does not exist"
+   ],
+   [
+    "4",
+    "the lists have pagination",
+    "link or next_cursor is there"
+   ],
+   [
+    "5",
+    "the cache works",
+    "a request with etag returns 304"
+   ],
+   [
+    "6",
+    "a repetition key on every change",
+    "the same key twice makes one resource"
+   ],
+   [
+    "7",
+    "the version is right",
+    "every breaking change has a version"
+   ],
+   [
+    "8",
+    "the limits are applied",
+    "413 and 429 actually answer"
+   ],
+   [
+    "9",
+    "CORS on a list",
+    "a strange source returns 403"
+   ],
+   [
+    "10",
+    "the script runs in the deploy line",
+    "bash check-api.sh prints PASS"
+   ]
+  ]
+ },
+ "254": {
+  "text": "The interface as a product: the developer experience"
+ },
+ "255": {
+  "html": "The interface has users too, and they are the developers. Their experience is defined by four things, and all of them save time or waste it:"
+ },
+ "256": {
+  "head": [
+   "The thing",
+   "What it does",
+   "What it wastes if it is missing"
+  ],
+  "rows": [
+   [
+    "a real request and response example",
+    "the developer copies and tries in a second",
+    "half an hour guessing the request's shape"
+   ],
+   [
+    "a trial environment",
+    "they try without real data",
+    "testing on customers' data"
+   ],
+   [
+    "understandable errors",
+    "they know how to fix it themselves",
+    "a support ticket for every error"
+   ],
+   [
+    "a version policy",
+    "they plan the update",
+    "a sudden break in production"
+   ]
+  ]
+ },
+ "257": {
+  "html": "And the thing that makes more difference than all of these: one working example. The developer who finds a ready curl command copies it and sees a real response in a second, and the one who finds a text description sits guessing the field names. Documentation with examples saves both teams real time."
+ },
+ "258": {
+  "text": "Appendix: the interface project's structure"
+ },
+ "259": {
+  "html": "The interface in the chapter is a small project, and its structure is the same structure as any real interface: routes, and handlers, and data, and a check script."
+ },
+ "260": {
+  "text": "demo13/\n  server.js        REST + RPC + a single query (port 8030)\n  extras.js        the repetition key + the webhook signature + CORS (port 8031)\n  check-api.sh     the eight checks, printing PASS or FAIL\n  (the data in memory: items, owners, reviews)"
+ },
+ "261": {
+  "html": "And in a real project, the same things get divided over more files: a file per resource, and a layer for reaching the data, and a layer for checking, and a contract file, and check scripts. The division makes a difference when the team grows, not when the file grows."
+ },
+ "262": {
+  "text": "Exercise 4: a full check"
+ },
+ "263": {
+  "html": "Exercise 4: you have a working interface and you are not sure it follows the contract. Make a check plan in five steps, and write the result in a table. The answer: (1) Write the contract on one page: routes, codes, error shape. (2) Run curl on every case and write the actual response next to the expected. (3) Any difference between the expected and the actual, classify it: a status code, a body shape, or an error shape. (4) Write the check script from this table, and make it run with one command. (5) Put the script in the deploy line, and make any failure stop the deploy. The result: the contract became protected, and does not depend on someone remembering."
+ },
+ "264": {
+  "title": "The table that protects you",
+  "html": "If you have a table holding the case and the expected response and the actual response, any breaking change will show in one row. And without the table, the change breaks at the client after a week, and at that point you search the code instead of looking at a row."
+ },
+ "265": {
+  "text": "After launch: what changes"
+ },
+ "266": {
+  "html": "An interface that lives changes after launch, and the change has an order that repeats: the first new client, and after it the first request from an old client complaining, and after it the first breaking change, and after it the first new version. This order tells you what to prepare from the start:"
+ },
+ "267": {
+  "head": [
+   "The stage",
+   "What happens",
+   "What you prepare"
+  ],
+  "rows": [
+   [
+    "the first new client",
+    "they ask about the request and response shape",
+    "ready curl examples, and a trial environment"
+   ],
+   [
+    "the first complaint",
+    "“the request came back wrong”",
+    "a request id in the log, and a clear error shape"
+   ],
+   [
+    "the first breaking change",
+    "an old client stopped",
+    "a written version policy, and an announcement period"
+   ],
+   [
+    "the first new version",
+    "two versions running at the same time",
+    "a plan for switching off the old one, and monitoring its usage"
+   ]
+  ]
+ },
+ "268": {
+  "html": "And the note that repeats: most of the problems after launch are not in the code, they are in the contract. An unclear error shape, or a version changed without an announcement, or a limit missing from the documentation. An interface whose contract is written needs less upkeep, because the client finds the answer before asking."
+ },
+ "269": {
+  "text": "The chapter's command dictionary"
+ },
+ "270": {
+  "head": [
+   "The command",
+   "What it answers",
+   "The expected result"
+  ],
+  "rows": [
+   [
+    "curl -s -o /dev/null -w \"%{http_code}\" URL",
+    "the status code",
+    "200 or 404 or 422"
+   ],
+   [
+    "curl -s -D- -o /dev/null URL",
+    "the full headers",
+    "etag and link and content-type"
+   ],
+   [
+    "curl -s -H \"If-None-Match: ETAG\" URL",
+    "the cache",
+    "304 with no body"
+   ],
+   [
+    "curl -s -X POST -H \"Idempotency-Key: K\" -d @body.json URL",
+    "the repetition",
+    "the same response, and one resource"
+   ],
+   [
+    "curl -s -X OPTIONS -H 'Origin: ...' URL",
+    "the sources",
+    "204 with access-control-*"
+   ],
+   [
+    "curl -s URL | jq '.data | length'",
+    "the element count",
+    "a number"
+   ],
+   [
+    "bash check-api.sh URL",
+    "the full check",
+    "eight PASS"
+   ]
+  ]
+ },
+ "271": {
+  "text": "One last thing: the contract is older than the code"
+ },
+ "272": {
+  "html": "If the code got erased tomorrow and you rewrote it, the contract is what remains: the routes, and the codes, and the error shape, and the version policy. That is why the contract gets written first, and gets kept in a place the whole team reads, and gets verified automatically. The code gets swapped, and the contract is what protects the clients from the swap."
+ },
+ "273": {
+  "title": "The first thing you do tomorrow",
+  "html": "Open your interface, and choose three routes you actually use, and write for every one: the status code on success, and the status code on failure, and the error shape. If the three agree, you have a contract. If they differ, you have three interfaces in one project, and the first step is to unify them."
+ },
+ "274": {
+  "text": "A complete example: from an idea to a contract"
+ },
+ "275": {
+  "html": "So you see the whole method in one place, this is the example I built in the chapter from its beginning to its end: we want an interface for a small shop. The path from the idea to the contract takes five steps:"
+ },
+ "276": {
+  "html": "<b>The names.</b> We have: items, and owners, and reviews. Three resources, and three routes: <code>/items</code> and <code>/owners</code> and <code>/items/{id}/reviews</code>."
+ },
+ "277": {
+  "html": "<b>The operations.</b> On the items: reading a list, and reading one, and creating, and deleting. There are no non-resource operations here, so there is no RPC."
+ },
+ "278": {
+  "html": "<b>The response's shape.</b> The item holds <code>id</code> and <code>name</code> and <code>price</code> in cents, and <code>ownerId</code>. The list holds <code>data</code> and <code>next_cursor</code>."
+ },
+ "279": {
+  "html": "<b>The errors.</b> 404 for a resource that is not there, 422 for incomplete data, and both in the <code>problem+json</code> shape."
+ },
+ "280": {
+  "html": "<b>The check.</b> The eight-check script runs, and every case has a real output."
+ },
+ "281": {
+  "html": "And the result is that the screen showing an item and its reviews needs three requests: the item, and its owner, and its reviews. And if that is a lot for a certain screen, you add a single-query route for this screen only, and the original routes stay as they are. That is the right mixing: the second pattern serves one case, and does not cancel the official route."
+ },
+ "282": {
+  "text": "The chapter's sources"
+ },
+ "283": {
+  "head": [
+   "The source",
+   "I used it in",
+   "The link"
+  ],
+  "rows": [
+   [
+    "RFC 9110 · HTTP Semantics",
+    "the status codes and the actions and the cache",
+    "rfc-editor.org/rfc/rfc9110"
+   ],
+   [
+    "RFC 9457 · Problem Details",
+    "the unified error shape",
+    "rfc-editor.org/rfc/rfc9457"
+   ],
+   [
+    "RFC 8288 · Web Linking",
+    "the Link header for pagination",
+    "rfc-editor.org/rfc/rfc8288"
+   ],
+   [
+    "MDN · CORS",
+    "the rules of the sources",
+    "developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
+   ],
+   [
+    "graphql.org · Learn",
+    "the single-query idea",
+    "graphql.org/learn"
+   ],
+   [
+    "Stripe · Idempotent requests",
+    "the repetition keys",
+    "docs.stripe.com/api/idempotent_requests"
+   ]
+  ]
+ },
+ "284": {
+  "title": "What this chapter does not cover",
+  "html": "Automatic documentation (OpenAPI and Swagger) has complete tools, and is covered in the quality chapter. And authentication and permissions have a chapter of their own. And the full security of interfaces (the vulnerability classes) is in the security chapter. This chapter teaches the contract and the patterns and the checking, and does not cover every tool on the market."
+ },
+ "285": {
+  "title": "The last line",
+  "html": "The interface that lives is the one whose contract is written: a route for every resource, and a status code for every result, and one error shape, and a repetition key for every operation that changes something. The rest are patterns, and patterns change. The contract is what remains."
+ }
+}
