@@ -1,0 +1,197 @@
+{
+ "200": {
+  "title": "How you confirm",
+  "html": "Open the sign-in page, take the cookie that comes with it (if there is one), sign in, and compare the number before and after. It must differ. If it is the same, the vulnerability is there even if all the other tests passed."
+ },
+ "201": {
+  "text": "15.7.4 The token: a signed paper instead of a number in memory"
+ },
+ "202": {
+  "html": "The token (JWT) idea is that the server stores nothing: it gives the browser a paper holding “I am Mona, my role is admin, and its validity ends at such an hour”, and signed with the server's signature. Anyone editing anything in the paper, the signature stops matching. This is a real token generated in the experiment:"
+ },
+ "203": {
+  "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.\neyJzdWIiOiJtb25hQHNob3AudGVzdCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5ODI0NjYxOH0.\nQDH80SfXHR3-u5qvi245FYMRCQAlgehQcc_k_rfbJVA"
+ },
+ "204": {
+  "html": "Three parts separated by dots: the header, and the payload, and the signature. The first two parts are not encrypted, they are only encoded in base64, and anyone can read them:"
+ },
+ "205": {
+  "text": "$ node jwt.js\nthe first part (the header) after decoding:\n{\"alg\":\"HS256\",\"typ\":\"JWT\"}\nthe second part (the payload) after decoding:\n{\"sub\":\"mona@shop.test\",\"role\":\"admin\",\"exp\":1798246618}\nthe signature's length: 43 characters"
+ },
+ "206": {
+  "html": "A real output · 26 December 2026 · the payload completely readable. It means anyone carrying the token sees the email and the role, so do not store anything secret in it."
+ },
+ "207": {
+  "html": "Now the important part: does the server ask about the signature or not? Try changing the role from viewer to admin and using the same old signature:"
+ },
+ "208": {
+  "text": "the new payload: {\"sub\":\"karim@shop.test\",\"role\":\"admin\",\"exp\":1798246618}\nthe result: refused: the signature does not match\na token with alg=none: eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJtb25h…\nthe result: refused: the algorithm none is not allowed"
+ },
+ "209": {
+  "html": "A real output · 26 December 2026 · the edit was refused, and the token saying “no signature” was refused too. These two tests must pass in any system using tokens."
+ },
+ "210": {
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "where do I put the token in the browser?",
+    "an HttpOnly; Secure; SameSite cookie. Not localStorage, because any XSS reads it."
+   ],
+   [
+    "how do I revoke a token before it expires?",
+    "you will not, without state on the server. The answer: a short token (15 minutes) plus a refresh token kept in the database you can delete."
+   ],
+   [
+    "when is the token more suitable than the session?",
+    "when you have more than one service, or a mobile app, or an API that several parties talk to."
+   ],
+   [
+    "when is the session more suitable?",
+    "an ordinary site with one server: simpler, and easier to revoke, and nothing fake in it."
+   ]
+  ]
+ },
+ "211": {
+  "text": "15.7.5 Permissions: the number that says everything"
+ },
+ "212": {
+  "html": "In OWASP's ranking of the ten most dangerous problems in web applications for 2025, the “broken access control” category came out number 1, and the description says 100 percent of the applications tested had some form of this problem, and that this category has the highest occurrence count in the data (1,839,701) and the second highest number of registered vulnerabilities (32,654). The first number specifically is the one that matters to you: not “some applications”, all of them."
+ },
+ "213": {
+  "html": "And the most famous form of the problem is what we saw in the second layer: a route holding a number, and the code confirming you are signed in but not asking whether this row is yours. The test is simple: users, and an order for each one, and then try to open the other's order."
+ },
+ "214": {
+  "text": "# right: the check in the query itself, not after it\nSELECT * FROM orders WHERE id = ? AND user_id = ?;\n\n# wrong: you bring the row and then compare in the code — you forget to compare\nSELECT * FROM orders WHERE id = ?;"
+ },
+ "215": {
+  "title": "Why the parameterised query matters here",
+  "html": "Because the same form holding the email and the password is what a query gets built from. If the query got built by joining texts, anyone typing in the email box can change the whole query's shape. The real experiment:"
+ },
+ "216": {
+  "text": "$ sqlite3 users.db \"SELECT email,role FROM users WHERE email='' OR 1=1 --';\"\nmona@shop.test|admin\nkarim@shop.test|viewer\nnour@shop.test|viewer\n\n# and the same input on a parameterised query\nthe parameterised: []"
+ },
+ "217": {
+  "html": "A real output · 26 December 2026 · the input <code>' OR 1=1 --</code> returned all the users in the query built with text, and returned zero in the parameterised query. The same input, the same database, and the difference is only in how the query gets built."
+ },
+ "218": {
+  "text": "15.7.6 The faults table: a fault, a cause, and a diagnosis command"
+ },
+ "219": {
+  "head": [
+   "The fault",
+   "The likely cause",
+   "The diagnosis command"
+  ],
+  "rows": [
+   [
+    "the user signs in and gets thrown out right away",
+    "a Secure cookie on HTTP, so the browser refuses it",
+    "curl -i -X POST /login | grep -i set-cookie and look at the property and the protocol"
+   ],
+   [
+    "they sign in from one machine and not another",
+    "the session in one copy of the server's memory",
+    "curl -b \"sid=…\" https://host/account on every copy, and compare the code"
+   ],
+   [
+    "they sign in, and an hour later find themselves out",
+    "a short inactivity limit or no renewal",
+    "look at Max-Age and expires in the session, and apply renewal with use"
+   ],
+   [
+    "the admin page is open to an ordinary user",
+    "the check in the interface only",
+    "curl -b \"sid=viewer\" -i /admin — if it returned 200, the check is not on the server"
+   ],
+   [
+    "a user sees another user's data",
+    "a role check with no ownership check (IDOR)",
+    "open /orders/1 with another account's cookie, and look at the response"
+   ],
+   [
+    "the session gets stolen with no one signing in on your account",
+    "an XSS reading the cookie, meaning HttpOnly is not there",
+    "a page reading document.cookie (like step 6), it must come back empty"
+   ],
+   [
+    "the token works after you edit it",
+    "the signature check missing or accepting alg:none",
+    "change a byte in the payload and try, and see whether it was refused"
+   ],
+   [
+    "someone is running a guessing attack on a certain email",
+    "no limit on the attempts",
+    "for i in $(seq 6); do curl -o /dev/null -w \"%{http_code}\\n\" -d … /login; done — 429 must show"
+   ],
+   [
+    "the error message says “the email is not there”",
+    "revealing the registered accounts",
+    "try an email that is not registered and compare the message with the other case"
+   ],
+   [
+    "signing out does not close the session",
+    "the cookie was deleted from the browser only",
+    "after signing out, use the same cookie in curl: it must be 302"
+   ]
+  ]
+ },
+ "220": {
+  "text": "15.7.7 Before you hand over to the client: the check list"
+ },
+ "221": {
+  "html": "This list is not “nice things”. These are the things where, if one of them is missing, there is a real chance someone's account gets stolen. Review it on every handoff, and write its result in the handoff message."
+ },
+ "222": {
+  "title": "The cookie",
+  "html": "1. HttpOnly is there. 2. Secure is there in production. 3. SameSite=Lax or Strict written explicitly. 4. Max-Age defined, and no cookie living for a year."
+ },
+ "223": {
+  "title": "The password",
+  "html": "5. The algorithm is slow (Argon2id or scrypt or bcrypt) with the recommended settings. 6. A different salt for every user. 7. No password gets stored or printed in the log."
+ },
+ "224": {
+  "title": "The session",
+  "html": "8. A new number after every sign-in. 9. Signing out deletes the session from the server. 10. The session's place is shared if there is more than one server copy."
+ },
+ "225": {
+  "title": "The permissions",
+  "html": "11. Every route asks the server, and no check in the interface only. 12. An ownership check on every route holding a number. 13. A limit on the attempts, and one error message."
+ },
+ "226": {
+  "title": "The last thing",
+  "html": "Every item in this list has a command or a test in this chapter. If you cannot prove the item with a command or a picture, then the item is not verified, even if the code looks right. “I see no problem” is not evidence, and a test that cannot fail is not a test."
+ },
+ "227": {
+  "text": "15.7.8 Password recovery: the back door that gets forgotten"
+ },
+ "228": {
+  "html": "Every respectable sign-in system has “forgot the password”, and this recovery link alone is the weakest point in the whole system. If this link is simple or lives forever, then there is no point in all the protection we built above it. The rules are four, and every one has a reason:"
+ },
+ "229": {
+  "head": [
+   "The rule",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the code is long and random",
+    "if it is short or predictable, someone can guess it and change your account's password"
+   ],
+   [
+    "it does not get stored as it is",
+    "if the database leaked, all the codes would be in the hands of whoever took it. Store its fingerprint only"
+   ],
+   [
+    "it gets used once",
+    "a link that stays working stays in the old email forever"
+   ],
+   [
+    "it expires quickly",
+    "15 to 30 minutes. After that, zero value"
+   ]
+  ]
+ }
+}
