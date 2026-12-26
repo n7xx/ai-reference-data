@@ -44,7 +44,7 @@ function urlFor({ registry, package: name }) {
   switch (registry) {
     case 'npm': return `https://registry.npmjs.org/${encodeURIComponent(name).replace('%40', '@')}`;
     case 'pypi': return `https://pypi.org/pypi/${encodeURIComponent(name)}/json`;
-    case 'brew': return `https://formulae.brew.sh/api/formula/${encodeURIComponent(name)}.json`;
+    case 'brew': return `https://formulae.brew.sh/api/cask/${encodeURIComponent(name)}.json`;
     case 'cargo': return `https://crates.io/api/v1/crates/${encodeURIComponent(name)}`;
     case 'go': return `https://proxy.golang.org/${name.replace(/^[^/]+\//, (m) => m)}/@v/list`;
     default: return null;
@@ -52,6 +52,23 @@ function urlFor({ registry, package: name }) {
 }
 
 async function existsAt(spec) {
+  // Homebrew: casks and formulae live at different endpoints, and a tapped name
+  // (owner/tap/thing) resolves by its last segment. Try both before saying missing.
+  if (spec.registry === 'brew') {
+    const tries = [
+      `https://formulae.brew.sh/api/cask/${encodeURIComponent(spec.package)}.json`,
+      `https://formulae.brew.sh/api/formula/${encodeURIComponent(spec.package)}.json`,
+    ];
+    for (const url of tries) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { 'user-agent': UA } });
+        if (res.status === 200) return { exists: true, url };
+      } catch {} finally { clearTimeout(timer); }
+    }
+    return { exists: false, note: 'not found as cask or formula' };
+  }
   const url = urlFor(spec);
   if (!url) return { exists: null, note: 'no registry url' };
   const ctrl = new AbortController();
@@ -101,6 +118,11 @@ const today = new Date().toISOString().slice(0, 10);
 const results = await pool(picked, async (c) => {
   const spec = parse(c.command);
   if (!spec) return { ...c, registry: null, package: null, exists: null, note: 'not a package install', checkedAt: today };
+  // A third-party tap lives in its own repo, not in the public catalogue, so a miss
+  // there says nothing. Record it as unchecked rather than missing.
+  if (spec.registry === 'brew' && /\/tap\//.test(c.command)) {
+    return { ...c, registry: spec.registry, package: spec.package, exists: null, note: 'third-party tap, not checked', checkedAt: today };
+  }
   const r = await existsAt(spec);
   return { ...c, registry: spec.registry, package: spec.package, checkedAt: today, ...r };
 }, CONCURRENCY);
