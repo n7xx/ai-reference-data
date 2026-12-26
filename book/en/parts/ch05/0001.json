@@ -1,0 +1,299 @@
+{
+ "__opener__": {
+  "kicker": "Security · the thing that has to be there from day one",
+  "title": "HTTPS: The Security You Need from Day One",
+  "lead": "The network your data travels on is not yours. Every router between you and the server can see what passes, and can change it. HTTPS is what prevents that, and it does not do it with a single patch: it does two things, it locks the road, and it confirms that what sits at the end of it is the thing you wanted. This chapter takes both apart."
+ },
+ "0": {
+  "text": "What this chapter covers, and what will take your time"
+ },
+ "1": {
+  "html": "Look at any browser today and you will find the lock on most sites, with no difference in appearance. The difference shows when something goes wrong: an expired certificate, a name that does not match, a site redirecting to an insecure copy, or a page pulling a file from an insecure place so the lock disappears. This chapter shows you those cases with real output, shows you how to read the certificate the server sends, and explains the chain that reaches a root your machine trusts."
+ },
+ "2": {
+  "html": "And here you will find something important at work: the difference between “the site has HTTPS” and “the site enforces HTTPS”. The two are not the same thing, and many people believe they have done the first and that is that. The measurement in this chapter shows you two sites, one enforcing and one not."
+ },
+ "3": {
+  "html": "The build is like the rest of the book: three layers. The first from zero, holding the handshake and the certificate with real output. The second at work: enforcement, mixed content, and the exercises. The third under the hood: TLS versions, sharing an address, the chain and trust, revocation, and the checklist."
+ },
+ "4": {
+  "title": "Encryption",
+  "html": "What passes over the network is not readable to anyone along the way, and nobody can change it without both sides noticing."
+ },
+ "5": {
+  "title": "Identity",
+  "html": "The certificate says this server is the owner of this name, and a known authority signed that statement."
+ },
+ "6": {
+  "title": "Enforcement",
+  "html": "The site refuses the insecure copy, and tells the browser to remember that, so nobody goes back by mistake."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "The commands here are all on a Linux machine, and their output is in the chapter as it came out. Run the same command on your own site and the numbers will differ, and the shape is what repeats. And if you are responsible for a site, start with section 2.1, section 2.3 and section 3.5, because those close the problems that reach the customer."
+ },
+ "8": {
+  "text": "The chapter map"
+ },
+ "9": {
+  "head": [
+   "Section",
+   "Answers the question",
+   "Layer"
+  ],
+  "rows": [
+   [
+    "1.1",
+    "what exactly does HTTPS add on top of HTTP?",
+    "from zero"
+   ],
+   [
+    "1.2",
+    "what happens in the first second, before any request?",
+    "from zero"
+   ],
+   [
+    "1.3",
+    "what is in the certificate, and how do you read it?",
+    "from zero"
+   ],
+   [
+    "1.4",
+    "an expired certificate or a wrong name: how do you diagnose it?",
+    "from zero"
+   ],
+   [
+    "2.1",
+    "how do you enforce HTTPS on every visitor?",
+    "at work"
+   ],
+   [
+    "2.2",
+    "what removes the lock after it is set?",
+    "at work"
+   ],
+   [
+    "2.3",
+    "ACME: how does the certificate renew without you?",
+    "at work"
+   ],
+   [
+    "2.4",
+    "exercises on real certificates and outputs",
+    "at work"
+   ],
+   [
+    "3.1",
+    "TLS 1.3 and 1.2: what changed in the handshake?",
+    "under the hood"
+   ],
+   [
+    "3.2",
+    "how does one address serve many sites?",
+    "under the hood"
+   ],
+   [
+    "3.3",
+    "the chain and the root: who does the machine trust?",
+    "under the hood"
+   ],
+   [
+    "3.4",
+    "revocation: the certificate that dies before its time",
+    "under the hood"
+   ],
+   [
+    "3.5",
+    "a checklist before you hand over a site with security on it",
+    "under the hood"
+   ]
+  ]
+ },
+ "10": {
+  "title": "A note before you start",
+  "html": "Every output in this chapter is from a Linux machine, with openssl 3.0.2 and curl 7.81.0, on 26 December 2026 between 03:05 and 03:06 Cairo time. The sites asked are real, working sites, including sites built to fail on purpose, such as badssl.com."
+ },
+ "11": {
+  "html": "First layer · from zero"
+ },
+ "12": {
+  "text": "The two things it adds"
+ },
+ "13": {
+  "html": "When you open a site over http, the data travels across the network as text. Any device along the way can read it, can change it, and nobody will know. And when you open it over https, two things happen before a single character of your request is sent:"
+ },
+ "14": {
+  "head": [
+   "The thing",
+   "What it solves",
+   "What it closes"
+  ],
+  "rows": [
+   [
+    "encryption",
+    "anyone along the way understands nothing, and cannot change anything without it showing",
+    "reading and changing from the network"
+   ],
+   [
+    "identity",
+    "the server proves it owns this name with a signed certificate",
+    "the fake site taking the place of the real one"
+   ]
+  ]
+ },
+ "15": {
+  "html": "Those two things are not one thing, and that is where people get confused. You can have strong encryption while talking to the wrong server, and you can be sure of the identity while talking in the open. HTTPS needs both together, which is why the certificate is part of the agreement rather than something added to it."
+ },
+ "16": {
+  "text": "The time it costs"
+ },
+ "17": {
+  "html": "Nothing is free, and the real question is: how much? This measurement is from the same machine against the same site, three times in a row. connect is the time to open the connection, tls is the time until the encrypted connection is ready, and ttfb is the time to the first byte of the response:"
+ },
+ "19": {
+  "html": "The difference between tls and connect is the cost of security: about 38 to 42 milliseconds in this measurement. And that number is not fixed, it depends on distance, the machine and the TLS version. What matters is that it is not the large number people fear, and that it is paid once per connection, not on every request."
+ },
+ "20": {
+  "html": "And in truth the real cost is lower than that, because the encrypted connection gets reused. If the site has twenty files, the agreement is made once, and the rest travel down the same tunnel."
+ },
+ "21": {
+  "label": "Diagram · what sits on top of what",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · HTTP</b>the request and the response: a line, headers, and a body. It knows nothing about security"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · TLS</b>takes HTTP's bytes and locks them. It works before the first request"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · TCP</b>delivers the bytes in order. It does not understand what it is delivering"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 · IP</b>delivers the packets to an address. And does not guarantee they arrive"
+   }
+  ]
+ },
+ "22": {
+  "html": "That order is what makes HTTPS a thing on top of HTTP rather than a replacement for it. Which is why any tool that speaks HTTP can speak HTTPS without knowing anything about certificates, because the layer beneath is what handles it."
+ },
+ "23": {
+  "text": "What HTTPS does not do"
+ },
+ "24": {
+  "html": "Three things people believe HTTPS does and it does not:"
+ },
+ "25": {
+  "head": [
+   "The wrong idea",
+   "The truth"
+  ],
+  "rows": [
+   [
+    "“HTTPS means the site is safe”",
+    "it means the road is safe and the identity is confirmed. The site itself may have vulnerabilities, or be a scam"
+   ],
+   [
+    "“HTTPS hides which site I visit”",
+    "the site name (SNI) is usually sent before encryption, and the place you are going is known"
+   ],
+   [
+    "“HTTPS protects the data on the server”",
+    "the protection ends at the server. After that the data is stored the way the code stores it"
+   ]
+  ]
+ },
+ "26": {
+  "html": "And there is a fourth thing, more important at work: HTTPS does not stop anyone from knowing you visit the site, and does not stop the site itself from logging everything. It protects the road only, and that it does well."
+ },
+ "27": {
+  "text": "The spine · understanding HTTPS"
+ },
+ "28": {
+  "items": [
+   {
+    "id": "r35",
+    "html": "<b>1 · By hand</b>Run <code>curl -sv https://</code> and read the TLS lines: the version, the cipher, and the certificate. Then run the same command against <code>http://</code> and compare."
+   },
+   {
+    "id": "r36",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me which TLS version and which certificate this site uses, who signed it, and when it expires.” That comes from real output, and the agent passes it along well."
+   },
+   {
+    "id": "r37",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the site is safe” the moment it sees the lock, and the lock means the road is secured, not the site. Another mistake: it takes HTTPS to hide the address completely, when the name usually shows. <b>Check:</b> ask about the two things separately: how the road is encrypted, and where the identity is confirmed from."
+   }
+  ]
+ },
+ "29": {
+  "html": "<b>Sources for this section:</b> RFC 9846 “TLS 1.3” (July 2026, replacing 8446) · RFC 9110 “HTTP Semantics” (June 2022) for HTTP's relationship with the layer beneath · the measurements from a Linux machine on 26 December 2026, 03:05 Cairo time, with <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>."
+ },
+ "30": {
+  "text": "The conversation as it appears on screen"
+ },
+ "31": {
+  "html": "This command requests a page, and prints the TLS lines only. Each line is a message between the two sides:"
+ },
+ "33": {
+  "html": "The order is the story. Your machine sends Client hello: “I know these versions, these ciphers, and I can speak h2”. The server answers with Server hello and picks, then sends its certificate, then a message confirming it owns the certificate, then a Finished message. Your machine sends its last message, and the tunnel is ready."
+ },
+ "34": {
+  "html": "And in those lines there is a detail that matters: from the Encrypted Extensions message onward, everything after it is encrypted, including the certificate itself. In older versions the certificate travelled in the open, which let anyone along the way see who you were talking to."
+ },
+ "35": {
+  "text": "What they agree on"
+ },
+ "36": {
+  "head": [
+   "The thing",
+   "Who chooses",
+   "What is in the measurement"
+  ],
+  "rows": [
+   [
+    "the TLS version",
+    "the server, from the machine's list",
+    "TLSv1.3"
+   ],
+   [
+    "the cipher",
+    "the server, from the machine's list",
+    "TLS_AES_256_GCM_SHA384"
+   ],
+   [
+    "the HTTP version",
+    "the server, through ALPN",
+    "h2"
+   ],
+   [
+    "the certificate",
+    "the server sends it, and the machine verifies",
+    "CN=example.com from Cloudflare"
+   ]
+  ]
+ },
+ "37": {
+  "html": "The choice is always from the machine's list. If the machine offers only an old version, the server picks the old one or refuses. And if the server offers only a new version while the machine is old, the connection fails with a message that is unclear to the user, and that is the root of many complaints of the kind “the site does not open for some people”."
+ },
+ "38": {
+  "text": "How to replay the conversation yourself"
+ },
+ "39": {
+  "html": "This command does a full handshake and nothing else, with no HTTP request, and prints the verification result and the cipher:"
+ }
+}

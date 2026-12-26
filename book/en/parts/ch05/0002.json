@@ -1,0 +1,261 @@
+{
+ "41": {
+  "html": "The line Verification: OK is the summary that matters: the machine managed to build a chain of trust from the certificate up to a root it trusts, the certificate is valid, and the name matches. If any of the three is wrong, that line changes, and the failure detail appears in the lines below it."
+ },
+ "42": {
+  "title": "A small difference in the command",
+  "html": "The -servername word is not extra. One server serves many sites on the same address, and that name is what decides which certificate the server sends. Without it, the server sends a default certificate, and verification fails or relies on a certificate that is not the site's."
+ },
+ "43": {
+  "text": "The spine · the handshake"
+ },
+ "44": {
+  "items": [
+   {
+    "id": "r53",
+    "html": "<b>1 · By hand</b>Run <code>openssl s_client</code> with the right name, read the <code>Verification</code> line first, then the version and the cipher. Then compare with what the browser says."
+   },
+   {
+    "id": "r54",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Make a handshake with this site and tell me the version, the cipher and the verification result, and no talk about appearance.” The agent passes these lines along well if it really runs the command."
+   },
+   {
+    "id": "r55",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “security works” while looking at <code>Verification: OK</code> without checking the name it asked for. Another mistake: it says “TLS 1.3 is faster, always”, when the real difference is in the number of round trips, not in the speed of encryption itself. <b>Check:</b> ask for the version and the name that was verified together, not the result alone."
+   }
+  ]
+ },
+ "45": {
+  "html": "<b>Sources for this section:</b> RFC 9846 “TLS 1.3” (July 2026) for the order of the handshake messages · RFC 7301 “ALPN” (July 2014) for choosing the HTTP version · all outputs from a Linux machine on 26 December 2026, 03:05 Cairo time, with <span class=\"ltr\" dir=\"ltr\">openssl 3.0.2</span> and <span class=\"ltr\" dir=\"ltr\">curl 7.81.0</span>."
+ },
+ "46": {
+  "text": "The real certificate, line by line"
+ },
+ "47": {
+  "html": "This command pulls the certificate from the server and prints four things from it: the name, the authority that signed it, the dates, and the names the certificate is valid for:"
+ },
+ "49": {
+  "head": [
+   "The line",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "subject",
+    "the name the certificate was made for: example.com"
+   ],
+   [
+    "issuer",
+    "the authority that signed the certificate. Here an intermediate authority, not the root"
+   ],
+   [
+    "notBefore",
+    "the first moment it is valid. Before that the certificate is not valid"
+   ],
+   [
+    "notAfter",
+    "the last moment. After it the browser refuses the connection"
+   ],
+   [
+    "subjectAltName",
+    "the names the certificate really covers. This is what the requested name is compared against"
+   ]
+  ]
+ },
+ "50": {
+  "html": "And the last line holds a detail that matters: this certificate covers example.com and *.example.com. That means any name under the domain, which is what they call a wildcard certificate. But it does not cover example.com.evil.com, nor a.b.example.com, because the star covers one level only."
+ },
+ "51": {
+  "text": "How long a certificate lives"
+ },
+ "52": {
+  "html": "In the certificate above, the period runs from 24 November 2026 to 22 February 2027, about 90 days. That short period is not the site's choice, it is a general direction in the industry: the shorter a certificate lives, the smaller the damage from a leaked key, and the more renewal becomes a routine rather than a yearly event that gets forgotten."
+ },
+ "53": {
+  "html": "Which is why automatic renewal has become part of the job rather than a luxury. A certificate renewed by hand every three months will be forgotten one day, and the site will stop for everyone at the same moment."
+ },
+ "54": {
+  "title": "Something that hurts at work",
+  "html": "Automatic renewal can work and still be incomplete: the certificate renews on the server, and the CDN serves an old copy, or the second server in the distribution never received the new certificate. The result is a site that works for some people and is dead for others. The fix is to check every point that serves the site, not one point."
+ },
+ "55": {
+  "text": "What exactly the machine verifies"
+ },
+ "56": {
+  "html": "When the browser receives a certificate, it runs three checks in order, and any one of them failing means refusal:"
+ },
+ "57": {
+  "head": [
+   "#",
+   "The check",
+   "When it fails"
+  ],
+  "rows": [
+   [
+    "1",
+    "the chain reaches a trusted root",
+    "the certificate is signed by an authority not in the machine's list"
+   ],
+   [
+    "2",
+    "the name matches",
+    "the name in the request is not in subjectAltName"
+   ],
+   [
+    "3",
+    "the time is inside the period",
+    "the certificate has not started yet, or has expired"
+   ]
+  ]
+ },
+ "58": {
+  "html": "And the first check is the one working in the background without you noticing. The certificate that reached you is signed by an intermediate authority, and the intermediate is signed by a root. The machine builds that chain from the bottom up, and if it reaches a root in its list, the certificate is accepted. And if the server did not send the intermediate, the chain breaks, and the machine says “the certificate is not trusted” while looking at a certificate that appears sound."
+ },
+ "59": {
+  "text": "The spine · the certificate"
+ },
+ "60": {
+  "items": [
+   {
+    "id": "r71",
+    "html": "<b>1 · By hand</b>Pull the certificate with the command above, and read four lines: <code>subject</code>, <code>issuer</code>, <code>notAfter</code> and <code>subjectAltName</code>. Those are what rule on any complaint."
+   },
+   {
+    "id": "r72",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me when this certificate expires, which names it covers, and who signed it.” The agent extracts that from real output easily."
+   },
+   {
+    "id": "r73",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the certificate is valid” while looking at the date only, without comparing the names. Another mistake: it confuses <code>subject</code> with <code>subjectAltName</code>, and browsers look at the second in the first place. <b>Check:</b> ask for the names from <code>subjectAltName</code> specifically, and compare them with the name in the browser."
+   }
+  ]
+ },
+ "61": {
+  "html": "<b>Sources for this section:</b> RFC 5280 “X.509 Certificate Profile” (May 2008) for the certificate fields · RFC 9846 “TLS 1.3” (July 2026) for using the certificate in the handshake · the certificate pulled from <span class=\"ltr\" dir=\"ltr\">example.com</span> on 26 December 2026, 03:05 Cairo time."
+ },
+ "62": {
+  "text": "The three cases"
+ },
+ "63": {
+  "html": "These commands request three sites built for testing, each with a deliberate defect. The first has an expired certificate, the second a self-signed one, and the third a sound certificate for a different name:"
+ },
+ "65": {
+  "html": "Three messages, three causes, and three cures:"
+ },
+ "66": {
+  "head": [
+   "The message",
+   "The cause",
+   "The cure"
+  ],
+  "rows": [
+   [
+    "certificate has expired",
+    "the date passed notAfter",
+    "renew the certificate, and confirm automatic renewal is working"
+   ],
+   [
+    "self-signed certificate",
+    "the certificate is signed by itself, with no chain to a trusted root",
+    "a certificate from an approved authority, not an internal one"
+   ],
+   [
+    "no alternative certificate subject name matches",
+    "the requested name is not in subjectAltName",
+    "a certificate holding the right name, or correcting the name you are reaching for"
+   ]
+  ]
+ },
+ "67": {
+  "text": "Why the number is 000"
+ },
+ "68": {
+  "html": "In the command above, if you wanted to see the status code you would find 000, not 404 or 500. That number is not from the server, it is from the tool: it means “no HTTP response at all”. The connection closed before any request, because verification failed. And that is an important difference in diagnosis: 000 means the problem is in the layer under HTTP, and numeric responses mean HTTP ran."
+ },
+ "70": {
+  "alt": "The certificate warning page in the browser",
+  "caption": "Screenshot · the warning page the browser shows when the certificate is refused, dated 26 December 2026. This page appears before any content from the site, and it holds the name whose security failed, the Advanced button that opens the detail, and the button back to safety."
+ },
+ "71": {
+  "html": "And in the browser the story differs in shape, not in meaning: the browser shows you a large warning page, with an “advanced” button that opens the error detail. If the user presses “continue”, the browser continues and the site opens. And that is what makes some people say “it works for me”, when it works because they passed the warning without noticing."
+ },
+ "72": {
+  "text": "The steps taken in order"
+ },
+ "73": {
+  "html": "If someone tells you “the site says the certificate is not secure”, this order reaches the cause in four steps:"
+ },
+ "74": {
+  "head": [
+   "#",
+   "The step",
+   "The command"
+  ],
+  "rows": [
+   [
+    "1",
+    "see the message itself, not a description of it",
+    "curl -sS -o /dev/null https://the-name"
+   ],
+   [
+    "2",
+    "pull the certificate and read the dates",
+    "openssl s_client ... | openssl x509 -dates"
+   ],
+   [
+    "3",
+    "compare the names with the requested name",
+    "openssl x509 -ext subjectAltName"
+   ],
+   [
+    "4",
+    "see the whole chain",
+    "openssl s_client -showcerts"
+   ]
+  ]
+ },
+ "75": {
+  "html": "The first step is the one that saves time. The message states the cause verbatim, and the description “not secure” throws that information away. And notice the three messages above all begin with the same two words: SSL certificate problem. What follows them is the difference, and that is what must be read."
+ },
+ "76": {
+  "title": "The line to write in the ticket",
+  "html": "The connection to expired.badssl.com fails before any HTTP request, the message is certificate has expired, and the certificate that came back has notAfter before the measurement date. The tool returned 000 because there was no HTTP response. Measured on 26 December 2026, 03:05 Cairo time. Needed: renew the certificate on every point that serves the site."
+ },
+ "77": {
+  "text": "The spine · a refused certificate"
+ },
+ "78": {
+  "items": [
+   {
+    "id": "r91",
+    "html": "<b>1 · By hand</b>Print the message in full, then the dates, the names and the chain. Each of the three closes one possibility, and this order saves time."
+   },
+   {
+    "id": "r92",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this message and tell me which of the three checks failed: the chain, the name, or the time.” The agent maps the message to the check well."
+   },
+   {
+    "id": "r93",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “the certificate has expired” when it finds an old date, without seeing that the certificate that arrived is not the site's at all. Another mistake: it says “the user should bypass the warning”, which teaches users a dangerous habit. <b>Check:</b> name the check that failed, state the cause in one line, and do not advise bypassing the warning."
+   }
+  ]
+ },
+ "79": {
+  "html": "And there is something else that matters in diagnosis: the same problem appears differently depending on the tool. curl closes the connection and returns a message on one line, openssl completes the handshake and shows you the certificate even when verification failed, and the browser shows a warning page with a button to continue. All three read the same certificate, and the difference is the decision each one takes. Which is why when someone says “it works for me”, the right question is: works with what?"
+ },
+ "80": {
+  "html": "<b>Sources for this section:</b> RFC 5280 (May 2008) for the rules of verifying the path · RFC 9846 (July 2026) for handshake errors · the sites used are built to fail on purpose (<span class=\"ltr\" dir=\"ltr\">badssl.com</span>) · all outputs from a Linux machine on 26 December 2026, 03:05 Cairo time."
+ },
+ "81": {
+  "html": "Second layer · at work"
+ },
+ "82": {
+  "text": "Three sites, three answers"
+ },
+ "83": {
+  "html": "This command requests the same address over http at three sites, and prints the status line and the redirect header:"
+ },
+ "85": {
+  "html": "The three results differ, and each has a meaning:"
+ }
+}

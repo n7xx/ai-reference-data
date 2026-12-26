@@ -1,0 +1,241 @@
+{
+ "86": {
+  "head": [
+   "The site",
+   "What happens",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "example.com",
+    "200 over http",
+    "it really serves the insecure copy, and does not redirect or refuse"
+   ],
+   [
+    "github.com",
+    "301 to https",
+    "it redirects, and the redirect is permanent, so the browser remembers the new address"
+   ],
+   [
+    "google.com",
+    "301 to http://www.google.com",
+    "it redirects, but to an insecure copy too. A redirect does not mean security"
+   ]
+  ]
+ },
+ "87": {
+  "html": "The third line is the one that stops people: a 301 redirect with http in the address. That is not a measurement error, it is the site's behaviour at that moment. And the lesson is that a redirect alone is not proof of security; what makes the difference is the address in location."
+ },
+ "88": {
+  "text": "The three levels of enforcement"
+ },
+ "89": {
+  "head": [
+   "The level",
+   "How it is done",
+   "What stays exposed"
+  ],
+  "rows": [
+   [
+    "an ordinary redirect",
+    "301 from http to https",
+    "the first request travels in the open before the redirect"
+   ],
+   [
+    "HSTS",
+    "a header in the response telling the browser: do not talk to me except encrypted",
+    "the first visit, if the browser has not yet seen the header"
+   ],
+   [
+    "HSTS preload",
+    "the name goes into a list inside the browser itself",
+    "nothing, from the very first visit"
+   ]
+  ]
+ },
+ "90": {
+  "html": "The difference between the first and the second is not cosmetic. A redirect protects the user from staying on the insecure copy, but it does not protect the first request, and what happens in the first request is what an attacker uses. HSTS prevents that request at the source after the first visit, and preload prevents it even on the first visit."
+ },
+ "91": {
+  "text": "The header itself"
+ },
+ "92": {
+  "html": "This command prints the HSTS header from a site that enforces security, and checks whether the second site has one:"
+ },
+ "94": {
+  "html": "The value is read like any header holding instructions: max-age is the period the browser remembers the instruction for, here a year in seconds. includeSubdomains means the ruling extends to every name under the domain, and that is a dangerous instruction if you have a subdomain that does not yet run with security. preload means the site is asking for its name to go into the browsers' list, and that is a long commitment."
+ },
+ "95": {
+  "title": "The order that prevents disasters",
+  "html": "Get the certificate working on every subdomain first, then add includeSubdomains, then preload. Do it the other way round and the subdomains that are not ready will stop for everyone, and that one-year period is not something you can undo quickly."
+ },
+ "96": {
+  "text": "When http keeps working"
+ },
+ "97": {
+  "html": "In the example above, example.com returns 200 over http. That is not necessarily a serious defect, because that page is a general explanatory page holding no data. But the rule at work: any page with a sign-in, a form, or personal data must refuse http. And any site a client is built on is better off enforcing security on everything without exceptions, because exceptions get forgotten."
+ },
+ "98": {
+  "text": "The spine · enforcing security"
+ },
+ "99": {
+  "items": [
+   {
+    "id": "r114",
+    "html": "<b>1 · By hand</b>Request the address over <span class=\"ltr\" dir=\"ltr\">http</span> and see: <code>200</code>, <code>301</code>, or a refusal. Then print the <span class=\"ltr\" dir=\"ltr\">HSTS</span> header on the secure copy, and look at <code>max-age</code> and <code>includeSubdomains</code>."
+   },
+   {
+    "id": "r115",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Tell me whether this site enforces HTTPS, how you know, and whether there is HSTS.” That is a question answered with two commands, and the agent passes the result along."
+   },
+   {
+    "id": "r116",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent sees <code>301</code> and says “the site enforces security”, without seeing that the address in <code>location</code> is itself <span class=\"ltr\" dir=\"ltr\">http</span>. Another mistake: it advises <code>preload</code> before confirming the subdomains. <b>Check:</b> read the <code>location</code> value verbatim, and request every subdomain over <span class=\"ltr\" dir=\"ltr\">http</span> before enabling <code>includeSubdomains</code>."
+   }
+  ]
+ },
+ "100": {
+  "html": "<b>Sources for this section:</b> RFC 6797 “HSTS” (November 2012) for the <code>max-age</code>, <code>includeSubdomains</code> and <code>preload</code> instructions · RFC 9110 (June 2022) for the meaning of <code>301</code> · all outputs from a Linux machine on 26 December 2026, 03:05 Cairo time."
+ },
+ "101": {
+  "text": "Mixed content"
+ },
+ "102": {
+  "html": "If a page that arrives over https pulls a file over http, the browser does one of two things depending on the file type: dangerous files like scripts it blocks and reports in the console as mixed content, and simple files like images it shows but removes the lock and warns. Either way you have lost the guarantee you paid for."
+ },
+ "103": {
+  "html": "And the cause is usually not a typo, it is an old link that got copied. And when you hunt the problem, searching for http:// in your page is not sufficient evidence, as a real measurement shows:"
+ },
+ "105": {
+  "html": "The twenty-one hits on github.com are not a security problem. Nineteen of them are a namespace address inside SVG files, which is fixed text never requested from the network at all, and the other two are text in a page pointing at releases. So searching for the text gives many signals, not all of them problems."
+ },
+ "106": {
+  "html": "The real evidence is not searching the HTML, it is the browser itself saying so. Open the browser tools, look at the console and the network tab, and see the requests that were refused or that were turned into http. Any such request means a problem, and its place in the code is what gets fixed."
+ },
+ "107": {
+  "text": "The other causes that remove the lock"
+ },
+ "108": {
+  "head": [
+   "The cause",
+   "The symptoms",
+   "The diagnosis"
+  ],
+  "rows": [
+   [
+    "a subdomain not covered by the certificate",
+    "the site works, and the subdomain gives a warning",
+    "compare the names in subjectAltName with the names actually used"
+   ],
+   [
+    "an expired certificate on an external resource",
+    "the page opens, and an image or a font does not show",
+    "request the resource on its own with curl -sS and read the message"
+   ],
+   [
+    "a redirect to an insecure copy",
+    "the visitor moves from https to http after the first page",
+    "print every redirect with -L and read location at each step"
+   ],
+   [
+    "internal files served from an insecure path",
+    "the page opens, and some functions do not work",
+    "request the internal path itself, and see which protocol it is on"
+   ]
+  ]
+ },
+ "109": {
+  "html": "And in all these cases, the message the user gives is not precise. “The site is not working” may be an image not showing, a button not sending, or a warning page. Which is why the first question in the ticket is: “what did you see exactly?”, not “is the site down?”."
+ },
+ "110": {
+  "text": "Checking one resource"
+ },
+ "111": {
+  "html": "If you want to confirm an external resource, you need one command. This command requests the file, measures the security time, and returns a message if there is a problem:"
+ },
+ "113": {
+  "html": "The first line says the resource works and is secured, and the second says security failed before any request. Put the same command on every external resource in your page and you have done the check the browser does, only faster and without opening the page."
+ },
+ "114": {
+  "text": "The spine · mixed content"
+ },
+ "115": {
+  "items": [
+   {
+    "id": "r132",
+    "html": "<b>1 · By hand</b>Open the page in the browser, and look at the console and the network tab. Any refused request, or one turned into <span class=\"ltr\" dir=\"ltr\">http</span>, is the problem. Then request the same resource with <code>curl -sS</code>."
+   },
+   {
+    "id": "r133",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Take this list of external resources, and tell me which one's security fails, and with what message.” The agent does this fast if it works on the outputs."
+   },
+   {
+    "id": "r134",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent searches for <code>http://</code> in the page and says “there is mixed content”, and the result is full of false signals like namespaces. Another mistake: it says “the lock is missing because the certificate is wrong”, when the certificate can be sound and the problem is one resource. <b>Check:</b> ask: which request exactly? and what is the message?"
+   }
+  ]
+ },
+ "116": {
+  "html": "And there is an intermediate fix that helps discovery before repair: a content policy that turns any insecure request into a secure one, a single instruction in the content-security-policy header called upgrade-insecure-requests. That instruction does not fix the link in the code, it fixes the request at run time, so the page works and stays secure, while you see in the console every link that was upgraded and fix it at the source."
+ },
+ "117": {
+  "html": "And if you want to prevent the problem at the root, there is a rule that works at development time: make every link in the code start without a protocol, or with the secure protocol from the start. Links starting with // take the protocol of the page itself, which lets the same code run secured in production and unsecured on your machine without changing anything."
+ },
+ "118": {
+  "html": "<b>Sources for this section:</b> RFC 9110 (June 2022) for the relationship of resources to the page · RFC 5280 (May 2008) for verifying certificates · the measurements from a Linux machine on 26 December 2026, 03:05–03:06 Cairo time."
+ },
+ "119": {
+  "text": "The starting point: the evidence"
+ },
+ "120": {
+  "html": "Everything in ACME starts from one address that returns a file holding every other address. This command fetches it as it is:"
+ },
+ "122": {
+  "html": "That file is the map. It holds an address for creating an account, an address for requesting a certificate, an address for revoking a certificate, and an address telling you when to renew. And in meta there is the version of the agreement you accept, the names of the authorities allowed to block issuance through CAA, and a list of the certificate types available."
+ },
+ "123": {
+  "html": "And in the list there is a type called shortlived. That is not a technical detail, it is the direction of the market: shorter-lived certificates, more renewal, and more reliance on automation. The shorter the period, the lower the risk from a certificate whose key leaked."
+ },
+ "124": {
+  "text": "The conversation in six steps"
+ },
+ "125": {
+  "head": [
+   "#",
+   "The step",
+   "What happens"
+  ],
+  "rows": [
+   [
+    "1",
+    "newNonce",
+    "the server gives a random number used once, and every request must be signed with it"
+   ],
+   [
+    "2",
+    "newAccount",
+    "it creates an account with a key, needing no email and no password; the key is the identity"
+   ],
+   [
+    "3",
+    "newOrder",
+    "it requests a certificate for specific names, and the server answers with challenges that must be solved"
+   ],
+   [
+    "4",
+    "the challenge",
+    "proving control of the name: a file on the site, or a TXT record in DNS"
+   ],
+   [
+    "5",
+    "finalize",
+    "it sends the signing request, and the server issues the certificate"
+   ],
+   [
+    "6",
+    "the download",
+    "it takes the certificate and the chain, and installs them on the server"
+   ]
+  ]
+ }
+}

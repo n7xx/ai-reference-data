@@ -1,0 +1,144 @@
+{
+ "126": {
+  "html": "The fourth step is the one that stops people. A challenge means proving you own the name, and the method you choose decides what can fail. A challenge on the site (HTTP-01) needs port 80 open to the world, and a challenge in DNS (DNS-01) needs permission to change the DNS zone."
+ },
+ "127": {
+  "text": "The shape of the challenge record"
+ },
+ "128": {
+  "html": "In DNS challenges, a TXT record goes under the name _acme-challenge. This measurement shows you that record's shape on a real domain:"
+ },
+ "130": {
+  "html": "Those two values are not a secret, they are random text placed in the record, and the server compares it with what it holds. If the record is missing, or the value differs, the challenge fails and no certificate is issued. And that is the most common cause of failed automatic renewal: the DNS permission changed, or the DNS provider takes longer than the timeout the tool is waiting for."
+ },
+ "131": {
+  "text": "When it renews"
+ },
+ "132": {
+  "html": "The certificate in this example is from Let's Encrypt, and its period is exactly three months. This measurement is from the authority's own official site:"
+ },
+ "134": {
+  "html": "From 7 December to 7 March, which is 90 days. And the accepted rule is that renewal starts 30 days before the end, so there is room for two or three attempts if the first fails. And in the directory above there is a renewalInfo address, which is the newer approach: the authority tells the tool when to renew rather than the tool working it out itself."
+ },
+ "135": {
+  "text": "The real work: the commands and the check"
+ },
+ "136": {
+  "html": "The tools hide the six steps behind one command. The two best known:"
+ },
+ "137": {
+  "text": "# certbot: a certificate for specific names, with the challenge on the site\n$ certbot certonly --webroot -w /var/www/html -d example.com -d www.example.com\n\n# acme.sh: the same request, with the challenge in DNS through the DNS provider\n$ acme.sh --issue --dns dns_cf -d example.com -d www.example.com"
+ },
+ "138": {
+  "html": "And when the command finishes, there are four things to confirm, not one:"
+ },
+ "139": {
+  "head": [
+   "#",
+   "The check",
+   "The command"
+  ],
+  "rows": [
+   [
+    "1",
+    "the certificate now on the server is the new one",
+    "openssl x509 -noout -dates"
+   ],
+   [
+    "2",
+    "all the names are there, not just the first",
+    "openssl x509 -noout -ext subjectAltName"
+   ],
+   [
+    "3",
+    "the chain is complete",
+    "openssl s_client -showcerts"
+   ],
+   [
+    "4",
+    "the server that really serves the site is the one that was updated",
+    "curl -sI https://the-name from outside"
+   ]
+  ]
+ },
+ "140": {
+  "html": "The fourth check is the one forgotten. The certificate renews on the machine you ran the command on, and the site sits behind a distributor or an intermediary server serving an old copy. The result is that the tool says “done”, visitors see an old certificate, and what exposes it is a check from outside, not a local one."
+ },
+ "141": {
+  "title": "A sign of a problem",
+  "html": "If renewal works by hand and fails when the scheduler runs it, the difference is usually in the environment: a different path, missing permission on a key file, or DNS taking longer than the timeout. The scheduler does not tell you the reason, the log does."
+ },
+ "142": {
+  "text": "The spine · renewal"
+ },
+ "143": {
+  "items": [
+   {
+    "id": "r162",
+    "html": "<b>1 · By hand</b>Read the directory from the ACME address, and see which addresses exist. Then check the certificate on the server by its dates and names, and then check from outside."
+   },
+   {
+    "id": "r163",
+    "html": "<b>2 · With an agent in 2026</b><span class=\"tag\">ask</span>“Look at the current certificate, tell me when it expires, whether automatic renewal is working, and which log says so.” The agent reads dates well, and judging renewal needs a real log."
+   },
+   {
+    "id": "r164",
+    "html": "<b>3 · Where the agent gets it wrong</b>The agent says “automatic renewal is working” because it saw a command in a configuration file, and configuration is not proof the job ran. Another mistake: it confirms the certificate was updated from a local check, while the site serves a different copy from somewhere else. <b>Check:</b> the date on the certificate that arrives from outside, not on the file on the server."
+   }
+  ]
+ },
+ "144": {
+  "html": "<b>Sources for this section:</b> RFC 8555 “ACME” (March 2019) for the directory, the account, the order and the challenges · the <span class=\"ltr\" dir=\"ltr\">Let's Encrypt</span> directory from <span class=\"ltr\" dir=\"ltr\">acme-v02.api.letsencrypt.org/directory</span> on 26 December 2026, 03:09 Cairo time · the <span class=\"ltr\" dir=\"ltr\">letsencrypt.org</span> certificate pulled at the same time · the challenge record from a real <code>dig</code> query the same day. A note: no certificate was issued in this build, because there is no domain under control; the commands here are the standard commands for the two tools, and the directory, the certificate and the record are all real output."
+ },
+ "145": {
+  "text": "Exercise 1 · read the handshake"
+ },
+ "146": {
+  "html": "The task: from this output, extract: did verification succeed? which TLS version? and which cipher?"
+ },
+ "148": {
+  "html": "The answer: verification succeeded, the version is TLSv1.3, and the cipher is TLS_AES_256_GCM_SHA384."
+ },
+ "149": {
+  "html": "The reason: the Verification: OK line means the chain reached a trusted root, the name matches, and the time is inside the period. All three together, not one of them alone. And the cipher on the second line is of the AEAD type, which is what makes a change on the path show up."
+ },
+ "150": {
+  "text": "Exercise 2 · which check failed"
+ },
+ "151": {
+  "html": "The task: which of the three checks does this message belong to: the chain, the name, or the time? And what is the first thing you do?"
+ },
+ "153": {
+  "html": "The answer: the name check failed. The certificate is valid and signed by a trusted authority, but the names in it do not cover the name we requested. The first thing: pull the certificate and compare subjectAltName with the requested name."
+ },
+ "154": {
+  "html": "The reason: the message says no alternative certificate subject name matches, which is explicit text in the name check. Had the failing check been the time, the message would say expired or not yet valid, and had the chain failed, the message would say unable to get local issuer certificate."
+ },
+ "155": {
+  "text": "Exercise 3 · who enforces security"
+ },
+ "156": {
+  "html": "The task: from this output, say: which site really enforces security, which one does a redirect that secures nothing, and which one enforces nothing at all."
+ },
+ "158": {
+  "html": "The answer: github.com really enforces, because it redirects to an https address. And google.com redirects, but to an http address, meaning the redirect secures nothing. And example.com returns 200 on the insecure copy, meaning it enforces nothing."
+ },
+ "159": {
+  "html": "The reason: the ruling is not on the redirect existing, it is on the address in location. And the difference matters at work: a redirect to http gives a false sense of security, the first request stayed exposed, and the visitor continued on an insecure protocol."
+ },
+ "160": {
+  "text": "Exercise 4 · read the HSTS header"
+ },
+ "161": {
+  "html": "The task: what does this header mean exactly? And what is the risk if the site has a subdomain that is not yet secured?"
+ },
+ "163": {
+  "html": "The answer: the browser remembers that this site does not talk except encrypted for a whole year, that extends to every subdomain, and the site is also asking for its name to go into the browsers' ready list. The risk: any subdomain not prepared for security will stop for everyone, and that one-year period is not something you can undo quickly."
+ },
+ "164": {
+  "html": "The reason: max-age is a year in seconds, includeSubdomains is what extends the ruling, and preload is what carries the ruling into users' browsers before the first visit. And the reverse is not easy, because the browser does not ask the server before applying the ruling."
+ },
+ "165": {
+  "text": "Exercise 5 · read the chain"
+ }
+}
