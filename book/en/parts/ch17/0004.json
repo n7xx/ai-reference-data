@@ -1,0 +1,373 @@
+{
+ "130": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you say to the agent after the review",
+  "id": "h130"
+ },
+ "131": {
+  "kind": "p",
+  "html": "A vague note comes back as vague work. The difference between “tidy up the code” and “remove the empty check from cartTotal and leave it in the screen, because the API returns zero” is the difference between one round and two."
+ },
+ "132": {
+  "kind": "table",
+  "head": [
+   "A weak note",
+   "The note that works"
+  ],
+  "rows": [
+   [
+    "“the code is not clean”",
+    "“the function is 30 lines now; split it into two with the same names”"
+   ],
+   [
+    "“something is missing”",
+    "“there is no test for the empty cart case; add it in the same file”"
+   ],
+   [
+    "“remove this”",
+    "“remove the console.log on line 12, not the whole test”"
+   ]
+  ]
+ },
+ "133": {
+  "kind": "p",
+  "html": "The request you write to the agent. A vague request like “fix the cart” comes back as a branch holding ten changes. A request that names the file, the behaviour and the test comes back as a branch you can review in five minutes."
+ },
+ "134": {
+  "kind": "code",
+  "lang": null,
+  "text": "Make a branch called fix/empty-cart from an up-to-date main.\nFiles allowed: src/cart.js and test/empty.test.js only.\nRequired behaviour: cartTotal([]) returns 0, and does not throw.\nNot allowed: reformatting other files, or editing existing tests.\nMake one commit with the message: cart: empty cart returns 0 instead of NaN\nPush the branch, do not merge, and report the diff: git diff --stat main...HEAD"
+ },
+ "135": {
+  "kind": "h",
+  "level": 2,
+  "text": "Ten questions before you approve any branch",
+  "id": "h135"
+ },
+ "136": {
+  "kind": "p",
+  "html": "These questions are in order. The first cancels most of the problems, and the last catches what was missed."
+ },
+ "137": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The question",
+   "The command that answers it"
+  ],
+  "rows": [
+   [
+    "1",
+    "is the branch forked from an up-to-date main?",
+    "git merge-base --is-ancestor main HEAD"
+   ],
+   [
+    "2",
+    "how many commits and how many files?",
+    "git diff --stat main...HEAD"
+   ],
+   [
+    "3",
+    "are there files that should not have changed?",
+    "git diff --name-only main...HEAD"
+   ],
+   [
+    "4",
+    "did a secret or a key go in by mistake?",
+    "git diff main...HEAD | grep -n \"AKIA\\|password=\\|BEGIN RSA\""
+   ],
+   [
+    "5",
+    "did the tests change with the code?",
+    "git diff --stat main...HEAD -- '*.test.js'"
+   ],
+   [
+    "6",
+    "does every commit have a message saying why?",
+    "git log --format='%h %s' main..HEAD"
+   ],
+   [
+    "7",
+    "is there a deleted line nobody can explain?",
+    "git diff main...HEAD | grep '^-'"
+   ],
+   [
+    "8",
+    "does the branch do more than the request?",
+    "git show --stat &lt;hash&gt; for every commit"
+   ],
+   [
+    "9",
+    "do the tests actually pass?",
+    "git switch &lt;branch&gt; &amp;&amp; node test/total.test.js"
+   ],
+   [
+    "10",
+    "if we revert this commit, what breaks?",
+    "git revert --no-commit &lt;hash&gt; then git revert --abort"
+   ]
+  ]
+ },
+ "138": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Question 4 is not a luxury",
+  "html": "Most leaks happen through one commit holding a .env file. This check takes a second, and prevents something that happens much later: the key stays in the repository's history forever, and erasing the commit does not erase the key from your colleagues' copies."
+ },
+ "139": {
+  "kind": "h",
+  "level": 2,
+  "text": "The gate: a hook that stops the wrong commit",
+  "id": "h139"
+ },
+ "140": {
+  "kind": "p",
+  "html": "A hook is an executable file inside .githooks, and Git runs it before recording the commit. If it exits with a non-zero code, the commit is refused. That is not advice, it is a barrier. This file is the one I ran in the example:"
+ },
+ "141": {
+  "kind": "code",
+  "lang": null,
+  "text": "#!/bin/bash\nhits=$(git diff --cached --name-only --diff-filter=ACM \\\n  | xargs -r grep -l -E 'AKIA[0-9A-Z]{16}|BEGIN RSA PRIVATE KEY|password=' 2>/dev/null)\nif [ -n \"$hits\" ]; then\n  echo \"pre-commit: secret in staged file: $hits\"\n  echo \"pre-commit: commit rejected\"\n  exit 1\nfi\nexit 0"
+ },
+ "142": {
+  "kind": "p",
+  "html": "And the real result when you try to commit a key: the commit is refused, and the file stays in the staging area for you to remove it. Nobody learns from a warning, people learn from a refusal."
+ },
+ "143": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git config core.hooksPath .githooks\n$ git add secrets.env\n$ git commit -m \"config: add secrets\"\npre-commit: secret in staged file: secrets.env\npre-commit: commit rejected\n$ git restore --staged secrets.env && rm secrets.env\n$ git status --short\n?? .githooks/"
+ },
+ "144": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The measured cost",
+  "html": "The hook added 4 milliseconds to the commit (from 3 to 7 on average on the same machine). In exchange it prevents a key leak, and that is the difference between a second on every commit and a week rotating a key."
+ },
+ "145": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercises with their answers",
+  "id": "h145"
+ },
+ "146": {
+  "kind": "p",
+  "html": "Exercise 1: make a branch, change a line in a file, push the branch, and then go back to main without losing the work."
+ },
+ "147": {
+  "kind": "p",
+  "html": "The answer: git switch -c fix/x main, then edit the file, git add -A, git commit -m \"...\", git push -u origin fix/x, git switch main. The work is not lost because it is committed and pushed. If you switch with an uncommitted edit, Git stops you and tells you to choose: commit or stash. That is not an error, it is protection."
+ },
+ "148": {
+  "kind": "p",
+  "html": "Exercise 2: you have 15 commits, the test used to pass and now fails. Find the wrong commit without reading 15 commits."
+ },
+ "149": {
+  "kind": "p",
+  "html": "The answer: git bisect start &lt;bad&gt; &lt;good&gt; then git bisect run node fee.test.js. The real result from the example: commit 0680a47 is the first broken commit, and the search took 124 milliseconds for four steps. git bisect reset puts you back where you were."
+ },
+ "150": {
+  "kind": "p",
+  "html": "Exercise 3: you ran reset --hard and erased two commits. Bring them back."
+ },
+ "151": {
+  "kind": "p",
+  "html": "The answer: git reflog -10, you will find the line reset: moving to HEAD~2, and the line before it holds the commit that was there. git reset --hard &lt;hash&gt; brings it back in full. In the example commit 670fe7c came back with shipping.js."
+ },
+ "152": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Pro Git (ch. 7.3: stashing and cleaning, ch. 8: customising Git and hooks) · <code>git help bisect</code> · <code>git help githooks</code> · and real output from the example repository on 26 December 2026."
+ },
+ "153": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "154": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.1 The commit, the tree and the blob",
+  "id": "h154"
+ },
+ "155": {
+  "kind": "p",
+  "html": "Everything in Git is stored as an object whose name is the SHA-1 fingerprint of its content. Four types only: a blob for a file's content, a tree for a list of files and folders, a commit for a complete snapshot, and a tag for a name on a commit. The commit does not store the files inside it, it stores a tree number, and the tree holds the blob numbers. That is why identical copies of files across many commits are stored once."
+ },
+ "156": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git cat-file -p HEAD\ntree ac1d7682792474b8b67d9c672f07cc684d80491d\nparent d89c746c4adf3d3fbdc5c05c9986600a645410b1\nauthor Nour <nour@shop.test> 1798247691 +0200\ncommitter Nour <nour@shop.test> 1798247691 +0200\n\nchore: comment 14"
+ },
+ "157": {
+  "kind": "p",
+  "html": "This commit is five lines: a tree, a parent, the author's name and time, the committer's name and time, and the message. The parent is what makes the log, and a commit with no parent is the first commit in the repository. And if a commit has two parents, that is a merge commit, and that is the whole difference between merge and rebase as far as shape goes."
+ },
+ "158": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git cat-file -p HEAD^{tree}\n100644 blob 87f142c72273e075cec83054e1338580dd42e0d6\tfee.js\n100644 blob 8b6e7f5b6d5cf29821faddfb6a8e64a7b10f11f1\tfee.test.js\n$ git cat-file -p HEAD:fee.js\nexport const RATE = 0.4;\nexport function fee(n) { return Math.round(n * RATE); }"
+ },
+ "159": {
+  "kind": "p",
+  "html": "The tree is a list of names and numbers: 100644 means an ordinary file, and 040000 means a folder (a tree inside a tree). The blob's content is the file's text exactly, with no name and no permissions. The name is in the tree, the content is in the blob, and the two are tied together by a number."
+ },
+ "160": {
+  "kind": "h",
+  "level": 2,
+  "text": "Compression: from 46 files to one",
+  "id": "h160"
+ },
+ "161": {
+  "kind": "p",
+  "html": "Git stores every object in a separate file at first, and that is called “loose”. After a while it rolls them into one compressed file called a pack. These measurements are from the same repository before and after git gc."
+ },
+ "162": {
+  "kind": "table",
+  "head": [
+   "The measurement",
+   "Before git gc",
+   "After git gc",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "loose object count",
+    "46",
+    "0",
+    "all of it went into the pack"
+   ],
+   [
+    "objects inside the pack",
+    "0",
+    "46",
+    "one compressed file"
+   ],
+   [
+    "the size",
+    "184 KB",
+    "6.04 KB",
+    "compressing the differences between copies"
+   ],
+   [
+    "the whole .git size",
+    "—",
+    "172 KB",
+    "it holds indexes and logs too"
+   ]
+  ]
+ },
+ "163": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Why the size dropped 30 times",
+  "html": "Because most of the blobs in these commits are copies of the same file with small differences. The pack stores the file once, and the differences after it. That is why a repository with 100 thousand commits can be smaller than one folder of pictures."
+ },
+ "164": {
+  "kind": "p",
+  "html": "The references. A branch is a text file holding a commit number. After git gc you notice the file itself disappeared, and the number moved into a packed-refs file. That is not loss: Git looks in both places."
+ },
+ "165": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ cat .git/HEAD\nref: refs/heads/main\n$ cat .git/refs/heads/main\ncat: .git/refs/heads/main: No such file or directory\n$ head -3 .git/packed-refs\n# pack-refs with: peeled fully-peeled sorted\n10ba9e8... refs/heads/main"
+ },
+ "166": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.2 merge and rebase: the same result, a different history",
+  "id": "h166"
+ },
+ "167": {
+  "kind": "p",
+  "html": "A merge makes a new commit with two parents: the latest main and the latest of your branch. Your history did not change, and every commit number stayed as it was. A rebase takes your commits and rewrites them on top of the new base, so every commit takes a new number, and the old one stays only in the reflog."
+ },
+ "168": {
+  "kind": "table",
+  "head": [
+   "The comparison",
+   "merge",
+   "rebase"
+  ],
+  "rows": [
+   [
+    "the commit numbers",
+    "stay as they are",
+    "all of them change"
+   ],
+   [
+    "the shape of the log",
+    "a fork point and a merge",
+    "a straight line"
+   ],
+   [
+    "safe on a shared branch?",
+    "yes",
+    "no, it breaks other people's copies"
+   ],
+   [
+    "resolving conflicts",
+    "once, in the merge",
+    "possibly once per commit"
+   ],
+   [
+    "undoing",
+    "revert the merge commit",
+    "the old commits are in the reflog"
+   ]
+  ]
+ },
+ "169": {
+  "kind": "p",
+  "html": "In the example, the rebase made a completely new fingerprint for the tax commit after it was replayed on top of the currency commit. If that branch had been pushed and a colleague had pulled it, their copy would have a different number, and their next push would be refused. That is why the rule from the first layer: shared history gets added to, it does not get rewritten."
+ },
+ "170": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.3 The conflict: three copies, not two",
+  "id": "h170"
+ },
+ "171": {
+  "kind": "p",
+  "html": "Git does not compare your file with the other file. It compares both with a third copy: the merge base, meaning the last commit the two agreed on. If a line changed only on your side, it takes yours. If it changed only on their side, it takes theirs. If it changed on both, differently, it leaves the decision to you."
+ },
+ "172": {
+  "kind": "code",
+  "lang": null,
+  "text": "<<<<<<< HEAD\n  if (!items || items.length === 0) return 0;\n=======\n  if (items.length === 0) throw new Error(\"cart is empty\");\n>>>>>>> main"
+ },
+ "173": {
+  "kind": "p",
+  "html": "These markers turn into an ordinary file, and Git records the file in the UU state. If you want to see either side's copy as it was: git show :2:src/cart.js for your side, :3: for the other side, and :1: for the common base. And git diff --check catches markers you forgot in the file before the commit."
+ },
+ "174": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The mistake that loses work",
+  "html": "Resolving a conflict by picking one side without reading the other is deleting someone's decision. In the example, the side that was removed was a work decision written on main. The right answer is to write in the commit message what changed and why, because that is what the reader finds a year later."
+ },
+ "175": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> Pro Git (ch. 10: Git internals, ch. 3.2: basic merging) · <code>git help cat-file</code> · <code>git help gc</code> · <code>git help rebase</code> · and real output from the example repository on 26 December 2026."
+ },
+ "176": {
+  "kind": "h",
+  "level": 2,
+  "text": "17.6.4 reflog: a log that is not in the log",
+  "id": "h176"
+ },
+ "177": {
+  "kind": "p",
+  "html": "git log reads the commits that have a parent. git reflog reads something else entirely: a record of every movement of HEAD and the references, written in .git/logs/. Any reset, checkout, rebase or commit is recorded, even if the commit has left every branch."
+ },
+ "178": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ git reflog -5\n181b7b2 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2\ncb8e250 HEAD@{1}: checkout: moving from feature/lost to main\n670fe7c (feature/lost) HEAD@{2}: commit: shipping: free above 500, else 35"
+ },
+ "179": {
+  "kind": "p",
+  "html": "Reading it is easy: HEAD@{0} is the last movement, and @{1} the one before it. Commit 670fe7c still exists even after the reset, because it is recorded here. git reset --hard 670fe7c brings it back in full, and that is what actually happened in step 9."
+ }
+}
