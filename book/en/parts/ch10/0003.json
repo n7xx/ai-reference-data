@@ -1,0 +1,147 @@
+{
+ "55": {
+  "html": "First layer · from zero"
+ },
+ "56": {
+  "text": "The idea from zero: the one-size t-shirt"
+ },
+ "57": {
+  "html": "If you got a one-size t-shirt and said “this fits everyone”, it fits one person and does not fit ten. A page built at a fixed width is the same story: it is right on the screen you are working on, and broken on any other screen. The answer is not to make ten pages, the answer is for the page itself to know how to adjust."
+ },
+ "58": {
+  "html": "And there is a detail many people miss: a phone displays the page at a virtual width of 980 pixels by default unless one line in the HTML says otherwise. That line is called the viewport, and without it the page comes out shrunk and read by zooming with your hand. It is not a CSS problem, it is a missing line."
+ },
+ "59": {
+  "text": "The term: the viewport and the breakpoint"
+ },
+ "60": {
+  "html": "The viewport is the space the page is displayed in, not the whole screen's size: on a phone it is counted after the address bar, and when the keyboard opens it shrinks. And the breakpoint is the width at which the shape changes, for example “when the width reaches 640 pixels make the columns two”. In the style called mobile first, you write the phone's shape first with no condition, and then add the conditions for larger screens with min-width. The reason is not preference: you are adding that way, and the design keeps working if the condition is not met."
+ },
+ "61": {
+  "text": "The spine of this subject"
+ },
+ "62": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "the viewport line, then the phone's shape, then min-width conditions for larger screens.",
+    "the page at 390 pixels with no horizontal scroll, and the large button no smaller than 44 pixels."
+   ],
+   [
+    "with an agent in 2026",
+    "you give the agent the required measurements and ask it to measure and produce the numbers, not to say “it is responsive now”.",
+    "a table holding the width, the column count, the card width, and whether there is a horizontal scroll."
+   ],
+   [
+    "the agent's mistake here",
+    "it writes max-width for small screens (meaning desktop first) and uses a fixed width for the cards.",
+    "the check: scrollWidth &gt; clientWidth at 390, and the list of buttons under 44 pixels."
+   ]
+  ]
+ },
+ "63": {
+  "text": "Step 4: one line that changes everything"
+ },
+ "64": {
+  "html": "The first page I built was made at a fixed width: .wrap{width:1100px}, with no viewport line in it. On a 390 pixel screen, the command I ran produced these numbers:"
+ },
+ "66": {
+  "html": "The difference is 710 pixels. That is not “an ugly appearance”, that is content outside the screen that does not exist at all."
+ },
+ "67": {
+  "alt": "The broken page on a 390 pixel phone",
+  "caption": "Screenshot 26 December 2026 · before — at 390 pixels: one column only showing, and the rest outside the screen to the left, the heading and text pulled to the left, and the button 74 × 17."
+ },
+ "68": {
+  "alt": "The page after the fix on a 390 pixel phone",
+  "caption": "Screenshot 26 December 2026 · after — the same page: the links showing, the card at the screen's width, the text on the right, and the button 105.6 × 44."
+ },
+ "69": {
+  "html": "And after one line was added, and after the width became relative:"
+ },
+ "71": {
+  "text": "scrollWidth 390 · clientWidth 390 · overflow false"
+ },
+ "72": {
+  "text": "Step 5: from one column to three, with the numbers"
+ },
+ "73": {
+  "html": "After mobile, we add the conditions for larger screens. Every condition says one thing only: at this width, make the columns so many. And after every condition we measure, rather than assuming it works:"
+ },
+ "75": {
+  "alt": "The page on a 768 pixel tablet with two columns",
+  "caption": "Screenshot 26 December 2026 — at 768 pixels: two columns, the card width 362, and the second card on the same first row (the same vertical position)."
+ },
+ "76": {
+  "head": [
+   "The size you test at",
+   "What it stands for",
+   "What you must see"
+  ],
+  "rows": [
+   [
+    "320 and 360 pixels",
+    "the cheapest phones that exist",
+    "one column, the text not cut, and the button complete"
+   ],
+   [
+    "390 and 414 pixels",
+    "most modern phones",
+    "one column, and 16 pixels of space at the sides"
+   ],
+   [
+    "768 pixels",
+    "a small tablet",
+    "two columns, and the line not too long"
+   ],
+   [
+    "1024 and 1280 pixels",
+    "a laptop",
+    "three columns, and the content width stopping at a maximum"
+   ],
+   [
+    "1440 pixels and larger",
+    "a large screen",
+    "the same three, but pulled to the text rather than to both edges"
+   ]
+  ]
+ },
+ "77": {
+  "text": "Three causes of a horizontal scroll, and three answers"
+ },
+ "78": {
+  "html": "Every page that scrolls horizontally has one of three causes. This order is the order you search in, because it goes from the cheapest to the most expensive:"
+ },
+ "79": {
+  "head": [
+   "The cause",
+   "How you see it",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "a fixed width larger than the screen",
+    "scrollWidth is a fixed number however you change the size (1100 on our page)",
+    "replace width with max-width, and add the page's padding"
+   ],
+   [
+    "an element whose content is wider than its box",
+    "the element itself is the screen's width, but its own scrollWidth is larger",
+    "break the word, or a container with an inner scroll for tables"
+   ],
+   [
+    "spacings counted extra",
+    "a row holding 100% with a gap or a margin at the edges",
+    "use fr, or box-sizing:border-box"
+   ]
+  ]
+ },
+ "80": {
+  "html": "And the second case is the nastiest of them, because the element looks right. On our page, div.long is exactly 356 wide like the container, but its content is 579. If you look at the appearance only, you will find nothing wrong in the element itself. That is why the filter in the exercise compares the content with the box, not the box with the screen."
+ }
+}
