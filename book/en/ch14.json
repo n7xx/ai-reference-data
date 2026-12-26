@@ -1,0 +1,3292 @@
+{
+ "number": 14,
+ "slug": "14",
+ "title_ar": "قواعـــد البيانـــات",
+ "title_en": "Databases: Design, Indexing and Transactions",
+ "running_head": "Chapter 14 · Databases: Design, Indexing and Transactions",
+ "opener": {
+  "kicker": "البيانات · المكان اللي بتفضل فيه",
+  "title": "قواعـــد البيانـــات",
+  "lead": "كل حاجة بنيتها في الفصول اللي فات بتنسى: العملية بتقفل، والذاكرة بتتمسح، والكاش بيتبدل. الحاجة الوحيدة اللي بتفضل هي البيانات. الفصل ده عن مكانها: إزاي تتخزن، وإزاي تتقرا بسرعة، وإزاي متضيعش. وكل رقم فيه من قاعدة بيانات حقيقية فيها ٢٢٠ ألف صف."
+ },
+ "words": 7904,
+ "minutes": 42,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "The database is not a black box, it is a file and a program reading from it. This chapter builds a real database, and measures on it the difference between a query taking 4 milliseconds and a query taking 0.01 milliseconds, and the difference between a thousand inserts taking 136 milliseconds and a thousand inserts taking one millisecond. These numbers are not small improvements, they are the difference between an app that holds and another that falls.",
+   "text": "The database is not a black box, it is a file and a program reading from it. This chapter builds a real database, and measures on it the difference between a query taking 4 milliseconds and a query taking 0.01 milliseconds, and the difference between a thousand inserts taking 136 milliseconds and a thousand inserts taking one millisecond. These numbers are not small improvements, they are the difference between an app that holds and another that falls.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "And it covers the things that hurt after a year of work: a table with no index growing until the query slows, and a relation with no constraint leaving orphan data, and an open transaction locking the table on everyone, and a page making a hundred queries to show twenty rows.",
+   "text": "And it covers the things that hurt after a year of work: a table with no index growing until the query slows, and a relation with no constraint leaving orphan data, and an open transaction locking the table on everyone, and a page making a hundred queries to show twenty rows.",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "And at the end, the part that gets forgotten: backup and restore. A database with no backup is not a database, it is a time bomb. This chapter tells you how to test the restore, not only make a copy.",
+   "text": "And at the end, the part that gets forgotten: backup and restore. A database with no backup is not a database, it is a time bomb. This chapter tells you how to test the restore, not only make a copy.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "A real database",
+   "html": "20 thousand customers and 200 thousand orders, on SQLite, and every query measured with its command and its result.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The index in numbers",
+   "html": "The same query before and after the index, with the execution plan that says what the server is doing.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Three layers",
+   "html": "“From scratch” for the tables and the relations, “at work” for the schema and the check, “under the hood” for the transactions and the backups and the faults.",
+   "i": 6
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If it is your first time with a database, read 14.1 and 14.2 while writing with me: the tables are twenty lines. If you have a slow app, go to 14.3 and 14.4: the index and the queries are the cause of most slowness. And if you are preparing for production, read 14.5 and 14.6: the transactions and the backup.",
+   "i": 7
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h8",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "The title",
+    "The layer",
+    "What it comes out with"
+   ],
+   "rows": [
+    [
+     "14.1",
+     "Tables and types",
+     "from scratch",
+     "a table built with right types, and the money in whole numbers"
+    ],
+    [
+     "14.2",
+     "Relations and keys",
+     "from scratch",
+     "relations and rules that prevent orphan data"
+    ],
+    [
+     "14.3",
+     "Indexing",
+     "from scratch",
+     "a measured difference of 425 times, and an execution plan you can read"
+    ],
+    [
+     "14.4",
+     "The queries",
+     "from scratch",
+     "a join instead of twenty-one queries, and cursor pagination"
+    ],
+    [
+     "14.5",
+     "Transactions and the lock",
+     "from scratch",
+     "a measured difference of 142 times, and a lock that prevents the mistake"
+    ],
+    [
+     "14.6",
+     "Designing the table that lasts",
+     "at work",
+     "the type decisions, and a safe edit, and a tried backup"
+    ],
+    [
+     "14.7",
+     "The ORM and the hidden queries",
+     "at work",
+     "counting the queries, and an explicit join, and connection pooling"
+    ],
+    [
+     "14.8",
+     "Under the hood: the tree and the log",
+     "under the hood",
+     "why the index speeds things up, and what happens under crowding"
+    ],
+    [
+     "14.9",
+     "When the database grows",
+     "under the hood",
+     "ordering the answers from the cheapest to the dearest"
+    ],
+    [
+     "14.10",
+     "The chapter's lab",
+     "—",
+     "the same numbers on your machine"
+    ],
+    [
+     "14.11",
+     "A complete case: a small shop",
+     "—",
+     "the path from the request to the query"
+    ],
+    [
+     "14.12",
+     "Frequent questions",
+     "—",
+     "short decisions in two lines"
+    ],
+    [
+     "—",
+     "The summary and the terms and the exercises",
+     "—",
+     "a quick reference and a seven-day plan"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "The rule of the whole chapter",
+   "html": "The data stays, so every decision about it lives longer than the code. A table with no index slows after months, and a relation with no constraint leaves orphan data after a year, and an open transaction locks the table at the moment of crowding. These decisions get made once, and pay their price every day.",
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · from scratch",
+   "i": 11
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from scratch: a ledger",
+   "id": "h12",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a ledger with a page for every kind: a page for the customers, and a page for the orders. Every line on the page is one thing, and every box is a property. This page is the table, and the line is the row, and the box is the column. The difference between the ledger and the database is that the database can find a line among a hundred thousand lines in fractions of a millisecond, if the page is set up right.",
+   "text": "Imagine a ledger with a page for every kind: a page for the customers, and a page for the orders. Every line on the page is one thing, and every box is a property. This page is the table, and the line is the row, and the box is the column. The difference between the ledger and the database is that the database can find a line among a hundred thousand lines in fractions of a millisecond, if the page is set up right.",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "And the ledger imposes something important: the “price” box must be numbers, and the “name” box cannot be empty. These constraints are not cosmetic, they are what stops wrong data from entering, and any wrong data that enters stays, because data does not erase itself.",
+   "text": "And the ledger imposes something important: the “price” box must be numbers, and the “name” box cannot be empty. These constraints are not cosmetic, they are what stops wrong data from entering, and any wrong data that enters stays, because data does not erase itself.",
+   "i": 14
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The types: the first decision that pays its price later",
+   "id": "h15",
+   "i": 15
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The type",
+    "When you use it",
+    "The common mistake"
+   ],
+   "rows": [
+    [
+     "a whole number (INTEGER)",
+     "ids, quantities, money in the smallest unit",
+     "using a decimal number for money"
+    ],
+    [
+     "text (TEXT)",
+     "names, email, description",
+     "storing a date as free text"
+    ],
+    [
+     "date and time",
+     "the events' times, always UTC",
+     "storing the local time without a zone"
+    ],
+    [
+     "boolean (BOOLEAN)",
+     "a yes or no state",
+     "using the text “yes” and “no”"
+    ],
+    [
+     "a reference (FOREIGN KEY)",
+     "tying a row to a row in another table",
+     "storing the name instead of the id"
+    ]
+   ],
+   "i": 16
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Money: in whole numbers",
+   "id": "h17",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "The most dangerous mistake in designing a table is storing money as decimal numbers. Decimal numbers on a computer are not exact: 0.1 + 0.2 does not equal 0.3 exactly in most languages. When you gather millions of operations, the differences accumulate and show up in the reports. The answer is simple: store the value in the smallest unit (a piastre or a cent) as a whole number, and turn it into display at the last moment.",
+   "text": "The most dangerous mistake in designing a table is storing money as decimal numbers. Decimal numbers on a computer are not exact: 0.1 + 0.2 does not equal 0.3 exactly in most languages. When you gather millions of operations, the differences accumulate and show up in the reports. The answer is simple: store the value in the smallest unit (a piastre or a cent) as a whole number, and turn it into display at the last moment.",
+   "i": 18
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CREATE TABLE orders(\n  id           INTEGER PRIMARY KEY,\n  customer_id  INTEGER NOT NULL REFERENCES customers(id),\n  total_cents  INTEGER NOT NULL,          -- 1250 pounds = 125000\n  status       TEXT    NOT NULL,\n  created_at   TEXT    NOT NULL           -- ISO 8601, UTC\n);",
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "This table is the same table in the database I built for the chapter. Note three things: total_cents is a whole number, and created_at is text in the ISO format in UTC time, and customer_id is a reference to the customers table not a name. These three are decisions that save problems later.",
+   "text": "This table is the same table in the database I built for the chapter. Note three things: total_cents is a whole number, and created_at is text in the ISO format in UTC time, and customer_id is a reference to the customers table not a name. These three are decisions that save problems later.",
+   "i": 20
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The constraints: wrong data gets refused",
+   "id": "h21",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "A constraint is a condition in the table, and any attempt that violates it gets refused. I tried the three most famous on the database, and this is what came out:",
+   "text": "A constraint is a condition in the table, and any attempt that violates it gets refused. I tried the three most famous on the database, and this is what came out:",
+   "i": 22
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "IntegrityError: FOREIGN KEY constraint failed\nIntegrityError: UNIQUE constraint failed: customers.name\nIntegrityError: NOT NULL constraint failed: customers.name",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "The three refused the insert, and every one said the reason exactly. And that is the difference between a database that protects itself and a database that accepts anything and needs someone to clean it afterwards. These constraints get written once with the table, and protect the data from the first day.",
+   "text": "The three refused the insert, and every one said the reason exactly. And that is the difference between a database that protects itself and a database that accepts anything and needs someone to clean it afterwards. These constraints get written once with the table, and protect the data from the first day.",
+   "i": 24
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the table with right types, and the money as whole numbers, and the constraints there.",
+     "an attempt to insert wrong data gets refused with a clear message"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the types and the constraints explicitly, and ask it to show you an attempt to insert wrong data and its result.",
+     "you try the wrong insert yourself"
+    ],
+    [
+     "the agent's mistake here",
+     "it stores the money as decimal numbers, and the date as free text, and with no constraints, so the database accepts anything.",
+     "the check: the column's type, and an attempt to insert NULL in a required field"
+    ]
+   ],
+   "i": 25
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Review the columns' types: the money whole numbers, and the dates UTC.",
+    "Add NOT NULL to every required field, and UNIQUE to every field that must not repeat.",
+    "Try a wrong insert yourself, and confirm the database refuses it."
+   ],
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for the types and the constraints · ISO 8601 for the dates · the error outputs from an actual run on the chapter's database on 26 December 2026.",
+   "text": "Source: SQLite's documentation for the types and the constraints · ISO 8601 for the dates · the error outputs from an actual run on the chapter's database on 26 December 2026.",
+   "i": 27
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from scratch: the customer's number not their name",
+   "id": "h28",
+   "i": 28
+  },
+  {
+   "kind": "p",
+   "html": "If every order stored the customer's name, and the customer changed their name, you would need to edit all their orders. And if you stored their number, you edit one place only. And that is the key: a fixed number pointing at a row in another table, and the name gets read from its original place when you need it.",
+   "text": "If every order stored the customer's name, and the customer changed their name, you would need to edit all their orders. And if you stored their number, you edit one place only. And that is the key: a fixed number pointing at a row in another table, and the name gets read from its original place when you need it.",
+   "i": 29
+  },
+  {
+   "kind": "p",
+   "html": "And in the database I built, the orders table holds customer_id and it is a reference to the customers table. This number is not decoration: the database refuses an order for a customer that is not there, and that is what prevents the “orphan orders” that show up in the reports later.",
+   "text": "And in the database I built, the orders table holds customer_id and it is a reference to the customers table. This number is not decoration: the database refuses an order for a customer that is not there, and that is what prevents the “orphan orders” that show up in the reports later.",
+   "i": 30
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The three kinds of relations",
+   "id": "h31",
+   "i": 31
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The relation",
+    "An example",
+    "How it is made"
+   ],
+   "rows": [
+    [
+     "one to one",
+     "a user and their profile",
+     "the primary key itself is a reference, or a unique column"
+    ],
+    [
+     "one to many",
+     "a customer and their orders",
+     "the reference in the many table (orders.customer_id)"
+    ],
+    [
+     "many to many",
+     "orders and items",
+     "an intermediate table holding two references, and a composite key"
+    ]
+   ],
+   "i": 32
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CREATE TABLE order_items(\n  order_id  INTEGER NOT NULL REFERENCES orders(id),\n  item_id   INTEGER NOT NULL REFERENCES items(id),\n  qty       INTEGER NOT NULL,\n  PRIMARY KEY (order_id, item_id)   -- one row per item in the order\n);",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "This intermediate table is the answer to “many to many”. The composite key stops the same item repeating twice in the same order, and the two references stop an item or an order being referred to while it is not there.",
+   "text": "This intermediate table is the answer to “many to many”. The composite key stops the same item repeating twice in the same order, and the two references stop an item or an order being referred to while it is not there.",
+   "i": 34
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: what the constraint prevents exactly",
+   "id": "h35",
+   "i": 35
+  },
+  {
+   "kind": "p",
+   "html": "In the database, I tried inserting an order for a customer whose number is 999999 (not there), and the result:",
+   "text": "In the database, I tried inserting an order for a customer whose number is 999999 (not there), and the result:",
+   "i": 36
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "INSERT INTO orders(customer_id,total_cents,status,created_at)\nVALUES(999999,100,'paid','2026-01-01');\n-- IntegrityError: FOREIGN KEY constraint failed",
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "And without this constraint, the order would have been accepted and become a row in the table pointing at a customer that is not there. And the result after months: a report saying “orders not tied to a customer”, and manual work to clean up, and the question “how did this happen?” with no answer.",
+   "text": "And without this constraint, the order would have been accepted and become a row in the table pointing at a customer that is not there. And the result after months: a report saying “orders not tied to a customer”, and manual work to clean up, and the question “how did this happen?” with no answer.",
+   "i": 38
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The constraint must be enabled",
+   "html": "In some databases, the foreign key constraint gets written in the table but enforcing it needs enabling. If it is not enabled, the constraint is documentation not protection. The first thing you confirm: try inserting a reference that is not there, and see whether it was refused or not.",
+   "i": 39
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Deleting: what happens to the orders when the customer leaves",
+   "id": "h40",
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "When you delete a customer who has orders, you have three choices, and every one has a different commercial meaning:",
+   "text": "When you delete a customer who has orders, you have three choices, and every one has a different commercial meaning:",
+   "i": 41
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The behaviour",
+    "What happens",
+    "When you use it"
+   ],
+   "rows": [
+    [
+     "RESTRICT",
+     "the delete gets refused as long as there are orders",
+     "when the orders have a financial or legal value"
+    ],
+    [
+     "CASCADE",
+     "the orders get deleted with it",
+     "when the orders have no meaning without it"
+    ],
+    [
+     "SET NULL",
+     "the orders stay with no customer",
+     "when you keep the order for the reports only"
+    ]
+   ],
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "And this choice is a commercial decision not a technical one. In a shop, deleting a customer who has paid orders at this value is not a technical decision: those orders are financial documents. That is why the safe default is to prevent the delete, and put a “suspended” state instead of the actual delete.",
+   "text": "And this choice is a commercial decision not a technical one. In a shop, deleting a customer who has paid orders at this value is not a technical decision: those orders are financial documents. That is why the safe default is to prevent the delete, and put a “suspended” state instead of the actual delete.",
+   "i": 43
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the keys and the constraints, and define the delete behaviour for every relation.",
+     "a reference that is not there gets refused, and the delete behaves as defined"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask for the schema with the keys and the constraints and the delete behaviour explicitly.",
+     "you try the delete and the wrong insert yourself"
+    ],
+    [
+     "the agent's mistake here",
+     "it stores the names instead of the ids, and leaves the relations with no constraints, and makes the delete erase everything.",
+     "the check: the table's schema, and an attempt to delete a customer who has orders"
+    ]
+   ],
+   "i": 44
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Draw the relations on a paper: every table, and the table it refers to.",
+    "Add the constraints, and try inserting a reference that is not there.",
+    "Define the delete behaviour for every relation, and make it a written decision not a default."
+   ],
+   "i": 45
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for the foreign keys and the delete behaviour · the error outputs from an actual run on the chapter's database on 26 December 2026.",
+   "text": "Source: SQLite's documentation for the foreign keys and the delete behaviour · the error outputs from an actual run on the chapter's database on 26 December 2026.",
+   "i": 46
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea from scratch: a book's index",
+   "id": "h47",
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "A book with a thousand pages, and you want to find a word. Without an index, you flip page by page. And with an index at the end, you look at the alphabetical order, and find the page number, and open it right away. The index does not change the book, it changes the way you reach it.",
+   "text": "A book with a thousand pages, and you want to find a word. Without an index, you flip page by page. And with an index at the end, you look at the alphabetical order, and find the page number, and open it right away. The index does not change the book, it changes the way you reach it.",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "The database is the same story. The table holds 200 thousand orders, and the query is looking for one customer's orders. Without an index, the database reads all the rows (SCAN). And with an index on the column, it reads the needed part only (SEARCH).",
+   "text": "The database is the same story. The table holds 200 thousand orders, and the query is looking for one customer's orders. Without an index, the database reads all the rows (SCAN). And with an index on the column, it reads the needed part only (SEARCH).",
+   "i": 49
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The evidence: the same query before and after",
+   "id": "h50",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "The query is one: SELECT * FROM orders WHERE customer_id=1234. I ran it before the index and after it, and took the execution plan in both cases:",
+   "text": "The query is one: SELECT * FROM orders WHERE customer_id=1234. I ran it before the index and after it, and took the execution plan in both cases:",
+   "i": 51
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- before the index\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id=1234\n  SCAN orders\nthe time (the middle of 3 attempts): 4.25 ms\n\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n\n-- after the index\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id=1234\n  SEARCH orders USING INDEX idx_orders_customer (customer_id=?)\nthe time (the middle of 3 attempts): 0.01 ms",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "4.25 milliseconds became 0.01. The difference is 425 times, and it is not in the code nor in the server: it is in the plan the database chose. And SCAN and SEARCH are the two words you look for in any execution plan: the first means “I read everything”, and the second means “I go to the place”. And before you add an index, look at the plan: if it holds a SCAN on a large table, that is where the work is.",
+   "text": "4.25 milliseconds became 0.01. The difference is 425 times, and it is not in the code nor in the server: it is in the plan the database chose. And SCAN and SEARCH are the two words you look for in any execution plan: the first means “I read everything”, and the second means “I go to the place”. And before you add an index, look at the plan: if it holds a SCAN on a large table, that is where the work is.",
+   "i": 53
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When the index will not help",
+   "id": "h54",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "The index speeds the read on condition that the condition uses the indexed column. These examples show when the database will ignore it:",
+   "text": "The index speeds the read on condition that the condition uses the indexed column. These examples show when the database will ignore it:",
+   "i": 55
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The query",
+    "Is the index used?",
+    "Why"
+   ],
+   "rows": [
+    [
+     "WHERE customer_id=1234",
+     "yes",
+     "a direct match on the indexed column"
+    ],
+    [
+     "WHERE customer_id &gt; 1000",
+     "yes",
+     "a range on the same column"
+    ],
+    [
+     "WHERE UPPER(status)='PAID'",
+     "no",
+     "a function on the column cancels the normal index"
+    ],
+    [
+     "WHERE total_cents*2 &gt; 500",
+     "no",
+     "a calculation on the column prevents the use"
+    ],
+    [
+     "WHERE status LIKE '%paid%'",
+     "no",
+     "a free text search inside the value"
+    ],
+    [
+     "WHERE status='paid' on a column with few values",
+     "it may ignore it",
+     "if the value repeats in half the table, the full read is cheaper"
+    ]
+   ],
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "And the last row matters: the index on a column like “status” holding four values only will not help much, because half the table returns every time. The index helps when the value you are looking for is relatively rare, or when you read a small range.",
+   "text": "And the last row matters: the index on a column like “status” holding four values only will not help much, because half the table returns every time. The index helps when the value you are looking for is relatively rare, or when you read a small range.",
+   "i": 57
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The composite index: the order of the columns makes a difference",
+   "id": "h58",
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "If the query filters with two columns, the composite index becomes on the two, and their order makes a difference. The index (customer_id, status) helps a query filtering by the customer, or by the customer and the status together. But it will not help a query filtering by the status alone, because the customer is the first in the order.",
+   "text": "If the query filters with two columns, the composite index becomes on the two, and their order makes a difference. The index (customer_id, status) helps a query filtering by the customer, or by the customer and the status together. But it will not help a query filtering by the status alone, because the customer is the first in the order.",
+   "i": 59
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CREATE INDEX idx_orders_customer_status ON orders(customer_id, status);\n\n-- it helps:\nWHERE customer_id=1234 AND status='paid'\n-- it also helps:\nWHERE customer_id=1234\n-- it does not help:\nWHERE status='paid'",
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "The rule: the column filtered by most, or the one showing in all the queries, comes first. And this order gets defined from the real queries you have, not from guessing.",
+   "text": "The rule: the column filtered by most, or the one showing in all the queries, comes first. And this order gets defined from the real queries you have, not from guessing.",
+   "i": 61
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you read the execution plan for the slow queries, and add an index on the columns you filter by.",
+     "the plan became SEARCH not SCAN, and the time dropped"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the execution plan before and after any index, and ask for the measured time not the description.",
+     "you run EXPLAIN yourself and compare"
+    ],
+    [
+     "the agent's mistake here",
+     "it adds indexes on every column “for speed”, so the database grows and writes get slower.",
+     "the check: the index count, and the execution plan for the important queries"
+    ]
+   ],
+   "i": 62
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take the slowest query you have, and run EXPLAIN QUERY PLAN on it.",
+    "If there is a SCAN on a large table, add an index on the filter column, and measure again.",
+    "Remove the indexes that are not used: they cost in writing and space."
+   ],
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for EXPLAIN QUERY PLAN and the indexes · all the times and plans from an actual run on 26 December 2026 on a database holding 200 thousand orders.",
+   "text": "Source: SQLite's documentation for EXPLAIN QUERY PLAN and the indexes · all the times and plans from an actual run on 26 December 2026 on a database holding 200 thousand orders.",
+   "i": 64
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The N+1 problem: the query inside a loop",
+   "id": "h65",
+   "i": 65
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a page showing twenty orders, and under every order the customer's name. The easiest code is this: bring the orders, and then for every order bring its customer. This code works, and the result is right, and the trips to the database are 21: one for the orders and twenty for the customers.",
+   "text": "Imagine a page showing twenty orders, and under every order the customer's name. The easiest code is this: bring the orders, and then for every order bring its customer. This code works, and the result is right, and the trips to the database are 21: one for the orders and twenty for the customers.",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "The problem is not that every trip is slow. The problem is that every trip has a fixed cost: preparing the query, the network, the response. Twenty times a fixed cost is smaller than once with a larger quantity.",
+   "text": "The problem is not that every trip is slow. The problem is that every trip has a fixed cost: preparing the query, the network, the response. Twenty times a fixed cost is smaller than once with a larger quantity.",
+   "i": 67
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The measurement: a loop against a join",
+   "id": "h68",
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "I ran the two ways on the same data, 20 orders, and each one 3 attempts and I took the middle:",
+   "text": "I ran the two ways on the same data, 20 orders, and each one 3 attempts and I took the middle:",
+   "i": 69
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "The trip count",
+    "The time",
+    "A note"
+   ],
+   "rows": [
+    [
+     "a loop: a query per order (N+1)",
+     "21",
+     "0.29 ms",
+     "it grows linearly with the row count"
+    ],
+    [
+     "a join: one JOIN",
+     "1",
+     "0.03 ms",
+     "roughly fixed with the same count"
+    ]
+   ],
+   "i": 70
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- the wrong way: a query inside a loop\nrows = db.execute(\"SELECT id, customer_id FROM orders LIMIT 20\").fetchall()\nfor r in rows:\n    name = db.execute(\"SELECT name FROM customers WHERE id=?\", (r[\"customer_id\"],)).fetchone()\n\n-- the right way: one join\nSELECT o.id, c.name\nFROM orders o JOIN customers c ON c.id = o.customer_id\nLIMIT 20;",
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "Ten times on 20 rows only. On a page holding 200 rows, the difference grows with the row count, and does not stay a ratio: it stays a real difference in the time consumed for every request on the server. And if the query inside a loop is inside a loop, you find yourself multiplying by yourself.",
+   "text": "Ten times on 20 rows only. On a page holding 200 rows, the difference grows with the row count, and does not stay a ratio: it stays a real difference in the time consumed for every request on the server. And if the query inside a loop is inside a loop, you find yourself multiplying by yourself.",
+   "i": 72
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How you see it while not sitting measuring",
+   "id": "h73",
+   "i": 73
+  },
+  {
+   "kind": "p",
+   "html": "Two signs tell you there is N+1: the query count in the log is much larger than the page count you served, or the page's time grows with the row count linearly. The first thing you do is count the queries for one page, not measure the total time.",
+   "text": "Two signs tell you there is N+1: the query count in the log is much larger than the page count you served, or the page's time grows with the row count linearly. The first thing you do is count the queries for one page, not measure the total time.",
+   "i": 74
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "OFFSET: the page that slows as it advances",
+   "id": "h75",
+   "i": 75
+  },
+  {
+   "kind": "p",
+   "html": "Pagination with OFFSET is easy: LIMIT 20 OFFSET 190000. The problem is that the database must pass over the 190 thousand rows before them in order to leave them. Meaning the further you advance in the pages, the slower the page becomes.",
+   "text": "Pagination with OFFSET is easy: LIMIT 20 OFFSET 190000. The problem is that the database must pass over the 190 thousand rows before them in order to leave them. Meaning the further you advance in the pages, the slower the page becomes.",
+   "i": 76
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "The execution plan",
+    "The time",
+    "When the data grows"
+   ],
+   "rows": [
+    [
+     "LIMIT 20 OFFSET 190000",
+     "SCAN",
+     "1.52 ms",
+     "it slows with depth"
+    ],
+    [
+     "keyset: WHERE id &gt; 190000 LIMIT 20",
+     "SEARCH … USING INTEGER PRIMARY KEY",
+     "0.01 ms",
+     "roughly fixed"
+    ]
+   ],
+   "i": 77
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- slow with depth\nSELECT * FROM orders ORDER BY id LIMIT 20 OFFSET 190000;\n\n-- fixed: the last id the user saw\nSELECT * FROM orders WHERE id > 190000 ORDER BY id LIMIT 20;",
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "The keyset method (also called cursor pagination) takes the last value the user saw and starts from it. Its drawback is that it does not allow “go to page 500”, and its advantage is that the last page is as fast as the first. And this is the method the modern APIs use, and the Link header you saw in chapter 13 is the same idea.",
+   "text": "The keyset method (also called cursor pagination) takes the last value the user saw and starts from it. Its drawback is that it does not allow “go to page 500”, and its advantage is that the last page is as fast as the first. And this is the method the modern APIs use, and the Link header you saw in chapter 13 is the same idea.",
+   "i": 79
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "SELECT * and the extra read",
+   "id": "h80",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "SELECT * brings all the columns, and if the table holds a long text column or a large JSON, you carry data you do not need. And worse: when the table changes and you add a column, the query returns an extra column and the code handling the result breaks or carries sensitive data by mistake.",
+   "text": "SELECT * brings all the columns, and if the table holds a long text column or a large JSON, you carry data you do not need. And worse: when the table changes and you add a column, the query returns an extra column and the code handling the result breaks or carries sensitive data by mistake.",
+   "i": 81
+  },
+  {
+   "kind": "p",
+   "html": "Write the columns you use. This is not a cosmetic style, it reduces the data moved and the memory, and prevents a column like password_hash leaking in an API response.",
+   "text": "Write the columns you use. This is not a cosmetic style, it reduces the data moved and the memory, and prevents a column like password_hash leaking in an API response.",
+   "i": 82
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the query complete from the start: a join instead of a loop, defined columns instead of *, keyset instead of a deep OFFSET.",
+     "the query count for one page is known, and the time does not grow with depth"
+    ],
+    [
+     "with an agent in 2026",
+     "you describe the data's shape and ask for one query, and ask for the query count not a performance description.",
+     "you run it on your data and count yourself"
+    ],
+    [
+     "the agent's mistake here",
+     "it writes the obvious code (a loop), and says “the data is small now”, and uses SELECT *.",
+     "the check: the count on data close to the real size"
+    ]
+   ],
+   "i": 83
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Count the queries one page makes. If more than 3 or 4, you have N+1.",
+    "Replace the loop with a JOIN, and measure again on the same data.",
+    "If you have pagination, try keyset on an indexed column, and compare the deepest page."
+   ],
+   "i": 84
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for LIMIT/OFFSET and JOIN · the numbers from an actual run on 26 December 2026 on a database holding 200 thousand orders and 20 thousand customers, the middle of 3 attempts.",
+   "text": "Source: SQLite's documentation for LIMIT/OFFSET and JOIN · the numbers from an actual run on 26 December 2026 on a database holding 200 thousand orders and 20 thousand customers, the middle of 3 attempts.",
+   "i": 85
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the transaction is",
+   "id": "h86",
+   "i": 86
+  },
+  {
+   "kind": "p",
+   "html": "The transaction is a group of operations counted as one operation: either all of them succeed, or all of them go back as they were. The example everyone gives is the bank transfer: deduct from an account and add to the other. If the deduction succeeded and the addition failed, money vanished.",
+   "text": "The transaction is a group of operations counted as one operation: either all of them succeed, or all of them go back as they were. The example everyone gives is the bank transfer: deduct from an account and add to the other. If the deduction succeeded and the addition failed, money vanished.",
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "In the database, the transaction has four properties known by the abbreviation ACID, and their explanation in plain terms:",
+   "text": "In the database, the transaction has four properties known by the abbreviation ACID, and their explanation in plain terms:",
+   "i": 88
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The property",
+    "Its meaning",
+    "An example showing it"
+   ],
+   "rows": [
+    [
+     "Atomicity",
+     "all or nothing",
+     "an order and its items: if the item failed, the order does not get stored"
+    ],
+    [
+     "Consistency",
+     "the rules get checked before and after",
+     "an order for a customer that is not there is not allowed"
+    ],
+    [
+     "Isolation",
+     "two transactions do not see half of each other's work",
+     "stock counted twice at the same moment"
+    ],
+    [
+     "Durability",
+     "what was written stays written",
+     "after the response came back, the data will not get lost"
+    ]
+   ],
+   "i": 89
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The measurement: row by row against one transaction",
+   "id": "h90",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "I stored 200 rows in a table. Once every row on its own (each one a commit), and once all of them inside one transaction:",
+   "text": "I stored 200 rows in a table. Once every row on its own (each one a commit), and once all of them inside one transaction:",
+   "i": 91
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The way",
+    "The commit count",
+    "The time",
+    "Why"
+   ],
+   "rows": [
+    [
+     "a commit per row",
+     "200",
+     "136.46 ms",
+     "every commit writes to the disk and waits"
+    ],
+    [
+     "one transaction",
+     "1",
+     "0.96 ms",
+     "one write at the end"
+    ]
+   ],
+   "i": 92
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- wrong: 200 transactions\nfor row in rows:\n    db.execute(\"INSERT INTO customers(name) VALUES(?)\", (row,))\n    db.commit()\n\n-- right: one transaction\nwith db:                       # it starts a transaction and saves it at the end\n    for row in rows:\n        db.execute(\"INSERT INTO customers(name) VALUES(?)\", (row,))",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "142 times on 200 rows. The reason is not that the transaction is “smarter”, the reason is that the commit is an expensive operation: the database confirms the data actually reached the disk, and that is a system call that costs. When you do it 200 times, you pay the cost 200 times.",
+   "text": "142 times on 200 rows. The reason is not that the transaction is “smarter”, the reason is that the commit is an expensive operation: the database confirms the data actually reached the disk, and that is a system call that costs. When you do it 200 times, you pay the cost 200 times.",
+   "i": 94
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The constraint: the database protects itself",
+   "id": "h95",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "The constraint is a rule enforced by the database itself, not by the code. If the code has a mistake, the database refuses the write. The idea is that the code changes and gets written in more than one place, but the constraint is one and fixed.",
+   "text": "The constraint is a rule enforced by the database itself, not by the code. If the code has a mistake, the database refuses the write. The idea is that the code changes and gets written in more than one place, but the constraint is one and fixed.",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "I ran three wrong inserts on the same database, and these are the errors that came back word for word:",
+   "text": "I ran three wrong inserts on the same database, and these are the errors that came back word for word:",
+   "i": 97
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "sqlite3.IntegrityError: FOREIGN KEY constraint failed\nsqlite3.IntegrityError: UNIQUE constraint failed: customers.name\nsqlite3.IntegrityError: NOT NULL constraint failed: customers.name",
+   "i": 98
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The constraint",
+    "What it prevents",
+    "The error that came back"
+   ],
+   "rows": [
+    [
+     "PRIMARY KEY",
+     "two rows with the same id",
+     "UNIQUE on the key"
+    ],
+    [
+     "UNIQUE",
+     "two repeated values in a column",
+     "UNIQUE constraint failed"
+    ],
+    [
+     "NOT NULL",
+     "an empty value in a required column",
+     "NOT NULL constraint failed"
+    ],
+    [
+     "FOREIGN KEY",
+     "a reference to a row that is not there",
+     "FOREIGN KEY constraint failed"
+    ],
+    [
+     "CHECK",
+     "a value outside the allowed range",
+     "CHECK constraint failed"
+    ]
+   ],
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "And there is something important in SQLite specifically: the foreign key is not enabled by default. You must run PRAGMA foreign_keys=ON on every connection. If you forget, the database will accept references to rows that are not there, and that is more dangerous than refusing.",
+   "text": "And there is something important in SQLite specifically: the foreign key is not enabled by default. You must run PRAGMA foreign_keys=ON on every connection. If you forget, the database will accept references to rows that are not there, and that is more dangerous than refusing.",
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The state the code leaves behind",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "There is a common mistake in transactions: the response to the user returns before the commit. If the operation failed after that, the user saw “done” and the data is not there. The right order: write, commit, and then answer.",
+   "text": "There is a common mistake in transactions: the response to the user returns before the commit. If the operation failed after that, the user saw “done” and the data is not there. The right order: write, commit, and then answer.",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "And the reverse too: if you returned an error after the commit succeeded, the user will try again, so you store twice. That is what we talked about in chapter 13 about idempotency keys.",
+   "text": "And the reverse too: if you returned an error after the commit succeeded, the user will try again, so you store twice. That is what we talked about in chapter 13 about idempotency keys.",
+   "i": 103
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you wrap the related operations in one transaction, and enable the constraints explicitly.",
+     "you tried a wrong insert and saw the database refuse it"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the commit and the constraints as an explicit line in the code, not “try to be safe”.",
+     "you read the code and see with db: or BEGIN and COMMIT"
+    ],
+    [
+     "the agent's mistake here",
+     "it leaves every execute saving on its own, and forgets PRAGMA foreign_keys=ON.",
+     "the check: try a reference that is not there and see whether the database accepts it or not"
+    ]
+   ],
+   "i": 104
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Look at any operation writing to more than one table, and wrap it in one transaction.",
+    "Enable the constraints explicitly, and test them with a deliberate wrong insert.",
+    "Confirm the commit is before the response, and that the response does not return “done” before the data gets written."
+   ],
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for the transactions and the constraints and PRAGMA foreign_keys · the numbers and errors from an actual run on 26 December 2026, the middle of 3 attempts.",
+   "text": "Source: SQLite's documentation for the transactions and the constraints and PRAGMA foreign_keys · the numbers and errors from an actual run on 26 December 2026, the middle of 3 attempts.",
+   "i": 106
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "From the request to the table: decisions that get counted later",
+   "id": "h107",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "You have a feature: you want to store orders, and every order holds items. The first decision: one table or two. The second decision: what gets stored as a column and what gets stored as a table of its own. The third decision: what gets computed and what gets stored.",
+   "text": "You have a feature: you want to store orders, and every order holds items. The first decision: one table or two. The second decision: what gets stored as a column and what gets stored as a table of its own. The third decision: what gets computed and what gets stored.",
+   "i": 108
+  },
+  {
+   "kind": "p",
+   "html": "Every one of these decisions has a cost. If you stored the items as JSON text in one column, the read became easy and the write became easier, but searching for “all the orders holding a certain product” became hard and expensive. If you separated the items into a table, the search became easy, and the code became a little longer.",
+   "text": "Every one of these decisions has a cost. If you stored the items as JSON text in one column, the read became easy and the write became easier, but searching for “all the orders holding a certain product” became hard and expensive. If you separated the items into a table, the search became easy, and the code became a little longer.",
+   "i": 109
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The types: the things that hurt later",
+   "id": "h110",
+   "i": 110
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The decision",
+    "The prevailing choice",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the money",
+     "a whole number in piastres (total_cents)",
+     "decimal numbers gather rounding errors"
+    ],
+    [
+     "the time",
+     "UTC in a unified time, and the conversion at display",
+     "one local time breaks when the clock changes"
+    ],
+    [
+     "the status",
+     "text limited by a CHECK constraint",
+     "numeric statuses become a puzzle after a month"
+    ],
+    [
+     "the id",
+     "an increasing whole number or a ULID",
+     "the increasing is faster, and the random prevents guessing"
+    ],
+    [
+     "the delete",
+     "a deleted_at column instead of an actual delete",
+     "the actual delete breaks the reports and the references"
+    ],
+    [
+     "the email",
+     "text with UNIQUE on a case-normalised copy",
+     "so Ali@x.com and ali@x.com are not two customers"
+    ]
+   ],
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "This is not theory talk: every row in this table represents a mistake I saw get fixed later with pain. Money in decimals shows a piastre difference in the reports, and the local time breaks a whole hour twice a year, and the actual delete leaves incomplete reports.",
+   "text": "This is not theory talk: every row in this table represents a mistake I saw get fixed later with pain. Money in decimals shows a piastre difference in the reports, and the local time breaks a whole hour twice a year, and the actual delete leaves incomplete reports.",
+   "i": 112
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The tables: from the order to the items",
+   "id": "h113",
+   "i": 113
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CREATE TABLE customers(\n  id           INTEGER PRIMARY KEY,\n  name         TEXT NOT NULL,\n  email        TEXT NOT NULL UNIQUE,\n  created_at   TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE orders(\n  id           INTEGER PRIMARY KEY,\n  customer_id  INTEGER NOT NULL REFERENCES customers(id),\n  status       TEXT NOT NULL DEFAULT 'new'\n               CHECK (status IN ('new','paid','shipped','canceled')),\n  total_cents  INTEGER NOT NULL CHECK (total_cents >= 0),\n  created_at   TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE order_items(\n  id        INTEGER PRIMARY KEY,\n  order_id  INTEGER NOT NULL REFERENCES orders(id),\n  sku       TEXT NOT NULL,\n  qty       INTEGER NOT NULL CHECK (qty > 0),\n  price_cents INTEGER NOT NULL CHECK (price_cents >= 0)\n);",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "Note two things. The first: total_cents is stored in the order although it could be computed from the items. That is a deliberate storage: the total gets fixed at the time of purchase, and if the price changed later, the old order must stay at its price. The second: every reference has NOT NULL and REFERENCES, meaning there is no item without an order.",
+   "text": "Note two things. The first: total_cents is stored in the order although it could be computed from the items. That is a deliberate storage: the total gets fixed at the time of purchase, and if the price changed later, the old order must stay at its price. The second: every reference has NOT NULL and REFERENCES, meaning there is no item without an order.",
+   "i": 115
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The edit after the data grew",
+   "id": "h116",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "After a year, you want to add a shipped_at column. The addition itself is easy, but if the table holds a million rows, the edit may lock the table for minutes. The general rule: adding a nullable column is fast in most databases, and changing a column's type or adding a constraint on existing data is what hurts.",
+   "text": "After a year, you want to add a shipped_at column. The addition itself is easy, but if the table holds a million rows, the edit may lock the table for minutes. The general rule: adding a nullable column is fast in most databases, and changing a column's type or adding a constraint on existing data is what hurts.",
+   "i": 117
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The edit",
+    "The cost",
+    "The safe way"
+   ],
+   "rows": [
+    [
+     "adding a nullable column",
+     "cheap",
+     "add it, and fill it afterwards in batches"
+    ],
+    [
+     "adding NOT NULL to an existing column",
+     "expensive",
+     "fill the values, add the constraint in a second step"
+    ],
+    [
+     "changing a column's type",
+     "expensive",
+     "a new column, move, switch the read, remove the old one"
+    ],
+    [
+     "adding an index on a busy table",
+     "medium",
+     "do it at a quiet time, or in parallel if the database allows"
+    ],
+    [
+     "removing a column",
+     "cheap in appearance",
+     "confirm no code still reads it first"
+    ]
+   ],
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "And the order that prevents the outage: add the new one, write to both, read from the new one, stop writing to the old one, remove the old one. Four deploys instead of one, and every deploy is reversible.",
+   "text": "And the order that prevents the outage: add the new one, write to both, read from the new one, stop writing to the old one, remove the old one. Four deploys instead of one, and every deploy is reversible.",
+   "i": 119
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The backup: the thing whose value you discover once",
+   "id": "h120",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "A backup that was not tried is not a backup, it is a file. I tried it once at work: I took a copy of a 7 megabyte database, opened it in another place, ran a query on it, and compared the row count. The whole operation is a minute, and what you gain is knowing the backup works before the day you need it.",
+   "text": "A backup that was not tried is not a backup, it is a file. I tried it once at work: I took a copy of a 7 megabyte database, opened it in another place, ran a query on it, and compared the row count. The whole operation is a minute, and what you gain is knowing the backup works before the day you need it.",
+   "i": 121
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "sqlite3 /tmp/shop14.db \".backup /tmp/shop14-backup.db\"\nsqlite3 /tmp/shop14-backup.db \"SELECT count(*) FROM orders;\"\n# 200000",
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "And if the database is open and writing is running, .backup is the right command, not cp: it takes a consistent copy without closing the database.",
+   "text": "And if the database is open and writing is running, .backup is the right command, not cp: it takes a consistent copy without closing the database.",
+   "i": 123
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you write the schema yourself, and decide the types and the constraints before the first row.",
+     "the schema is in a file in the repo, not in someone's memory"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the schema as numbered migrations, and ask for explicit constraints not comments.",
+     "you read the migration file before running it"
+    ],
+    [
+     "the agent's mistake here",
+     "it writes CREATE TABLE holding text for everything, with no constraints, and edits the table by hand in production.",
+     "the check: is there a constraint on the money and the status and the date? and is there a numbered migration?"
+    ]
+   ],
+   "i": 124
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take the six type decisions from the table above, and write them in the schema file once.",
+    "Put a CHECK constraint on the status, and NOT NULL on every reference.",
+    "Take a backup, open it, and compare the row count. Before any edit to the table."
+   ],
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for the types and the constraints and .backup · the backup command and the count from an actual run on 26 December 2026 on a 7.1 megabyte database.",
+   "text": "Source: SQLite's documentation for the types and the constraints and .backup · the backup command and the count from an actual run on 26 December 2026 on a 7.1 megabyte database.",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the ORM actually does",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "You define the class, and the ORM builds the table and the queries. When you write Order.objects.filter(status='paid'), the layer turns it into SELECT * FROM orders WHERE status='paid'. The good part is that you do not write SQL, and the bad part is that you do not see it.",
+   "text": "You define the class, and the ORM builds the table and the queries. When you write Order.objects.filter(status='paid'), the layer turns it into SELECT * FROM orders WHERE status='paid'. The good part is that you do not write SQL, and the bad part is that you do not see it.",
+   "i": 128
+  },
+  {
+   "kind": "p",
+   "html": "And there is a very important advantage: protection from SQL injection. When you use parameters (? or %s), the database receives the value as data not as code text. If you built the query by joining texts, you open the door:",
+   "text": "And there is a very important advantage: protection from SQL injection. When you use parameters (? or %s), the database receives the value as data not as code text. If you built the query by joining texts, you open the door:",
+   "i": 129
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- wrong: the text gets joined, and the value enters as if it were code\nq = \"SELECT * FROM customers WHERE name='\" + name + \"'\"\n\n-- right: the value is a parameter, not text\ndb.execute(\"SELECT * FROM customers WHERE name=?\", (name,))",
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "If name comes from a form on the internet, someone can write ' OR '1'='1 in it and bring back all the rows. Parameters prevent this because the database treats the value as a value, not as part of the query.",
+   "text": "If name comes from a form on the internet, someone can write ' OR '1'='1 in it and bring back all the rows. Parameters prevent this because the database treats the value as a value, not as part of the query.",
+   "i": 131
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "N+1 in the ORM: the same problem with another face",
+   "id": "h132",
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "The ORM brings the relations on demand (lazy). Meaning order.customer does not get brought with the order, it gets brought when you ask for it. And if you wrote a loop over 20 orders and asked for the customer inside the loop, you are back to the 21-trips problem you saw in 14.4, but this time the code shows no query at all.",
+   "text": "The ORM brings the relations on demand (lazy). Meaning order.customer does not get brought with the order, it gets brought when you ask for it. And if you wrote a loop over 20 orders and asked for the customer inside the loop, you are back to the 21-trips problem you saw in 14.4, but this time the code shows no query at all.",
+   "i": 133
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# 21 queries: one for the orders and one for every customer\nfor o in Order.objects.all()[:20]:\n    print(o.customer.name)\n\n# one query: the join is requested explicitly\nfor o in Order.objects.select_related(\"customer\")[:20]:\n    print(o.customer.name)",
+   "i": 134
+  },
+  {
+   "kind": "p",
+   "html": "The answer is usually named select_related or join or include depending on the ORM, and it means one thing: tell the layer to bring the relation with the first query. And when the relation is “many”, the answer is named prefetch, and it makes two queries instead of 21.",
+   "text": "The answer is usually named select_related or join or include depending on the ORM, and it means one thing: tell the layer to bring the relation with the first query. And when the relation is “many”, the answer is named prefetch, and it makes two queries instead of 21.",
+   "i": 135
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The query count",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "one order and its customer",
+     "1 + 1",
+     "select_related('customer')"
+    ],
+    [
+     "20 orders and their customers",
+     "21",
+     "select_related('customer') → 1"
+    ],
+    [
+     "20 orders and their items",
+     "21",
+     "prefetch_related('items') → 2"
+    ],
+    [
+     "reports with a gathering",
+     "many",
+     "one SQL query with GROUP BY"
+    ]
+   ],
+   "i": 136
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How you actually count the queries",
+   "id": "h137",
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "All the ORMs have a way you see the generated queries with. In Django for example there is the query log, and in SQLAlchemy there is echo=True. The first thing you do in any performance problem: turn on the log, open one page, count the lines. The number you see is the truth, not the guess.",
+   "text": "All the ORMs have a way you see the generated queries with. In Django for example there is the query log, and in SQLAlchemy there is echo=True. The first thing you do in any performance problem: turn on the log, open one page, count the lines. The number you see is the truth, not the guess.",
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Connection pooling (pool)",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "Opening a connection to a database is an expensive operation. If every request opens a connection and closes it, you pay the cost in every request. The pool keeps open connections and reuses them. The size is not “as large as possible”: many connections consume memory in the database, and the database has a limit. A sensible size starts small (5 to 20) and gets measured with the real load.",
+   "text": "Opening a connection to a database is an expensive operation. If every request opens a connection and closes it, you pay the cost in every request. The pool keeps open connections and reuses them. The size is not “as large as possible”: many connections consume memory in the database, and the database has a limit. A sensible size starts small (5 to 20) and gets measured with the real load.",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "And there is something that hurts later: if the code leaves connections open without returning them to the pool, the pool empties and the app stops. The sign: the requests stop suddenly after a while of running, and improve after a restart. That is a connection leak, and its place is that every connection gets returned in finally or a context manager.",
+   "text": "And there is something that hurts later: if the code leaves connections open without returning them to the pool, the pool empties and the app stops. The sign: the requests stop suddenly after a while of running, and improve after a restart. That is a connection leak, and its place is that every connection gets returned in finally or a context manager.",
+   "i": 141
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you turn on the query log and count yourself for one page, and use parameters always.",
+     "the query count for a page is known and fixed however the rows grow"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask for an explicit select_related in the code, and ask for the shape of the generated query.",
+     "you turn on the log and count yourself"
+    ],
+    [
+     "the agent's mistake here",
+     "it uses lazy relations inside loops, and says “the ORM does that by itself”.",
+     "the check: count the lines in the log on large data"
+    ]
+   ],
+   "i": 142
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Turn on the query log, open one page, and count.",
+    "Any relation inside a loop: turn it into an explicit join.",
+    "Confirm every query uses parameters, with no joined text."
+   ],
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "Source: Django's documentation for select_related and prefetch_related, and SQLAlchemy's documentation for the pool · the measurements from the same chapter's database, 26 December 2026.",
+   "text": "Source: Django's documentation for select_related and prefetch_related, and SQLAlchemy's documentation for the pool · the measurements from the same chapter's database, 26 December 2026.",
+   "i": 144
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the index holds inside",
+   "id": "h145",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "The index in most databases is a balanced tree of the B-tree kind. The idea: every node holds a set of ordered keys, and every key points at a smaller or larger node. To reach a value, you start from the root and go down level by level. Every level divides the space roughly in half, so the step count equals the logarithm of the row count.",
+   "text": "The index in most databases is a balanced tree of the B-tree kind. The idea: every node holds a set of ordered keys, and every key points at a smaller or larger node. To reach a value, you start from the root and go down level by level. Every level divides the space roughly in half, so the step count equals the logarithm of the row count.",
+   "i": 146
+  },
+  {
+   "kind": "p",
+   "html": "On 200 thousand rows, the logarithm base 200 is roughly 3 or 4 levels. Meaning 4 reads instead of 200 thousand. That is what explains the time dropping from 4.25 milliseconds to 0.01: not a 10 percent improvement, a change in the kind of operation itself.",
+   "text": "On 200 thousand rows, the logarithm base 200 is roughly 3 or 4 levels. Meaning 4 reads instead of 200 thousand. That is what explains the time dropping from 4.25 milliseconds to 0.01: not a 10 percent improvement, a change in the kind of operation itself.",
+   "i": 147
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The row count",
+    "A full read (SCAN)",
+    "An index (SEARCH)"
+   ],
+   "rows": [
+    [
+     "100",
+     "100 rows",
+     "two levels"
+    ],
+    [
+     "200000",
+     "200000 rows",
+     "3 to 4 levels"
+    ],
+    [
+     "200000000",
+     "20 million rows",
+     "4 to 5 levels"
+    ]
+   ],
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "This table is not a measurement, it is a calculation from the tree's shape, and that is what explains why the difference grows with the data: the full read grows linearly, and the index grows very slowly.",
+   "text": "This table is not a measurement, it is a calculation from the tree's shape, and that is what explains why the difference grows with the data: the full read grows linearly, and the index grows very slowly.",
+   "i": 149
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "And the index's cost on writing",
+   "id": "h150",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "The index is not free. Every INSERT must add a key in every index on the table, and every UPDATE on an indexed column must remove the old key and add the new one. And every key takes space on the disk. That is why an index on every column is a bad idea: it speeds one read and slows every write.",
+   "text": "The index is not free. Every INSERT must add a key in every index on the table, and every UPDATE on an indexed column must remove the old key and add the new one. And every key takes space on the disk. That is why an index on every column is a bad idea: it speeds one read and slows every write.",
+   "i": 151
+  },
+  {
+   "kind": "p",
+   "html": "The reckoning the work goes by: an index not used in any query takes space and writing time with no benefit. Review your indexes every so often and remove the ones not read.",
+   "text": "The reckoning the work goes by: an index not used in any query takes space and writing time with no benefit. Review your indexes every so often and remove the ones not read.",
+   "i": 152
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The page and the log: the unit of work on the disk",
+   "id": "h153",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "The database does not read one row, it reads a page. A SQLite page is 4 kilobytes by default. If your row is small, the page holds tens of rows, so reading one row brings its neighbours with it. And this affects a decision: if the query reads neighbouring rows (like the last 20 orders), the pages are neighbouring on the disk and the read is fast. If it reads scattered rows, every row is in another page, and the read multiplies.",
+   "text": "The database does not read one row, it reads a page. A SQLite page is 4 kilobytes by default. If your row is small, the page holds tens of rows, so reading one row brings its neighbours with it. And this affects a decision: if the query reads neighbouring rows (like the last 20 orders), the pages are neighbouring on the disk and the read is fast. If it reads scattered rows, every row is in another page, and the read multiplies.",
+   "i": 154
+  },
+  {
+   "kind": "p",
+   "html": "And from here comes the idea of “ordering the rows”: storing the rows in an order close to your read order reduces the pages read. And some databases let you define the storage order explicitly, but in SQLite the order follows the primary key.",
+   "text": "And from here comes the idea of “ordering the rows”: storing the rows in an order close to your read order reduces the pages read. And some databases let you define the storage order explicitly, but in SQLite the order follows the primary key.",
+   "i": 155
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The write-ahead log (WAL)",
+   "id": "h156",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "SQLite runs in two modes: the old rollback journal mode, and the WAL mode. In WAL, the write gets written into a log file first, and the read continues from the original file. The benefit: the read does not stop for the write, and the write does not stop for the read.",
+   "text": "SQLite runs in two modes: the old rollback journal mode, and the WAL mode. In WAL, the write gets written into a log file first, and the read continues from the original file. The benefit: the read does not stop for the write, and the write does not stop for the read.",
+   "i": 157
+  },
+  {
+   "kind": "p",
+   "html": "And this explains something you see at work: a database read a lot and written a little holds up with WAL much better than the old mode. But WAL has a limit: one writer at a moment. If you have ten write operations in the same second, they stand in a queue. And the answer is not “raise the timeout”, the answer is to reduce the number of writes or gather them in one transaction, and that is what you saw in 14.5.",
+   "text": "And this explains something you see at work: a database read a lot and written a little holds up with WAL much better than the old mode. But WAL has a limit: one writer at a moment. If you have ten write operations in the same second, they stand in a queue. And the answer is not “raise the timeout”, the answer is to reduce the number of writes or gather them in one transaction, and that is what you saw in 14.5.",
+   "i": 158
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Isolation: its levels and what leaks",
+   "id": "h159",
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "Isolation is what defines what another transaction sees while you are still working. The levels from the lowest to the highest:",
+   "text": "Isolation is what defines what another transaction sees while you are still working. The levels from the lowest to the highest:",
+   "i": 160
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The level",
+    "What it allows",
+    "The problem that shows"
+   ],
+   "rows": [
+    [
+     "Read uncommitted",
+     "you see a write that is not confirmed",
+     "a dirty read: data that may go back"
+    ],
+    [
+     "Read committed",
+     "you see the confirmed only",
+     "the same query returns a different result in the same transaction"
+    ],
+    [
+     "Repeatable read",
+     "the same rows through the transaction",
+     "new rows show up (phantom)"
+    ],
+    [
+     "Serializable",
+     "as if the transactions are in order",
+     "slower, and it may fail and need a retry"
+    ]
+   ],
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "SQLite is simpler than that: a write transaction locks writing entirely. Meaning in practice you have strong isolation and weak concurrency. The decision in the app: gather the writes in one short transaction, and a second attempt if it comes back “busy”.",
+   "text": "SQLite is simpler than that: a write transaction locks writing entirely. Meaning in practice you have strong isolation and weak concurrency. The decision in the app: gather the writes in one short transaction, and a second attempt if it comes back “busy”.",
+   "i": 162
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "PRAGMA journal_mode=WAL;\nPRAGMA busy_timeout=5000;   -- wait 5 seconds before refusing",
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "And these two lines must be run on every connection, like foreign_keys. SQLite's settings are not saved in the file, they are per connection.",
+   "text": "And these two lines must be run on every connection, like foreign_keys. SQLite's settings are not saved in the file, they are per connection.",
+   "i": 164
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you read the execution plan and know how to read the tree, and set the connection settings explicitly.",
+     "the settings are written in the connection-opening code, not in your head"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it to explain the plan, not to say “the index is faster”.",
+     "you read the plan yourself and see SEARCH or SCAN"
+    ],
+    [
+     "the agent's mistake here",
+     "it adds indexes on everything, and raises busy_timeout to “solve” the crowding.",
+     "the check: the index count, and the concurrent write count, and the transaction sizes"
+    ]
+   ],
+   "i": 165
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run WAL and busy_timeout and foreign_keys explicitly when opening the connection.",
+    "Remove any index not used in a real query.",
+    "If you have many “busy” answers, reduce the transaction count or shorten them, do not raise the wait."
+   ],
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for journal_mode and busy_timeout and the isolation levels · the level calculation from the tree's shape, and the time from the chapter's measurement.",
+   "text": "Source: SQLite's documentation for journal_mode and busy_timeout and the isolation levels · the level calculation from the tree's shape, and the time from the chapter's measurement.",
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The order the work goes by",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "If the database is slow, this order solves most cases with no cost at all:",
+   "text": "If the database is slow, this order solves most cases with no cost at all:",
+   "i": 169
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "What it does",
+    "The cost"
+   ],
+   "rows": [
+    [
+     "1",
+     "measure the slow query, and look at its plan",
+     "minutes"
+    ],
+    [
+     "2",
+     "add an index on the filter column",
+     "minutes, and a little space"
+    ],
+    [
+     "3",
+     "change the query's shape: a join instead of a loop, defined columns",
+     "hours"
+    ],
+    [
+     "4",
+     "reduce the data moved, and add a cache for the repeated read",
+     "days"
+    ],
+    [
+     "5",
+     "a read replica for the reports",
+     "days, and a server cost"
+    ],
+    [
+     "6",
+     "splitting the table (sharding) over more than one database",
+     "weeks, and permanent complexity"
+    ]
+   ],
+   "i": 170
+  },
+  {
+   "kind": "p",
+   "html": "The order is not arbitrary: every step adds permanent complexity. The index gets removed easily, and the split stays with you forever, and changes every query and every backup and every report.",
+   "text": "The order is not arbitrary: every step adds permanent complexity. The index gets removed easily, and the split stays with you forever, and changes every query and every backup and every report.",
+   "i": 171
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The read replica: what it fixes and what it does",
+   "id": "h172",
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "If 90 percent of the load is reading, a read replica lightens the load. But it has a problem you must know: the replica lags behind the original (replication lag). Meaning a user may write something, refresh the page, and not see it. That is not a defect in the database, it is a design you must deal with: read from the original right after writing, and read from the replica in the reports.",
+   "text": "If 90 percent of the load is reading, a read replica lightens the load. But it has a problem you must know: the replica lags behind the original (replication lag). Meaning a user may write something, refresh the page, and not see it. That is not a defect in the database, it is a design you must deal with: read from the original right after writing, and read from the replica in the reports.",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "And in SQLite there is no live read replica of the same shape. The alternative that works: a database for writing and a database for the reports updated every so often, or one database with WAL and fast reads. The choice depends on the write volume, and it is a decision you measure not guess.",
+   "text": "And in SQLite there is no live read replica of the same shape. The alternative that works: a database for writing and a database for the reports updated every so often, or one database with WAL and fast reads. The choice depends on the write volume, and it is a decision you measure not guess.",
+   "i": 174
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Sharding: when it is worth it",
+   "id": "h175",
+   "i": 175
+  },
+  {
+   "kind": "p",
+   "html": "Sharding means distributing the rows over more than one database, every one holding a part. It is worth it when you have actually reached one database's limit: data larger than the disk, or more writes than one database holds, or you need a geographic distribution.",
+   "text": "Sharding means distributing the rows over more than one database, every one holding a part. It is worth it when you have actually reached one database's limit: data larger than the disk, or more writes than one database holds, or you need a geographic distribution.",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "And before that there is a much simpler answer: archiving. If 80 percent of the data is old and not read, move it to an archive table or an archive database, and leave the current table small. The small table becomes faster in everything: the indexes are smaller, and the pages are fewer, and the backup is faster.",
+   "text": "And before that there is a much simpler answer: archiving. If 80 percent of the data is old and not read, move it to an archive table or an archive database, and leave the current table small. The small table becomes faster in everything: the indexes are smaller, and the pages are fewer, and the backup is faster.",
+   "i": 177
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- archiving: move the old orders to another table\nINSERT INTO orders_archive SELECT * FROM orders WHERE created_at < '2025-01-01';\nDELETE FROM orders WHERE created_at < '2025-01-01';",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "And this delete gets done in batches, not once, so it does not lock the table. And the idea itself: the table you read from every day does not have to hold the company's whole history.",
+   "text": "And this delete gets done in batches, not once, so it does not lock the table. And the idea itself: the table you read from every day does not have to hold the company's whole history.",
+   "i": 179
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The thing that breaks before performance: the data",
+   "id": "h180",
+   "i": 180
+  },
+  {
+   "kind": "p",
+   "html": "At work, the biggest problem is not speed, it is data that gets lost or repeated. The recurring causes:",
+   "text": "At work, the biggest problem is not speed, it is data that gets lost or repeated. The recurring causes:",
+   "i": 181
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The problem",
+    "The cause",
+    "The prevention"
+   ],
+   "rows": [
+    [
+     "repeated rows",
+     "a retry after a timeout",
+     "an idempotency key"
+    ],
+    [
+     "broken references",
+     "deleting a parent with a child still there",
+     "a foreign key + ON DELETE"
+    ],
+    [
+     "a wrong total",
+     "computing from the items after the price changed",
+     "fixing the total at the time of purchase"
+    ],
+    [
+     "a wrong date",
+     "a local time stored",
+     "UTC in the database, conversion at display"
+    ],
+    [
+     "an invalid backup",
+     "a copy taken with cp while writing",
+     ".backup or the database's command"
+    ]
+   ],
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "Note that every row in this table is cheap to prevent and expensive to fix. And the prevention of all of them is one thing: constraints in the database, and transactions, and a tried backup.",
+   "text": "Note that every row in this table is cheap to prevent and expensive to fix. And the prevention of all of them is one thing: constraints in the database, and transactions, and a tried backup.",
+   "i": 183
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "How it is done",
+    "What gets verified before handoff"
+   ],
+   "rows": [
+    [
+     "by hand",
+     "you go through the six in order, and do not move to a step before measuring the one before it.",
+     "you have a number before and after every step"
+    ],
+    [
+     "with an agent in 2026",
+     "you ask it for the plan and the measurement, and ask it “what is the cheapest answer” before “what is the best answer”.",
+     "you see the measurement not the description"
+    ],
+    [
+     "the agent's mistake here",
+     "it says “get a bigger database” or “split” without measuring, and deletes old data to “clean up”.",
+     "the check: is there archiving before the delete? and is there a measurement before the decision?"
+    ]
+   ],
+   "i": 184
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before any “bigger database”, measure: an execution plan, a table's size, a write count a second.",
+    "If the data is large and the old is not read, archive instead of splitting.",
+    "Confirm the delete is in batches, and the backup is tried after the archiving."
+   ],
+   "i": 185
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for the copies and the archiving and ON DELETE · the chapter's numbers from a database of 200 thousand orders, 26 December 2026.",
+   "text": "Source: SQLite's documentation for the copies and the archiving and ON DELETE · the chapter's numbers from a database of 200 thousand orders, 26 December 2026.",
+   "i": 186
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Building the data",
+   "id": "h187",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "The script makes two tables: 20 thousand customers and 200 thousand orders, and then adds an index and measures. I ran it once, and the file came out 7.1 megabytes. All the data is random and generated locally, with no real data at all.",
+   "text": "The script makes two tables: 20 thousand customers and 200 thousand orders, and then adds an index and measures. I ran it once, and the file came out 7.1 megabytes. All the data is random and generated locally, with no real data at all.",
+   "i": 188
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "python3 demo14/build.py\n# customers: 20000  orders: 200000  file: 7.1 MB\npython3 demo14/measure.py",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "As soon as you run measure.py you will find the numbers coming out in front of you line by line. Take your numbers, and compare them with this table:",
+   "text": "As soon as you run measure.py you will find the numbers coming out in front of you line by line. Take your numbers, and compare them with this table:",
+   "i": 190
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "Before",
+    "After"
+   ],
+   "rows": [
+    [
+     "a query on one customer",
+     "4.25 ms · SCAN",
+     "0.01 ms · SEARCH"
+    ],
+    [
+     "20 orders with the customers' names",
+     "0.29 ms · 21 trips",
+     "0.03 ms · one trip"
+    ],
+    [
+     "writing 200 rows",
+     "136.46 ms · 200 commits",
+     "0.96 ms · one transaction"
+    ],
+    [
+     "the deep page (OFFSET 190000)",
+     "1.52 ms · SCAN",
+     "0.01 ms · keyset"
+    ],
+    [
+     "a reference to a customer that is not there",
+     "accepted with no constraint",
+     "FOREIGN KEY constraint failed"
+    ]
+   ],
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How you repeat the measurement yourself",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "You do not need the script. Any SQLite database on your machine is enough. The steps are four, and every one is a command:",
+   "text": "You do not need the script. Any SQLite database on your machine is enough. The steps are four, and every one is a command:",
+   "i": 193
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "sqlite3 /tmp/test.db \"CREATE TABLE t(id INTEGER PRIMARY KEY, v TEXT);\"\nsqlite3 /tmp/test.db \"EXPLAIN QUERY PLAN SELECT * FROM t WHERE v='x';\"\nsqlite3 /tmp/test.db \"CREATE INDEX idx_t_v ON t(v);\"\nsqlite3 /tmp/test.db \"EXPLAIN QUERY PLAN SELECT * FROM t WHERE v='x';\"",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "The second command will tell you SCAN t, and the fourth will tell you SEARCH t USING INDEX idx_t_v (v=?). The same difference you saw on 200 thousand rows, but on an empty table. The steps are the same, and the size changes the numbers not the kind.",
+   "text": "The second command will tell you SCAN t, and the fourth will tell you SEARCH t USING INDEX idx_t_v (v=?). The same difference you saw on 200 thousand rows, but on an empty table. The steps are the same, and the size changes the numbers not the kind.",
+   "i": 195
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Two experiments you do in five minutes",
+   "id": "h196",
+   "i": 196
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1) What the constraint prevents",
+   "id": "h197",
+   "i": 197
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "sqlite3 /tmp/test.db \"PRAGMA foreign_keys=ON;\nCREATE TABLE a(id INTEGER PRIMARY KEY);\nCREATE TABLE b(id INTEGER PRIMARY KEY, a_id INTEGER REFERENCES a(id));\nINSERT INTO b(a_id) VALUES (999);\"\n# Error: FOREIGN KEY constraint failed",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "And then run the same command without PRAGMA foreign_keys=ON: it will pass normally. This is the most important line in the lab, because it shows the constraint is not working by default in SQLite, and that relying on “the database will stop me” without enabling the constraint is misplaced trust.",
+   "text": "And then run the same command without PRAGMA foreign_keys=ON: it will pass normally. This is the most important line in the lab, because it shows the constraint is not working by default in SQLite, and that relying on “the database will stop me” without enabling the constraint is misplaced trust.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2) The index slows the write",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "Take the time of inserting a thousand rows into a table with no indexes, and then add an index on a text column and repeat the same insert. The difference is not large on a thousand rows, but the direction is clear, and on a million rows it becomes a real difference. The rule you come out with: every index you add, you pay its price on every write.",
+   "text": "Take the time of inserting a thousand rows into a table with no indexes, and then add an index on a text column and repeat the same insert. The difference is not large on a thousand rows, but the direction is clear, and on a million rows it becomes a real difference. The rule you come out with: every index you add, you pay its price on every write.",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "And on the chapter's own database (200 thousand orders) the difference shows faster: inserting a small batch with no indexes finishes in parts of a millisecond, and after you add two indexes on text columns you find the same batch taking longer. The rule is not “the index is bad”, it is that every index has a fixed price you pay on every write, and that price is worth it when you read with it a lot.",
+   "text": "And on the chapter's own database (200 thousand orders) the difference shows faster: inserting a small batch with no indexes finishes in parts of a millisecond, and after you add two indexes on text columns you find the same batch taking longer. The rule is not “the index is bad”, it is that every index has a fixed price you pay on every write, and that price is worth it when you read with it a lot.",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to put a number on the difference yourself: run the same batch twice, once on a table empty of indexes and once after you add them, and compare the time in the file you write the numbers in.",
+   "text": "And if you want to put a number on the difference yourself: run the same batch twice, once on a table empty of indexes and once after you add them, and compare the time in the file you write the numbers in.",
+   "i": 203
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run the script or the four commands, and take your numbers yourself.",
+    "Try removing PRAGMA foreign_keys=ON and see the database accept the mistake.",
+    "Write your numbers in a file, and compare them after any change in the code."
+   ],
+   "i": 204
+  },
+  {
+   "kind": "p",
+   "html": "Source: all the numbers from an actual run on 26 December 2026 on the database /tmp/shop14.db (20 thousand customers, 200 thousand orders, 7.1 megabytes) · the SQLite commands from the official documentation.",
+   "text": "Source: all the numbers from an actual run on 26 December 2026 on the database /tmp/shop14.db (20 thousand customers, 200 thousand orders, 7.1 megabytes) · the SQLite commands from the official documentation.",
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The request that came to you",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "A shop owner said: “I want a screen showing the customer's last orders, and under every order their name, and at the end the count of their orders”. The request is simple in words, and holds three technically different things: reading a customer's orders, and joining the customer's name, and gathering their count. Every one has a query, and every one has a trap.",
+   "text": "A shop owner said: “I want a screen showing the customer's last orders, and under every order their name, and at the end the count of their orders”. The request is simple in words, and holds three technically different things: reading a customer's orders, and joining the customer's name, and gathering their count. Every one has a query, and every one has a trap.",
+   "i": 207
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The first step: the shape",
+   "id": "h208",
+   "i": 208
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "customers(id, name, email, created_at)\norders(id, customer_id, status, total_cents, created_at)",
+   "i": 209
+  },
+  {
+   "kind": "p",
+   "html": "The relation is one to many: one customer has many orders, and every order has one customer. The foreign key customer_id is in the orders table, not a list of ids in the customers table. The reason: the list makes searching for “the customer's orders” need reading the whole list and taking it apart, and the column makes the search one index.",
+   "text": "The relation is one to many: one customer has many orders, and every order has one customer. The foreign key customer_id is in the orders table, not a list of ids in the customers table. The reason: the list makes searching for “the customer's orders” need reading the whole list and taking it apart, and the column makes the search one index.",
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The second step: the first query",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "“The last 20 orders of customer 1234”. The direct query:",
+   "text": "“The last 20 orders of customer 1234”. The direct query:",
+   "i": 212
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "SELECT id, status, total_cents, created_at\nFROM orders\nWHERE customer_id = 1234\nORDER BY id DESC\nLIMIT 20;",
+   "i": 213
+  },
+  {
+   "kind": "p",
+   "html": "Before indexing, the plan was SCAN orders and the time 4.25 milliseconds. After an index on customer_id, the plan became SEARCH orders USING INDEX idx_orders_customer and the time 0.01 milliseconds. The difference is 425 times on the same query, and that is what makes the screen open in a blink instead of waiting.",
+   "text": "Before indexing, the plan was SCAN orders and the time 4.25 milliseconds. After an index on customer_id, the plan became SEARCH orders USING INDEX idx_orders_customer and the time 0.01 milliseconds. The difference is 425 times on the same query, and that is what makes the screen open in a blink instead of waiting.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The third step: the join",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The customer's name is not in the orders table. The wrong answer: a loop bringing the name for every order, 21 trips. The right answer: one join.",
+   "text": "The customer's name is not in the orders table. The wrong answer: a loop bringing the name for every order, 21 trips. The right answer: one join.",
+   "i": 216
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "SELECT o.id, o.total_cents, c.name\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.customer_id = 1234\nORDER BY o.id DESC\nLIMIT 20;",
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "The measurement on 20 rows: the loop 0.29 milliseconds and the join 0.03 milliseconds. And the difference is not in the speed only: the trip count is 21 against 1, and that is what makes the difference when the screen is under load.",
+   "text": "The measurement on 20 rows: the loop 0.29 milliseconds and the join 0.03 milliseconds. And the difference is not in the speed only: the trip count is 21 against 1, and that is what makes the difference when the screen is under load.",
+   "i": 218
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fourth step: the gathering",
+   "id": "h219",
+   "i": 219
+  },
+  {
+   "kind": "p",
+   "html": "The customer's order count is a third query, and it does not need to bring rows: it needs one number.",
+   "text": "The customer's order count is a third query, and it does not need to bring rows: it needs one number.",
+   "i": 220
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "SELECT count(*) FROM orders WHERE customer_id = 1234;",
+   "i": 221
+  },
+  {
+   "kind": "p",
+   "html": "This is a cheap query if the column is indexed, because it counts from the index itself without reading the rows. And if you put it in the same join query with GROUP BY, you save a trip, but you make the query count over all the customer's orders every time the screen opens. The decision depends on the order count: twenty orders is not a problem, ten thousand orders is a problem.",
+   "text": "This is a cheap query if the column is indexed, because it counts from the index itself without reading the rows. And if you put it in the same join query with GROUP BY, you save a trip, but you make the query count over all the customer's orders every time the screen opens. The decision depends on the order count: twenty orders is not a problem, ten thousand orders is a problem.",
+   "i": 222
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What breaks in this case",
+   "id": "h223",
+   "i": 223
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What breaks",
+    "How you know",
+    "The fix"
+   ],
+   "rows": [
+    [
+     "the customer gets deleted and their orders stay",
+     "an order comes back with an empty name",
+     "an enabled foreign key, and a clear delete policy"
+    ],
+    [
+     "the page slows as the orders grow",
+     "the time rises every month",
+     "an index on the customer, and an explicit LIMIT"
+    ],
+    [
+     "the screen takes 3 trips at least",
+     "count the queries",
+     "one join bringing the name, and the count a cheap query"
+    ],
+    [
+     "the order's total gets computed wrong",
+     "a difference between the invoice and the screen",
+     "the total stored at the time of purchase"
+    ],
+    [
+     "the pagination slows at the end",
+     "the last page slower than the first",
+     "keyset on id"
+    ]
+   ],
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "This table is what separates a screen that works from a screen that works after a year. Every row in it showed up in the chapter with a number, and every row has a cheap fix if it is done from the start.",
+   "text": "This table is what separates a screen that works from a screen that works after a year. Every row in it showed up in the chapter with a number, and every row has a cheap fix if it is done from the start.",
+   "i": 225
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the shape first: two tables and a foreign key, before any code.",
+    "Write the three queries, and measure every one before and after the index.",
+    "Count the trips for one page, and make the number fixed however the data grows."
+   ],
+   "i": 226
+  },
+  {
+   "kind": "p",
+   "html": "Source: all the numbers from an actual run on 26 December 2026 on a database of 200 thousand orders and 20 thousand customers · the commands in 14.10.",
+   "text": "Source: all the numbers from an actual run on 26 December 2026 on a database of 200 thousand orders and 20 thousand customers · the commands in 14.10.",
+   "i": 227
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The shape decisions",
+   "id": "h228",
+   "i": 228
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "do I store the total or compute it every time?",
+     "store it. The total gets fixed at the time of purchase, and the price changes after it, and the invoice must stay right."
+    ],
+    [
+     "do I store the status as text or a number?",
+     "text limited by CHECK. The number is cheaper in space, and much more expensive in reading after a year."
+    ],
+    [
+     "do I make a table for the items or a JSON column?",
+     "a table if you will search or gather in the items, and JSON if you will read the order as a unit and not search inside it."
+    ],
+    [
+     "do I delete the customer or mark them deleted?",
+     "mark them. The actual delete breaks reports and references, and the mark lets you go back."
+    ],
+    [
+     "the local time or UTC?",
+     "UTC in the database, and the conversion at display. The local time breaks a whole hour twice a year."
+    ]
+   ],
+   "i": 229
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The speed decisions",
+   "id": "h230",
+   "i": 230
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "do I add an index on every column?",
+     "no. Every index slows the write and takes space, and an index not used is a net cost."
+    ],
+    [
+     "the composite index in what order?",
+     "the column that reduces the result most first. The index helps the queries that start with the first column."
+    ],
+    [
+     "why is my query slow after I added an index?",
+     "often the condition holds a function on the column, or the type differs, or the database decided the scan is cheaper."
+    ],
+    [
+     "do I use OFFSET or keyset?",
+     "keyset for the long and deep lists. OFFSET passes over all the rows before it."
+    ],
+    [
+     "when do I use a cache?",
+     "when the read is repeated and the data does not change every second. The cache is not a substitute for an index, it is a layer above it."
+    ]
+   ],
+   "i": 231
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The security and data decisions",
+   "id": "h232",
+   "i": 232
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "how do I prevent SQL injection?",
+     "parameters always, and no joined text. The ORM helps, but the raw query slips past it."
+    ],
+    [
+     "how do I guarantee the data will not get lost?",
+     "a tried backup: take it, open it, count the rows. A backup that was not tried is not a backup."
+    ],
+    [
+     "what is the most dangerous thing in SQLite?",
+     "the foreign key is not enabled by default. Without PRAGMA foreign_keys=ON the database accepts wrong references."
+    ],
+    [
+     "how do I take a copy of a running database?",
+     ".backup not cp. Copying the file while writing produces a corrupt copy."
+    ],
+    [
+     "what is the first thing I review before handoff?",
+     "the plan and the constraints: do the queries use an index, and are the constraints working, and is there a backup."
+    ]
+   ],
+   "i": 233
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When to choose another database",
+   "id": "h234",
+   "i": 234
+  },
+  {
+   "kind": "p",
+   "html": "This chapter is all on SQLite, because it runs with one command and shows you the tree and the log with your own eyes. But the choice at work is not “the easiest”, it is “the one that holds your load's shape”.",
+   "text": "This chapter is all on SQLite, because it runs with one command and shows you the tree and the log with your own eyes. But the choice at work is not “the easiest”, it is “the one that holds your load's shape”.",
+   "i": 235
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The database",
+    "It works when",
+    "It struggles when"
+   ],
+   "rows": [
+    [
+     "SQLite",
+     "a small or medium app, reading more than writing, one file copied easily",
+     "much concurrent writing, or more than one server writing to the same file"
+    ],
+    [
+     "PostgreSQL",
+     "complex relations, reports, strong types, respectable transactions",
+     "it needs a team that knows how to tune and monitor it, and a server cost"
+    ],
+    [
+     "MySQL / MariaDB",
+     "traditional web apps, hosting available, experience present",
+     "complex analytical queries on large data"
+    ],
+    [
+     "document databases",
+     "the data's shape is not fixed, and the document is read as a unit",
+     "many relations and gathering over more than one document"
+    ],
+    [
+     "a key-value store",
+     "cache and sessions and a read by key",
+     "a query with a condition on more than one field"
+    ]
+   ],
+   "i": 236
+  },
+  {
+   "kind": "p",
+   "html": "What actually makes the difference in the decision: the write count a second, and the data's size, and whether you have more than one server reading and writing, and the queries' shape (one key or conditions and gathering). These four get measured, and the rest are preferences.",
+   "text": "What actually makes the difference in the decision: the write count a second, and the data's size, and whether you have more than one server reading and writing, and the queries' shape (one key or conditions and gathering). These four get measured, and the rest are preferences.",
+   "i": 237
+  },
+  {
+   "kind": "p",
+   "html": "And the decision is not final: a small database starts on SQLite and moves to Postgres when the writing crowds. The move costs, but the cost is far less than starting big with complexity you do not need.",
+   "text": "And the decision is not final: a small database starts on SQLite and moves to Postgres when the writing crowds. The move costs, but the cost is far less than starting big with complexity you do not need.",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "And there is a question asked after every chapter: “do I start with a database or a JSON file?”. The practical answer: if the data gets read and written from more than one place, or you need to guarantee the whole write happened or did not, start with a database from the first day. The file works in the experiment, and hurts the first time you need a transaction.",
+   "text": "And there is a question asked after every chapter: “do I start with a database or a JSON file?”. The practical answer: if the data gets read and written from more than one place, or you need to guarantee the whole write happened or did not, start with a database from the first day. The file works in the experiment, and hurts the first time you need a transaction.",
+   "i": 239
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take these questions as a review list before any database handoff.",
+    "Any question whose answer is “do not know”, that is a place holding a decision taken by guessing.",
+    "Write the decision in one place, so whoever comes after you reads it."
+   ],
+   "i": 240
+  },
+  {
+   "kind": "p",
+   "html": "Source: every answer built on a measurement or a real mistake in this chapter · SQLite's documentation for the constraints and the backup.",
+   "text": "Source: every answer built on a measurement or a real mistake in this chapter · SQLite's documentation for the constraints and the backup.",
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When to start thinking about moving",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "The signs telling you the file has finished its job: more than one server needing to write at the same time, or the write coming back “busy” repeatedly, or the backup taking a long time, or you needing a read replica for the reports. Before that, the index and the transaction and the archiving solve things far more cheaply.",
+   "text": "The signs telling you the file has finished its job: more than one server needing to write at the same time, or the write coming back “busy” repeatedly, or the backup taking a long time, or you needing a read replica for the reports. Before that, the index and the transaction and the archiving solve things far more cheaply.",
+   "i": 243
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The four stages",
+   "id": "h244",
+   "i": 244
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The shape.</b> Write the schema as a numbered migration file, not commands you run by hand. The exit condition: the schema builds from scratch on an empty database with one command.",
+   "i": 245
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The data.</b> Move the rows in batches, and confirm the types got converted right: the money in piastres, and the dates UTC, and the texts in one encoding. The exit condition: the row count in the two databases is equal, and the money column's sum is equal.",
+   "i": 246
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The code.</b> The parameterised queries run on the two databases, and the constraints are enabled, and the foreign keys are there. The exit condition: the same check from the lab passes on the new database.",
+   "i": 247
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The switch.</b> A double run for a period: the old database stays the reference, and the read from the new one, and the comparison every day. The exit condition: a week with no difference in the counts nor in the totals.",
+   "i": 248
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The check done before and after",
+   "id": "h249",
+   "i": 249
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "The command",
+    "The expected"
+   ],
+   "rows": [
+    [
+     "the row count",
+     "SELECT count(*) FROM orders",
+     "the same number in the two databases"
+    ],
+    [
+     "the money's sum",
+     "SELECT sum(total_cents) FROM orders",
+     "the same number in piastres"
+    ],
+    [
+     "the oldest and newest date",
+     "SELECT min(created_at), max(created_at)",
+     "the same two values"
+    ],
+    [
+     "the orphan references",
+     "count the orders whose customer is not there",
+     "zero"
+    ],
+    [
+     "the plan",
+     "EXPLAIN QUERY PLAN for the important queries",
+     "an index used in every one"
+    ]
+   ],
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "These checks are simple, and they are what catch 90 percent of the migration's mistakes. The fourth check specifically is what reveals the references that entered while the constraint was off.",
+   "text": "These checks are simple, and they are what catch 90 percent of the migration's mistakes. The fourth check specifically is what reveals the references that entered while the constraint was off.",
+   "i": 251
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The things that differ between databases",
+   "id": "h252",
+   "i": 252
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "In SQLite",
+    "On the server"
+   ],
+   "rows": [
+    [
+     "the automatic key",
+     "INTEGER PRIMARY KEY",
+     "serial or identity depending on the database"
+    ],
+    [
+     "the date",
+     "text or a number",
+     "a dedicated date type"
+    ],
+    [
+     "the foreign key",
+     "off by default",
+     "enabled with the table's definition"
+    ],
+    [
+     "the backup",
+     "a file and .backup",
+     "the database's tool, and it has a schedule"
+    ],
+    [
+     "concurrent writing",
+     "one writer",
+     "many writers with transactions"
+    ]
+   ],
+   "i": 253
+  },
+  {
+   "kind": "p",
+   "html": "This table is not for the details, it is to remind you that the move is not changing a connection line. Every row in it needs a review in the code.",
+   "text": "This table is not for the details, it is to remind you that the move is not changing a connection line. Every row in it needs a review in the code.",
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Common faults after the move",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The fault",
+    "The sign",
+    "The likely cause"
+   ],
+   "rows": [
+    [
+     "the money numbers differ by a fraction",
+     "a piastre difference in the reports",
+     "the column was decimal and the move turned it into an approximate type"
+    ],
+    [
+     "dates shift an hour",
+     "orders showing on the wrong day",
+     "a local time entered instead of UTC"
+    ],
+    [
+     "repeated rows after the move",
+     "a larger count than the old one",
+     "a batch moved twice with no key preventing repetition"
+    ],
+    [
+     "orphan references",
+     "an order with an empty customer name",
+     "the foreign key was off during the move"
+    ],
+    [
+     "a query became slow",
+     "the same code and a worse number",
+     "an index did not move, or the table's statistics are not updated"
+    ],
+    [
+     "the write returns an error under load",
+     "intermittent errors at the moment of crowding",
+     "long transactions locking rows they do not need"
+    ]
+   ],
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "Every fault in this table gets caught by one simple check: a count, and a sum, and the oldest date, and orphan references. These four get done in two minutes, and save a week of correcting after launch.",
+   "text": "Every fault in this table gets caught by one simple check: a count, and a sum, and the oldest date, and orphan references. These four get done in two minutes, and save a week of correcting after launch.",
+   "i": 257
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The rule of the move",
+   "html": "The old one does not get switched off until the new one passes all the checks for a full week. This period is not a luxury, it is what catches the faults that do not show on the first day.",
+   "i": 258
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the exit condition for every stage before you start, not after.",
+    "Move in batches, and compare the counts and the sums after every batch.",
+    "Run double for a week before switching off the old one, and do not switch it off before that."
+   ],
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "Source: SQLite's documentation for the key types and the copies · the move's steps from known migration experiences, and the numbers in the chapter from a database of 200 thousand orders.",
+   "text": "Source: SQLite's documentation for the key types and the copies · the move's steps from known migration experiences, and the numbers in the chapter from a database of 200 thousand orders.",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "The rule",
+    "What it solves",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "every table has a primary key and a constraint",
+     "it prevents repeated rows and broken references",
+     "is there a PRIMARY KEY and NOT NULL on every table?"
+    ],
+    [
+     "2",
+     "the foreign key enabled explicitly",
+     "it prevents an item without an order",
+     "did you run PRAGMA foreign_keys=ON?"
+    ],
+    [
+     "3",
+     "the index on the filter column",
+     "it drops from 4.25 to 0.01 milliseconds",
+     "is the plan holding SEARCH or SCAN?"
+    ],
+    [
+     "4",
+     "a join instead of a loop",
+     "it prevents 21 trips for one page",
+     "how many queries does the page make?"
+    ],
+    [
+     "5",
+     "defined columns instead of *",
+     "it reduces the data and prevents a column leaking",
+     "is the query bringing columns not used?"
+    ],
+    [
+     "6",
+     "keyset instead of a deep OFFSET",
+     "it makes the last page like the first",
+     "how much does the deep page measure?"
+    ],
+    [
+     "7",
+     "one transaction for the multiple write",
+     "it drops from 136 to 0.96 milliseconds",
+     "is there a commit inside a loop?"
+    ],
+    [
+     "8",
+     "the money a whole number and the date UTC",
+     "it prevents piastre differences and hours",
+     "what is the column's type?"
+    ],
+    [
+     "9",
+     "a tried backup",
+     "it prevents losing data",
+     "did you open the backup and count the rows?"
+    ],
+    [
+     "10",
+     "measure before you grow",
+     "it prevents “get a bigger database” with no evidence",
+     "do you have a number before and after?"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "summary",
+   "num": "14",
+   "items": [],
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Slowness is mostly a query not a server",
+    "The index and the join and the transaction are cheaper than an upgrade",
+    "The constraint in the database protects more than the code"
+   ],
+   "i": 264
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h265",
+   "i": 265
+  },
+  {
+   "kind": "p",
+   "html": "table · row · primary key · foreign key · index · query plan · transaction · constraint · WAL · keyset pagination",
+   "text": "table · row · primary key · foreign key · index · query plan · transaction · constraint · WAL · keyset pagination",
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Why does the index speed the read? Because it is an ordered tree that reaches the row in 3 or 4 steps instead of reading all the rows",
+    "Why is the transaction faster in writing? Because the commit gets done once instead of 200 times"
+   ],
+   "i": 268
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h269",
+   "i": 269
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "The meaning in a line"
+   ],
+   "rows": [
+    [
+     "جدول",
+     "table",
+     "a group of rows with the same columns"
+    ],
+    [
+     "صف",
+     "row",
+     "one record inside the table"
+    ],
+    [
+     "مفتاح أساسي",
+     "primary key",
+     "the row's id that does not repeat"
+    ],
+    [
+     "مفتاح أجنبي",
+     "foreign key",
+     "a reference to a row in another table"
+    ],
+    [
+     "قيد",
+     "constraint",
+     "a rule the table itself enforces"
+    ],
+    [
+     "فهرس",
+     "index",
+     "an extra order that reaches the row fast"
+    ],
+    [
+     "خطة التنفيذ",
+     "query plan",
+     "the way the database chose to execute"
+    ],
+    [
+     "مسح كامل",
+     "full scan",
+     "reading all the rows"
+    ],
+    [
+     "بحث بالفهرس",
+     "index search",
+     "reaching the needed rows only"
+    ],
+    [
+     "معاملة",
+     "transaction",
+     "a group of operations all or nothing"
+    ],
+    [
+     "حفظ",
+     "commit",
+     "confirming the transaction on the disk"
+    ],
+    [
+     "تراجع",
+     "rollback",
+     "cancelling the transaction and going back"
+    ],
+    [
+     "عزل",
+     "isolation",
+     "how much a transaction sees of another's work"
+    ],
+    [
+     "سجل الكتابة المسبقة",
+     "WAL",
+     "writing into a log first so the read does not stop"
+    ],
+    [
+     "ترقيم بالمؤشر",
+     "keyset pagination",
+     "the next page starting from the last id"
+    ],
+    [
+     "N+1",
+     "N+1 queries",
+     "a query for the list and a query per row"
+    ],
+    [
+     "تجمع اتصالات",
+     "connection pool",
+     "open connections reused"
+    ],
+    [
+     "ترحيل",
+     "migration",
+     "a numbered file changing the table's shape"
+    ]
+   ],
+   "i": 270
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Eight mistakes that repeat",
+   "id": "h271",
+   "i": 271
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "What happens after it",
+    "The correction"
+   ],
+   "rows": [
+    [
+     "an index on every column",
+     "the writing slows and the disk grows",
+     "an index on the real filter columns only"
+    ],
+    [
+     "a commit inside a loop",
+     "a write 142 times slower",
+     "one transaction around the loop"
+    ],
+    [
+     "a foreign key not enabled",
+     "references to rows that are not there",
+     "PRAGMA foreign_keys=ON on every connection"
+    ],
+    [
+     "SELECT * in the API",
+     "extra data and a sensitive column leaking",
+     "explicit columns"
+    ],
+    [
+     "a loop bringing the relation",
+     "21 queries for a page",
+     "an explicit join or prefetch"
+    ],
+    [
+     "a large OFFSET",
+     "the last page very slow",
+     "keyset on an indexed column"
+    ],
+    [
+     "money in a decimal type",
+     "piastre differences in the reports",
+     "a whole number in piastres"
+    ],
+    [
+     "a copy with cp while writing",
+     "a corrupt copy you discover on the day you need it",
+     ".backup and testing that the copy opens"
+    ]
+   ],
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "p",
+   "html": "Eight questions, and the answer next to every one. Cover the answer first, and answer out loud, and then compare.",
+   "text": "Eight questions, and the answer next to every one. Cover the answer first, and answer out loud, and then compare.",
+   "i": 274
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "What is the difference between SCAN and SEARCH in the plan?",
+     "the first reads all the rows, and the second reaches the needed ones with the index"
+    ],
+    [
+     "Why is an index on the status column weak?",
+     "because the values are few and repeated, so half the table comes back"
+    ],
+    [
+     "What prevents N+1?",
+     "an explicit join instead of a query per row"
+    ],
+    [
+     "Why is one transaction faster in writing?",
+     "because the disk confirmation gets done once instead of hundreds of times"
+    ],
+    [
+     "What does ACID mean?",
+     "atomicity and consistency and isolation and durability"
+    ],
+    [
+     "What prevents a reference to a customer that is not there?",
+     "an enabled foreign key"
+    ],
+    [
+     "When do you use keyset?",
+     "when the pagination is deep or the data is large"
+    ],
+    [
+     "What is the first thing you do if the database is slow?",
+     "take the slow query's execution plan, not upgrade the server"
+    ]
+   ],
+   "i": 275
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises, and their answers",
+   "id": "h276",
+   "i": 276
+  },
+  {
+   "kind": "p",
+   "html": "Four exercises on the same database in the lab. The answer is written under every exercise, but try first.",
+   "text": "Four exercises on the same database in the lab. The answer is written under every exercise, but try first.",
+   "i": 277
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The exercise:</b> you have a query filtering by <code>status='paid'</code> and <code>customer_id=5</code>, and the plan is <code>SCAN</code>. Make an index that serves it. <b>The answer:</b> a composite index <code>(customer_id, status)</code>, and the customer first because it reduces the result more. If the queries often start with the status, another index on <code>(status, customer_id)</code>, and you cannot serve the two with one index.",
+   "i": 278
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The exercise:</b> a page showing 50 orders and the customer's name, and it takes 51 queries. Fix it. <b>The answer:</b> one query with a <code>JOIN</code> on <code>customers</code>. If the code is an ORM, <code>select_related</code>. The result: one trip instead of 51, and the time from 0.29 to 0.03 on 20 rows.",
+   "i": 279
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The exercise:</b> an operation storing an order and 3 items, and it takes 180 milliseconds. <b>The answer:</b> the four inserts inside one transaction: <code>BEGIN</code>, the inserts, <code>COMMIT</code>. The time drops from hundreds of milliseconds to a fraction of a millisecond, because you pay the disk confirmation's price once.",
+   "i": 280
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The exercise:</b> an orders table holding 2 million rows, and page number 5000 is slow. <b>The answer:</b> keyset: <code>WHERE id &gt; last_id ORDER BY id LIMIT 20</code> with an index on <code>id</code>. If you need “go to page 5000”, that is a trade-off: cursor pagination does not support jumping, and the jump gets done with a precomputed calculation or a search.",
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What the answerer is after"
+   ],
+   "rows": [
+    [
+     "how do you find a slow query?",
+     "an execution plan, a row count, a measured time, not a feeling"
+    ],
+    [
+     "what is the difference between a normal and a unique index?",
+     "the unique prevents repetition and mostly allows one NULL value"
+    ],
+    [
+     "when do you not use an index?",
+     "a column with few values, a small table, or writing more than reading"
+    ],
+    [
+     "what is the problem with SELECT *?",
+     "extra data, and breaking when the table changes, and columns leaking"
+    ],
+    [
+     "what happens in a commit?",
+     "a confirmation on the disk, and that is what costs"
+    ],
+    [
+     "what is the difference between a transaction and a connection?",
+     "the connection is a pipe, and the transaction is a unit of work inside the pipe"
+    ],
+    [
+     "how do you prevent buying twice?",
+     "a repetition key, and a unique constraint on the operation"
+    ],
+    [
+     "when do you split the table?",
+     "after trying the index and the query and the archiving, and with a known cost"
+    ]
+   ],
+   "i": 283
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A seven-day plan",
+   "id": "h284",
+   "i": 284
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "What you do",
+    "The output"
+   ],
+   "rows": [
+    [
+     "1",
+     "install SQLite and make two tables with a relation",
+     "a database holding data"
+    ],
+    [
+     "2",
+     "run EXPLAIN QUERY PLAN on a query with no index",
+     "you saw SCAN with your own eyes"
+    ],
+    [
+     "3",
+     "add an index and measure before and after",
+     "two written numbers"
+    ],
+    [
+     "4",
+     "write an N+1 loop and fix it with a join",
+     "the query count from 21 to 1"
+    ],
+    [
+     "5",
+     "write 200 rows with a commit per row, and then with a transaction",
+     "a difference you measured yourself"
+    ],
+    [
+     "6",
+     "test the constraints: a reference that is not there, and a repetition, and an empty value",
+     "three real errors"
+    ],
+    [
+     "7",
+     "take a copy with .backup, open it, and count the rows",
+     "a tried backup"
+    ]
+   ],
+   "i": 285
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's command dictionary",
+   "id": "h286",
+   "i": 286
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it answers",
+    "The expected result"
+   ],
+   "rows": [
+    [
+     "sqlite3 file.db \".schema\"",
+     "the tables' shape",
+     "a complete CREATE TABLE"
+    ],
+    [
+     "sqlite3 file.db \"EXPLAIN QUERY PLAN SELECT ...\"",
+     "the plan",
+     "SCAN or SEARCH"
+    ],
+    [
+     "sqlite3 file.db \"CREATE INDEX name ON t(col)\"",
+     "an index",
+     "no output, and the plan changes"
+    ],
+    [
+     "sqlite3 file.db \"PRAGMA foreign_keys=ON\"",
+     "enabling the constraint",
+     "the wrong reference gets refused"
+    ],
+    [
+     "sqlite3 file.db \"PRAGMA journal_mode=WAL\"",
+     "the log mode",
+     "wal"
+    ],
+    [
+     "sqlite3 file.db \".backup out.db\"",
+     "a consistent copy",
+     "a sound copy file"
+    ],
+    [
+     "sqlite3 file.db \"SELECT count(*) FROM t\"",
+     "the row count",
+     "a number"
+    ],
+    [
+     "sqlite3 file.db \"BEGIN; ...; COMMIT;\"",
+     "a transaction",
+     "all the inserts or nothing"
+    ]
+   ],
+   "i": 287
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h288",
+   "i": 288
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "I used it in",
+    "The link"
+   ],
+   "rows": [
+    [
+     "SQLite · Query Planning",
+     "the indexes and EXPLAIN QUERY PLAN",
+     "sqlite.org/optoverview.html"
+    ],
+    [
+     "SQLite · CREATE INDEX",
+     "the composite indexes",
+     "sqlite.org/lang_createindex.html"
+    ],
+    [
+     "SQLite · Transactions",
+     "the transactions and the commit",
+     "sqlite.org/lang_transaction.html"
+    ],
+    [
+     "SQLite · Foreign Keys",
+     "enabling the constraint",
+     "sqlite.org/foreignkeys.html"
+    ],
+    [
+     "SQLite · WAL",
+     "the log mode",
+     "sqlite.org/wal.html"
+    ],
+    [
+     "SQLite · Backup",
+     "the backup",
+     "sqlite.org/backup.html"
+    ],
+    [
+     "Use The Index, Luke",
+     "the shape of the index and the query",
+     "use-the-index-luke.com"
+    ]
+   ],
+   "i": 289
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "What this chapter does not cover",
+   "html": "Replication and distribution over more than one server have details different in every database, and this chapter explains the idea and the decision not every database's settings. And the distributed databases (Cassandra and DynamoDB) have a chapter in the advanced part. And row level security is in the security chapter.",
+   "i": 290
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The database is not a black box, it is a tree and pages and a log. When you know this shape, the app's slowness becomes a question with an answer: open the plan, look at the pages being read, and count the queries. What remains after that is not an upgrade, it is a written and measured decision.",
+   "i": 291
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
