@@ -1,0 +1,347 @@
+{
+ "93": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of a local backup script against a SQLite database, 26 December 2026 · the documentation of the <code>.backup</code> command in the official SQLite docs (sqlite.org/backup.html) · <code>PRAGMA integrity_check</code> from the SQLite docs (sqlite.org/pragma.html) · the definition of sha256 in RFC 6234."
+ },
+ "94": {
+  "kind": "h",
+  "level": 2,
+  "text": "The incident: 1,500 rows disappear in two seconds",
+  "id": "h94"
+ },
+ "95": {
+  "kind": "p",
+  "html": "To confirm the restore makes a difference, we ran a real incident on a database holding 5,000 rows. The incident that actually happens at work is not always a dying disk; most of it is a wrong command, or a script run against the wrong environment, or an incomplete data migration."
+ },
+ "96": {
+  "kind": "code",
+  "lang": null,
+  "text": "backup_created_at=2026-12-26T01:24:52Z\nincident_at=2026-12-26T01:24:54Z\nrows_before=5000\ncmd=sqlite3 db/orders.db \"DELETE FROM orders WHERE id > 3500\"\nrows_after=3500\nintegrity_check_after_incident=ok"
+ },
+ "97": {
+  "kind": "codecap",
+  "html": "The incident: a backup was taken at 01:24:52, and two seconds later a delete command wiped 1,500 rows. The row count dropped from 5,000 to 3,500, and the integrity check after the delete said “ok”."
+ },
+ "98": {
+  "kind": "p",
+  "html": "The last line is where anyone working in this field has to stop: integrity_check_after_incident=ok. The database is perfectly sound. No corruption, no error, nothing broken. The rows are not there because someone deleted them, and the database runs like a dream. Any check that says “the database is sound” will keep saying “sound” while it is empty. That is why the check that catches this incident is the row count, not the integrity check."
+ },
+ "99": {
+  "kind": "h",
+  "level": 2,
+  "text": "The restore: 1,032 milliseconds",
+  "id": "h99"
+ },
+ "100": {
+  "kind": "p",
+  "html": "A restore is not “put the file back”. The current file holds new work from after the incident, and if you copy the old backup over it, you have erased work that happened after. The right order: set the current file aside, restore the backup, confirm the numbers are back, and then decide what to do about the work that was set aside."
+ },
+ "101": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ ./restore.sh backups/orders-20261226T012452Z.db\nrestored_from=backups/orders-20261226T012452Z.db rows_before=3500 rows_after=5000 integrity=ok health=200 restore_ms=1032\nverify:\nok\n5000\nseparate_file_test:\nok\n5000"
+ },
+ "102": {
+  "kind": "codecap",
+  "html": "The restore: from the 01:24:52 backup, the rows were 3,500 and came back to 5,000, the integrity sound, the service answered 200, and the time 1,032 milliseconds. And under it two checks: a direct read from the file, and a test on a separate file."
+ },
+ "103": {
+  "kind": "p",
+  "html": "The number that matters here is not the 1,032 in itself, it is that you know it before the incident. The difference between “I know the restore takes a second” and “I hope it works” is the difference between you and the person who discovers at midnight that the backup will not open."
+ },
+ "104": {
+  "kind": "p",
+  "html": "And note the last two lines: verify and separate_file_test. The second means we tried the restore on a separate file, without touching the running service. That is a test that has to be run periodically, not only at incident time. The backup that opens in a separate file and yields the expected rows is the only backup worth calling a backup."
+ },
+ "105": {
+  "kind": "h",
+  "level": 2,
+  "text": "Two terms you need in any interview or meeting",
+  "id": "h105"
+ },
+ "106": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "What it means in plain words",
+   "In our experiment"
+  ],
+  "rows": [
+   [
+    "RPO",
+    "the most data you accept losing. Meaning: how often the backups are taken",
+    "a backup every 6 hours means you can lose 6 hours of work"
+   ],
+   [
+    "RTO",
+    "the most time you accept the service being down",
+    "the restore took 1.03 seconds, so the actual outage comes to minutes"
+   ]
+  ]
+ },
+ "107": {
+  "kind": "p",
+  "html": "These two numbers are agreed with the business owner, not decided in the server room. If the owner says “losing an order is impossible”, then your RPO has to be minutes, and that means more backups and more cost, and you have to know its cost before you promise. And if they say “a whole day is fine”, then do not pay for a backup every minute."
+ },
+ "108": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "The safe restore order",
+  "html": "1) Stop writing to the database (or send visitors to a maintenance page). 2) Take a backup of the current state even if it holds damage, so you do not lose evidence. 3) Restore the sound backup. 4) Confirm the row count and the integrity. 5) Bring the service back. 6) Write down what happened. Step 2 is the one that gets forgotten, and the one that lets you explain later what exactly happened."
+ },
+ "109": {
+  "kind": "p",
+  "html": "And that 1,032 milliseconds is on a 5,000-row database, on the same machine holding the backup. On a larger database the time is set by the disk speed and the file size, and there is no reason to assume it stays a second. That is why the measurement is repeated on a copy close to your real size, and the number and its date get written in a file, not in your head."
+ },
+ "110": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "111": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r145",
+    "html": "<b>By hand</b> you write a restore script holding the six steps in order, with a check after each step: the row count, the integrity, and the service answering. And you run it against an old backup once a month, into a separate file, and record the time."
+   },
+   {
+    "id": "r146",
+    "html": "<b>With the agent in 2026</b> the agent writes the script, reads the check output and compares the numbers, and can explain the difference between RPO and RTO with examples from your own numbers. And if you give it a backup file and a database file, it can tell you the difference in row count between them."
+   },
+   {
+    "id": "r147",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent says “the restore succeeded” when the command finished with code zero, without looking at the row count. And it can restore straight over the running file and tell you “done”, having erased the work from after the incident. The most dangerous part is that it invents a cause for the incident with no evidence, and convinces you of it. The check: ask for the raw output, and look in it for the row count before and after, the integrity check, and the service answering. And ask it to separate “what I saw in the output” from “what I am guessing”, and any cause not supported by a line in the log gets thrown out."
+   }
+  ]
+ },
+ "112": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of a real incident and restore on a local SQLite database, 26 December 2026 (deleting 1,500 rows, a restore of 1,032 milliseconds) · the SQLite backup documentation (sqlite.org/backup.html) · <code>PRAGMA integrity_check</code> (sqlite.org/pragma.html) · the definition of RPO and RTO as used in business continuity management (ISO 22301)."
+ },
+ "113": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · At work"
+ },
+ "114": {
+  "kind": "h",
+  "level": 2,
+  "text": "The six minutes as they happened",
+  "id": "h114"
+ },
+ "115": {
+  "kind": "p",
+  "html": "The incident in this section is the outage we measured in 20.3, but this time we read it as a whole incident: what the user saw, what the monitor saw, and what you do in each minute."
+ },
+ "116": {
+  "kind": "table",
+  "head": [
+   "The time",
+   "What happened",
+   "What you should do"
+  ],
+  "rows": [
+   [
+    "01:26:58",
+    "the service fell, and there was no answer at all",
+    "nothing yet. You do not know"
+   ],
+   [
+    "01:27:04",
+    "the alert went out after 3 failures",
+    "read the alert: what is being checked, since when, and how many times it failed"
+   ],
+   [
+    "01:27:05",
+    "—",
+    "open the status page yourself: is the answer 000 or 500?"
+   ],
+   [
+    "01:27:08",
+    "—",
+    "open the log: what does the last line before the fall say?"
+   ],
+   [
+    "01:27:12",
+    "—",
+    "confirm the data is sound (the row count), before any fix"
+   ],
+   [
+    "01:27:16",
+    "the service came back, and the recovery message went out",
+    "do not close the incident. Confirm the right version came back"
+   ]
+  ]
+ },
+ "117": {
+  "kind": "p",
+  "html": "Note that all these steps happened in 12 seconds in our experiment, because the machine is local and the service is small. In real work the same steps take minutes or hours, and the order is what makes the difference, not the speed."
+ },
+ "118": {
+  "kind": "p",
+  "html": "And the watcher itself leaves a file writing every check into it: the time and the code only, one line per check. These are the first eight lines of the file after the fall, exactly as they are:"
+ },
+ "119": {
+  "kind": "code",
+  "lang": null,
+  "text": "2026-12-26T01:26:53Z code=200\n2026-12-26T01:26:55Z code=200\n2026-12-26T01:26:57Z code=200\n2026-12-26T01:27:00Z code=000\n2026-12-26T01:27:02Z code=000\n2026-12-26T01:27:04Z code=000\n2026-12-26T01:27:06Z code=000\n2026-12-26T01:27:08Z code=000"
+ },
+ "120": {
+  "kind": "codecap",
+  "html": "The first 8 lines of the check file. The whole file is 18 lines: three 200s before the fall, nine 000s while it was down, and six 200s after the recovery. The line holding 000 means no answer at all, not an answer holding an error."
+ },
+ "121": {
+  "kind": "figure",
+  "src": "/chapters/ch20/site-down.png",
+  "alt": "",
+  "caption": "What the user saw at the moment it fell: no page, no explanation, just an error from the browser."
+ },
+ "122": {
+  "kind": "figure",
+  "src": "/chapters/ch20/alerts-down.png",
+  "alt": "",
+  "caption": "What you saw: the alert, holding the consecutive failure count and the time to the second."
+ },
+ "123": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five rules that stop an incident from growing",
+  "id": "h123"
+ },
+ "124": {
+  "kind": "p",
+  "html": "The first: do not fix before you understand. Most of what makes incidents last is someone making a change without knowing the cause, so they add a problem to a problem. The first thing: what changed last? Did a version go out? Was a setting changed? Did data get touched? In 90% of cases, the answer is the last change."
+ },
+ "125": {
+  "kind": "p",
+  "html": "The second: stop the bleeding before the full diagnosis. If the work is writing wrong data, stop the writing immediately. Diagnosing the cause can wait 10 minutes, but new wrong data does not wait."
+ },
+ "126": {
+  "kind": "p",
+  "html": "The third: take a backup of the bad state. Before any restore, take a snapshot of the current state. The bad state is evidence, and without it you will not be able to explain later."
+ },
+ "127": {
+  "kind": "p",
+  "html": "The fourth: say something before you know everything. One short message: “there is a problem, we are on it, next update at such and such a time”. Silence makes people invent explanations, and explanations turn into lost trust."
+ },
+ "128": {
+  "kind": "p",
+  "html": "The fifth: write down what happened while you still remember it. An hour later, the details are gone. An incident report is not paper for a drawer, it is what prevents the repeat."
+ },
+ "129": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The thing that gets forgotten: the message",
+  "html": "If people use your site, an incident is a technical problem and a communication problem at the same time. A simple maintenance page saying “we are fixing something, back in a bit” protects your reputation more than any fast fix, because it tells people you can see. Silence is what says you cannot."
+ },
+ "130": {
+  "kind": "h",
+  "level": 2,
+  "text": "The incident report: five boxes only",
+  "id": "h130"
+ },
+ "131": {
+  "kind": "table",
+  "head": [
+   "The box",
+   "How it gets written"
+  ],
+  "rows": [
+   [
+    "what happened",
+    "two lines with times: from when to when, and who was affected"
+   ],
+   [
+    "the cause",
+    "the thing that, had it not been there, the incident would not have happened. If you do not know it, write “unknown” and leave yourself a task to find it"
+   ],
+   [
+    "how it got fixed",
+    "the steps in order, and the time each step took"
+   ],
+   [
+    "what stopped it being caught early",
+    "the real flaw gets written here: no monitoring? the alert went to an inbox nobody reads?"
+   ],
+   [
+    "what will change",
+    "one or two changes, with an owner and a date. Not a wish list"
+   ]
+  ]
+ },
+ "132": {
+  "kind": "p",
+  "html": "And a sixth box that does not get written on paper but does get said: who was carrying this alone? If this incident happened while you were travelling and nobody else knew how to do anything, then that is a flaw in the system, not in you."
+ },
+ "133": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "134": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r170",
+    "html": "<b>By hand</b> you make a file holding the five steps for the first minutes, and hang it where you can find it under pressure. At incident time you are not thinking, you are reading and executing. And you keep an incident report template ready, so you are not making one while exhausted."
+   },
+   {
+    "id": "r171",
+    "html": "<b>With the agent in 2026</b> the agent is excellent here: it reads the logs and the alerts and writes an accurate timeline, and it prepares a draft incident report from the numbers you give it. And it runs the checks (row count, integrity, service answering) and gathers their results in one place."
+   },
+   {
+    "id": "r172",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent writes a well-shaped incident report holding an invented cause, because the shape invites an answer. And it can say “the problem was the network” with not one line in the log saying so. And in the middle of an incident it makes many changes at once, so you do not know which one fixed it. The check: any sentence of cause has to have a line of log or command output beside it, and if there is none, it comes out of the report. And before any change during the incident, have it tell you what it will do and what it will measure afterwards."
+   }
+  ]
+ },
+ "135": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> a watcher log and real alerts from a local machine, 26 December 2026 · the incident report template built on common incident management practice (a timeline, a root cause, corrective actions) · status codes in RFC 9110 section 15."
+ },
+ "136": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the agent does better than you",
+  "id": "h136"
+ },
+ "137": {
+  "kind": "p",
+  "html": "There is work here the agent does in a minute and you do in an hour, and not because you are slower, because you forget a step. This is the work to hand it without thinking:"
+ },
+ "138": {
+  "kind": "table",
+  "head": [
+   "The task",
+   "Why the agent is good at it"
+  ],
+  "rows": [
+   [
+    "writing the monitoring script",
+    "a loop, a counter, a timeout and a message: short code, with known conditions, and a mistake shows immediately"
+   ],
+   [
+    "summarising the log",
+    "it counts, sums and computes percentiles from a long file, and does not get bored of repetition"
+   ],
+   [
+    "the incident timeline",
+    "it takes the times from different files and produces a chronological order, and that is slow work for a person"
+   ],
+   [
+    "the backup and restore scripts",
+    "fixed steps, each with a check, and the script is written once and fixed afterwards"
+   ],
+   [
+    "comparing the numbers",
+    "the row count before and after, the fingerprint, the size: mechanical comparisons with no opinion in them"
+   ]
+  ]
+ },
+ "139": {
+  "kind": "h",
+  "level": 2,
+  "text": "Four moments when the agent lies",
+  "id": "h139"
+ }
+}

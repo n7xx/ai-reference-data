@@ -1,0 +1,65 @@
+{
+ "90": {
+  "kind": "diagram",
+  "label": "A diagram · the safe backup cycle",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Take the snapshot</b> a consistent copy command, with the service running",
+    "text": "1 · Take the snapshot a consistent copy command, with the service running"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Measure it</b> size + fingerprint + row count + integrity",
+    "text": "2 · Measure it size + fingerprint + row count + integrity"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Move it away</b> to another place, with limited access",
+    "text": "3 · Move it away to another place, with limited access"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 · Try it</b> a restore into a separate file (the next section)",
+    "text": "4 · Try it a restore into a separate file (the next section)"
+   },
+   {
+    "k": "dnote",
+    "html": "The fourth step is what turns the file from a “hope” into a “backup”. And all these steps get recorded in a small file: when, how big, and which fingerprint.",
+    "text": "The fourth step is what turns the file from a “hope” into a “backup”. And all these steps get recorded in a small file: when, how big, and which fingerprint."
+   }
+  ]
+ },
+ "92": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r124",
+    "html": "<b>By hand</b> a five-line script: take the backup, compute the fingerprint, count the rows, write a line in the log file, and upload the file to another place. Run it on a timer, and confirm the timer itself works after any restart."
+   },
+   {
+    "id": "r125",
+    "html": "<b>With the agent in 2026</b> the agent writes the whole script, and adds the things that get forgotten: confirming the file actually opened, keeping a backup from before big changes, and warning when the new backup is smaller than usual. And it understands the difference between a sound backup and one holding incomplete data if you give it the numbers."
+   },
+   {
+    "id": "r126",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent backs up from the wrong place (a temporary file instead of the real database), or forgets to count the rows, or says “the backup was made successfully” when it only saw the file exists. And the most dangerous: it puts the backup in the same folder as the original, so the two fall together. The check: ask it to show you the log line holding the size, the fingerprint, the row count and the remote path, and confirm for yourself that the row count in the backup is close to the one in the original. And if the numbers match exactly across two different backups, that is a reason to doubt, not a reason to relax."
+   }
+  ]
+ }
+}
