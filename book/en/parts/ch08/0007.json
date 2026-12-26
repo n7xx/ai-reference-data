@@ -1,0 +1,216 @@
+{
+ "215": {
+  "html": "This is the lesson that repeats: zero errors from the compiler is not proof of sound code. In this file, zero errors means the compiler is forbidden to open its mouth, because every line holds any."
+ },
+ "216": {
+  "html": "<b>The agent's big mistake</b> it hands over on the basis that “the compiler agrees” = “the code is safe”. The truth: the compiler agrees with what you told it. When you say <code>any</code>, you told it “leave me alone”, and it left you alone."
+ },
+ "217": {
+  "text": "How to fix it in one round"
+ },
+ "218": {
+  "items": [
+   "Turn every any in the inputs into unknown.",
+   "Write a check function per shape, named isX, returning v is X.",
+   "Remove any from the variables, and let the compiler tell you the missing types.",
+   "Run node on the file with a wrong value, and confirm it prints a message, not a crash.",
+   "Send with the work: the any count (it must be 0), the tsc output, and the node output in both cases."
+  ]
+ },
+ "219": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Everyday Types: any</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · tsconfig strict</span> (read 26 December 2026) · the file and the outputs from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026."
+ },
+ "220": {
+  "html": "Third layer · under the hood"
+ },
+ "221": {
+  "text": "8.8 Under the hood: how the compiler thinks"
+ },
+ "222": {
+  "html": "The compiler does not ask “what did you mean”, it asks “are these two shapes compatible or not”. And there is a big difference between the two questions, and that is what makes some types look clever and others look stupid in the same file."
+ },
+ "223": {
+  "text": "Matching by shape, not by name"
+ },
+ "224": {
+  "html": "TypeScript compares the shape, not the name. If two types have the same fields and types, the value moves between them with no problem, even if their names differ:"
+ },
+ "227": {
+  "html": "A real output, 26 December 2026. No error, because the shape is one and the name does not matter."
+ },
+ "228": {
+  "html": "This is called structural compatibility. Its benefit is that you do not need to inherit from a class to use a shape. And its danger is that two things different in meaning and identical in shape move between each other without anyone stopping you. That is why, when the difference in meaning matters, you separate them with a distinguishing field (like kind: 'order') rather than relying on the shape."
+ },
+ "229": {
+  "text": "The types do not exist at runtime"
+ },
+ "230": {
+  "html": "This was confirmed in 8.2 and 8.6: the resulting file holds not one type. And that means three practical things:"
+ },
+ "231": {
+  "head": [
+   "The result",
+   "What it means at work"
+  ],
+  "rows": [
+   [
+    "no runtime cost",
+    "the browser runs the same JS, and the size grows with the logic only"
+   ],
+   [
+    "no check on the incoming data",
+    "the server's response passes as it is, and the check is your job"
+   ],
+   [
+    "no protection if someone edits the JS",
+    "the resulting file is ordinary JavaScript, and anyone can run it"
+   ]
+  ]
+ },
+ "232": {
+  "text": "The real cost: writing time"
+ },
+ "233": {
+  "html": "I measured the compiler's time on 7 small files (the whole example): 0.309 seconds. That number is not the problem, and it will not grow in your project at the ratio you expect: the compiler works on the files that changed. The real cost is your own time: writing the type, reading the error, and editing the code."
+ },
+ "234": {
+  "html": "<b>How to calculate it for yourself</b> take one mistake that happened to you this month, and count its hours. If types would have caught it, the time you save is the benefit. And if the mistake was wrong data from a server, types will not catch it, and the time you spend writing types will not save anything in that case."
+ },
+ "235": {
+  "text": "What types are not able to catch"
+ },
+ "236": {
+  "head": [
+   "The case",
+   "What the types say",
+   "The reality"
+  ],
+  "rows": [
+   [
+    "a negative price",
+    "number is sound",
+    "wrong at work, and needs a value check"
+   ],
+   [
+    "a server response with a missing field",
+    "as Product passes",
+    "a crash at runtime"
+   ],
+   [
+    "one network call before another",
+    "types do not see the order",
+    "a wrong result, silently"
+   ],
+   [
+    "a user pressing twice",
+    "no type prevents that",
+    "two duplicate requests, and it needs protection in the logic"
+   ],
+   [
+    "a state in the UI that is not in the design",
+    "the union covers what you wrote",
+    "the state you forgot is the one that happens"
+   ]
+  ]
+ },
+ "237": {
+  "title": "The conclusion that saves time",
+  "html": "Types catch the mistake you might write in the code. And they do not catch the mistake that comes from the world. That is why projects that work soundly use both: types in the code, a check at the boundaries, and tests for behaviour."
+ },
+ "238": {
+  "items": [
+   "Ask for the any count in the new files. Zero in the inputs.",
+   "Ask for the tsc --strict --noEmit output, and the run output with a wrong value.",
+   "Look for as after JSON.parse or res.json(). Every one is a problem.",
+   "Ask: what happens if the server returns a missing field? If the answer is “it will fall over”, the work is not ready."
+  ]
+ },
+ "239": {
+  "text": "8.9 Types in the team: contracts and review"
+ },
+ "240": {
+  "html": "The biggest benefit of types is not in an individual project, it is in the team. When there are three developers and a file moving between them, the types become the written contract: this function takes this and returns that. A written contract saves meetings and messages, and prevents one kind of mistake that runs for months."
+ },
+ "241": {
+  "head": [
+   "The situation",
+   "With no types",
+   "With types"
+  ],
+  "rows": [
+   [
+    "someone changed a function's signature",
+    "you find out when someone complains",
+    "the review fails before the merge"
+   ],
+   [
+    "someone added a field to the response",
+    "nobody knows until someone uses it",
+    "the compiler catches every use that is missing it"
+   ],
+   [
+    "a new developer asks “what does this return”",
+    "they ask someone, or read all the code",
+    "they read the signature"
+   ],
+   [
+    "an edit in a distant place",
+    "you find out from the tests, or from the customer",
+    "the compiler tells you every place affected"
+   ]
+  ]
+ },
+ "242": {
+  "html": "And on the other side, there are three things types do in a team that do harm:"
+ },
+ "243": {
+  "html": "<b>Harm 1: collective <code>any</code></b> when the whole team writes <code>any</code> to get finished, the types become decoration: zero errors, and zero protection. The measurement in this chapter: a file holding 7 <code>any</code> gives zero errors and crashes at runtime."
+ },
+ "244": {
+  "html": "<b>Harm 2: <code>as</code> as a quick fix</b> every <code>as</code> is a promise. When there are twenty <code>as</code> in the file, nobody knows which promise was verified. The rule that works: <code>as</code> is banned on outside data, and allowed only when a comment says why."
+ },
+ "245": {
+  "html": "<b>Harm 3: types busier than necessary</b> complex types nobody understands turn the review into a discussion about a language, not a discussion about work. If the type needs a page of explanation, the shape itself needs simplifying."
+ },
+ "246": {
+  "text": "Reviewing types in five minutes"
+ },
+ "247": {
+  "head": [
+   "The question",
+   "The command",
+   "The acceptable limit"
+  ],
+  "rows": [
+   [
+    "is there any in the inputs?",
+    "grep -c \": any\"",
+    "0 in the new files"
+   ],
+   [
+    "is there as on outside data?",
+    "grep -n \"as [A-Z]\"",
+    "0 after JSON.parse and res.json"
+   ],
+   [
+    "is the compiler strict?",
+    "tsconfig ← strict",
+    "true"
+   ],
+   [
+    "does the file pass?",
+    "tsc --noEmit",
+    "0 errors"
+   ],
+   [
+    "did the behaviour change?",
+    "a run before and after",
+    "the same output"
+   ]
+  ]
+ },
+ "248": {
+  "title": "The team rule that saves the most time",
+  "html": "Types are part of the review, like the tests. Not “a thing the developer does if they have spare time”. And if the team is not agreed on the limits above, types become a personal habit, and each person writes them their own way."
+ }
+}
