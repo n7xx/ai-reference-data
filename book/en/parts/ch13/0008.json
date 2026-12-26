@@ -1,0 +1,374 @@
+{
+ "210": {
+  "html": "The webhook is hard to test because the service sending it is outside. The answer is that you send the request yourself with the right signature, and that is what I did in this section: I computed the signature with openssl and sent the request with curl, so I tested the two branches (right and wrong) without needing the real service."
+ },
+ "211": {
+  "html": "And in development, the services provide tools that send trial events to a local address. If they are not available, the method above is enough: you control the body and the key, so you can test every case, and you can repeat the same event twice to confirm your interface repeats safely."
+ },
+ "212": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you add a repetition key to every operation that changes something, and define a retry policy, and close CORS to a list, and check the webhook's signature.",
+    "the same request twice creates one resource, and the sources are defined"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for a repetition key stored with the response, and a retry policy, and a list of sources, and a webhook signature.",
+    "you test the repetition yourself: the same key twice"
+   ],
+   [
+    "the agent's mistake here",
+    "it puts cors: * “so it works”, and leaves the webhook without a signature, and answers 200 before doing the work.",
+    "the check: the CORS headers, and a test of a wrong signature"
+   ]
+  ]
+ },
+ "213": {
+  "items": [
+   "Choose the operations that change something (create, pay, cancel) and add a repetition key to them.",
+   "Write a retry policy: which codes, and how many times, and with what time.",
+   "Close CORS to a list, and test the webhook with a wrong signature: it must be refused."
+  ]
+ },
+ "214": {
+  "html": "Source: Stripe's documentation for Idempotency Keys · RFC 9110 for the Retry-After header · MDN's documentation for CORS · OWASP's recommendations for signing webhooks. These patterns are mentioned in the documentation of the well-known payment and webhook services."
+ },
+ "215": {
+  "head": [
+   "#",
+   "The rule",
+   "What it solves",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "the interface is a written contract",
+    "it prevents guessing between teams",
+    "is the contract written before the code?"
+   ],
+   [
+    "2",
+    "a status code for every result",
+    "it prevents a hidden failure inside 200",
+    "what does the failing case return?"
+   ],
+   [
+    "3",
+    "one error shape",
+    "it prevents error code per screen",
+    "do all the routes answer in the same error shape?"
+   ],
+   [
+    "4",
+    "the resource is a name, and the action is an action",
+    "it prevents GET /deleteItem",
+    "are the routes resource names?"
+   ],
+   [
+    "5",
+    "every list with pagination",
+    "it prevents a list that drops the server",
+    "is there limit and next_cursor?"
+   ],
+   [
+    "6",
+    "the cache with ETag",
+    "it saves bytes and trips",
+    "does a second request return 304?"
+   ],
+   [
+    "7",
+    "the trips are the cost",
+    "it settles REST against the single query",
+    "how many requests does the screen take?"
+   ],
+   [
+    "8",
+    "a repetition key for every change",
+    "it prevents two requests for one purchase",
+    "what does the same request twice do?"
+   ],
+   [
+    "9",
+    "the version before the change",
+    "it prevents breaking an old app",
+    "does this change have a version?"
+   ],
+   [
+    "10",
+    "the handoff holds outputs",
+    "it prevents “done” without evidence",
+    "did you see a response for every case yourself?"
+   ]
+  ]
+ },
+ "216": {
+  "num": "13",
+  "items": []
+ },
+ "217": {
+  "text": "The three most important ideas"
+ },
+ "218": {
+  "items": [
+   "The interface is a contract: a route and a response shape and an error shape",
+   "The trips are what define the pattern, not fashion",
+   "Repetition protects the money and versions protect the clients"
+  ]
+ },
+ "219": {
+  "text": "The chapter's terms"
+ },
+ "220": {
+  "html": "REST · RPC · GraphQL · idempotency · ETag · pagination · CORS · webhook",
+  "text": "REST · RPC · GraphQL · idempotency · ETag · pagination · CORS · webhook"
+ },
+ "221": {
+  "text": "Test yourself"
+ },
+ "222": {
+  "items": [
+   "What is the difference between 400 and 422? The first is a request not understood, and the second is data understood and incomplete",
+   "Why is POST not safe to repeat? Because it creates a new resource every time, so repetition makes two copies"
+  ]
+ },
+ "223": {
+  "text": "The chapter's terms"
+ },
+ "224": {
+  "head": [
+   "The term",
+   "In English",
+   "The meaning in a line"
+  ],
+  "rows": [
+   [
+    "واجهة برمجية",
+    "API",
+    "a contract between two programs: a request and a response and errors"
+   ],
+   [
+    "مورد",
+    "resource",
+    "a thing with an address like /items/1"
+   ],
+   [
+    "كود الحالة",
+    "status code",
+    "a number saying the request's result"
+   ],
+   [
+    "آمن",
+    "safe",
+    "an action that changes nothing like GET"
+   ],
+   [
+    "مكرر بأمان",
+    "idempotent",
+    "repeating it gives the same result"
+   ],
+   [
+    "مفتاح تكرار",
+    "idempotency key",
+    "an id that stops the same operation executing twice"
+   ],
+   [
+    "ترقيم صفحات",
+    "pagination",
+    "returning a page with a cursor for the next one"
+   ],
+   [
+    "مؤشر الصفحة",
+    "cursor",
+    "a mark saying where the next page starts"
+   ],
+   [
+    "بصمة النسخة",
+    "ETag",
+    "an id for the version that stops it downloading again"
+   ],
+   [
+    "نداء إجراء",
+    "RPC",
+    "calling a function by name instead of a resource"
+   ],
+   [
+    "استعلام واحد",
+    "GraphQL",
+    "the client asks for the shape it needs"
+   ],
+   [
+    "مشاركة المصادر",
+    "CORS",
+    "the browser's rules for who reads a response from another source"
+   ],
+   [
+    "ويب هوك",
+    "webhook",
+    "a service calling your interface when an event happens"
+   ],
+   [
+    "توقيع",
+    "HMAC signature",
+    "a fingerprint with a shared key confirming the request is from its owner"
+   ],
+   [
+    "إعادة محاولة",
+    "retry",
+    "a second attempt after a temporary failure, with an increasing time"
+   ]
+  ]
+ },
+ "225": {
+  "text": "Eight mistakes that repeat"
+ },
+ "226": {
+  "items": [
+   "200 with an error in the body. Monitoring sees no failure, and the client discovers it on its own.",
+   "A different error shape for every route. Every screen builds new error code.",
+   "Actions in the routes. POST /getItems breaks the cache and the monitoring.",
+   "A list with no pagination. It falls as soon as the data grows.",
+   "No repetition key. The network cuts so two orders and two payments get made.",
+   "A breaking change in the same version. A volunteer's app stops.",
+   "cors: * with sensitive data. Any site reads your responses.",
+   "A webhook with no signature. Anyone can tell you “the customer paid”."
+  ]
+ },
+ "227": {
+  "text": "Test yourself"
+ },
+ "228": {
+  "items": [
+   "When do you use RPC instead of REST? When the operation is not a resource, like cancelling an order or transferring an amount.",
+   "Why is 304 useful? Because it returns with no body when the client's version is right, so it saves bytes and a whole trip.",
+   "What stops two requests for one purchase? A repetition key generated at the client and sent with every attempt.",
+   "When do you retry? On temporary errors only, with an increasing time, and if the operation repeats safely.",
+   "Why does a webhook need a signature? Because its address is exposed, and the signature proves the request is from the service not from anyone."
+  ]
+ },
+ "229": {
+  "text": "Exercises for home"
+ },
+ "230": {
+  "items": [
+   "Take an interface you have and count the cases: there, not there, incomplete, forbidden. Write the expected status code for every one, and compare it with reality.",
+   "Add pagination to a large list you have, and measure the response's size before and after.",
+   "Add etag to a resource read often, and test 304.",
+   "Test the repetition: send the same create request twice with the same key, and write the number of resources created.",
+   "Write the contract before the code: take a small feature you have, and write its route and status codes and error shape in one file before touching the code, and then compare what you wrote with what got implemented.",
+   "Test the sources: run OPTIONS from an allowed origin and from another origin, and write the difference in the headers."
+  ]
+ },
+ "231": {
+  "html": "These exercises finish in two hours, and every one of them comes out with an output you can put in the repo: a written contract, or a measured number, or a case confirmed. And if you do not know where to start, start with the first exercise: count the cases you have. That number alone shows you how many cases in your interface return 200 while failing."
+ },
+ "232": {
+  "text": "Interview questions"
+ },
+ "233": {
+  "head": [
+   "The question",
+   "The short answer"
+  ],
+  "rows": [
+   [
+    "What is the difference between REST and RPC?",
+    "REST talks about resources and actions, and RPC calls functions by name"
+   ],
+   [
+    "When do you use GraphQL?",
+    "when many screens need different shapes of the same data"
+   ],
+   [
+    "What is idempotency?",
+    "that repeating the same request does not make a second copy of the operation"
+   ],
+   [
+    "What is the difference between 401 and 403?",
+    "401 is not signed in, and 403 is signed in but not allowed"
+   ],
+   [
+    "How do you make a new version?",
+    "a version in the route or a header, and the old one stays running for an announcement period"
+   ],
+   [
+    "What is CORS?",
+    "the browser's rules for who can read a response from another source"
+   ],
+   [
+    "How do you check a webhook?",
+    "an HMAC signature with a shared key, and you compare it before executing"
+   ],
+   [
+    "When do you retry?",
+    "on 503 and 504 and timeouts, with an increasing time, and not on 400"
+   ]
+  ]
+ },
+ "234": {
+  "text": "A seven-day plan on your interface"
+ },
+ "235": {
+  "head": [
+   "The day",
+   "The work",
+   "The evidence you produce"
+  ],
+  "rows": [
+   [
+    "1",
+    "write the contract: routes and fields and status codes",
+    "one contract file"
+   ],
+   [
+    "2",
+    "test every case with curl",
+    "a table of case and response"
+   ],
+   [
+    "3",
+    "make the error shape one",
+    "one error response for all the routes"
+   ],
+   [
+    "4",
+    "add pagination and cache",
+    "a response holding link and etag and 304"
+   ],
+   [
+    "5",
+    "add a repetition key and test it",
+    "the same request twice with one resource"
+   ],
+   [
+    "6",
+    "close CORS and add the webhook signature",
+    "defined sources and a refused wrong signature"
+   ],
+   [
+    "7",
+    "write the version and announcement policy",
+    "a written policy page"
+   ]
+  ]
+ },
+ "236": {
+  "text": "Appendix: the experiment's commands"
+ },
+ "237": {
+  "text": "demo13/\n  server.js   one interface with four ways: REST and RPC and a single query and creating\n\nnode server.js 8030\ncurl -s -D- \"http://127.0.0.1:8030/items?limit=2\"\ncurl -s -D- http://127.0.0.1:8030/items/1\ncurl -s -H 'If-None-Match: \"...\"' http://127.0.0.1:8030/items/1\ncurl -s -D- -X POST -d '{\"name\":\"كوب\",\"price\":90}' http://127.0.0.1:8030/items\ncurl -s -X POST -d '{\"method\":\"getItemWithOwner\",\"params\":{\"id\":1}}' http://127.0.0.1:8030/rpc\ncurl -s \"http://127.0.0.1:8030/query?item=1\""
+ },
+ "238": {
+  "text": "What you record in the interface"
+ },
+ "239": {
+  "html": "The interface's log is not like the server's log in the past chapter. Here it records the requests passing through, and it needs fields about the contract itself:"
+ }
+}
