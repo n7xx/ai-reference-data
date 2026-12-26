@@ -1,0 +1,321 @@
+{
+ "16": {
+  "kind": "h",
+  "level": 2,
+  "text": "The measurement: where the time goes",
+  "id": "h16"
+ },
+ "17": {
+  "kind": "p",
+  "html": "Before we talk about anything, let us see how these four get measured. The command below asks for a page from a public link, and times each stage separately. The output is not an estimate, it is real curl output against a working link:"
+ },
+ "18": {
+  "kind": "code",
+  "lang": null,
+  "text": "run1: code=200 dns=0.000578s connect=0.058356s tls=0.140806s ttfb=0.262195s total=0.262255s size=1049\nrun2: code=200 dns=0.000505s connect=0.058575s tls=0.137068s ttfb=0.259697s total=0.259768s size=1049\nrun3: code=200 dns=0.000416s connect=0.057940s tls=0.134868s ttfb=0.254652s total=0.254700s size=1049"
+ },
+ "19": {
+  "kind": "codecap",
+  "html": "Each stage separately: dns is the time to translate the name, connect the time to open the line, tls the time for the certificate, ttfb the time to the first byte. This link is a public tunnel reaching a server on my machine, and the certificate on it is real."
+ },
+ "20": {
+  "kind": "p",
+  "html": "Read these numbers in order. DNS took half a millisecond, because the name was already in the cache from a second earlier. Opening the line took 58 milliseconds, and that is the real network time. The certificate took 140 milliseconds, more than half the total. And the first byte arrived after 262 milliseconds."
+ },
+ "21": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "What that number says",
+  "html": "The content itself is only 1,065 bytes, and nobody felt it. Most of the time is paid before a single character is sent: a line and a certificate. That is why the real improvement on the first visit is not in shrinking the page, it is in reducing the number of times you pay that price."
+ },
+ "22": {
+  "kind": "h",
+  "level": 2,
+  "text": "The same story on a big site",
+  "id": "h22"
+ },
+ "23": {
+  "kind": "p",
+  "html": "If those numbers from one machine are not convincing, the same command against three real sites, in the same minute:"
+ },
+ "24": {
+  "kind": "code",
+  "lang": null,
+  "text": "https://example.com/  code=200 dns=0.000501 tcp=0.002236 tls=0.028178 ttfb=0.036685 total=0.036801 bytes=577\nhttps://vercel.com/  code=200 dns=0.000494 tcp=0.010963 tls=0.039125 ttfb=0.077185 total=0.118108 bytes=622145\nhttps://www.cloudflare.com/  code=200 dns=0.000516 tcp=0.002142 tls=0.021972 ttfb=0.029889 total=0.078380 bytes=1374162"
+ },
+ "25": {
+  "kind": "codecap",
+  "html": "Three real sites, the same command, the same minute. Note that example.com is a very small page, and vercel.com downloaded 607 kilobytes in 77 milliseconds."
+ },
+ "26": {
+  "kind": "p",
+  "html": "Three notes from that line. The first is that a page of 607 kilobytes had its first byte arrive in 77 milliseconds, which is faster than a 577-byte page on another site. The size is not the story. The second is that the difference between the three sites in time to first byte was 47 milliseconds, and that is the difference that comes from the network and the cache, not from the code. The third is that all these sites answer on HTTP/2, and that is not a programming detail, it is what lets the browser ask for several things on the same line."
+ },
+ "27": {
+  "kind": "p",
+  "html": "Notice something in those lines: the numbers stop at the first byte, not at the last byte. On example.com the certificate alone took 28 of 37 milliseconds, which means three quarters of the time before the page starts coming down, and the transfer of 577 bytes we did not hear. On cloudflare.com the story is reversed: the first byte came in 30 milliseconds, and the remaining 48 milliseconds went on transferring 1.37 megabytes. The same command, the same network, and two different problems: one in the deposit, and one in the size."
+ },
+ "28": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "29": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r29",
+    "html": "<b>By hand</b> you open the terminal, run <code>curl -o /dev/null -w</code> against the link, and read the four numbers: dns, connect, tls and ttfb. If one of them is strange, you know straight away whether you have a name problem, a machine problem or a certificate problem. The command takes a second, and saves an hour of guessing."
+   },
+   {
+    "id": "r30",
+    "html": "<b>With the agent in 2026</b> you give it the link and the output, and it arranges the numbers for you and tells you which stage is slow, and suggests what to measure next. That is excellent work for the agent, because it is reading numbers, not deciding."
+   },
+   {
+    "id": "r31",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent tends to explain the wrong number with confidence: it says “the certificate is slow” when it means the network, or attributes every delay to the code. The check before the client: run the command yourself from two different machines (the home network and the mobile network), and compare. If the number changes a lot, the problem is the network, not your site. And if the agent says “improved the performance” with no two numbers before and after from the same command, treat it as a compliment, not a measurement."
+   }
+  ]
+ },
+ "30": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A common mistake",
+  "html": "People measure from the same machine that holds the cache, so the numbers come out nice, and then they discover the first real visitor waited two seconds. Measure from a clean machine, or use -H 'Cache-Control: no-cache', or change the link with ?v=2 to break the cache."
+ },
+ "31": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl -w</code> against the public link and a local server, run on 26 December 2026 (at 01:22 and 01:24 UTC) · the curl documentation for the <code>-w</code> format (the official curl guide) · the description of the connection stages in the HTTP/2 documentation (RFC 9113)."
+ },
+ "32": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer one · From zero"
+ },
+ "33": {
+  "kind": "h",
+  "level": 2,
+  "text": "The name is read from the end",
+  "id": "h33"
+ },
+ "34": {
+  "kind": "p",
+  "html": "Take www.example.com. Read it from the right: com first, then example, then www. The last part is called the top-level domain, the one before it is your own name, and the one before that is a subdomain inside your name. That order is why the name is read from the end: every dot moves you to a deeper level."
+ },
+ "35": {
+  "kind": "p",
+  "html": "When you buy a domain, you are buying the right to control the level named after you. You are not buying a machine or hosting. That is why you can point the domain at any server in the world in minutes, without touching the code."
+ },
+ "36": {
+  "kind": "h",
+  "level": 2,
+  "text": "The records you actually write",
+  "id": "h36"
+ },
+ "37": {
+  "kind": "table",
+  "head": [
+   "The type",
+   "What it says",
+   "An example from a real domain"
+  ],
+  "rows": [
+   [
+    "A",
+    "this name is an IPv4 address",
+    "two records for example.com returning two addresses"
+   ],
+   [
+    "AAAA",
+    "this name is an IPv6 address",
+    "two IPv6 addresses for the same name"
+   ],
+   [
+    "CNAME",
+    "this name is another name, not an address",
+    "www.github.com returns github.com"
+   ],
+   [
+    "MX",
+    "who receives the email",
+    "example.com refuses email with priority 0 ."
+   ],
+   [
+    "TXT",
+    "free text for verification and policies",
+    "an SPF line saying no server sends on my behalf"
+   ],
+   [
+    "NS",
+    "who is responsible for this domain",
+    "two name servers at Cloudflare"
+   ]
+  ]
+ },
+ "38": {
+  "kind": "p",
+  "html": "And these are the real records for example.com as they came back from the server, on 26 December 2026:"
+ },
+ "39": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ dig example.com A +noall +answer\nexample.com.\t\t60\tIN\tA\t172.66.147.243\nexample.com.\t\t60\tIN\tA\t104.20.23.154\n$ dig example.com AAAA +noall +answer\nexample.com.\t\t300\tIN\tAAAA\t2606:4700:10::ac42:93f3\nexample.com.\t\t300\tIN\tAAAA\t2606:4700:10::6814:179a\n$ dig example.com NS +noall +answer\nexample.com.\t\t21600\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t21600\tIN\tNS\telliott.ns.cloudflare.com.\n$ dig example.com MX +noall +answer\nexample.com.\t\t300\tIN\tMX\t0 .\n$ dig example.com TXT +noall +answer | head -4\nexample.com.\t\t300\tIN\tTXT\t\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"\nexample.com.\t\t300\tIN\tTXT\t\"v=spf1 -all\""
+ },
+ "40": {
+  "kind": "codecap",
+  "html": "The four basic records for one name. The number next to the name is the TTL in seconds, which we explain below."
+ },
+ "41": {
+  "kind": "p",
+  "html": "Read these lines in order. The A records are 60 seconds old, and that is short on purpose: the site's owner wants to change the address quickly if needed. The NS records are 21,600 seconds, which is 6 hours, because changing name servers is a rare thing and should not happen by accident. The MX record returns 0 . and that is a clear announcement: this domain does not receive email, and you cannot send to it."
+ },
+ "42": {
+  "kind": "p",
+  "html": "And these are the records of other names, so you see a CNAME working:"
+ },
+ "43": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ dig www.github.com CNAME +noall +answer\nwww.github.com.\t\t2933\tIN\tCNAME\tgithub.com.\n$ dig github.com A +noall +answer\ngithub.com.\t\t59\tIN\tA\t140.82.114.3\n$ dig vercel.com A +noall +answer\nvercel.com.\t\t60\tIN\tA\t64.239.109.1\nvercel.com.\t\t60\tIN\tA\t64.239.123.1\n$ dig www.cloudflare.com CNAME +noall +answer"
+ },
+ "44": {
+  "kind": "codecap",
+  "html": "A CNAME ties a name to a name, not to an address. Note that its age is 2,933 seconds, meaning what is left of a longer period, and that is normal in a cache."
+ },
+ "45": {
+  "kind": "h",
+  "level": 2,
+  "text": "TTL: the number that decides when your change arrives",
+  "id": "h45"
+ },
+ "46": {
+  "kind": "p",
+  "html": "TTL means “keep this answer in the cache for how many seconds”. The servers in between hold the answer, and do not go back to ask before the period runs out. That is why when you change a record, the change does not reach everyone at the same moment: whoever holds the old answer keeps seeing it until its period runs out."
+ },
+ "47": {
+  "kind": "diagram",
+  "label": "Why a change takes time",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · You wrote it</b> the new record was saved at the domain provider",
+    "text": "1 · You wrote it the new record was saved at the domain provider"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · The resolver asks</b> it fetches the new answer for the first time",
+    "text": "2 · The resolver asks it fetches the new answer for the first time"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · The cache holds it</b> until the TTL runs out, and people see the old one",
+    "text": "3 · The cache holds it until the TTL runs out, and people see the old one"
+   },
+   {
+    "k": "dnote",
+    "html": "Before any big change, drop the TTL to 300 seconds for a full day. The change after that arrives much faster, and you put it back once you are done.",
+    "text": "Before any big change, drop the TTL to 300 seconds for a full day. The change after that arrives much faster, and you put it back once you are done."
+   }
+  ]
+ },
+ "48": {
+  "kind": "p",
+  "html": "The lookup itself walks a pyramid: you ask your resolver, it asks the name servers, and they ask the root. The command below shows that whole pyramid, from the root down to the server responsible:"
+ },
+ "49": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ dig +trace example.com A | grep -E 'IN\\s+(NS|A)' | head -14\n.\t\t\t512595\tIN\tNS\ta.root-servers.net.\n.\t\t\t512595\tIN\tNS\tb.root-servers.net.\n.\t\t\t512595\tIN\tNS\tc.root-servers.net.\n.\t\t\t512595\tIN\tNS\td.root-servers.net.\n.\t\t\t512595\tIN\tNS\te.root-servers.net.\n.\t\t\t512595\tIN\tNS\tf.root-servers.net.\n.\t\t\t512595\tIN\tNS\tg.root-servers.net.\n.\t\t\t512595\tIN\tNS\th.root-servers.net.\n.\t\t\t512595\tIN\tNS\ti.root-servers.net.\n.\t\t\t512595\tIN\tNS\tj.root-servers.net.\n.\t\t\t512595\tIN\tNS\tk.root-servers.net.\n.\t\t\t512595\tIN\tNS\tl.root-servers.net.\n.\t\t\t512595\tIN\tNS\tm.root-servers.net.\ncom.\t\t\t172800\tIN\tNS\ta.gtld-servers.net."
+ },
+ "50": {
+  "kind": "codecap",
+  "html": "The first lines of the trace: the root servers. After them the com servers appear, and after them the example.com servers. Each level sends you to the next, and that is what “hierarchical” means."
+ },
+ "51": {
+  "kind": "h",
+  "level": 2,
+  "text": "Which records you write for your site",
+  "id": "h51"
+ },
+ "52": {
+  "kind": "p",
+  "html": "For most small sites, what you need is two or three lines, all in the domain provider's panel:"
+ },
+ "53": {
+  "kind": "table",
+  "head": [
+   "The record",
+   "The value",
+   "A note"
+  ],
+  "rows": [
+   [
+    "@ or the name itself",
+    "A → the server's address",
+    "this is what opens example.com without www"
+   ],
+   [
+    "www",
+    "CNAME → the main name",
+    "or an A to the same address, and the first is cleaner"
+   ],
+   [
+    "@",
+    "TXT → the verification line",
+    "the platform gives it to you so you prove the domain is yours"
+   ],
+   [
+    "@",
+    "MX → the email provider",
+    "do not write it if you do not receive email, and that is better"
+   ]
+  ]
+ },
+ "54": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A mistake that happens a lot",
+  "html": "Putting a CNAME on the main name (@). The standard allows it in only a few cases, and many servers refuse it because it conflicts with MX and TXT on the same name. The practical rule: CNAME on www or on a subdomain, and the main name stays A or AAAA."
+ },
+ "55": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "56": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r64",
+    "html": "<b>By hand</b> you write the records in the provider's panel, and check with <code>dig +short</code> on the name, then <code>dig +short @1.1.1.1</code> on another resolver. Both must return the same answer. That command shows you the difference between “I wrote it” and “the internet saw it”."
+   },
+   {
+    "id": "r65",
+    "html": "<b>With the agent in 2026</b> the agent can tell you the right records for your site, read the <code>dig</code> output and explain it, and compare two answers. That is useful work, because reading records is tedious and involves no decision."
+   },
+   {
+    "id": "r66",
+    "html": "<b>Where it goes wrong, and how you check</b> the famous mistake: it tells you “DNS propagated” after two seconds, when in fact it saw the answer from its own machine's cache. The check before the client: ask two different servers by name, and then ask the domain's own authoritative server with <code>@ns1</code>. If the authoritative one is still not updated, the change was never written. The second thing: the agent invents record values (such as an IP address of its own). Any address value has to come from the platform's panel, not from the agent."
+   }
+  ]
+ },
+ "57": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something I could not confirm here",
+  "html": "I have a real server, but I do not have a domain of my own to point at it at the time of writing the chapter. That is why the check above is shown on a real domain that is not mine, and the step that needs a domain you own (writing the record in the provider's panel) is written as steps and not shown as command output. What was actually tried is the part that reads, the part that confirms, and the part that catches the mistake."
+ },
+ "58": {
+  "kind": "p",
+  "html": "The word “propagation” is said a lot and confuses people, and there is no such thing. No server sends the change to the other servers. What happens is that every resolver asks when its cache runs out, and each one runs out at a different time. That is why the question “has it reached people yet?” has no single answer, and the only check that means anything is asking one specific resolver directly and seeing what it answers right now. And if the change is not visible on one resolver while the rest see it, the problem is not the record, the problem is the cache that one holds. And if it is not visible to anyone at all after a full day, then the change itself was never saved, or was saved under another name, and that happens more than you would expect."
+ }
+}
