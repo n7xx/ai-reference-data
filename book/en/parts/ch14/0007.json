@@ -1,0 +1,183 @@
+{
+ "175": {
+  "text": "Sharding: when it is worth it"
+ },
+ "176": {
+  "html": "Sharding means distributing the rows over more than one database, every one holding a part. It is worth it when you have actually reached one database's limit: data larger than the disk, or more writes than one database holds, or you need a geographic distribution."
+ },
+ "177": {
+  "html": "And before that there is a much simpler answer: archiving. If 80 percent of the data is old and not read, move it to an archive table or an archive database, and leave the current table small. The small table becomes faster in everything: the indexes are smaller, and the pages are fewer, and the backup is faster."
+ },
+ "178": {
+  "text": "-- archiving: move the old orders to another table\nINSERT INTO orders_archive SELECT * FROM orders WHERE created_at < '2025-01-01';\nDELETE FROM orders WHERE created_at < '2025-01-01';"
+ },
+ "179": {
+  "html": "And this delete gets done in batches, not once, so it does not lock the table. And the idea itself: the table you read from every day does not have to hold the company's whole history."
+ },
+ "180": {
+  "text": "The thing that breaks before performance: the data"
+ },
+ "181": {
+  "html": "At work, the biggest problem is not speed, it is data that gets lost or repeated. The recurring causes:"
+ },
+ "182": {
+  "head": [
+   "The problem",
+   "The cause",
+   "The prevention"
+  ],
+  "rows": [
+   [
+    "repeated rows",
+    "a retry after a timeout",
+    "an idempotency key"
+   ],
+   [
+    "broken references",
+    "deleting a parent with a child still there",
+    "a foreign key + ON DELETE"
+   ],
+   [
+    "a wrong total",
+    "computing from the items after the price changed",
+    "fixing the total at the time of purchase"
+   ],
+   [
+    "a wrong date",
+    "a local time stored",
+    "UTC in the database, conversion at display"
+   ],
+   [
+    "an invalid backup",
+    "a copy taken with cp while writing",
+    ".backup or the database's command"
+   ]
+  ]
+ },
+ "183": {
+  "html": "Note that every row in this table is cheap to prevent and expensive to fix. And the prevention of all of them is one thing: constraints in the database, and transactions, and a tried backup."
+ },
+ "184": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you go through the six in order, and do not move to a step before measuring the one before it.",
+    "you have a number before and after every step"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the plan and the measurement, and ask it “what is the cheapest answer” before “what is the best answer”.",
+    "you see the measurement not the description"
+   ],
+   [
+    "the agent's mistake here",
+    "it says “get a bigger database” or “split” without measuring, and deletes old data to “clean up”.",
+    "the check: is there archiving before the delete? and is there a measurement before the decision?"
+   ]
+  ]
+ },
+ "185": {
+  "items": [
+   "Before any “bigger database”, measure: an execution plan, a table's size, a write count a second.",
+   "If the data is large and the old is not read, archive instead of splitting.",
+   "Confirm the delete is in batches, and the backup is tried after the archiving."
+  ]
+ },
+ "186": {
+  "html": "Source: SQLite's documentation for the copies and the archiving and ON DELETE · the chapter's numbers from a database of 200 thousand orders, 26 December 2026."
+ },
+ "187": {
+  "text": "Building the data"
+ },
+ "188": {
+  "html": "The script makes two tables: 20 thousand customers and 200 thousand orders, and then adds an index and measures. I ran it once, and the file came out 7.1 megabytes. All the data is random and generated locally, with no real data at all."
+ },
+ "189": {
+  "text": "python3 demo14/build.py\n# customers: 20000  orders: 200000  file: 7.1 MB\npython3 demo14/measure.py"
+ },
+ "190": {
+  "html": "As soon as you run measure.py you will find the numbers coming out in front of you line by line. Take your numbers, and compare them with this table:"
+ },
+ "191": {
+  "head": [
+   "The measurement",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "a query on one customer",
+    "4.25 ms · SCAN",
+    "0.01 ms · SEARCH"
+   ],
+   [
+    "20 orders with the customers' names",
+    "0.29 ms · 21 trips",
+    "0.03 ms · one trip"
+   ],
+   [
+    "writing 200 rows",
+    "136.46 ms · 200 commits",
+    "0.96 ms · one transaction"
+   ],
+   [
+    "the deep page (OFFSET 190000)",
+    "1.52 ms · SCAN",
+    "0.01 ms · keyset"
+   ],
+   [
+    "a reference to a customer that is not there",
+    "accepted with no constraint",
+    "FOREIGN KEY constraint failed"
+   ]
+  ]
+ },
+ "192": {
+  "text": "How you repeat the measurement yourself"
+ },
+ "193": {
+  "html": "You do not need the script. Any SQLite database on your machine is enough. The steps are four, and every one is a command:"
+ },
+ "194": {
+  "text": "sqlite3 /tmp/test.db \"CREATE TABLE t(id INTEGER PRIMARY KEY, v TEXT);\"\nsqlite3 /tmp/test.db \"EXPLAIN QUERY PLAN SELECT * FROM t WHERE v='x';\"\nsqlite3 /tmp/test.db \"CREATE INDEX idx_t_v ON t(v);\"\nsqlite3 /tmp/test.db \"EXPLAIN QUERY PLAN SELECT * FROM t WHERE v='x';\""
+ },
+ "195": {
+  "html": "The second command will tell you SCAN t, and the fourth will tell you SEARCH t USING INDEX idx_t_v (v=?). The same difference you saw on 200 thousand rows, but on an empty table. The steps are the same, and the size changes the numbers not the kind."
+ },
+ "196": {
+  "text": "Two experiments you do in five minutes"
+ },
+ "197": {
+  "text": "1) What the constraint prevents"
+ },
+ "198": {
+  "text": "sqlite3 /tmp/test.db \"PRAGMA foreign_keys=ON;\nCREATE TABLE a(id INTEGER PRIMARY KEY);\nCREATE TABLE b(id INTEGER PRIMARY KEY, a_id INTEGER REFERENCES a(id));\nINSERT INTO b(a_id) VALUES (999);\"\n# Error: FOREIGN KEY constraint failed"
+ },
+ "199": {
+  "html": "And then run the same command without PRAGMA foreign_keys=ON: it will pass normally. This is the most important line in the lab, because it shows the constraint is not working by default in SQLite, and that relying on “the database will stop me” without enabling the constraint is misplaced trust."
+ },
+ "200": {
+  "text": "2) The index slows the write"
+ },
+ "201": {
+  "html": "Take the time of inserting a thousand rows into a table with no indexes, and then add an index on a text column and repeat the same insert. The difference is not large on a thousand rows, but the direction is clear, and on a million rows it becomes a real difference. The rule you come out with: every index you add, you pay its price on every write."
+ },
+ "202": {
+  "html": "And on the chapter's own database (200 thousand orders) the difference shows faster: inserting a small batch with no indexes finishes in parts of a millisecond, and after you add two indexes on text columns you find the same batch taking longer. The rule is not “the index is bad”, it is that every index has a fixed price you pay on every write, and that price is worth it when you read with it a lot."
+ },
+ "203": {
+  "html": "And if you want to put a number on the difference yourself: run the same batch twice, once on a table empty of indexes and once after you add them, and compare the time in the file you write the numbers in."
+ },
+ "204": {
+  "items": [
+   "Run the script or the four commands, and take your numbers yourself.",
+   "Try removing PRAGMA foreign_keys=ON and see the database accept the mistake.",
+   "Write your numbers in a file, and compare them after any change in the code."
+  ]
+ }
+}
