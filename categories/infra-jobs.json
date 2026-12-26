@@ -263,7 +263,7 @@
    "logoDomain": "temporal.io",
    "links": {
     "site": "https://temporal.io",
-    "docs": "",
+    "docs": "https://docs.temporal.io/develop/typescript",
     "github": ""
    },
    "pricing": {
@@ -280,20 +280,42 @@
    "ar": {
     "what": "محرك workflows بيدير خطوات طويلة وحالتها وإعادة المحاولة، وبيشتغل سحابي أو عندك.",
     "why": "",
-    "install": [],
-    "firstRun": [],
+    "install": [
+     "npm install @temporalio/client @temporalio/worker"
+    ],
+    "firstRun": [
+     "شغل سيرفر Temporal محلي أو استخدم Temporal Cloud.",
+     "عرّف workflow وactivity.",
+     "شغل worker على task queue وابدأ workflow."
+    ],
     "tips": [],
     "prompts": [],
-    "gotchas": []
+    "gotchas": [
+     [
+      "كود الـworkflow لازم يكون حتمي ومن غير نداءات شبكة مباشرة، والـI/O بيتعمل في activity.",
+      "Workflow code must be deterministic and free of direct network calls; I/O belongs in an activity."
+     ]
+    ]
    },
    "en": {
     "what": "A workflow engine that manages long-running steps, their state and retries, run in the cloud or on your own machines.",
     "why": "",
-    "install": [],
-    "firstRun": [],
+    "install": [
+     "npm install @temporalio/client @temporalio/worker"
+    ],
+    "firstRun": [
+     "Run a local Temporal server or use Temporal Cloud.",
+     "Define a workflow and an activity.",
+     "Run a worker on the task queue and start the workflow."
+    ],
     "tips": [],
     "prompts": [],
-    "gotchas": []
+    "gotchas": [
+     [
+      "كود الـworkflow لازم يكون حتمي ومن غير نداءات شبكة مباشرة، والـI/O بيتعمل في activity.",
+      "Workflow code must be deterministic and free of direct network calls; I/O belongs in an activity."
+     ]
+    ]
    },
    "sources": [
     "https://temporal.io/pricing"
@@ -306,7 +328,17 @@
     "source": "https://temporal.io/pricing",
     "checkedAt": "2026-12-26"
    },
-   "delivery": "both"
+   "delivery": "both",
+   "verdict": {
+    "ar": "مناسب للمهام الطويلة اللي لازم تكمّل بعد فشل أو إعادة تشغيل، وتحتاج سجل كامل لكل خطوة. لو مهامك دقايق مش أيام، طابور أبسط يكفي.",
+    "en": "Good for long jobs that must continue after failures and restarts, with a full record of every step. If your jobs last minutes rather than days, a simpler queue is enough."
+   },
+   "firstRunSource": "https://docs.temporal.io/develop/typescript",
+   "firstRunCheckedAt": "2026-12-26",
+   "verdictCheckedAt": "2026-12-26",
+   "depthSource": "https://docs.temporal.io/develop/typescript",
+   "gotchasSource": "https://docs.temporal.io/develop/typescript",
+   "gotchasCheckedAt": "2026-12-26"
   },
   {
    "id": "bullmq",
@@ -317,7 +349,7 @@
    "logoDomain": "bullmq.io",
    "links": {
     "site": "https://bullmq.io",
-    "docs": "",
+    "docs": "https://docs.bullmq.io/",
     "github": ""
    },
    "pricing": {
@@ -334,20 +366,42 @@
    "ar": {
     "what": "مكتبة طوابير لـNode مبنية على Redis، بتدير jobs وإعادة محاولة وجدولة، ومتوفر معاها لوحة متابعة.",
     "why": "",
-    "install": [],
-    "firstRun": [],
+    "install": [
+     "npm install bullmq"
+    ],
+    "firstRun": [
+     "شغل Redis ووصّل الاتصال.",
+     "اعمل queue وضيف أول job.",
+     "شغل worker يقرا من نفس الطابور."
+    ],
     "tips": [],
     "prompts": [],
-    "gotchas": []
+    "gotchas": [
+     [
+      "الـworker محتاج اتصال Redis بـmaxRetriesPerRequest: null، وبدونه بيقف عن سحب المهام.",
+      "The worker needs a Redis connection with maxRetriesPerRequest: null; without it, it stops pulling jobs."
+     ]
+    ]
    },
    "en": {
     "what": "A queue library for Node built on Redis, managing jobs, retries and scheduling, with a monitoring dashboard.",
     "why": "",
-    "install": [],
-    "firstRun": [],
+    "install": [
+     "npm install bullmq"
+    ],
+    "firstRun": [
+     "Run Redis and connect to it.",
+     "Create a queue and add the first job.",
+     "Run a worker reading the same queue."
+    ],
     "tips": [],
     "prompts": [],
-    "gotchas": []
+    "gotchas": [
+     [
+      "الـworker محتاج اتصال Redis بـmaxRetriesPerRequest: null، وبدونه بيقف عن سحب المهام.",
+      "The worker needs a Redis connection with maxRetriesPerRequest: null; without it, it stops pulling jobs."
+     ]
+    ]
    },
    "sources": [
     "https://bullmq.io"
@@ -357,7 +411,17 @@
    "freeTierState": "not-stated",
    "freeTierCheckedPage": "https://bullmq.io",
    "freeTierCheckedAt": "2026-12-26",
-   "delivery": "self-hosted"
+   "delivery": "self-hosted",
+   "verdict": {
+    "ar": "مناسب لو عايز طابور جوه Node مع تحكم كامل في الإعدادات، والـRedis موجود عندك أصلا. مش مناسب لو محتاج جدولة موزعة على مناطق أو مهام طويلة بحالة.",
+    "en": "Good when you want a queue inside Node with full control of the setup and Redis is already yours. Not a fit for multi-region scheduling or long stateful jobs."
+   },
+   "firstRunSource": "https://docs.bullmq.io/",
+   "firstRunCheckedAt": "2026-12-26",
+   "verdictCheckedAt": "2026-12-26",
+   "depthSource": "https://docs.bullmq.io/",
+   "gotchasSource": "https://docs.bullmq.io/",
+   "gotchasCheckedAt": "2026-12-26"
   }
  ]
 }
