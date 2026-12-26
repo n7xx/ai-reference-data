@@ -1,0 +1,207 @@
+{
+ "90": {
+  "html": "<b>Write the version policy and the limits.</b> Before the first client, not after they complain."
+ },
+ "91": {
+  "text": "When to refuse a pattern: signs that it is not for your project"
+ },
+ "92": {
+  "html": "Every pattern has a cost, and the cost grows in certain cases. These signs tell you that the pattern you are thinking about will beat you:"
+ },
+ "93": {
+  "head": [
+   "The pattern",
+   "Signs that it is not for your project",
+   "The alternative"
+  ],
+  "rows": [
+   [
+    "a single query",
+    "a small team, few screens, and no independent mobile client",
+    "REST is simpler and its tools are ready"
+   ],
+   [
+    "RPC for everything",
+    "a public interface for outside developers, and you need route-level caching",
+    "REST for the resources, and RPC for the operations only"
+   ],
+   [
+    "REST for everything",
+    "one screen taking seven requests, and an independent mobile team",
+    "a single query or gathering into one request"
+   ],
+   [
+    "GraphQL for everything",
+    "no experience in performance, and you need protection from heavy queries",
+    "REST with chosen fields (fields)"
+   ]
+  ]
+ },
+ "94": {
+  "html": "And the rule that settles it: choose the pattern your team can run and monitor and fix. The pattern you do not understand will be a weak point, even if it is the most famous on the market."
+ },
+ "95": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write in the project's description: the main pattern, and the exceptions, and the reason for every exception.",
+    "every exception is written with a reason, and no resource has two sources"
+   ],
+   [
+    "with an agent in 2026",
+    "you give it the decision before the code, and ask it to stick to the official route for every resource.",
+    "you look for repetition: the same information on more than one route"
+   ],
+   [
+    "the agent's mistake here",
+    "it adds a new pattern for every screen, so the project ends up with three ways for the same data.",
+    "the check: the number of routes returning the same resource"
+   ]
+  ]
+ },
+ "96": {
+  "items": [
+   "Write the main pattern in the project's description before the first line.",
+   "Count the exceptions: more than three means the decision needs a review.",
+   "Look for any piece of information that has more than one route, and leave one only."
+  ]
+ },
+ "97": {
+  "html": "Source: the GraphQL and REST documentation from MDN and graphql.org · the decision table built on the three patterns built and measured in sections 13.2 and 13.3."
+ },
+ "98": {
+  "text": "The names: the rule that saves conversations"
+ },
+ "99": {
+  "html": "A route's name is not a cosmetic detail, it is what defines whether the new developer will know how to use the interface without asking. The rules that work:"
+ },
+ "100": {
+  "head": [
+   "The rule",
+   "A right example",
+   "A wrong example"
+  ],
+  "rows": [
+   [
+    "a plural resource name",
+    "/items",
+    "/item and /getItems"
+   ],
+   [
+    "the id in the route not in the query",
+    "/items/1",
+    "/items?id=1"
+   ],
+   [
+    "lowercase and hyphens",
+    "/order-items",
+    "/OrderItems"
+   ],
+   [
+    "the filters in the query",
+    "/items?status=active&amp;sort=-price",
+    "/itemsActiveSortedByPrice"
+   ],
+   [
+    "the actions in the actions not in the names",
+    "DELETE /items/1",
+    "GET /deleteItem?id=1"
+   ]
+  ]
+ },
+ "101": {
+  "html": "And in every one of these rules there is one famous exception: the operations that are not a resource. POST /orders/1/cancel is acceptable, because “the cancel” is not a thing that gets stored, it is an event that happens. This exception is acceptable when the operation is clear and named, and it is not an excuse to turn everything into an action."
+ },
+ "102": {
+  "text": "The dates and the numbers and the encoding"
+ },
+ "103": {
+  "html": "Three small decisions that hurt later if they are not agreed from the start. The dates: ISO 8601 in UTC time, like 2026-12-26T01:14:45Z, and the client is the one that turns them into its time. The numbers: money in the smallest unit (a piastre or a cent) as whole numbers, not decimal fractions, because fractions gather errors. And the encoding: UTF-8 in everything, with charset=utf-8 in the header."
+ },
+ "104": {
+  "title": "Money in decimal fractions",
+  "html": "If you store 0.1 + 0.2 as decimal fractions, the result is not exactly 0.3 in most languages. In an interface dealing with money, store the value in the smallest unit (1250 piastres) and turn it into display at the last moment. This mistake shows up as differences in the financial reports after months, and at that point it is expensive."
+ },
+ "105": {
+  "text": "The versions: how to change without breaking"
+ },
+ "106": {
+  "html": "Any change that breaks an existing client needs a new version. And breaking is not only deleting a field: changing a field's type, or changing its meaning, or turning an optional field into a required one, all of them break. The changes that do not break: adding an optional field, and adding a new route, and adding a new value in a list if the client handles the unknown."
+ },
+ "107": {
+  "head": [
+   "The change",
+   "Does it break?",
+   "How you do it"
+  ],
+  "rows": [
+   [
+    "adding an optional field",
+    "no",
+    "add it, and update the documentation"
+   ],
+   [
+    "deleting a field",
+    "yes",
+    "a new version, and after an announcement period"
+   ],
+   [
+    "changing a field's type",
+    "yes",
+    "a new field with a new name, and the old one stays for a period"
+   ],
+   [
+    "turning an optional into a required",
+    "yes",
+    "a new version"
+   ],
+   [
+    "adding a new value in a list",
+    "maybe",
+    "if the client handles the unknown, no"
+   ]
+  ]
+ },
+ "108": {
+  "html": "And the way that works: the version in the route (/v2/items) or in a header. The first is clearer and easier in testing, and the second is cleaner in shape. What matters is that you choose one and stick to it, and keep the old version running for a defined announcement period, not switch it off in a day."
+ },
+ "109": {
+  "text": "The contract in a file: the OpenAPI shape"
+ },
+ "110": {
+  "html": "A contract written in a conversation gets forgotten. The usual shape is for it to be written in a file describing the routes and the fields and the codes, and this is an excerpt from the interface's description in the chapter:"
+ },
+ "111": {
+  "text": "openapi: 3.1.0\ninfo: { title: Shop API, version: \"1.0\" }\npaths:\n  /items:\n    get:\n      parameters:\n        - { name: limit, in: query, schema: { type: integer, maximum: 50 } }\n        - { name: after, in: query, schema: { type: integer } }\n      responses:\n        \"200\": { description: a page of items }\n    post:\n      requestBody:\n        content: { application/json: { schema: { $ref: \"#/components/schemas/NewItem\" } } }\n      responses:\n        \"201\": { description: created }\n        \"422\": { description: incomplete data }\n  /items/{id}:\n    get:\n      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]\n      responses:\n        \"200\": { description: the item }\n        \"304\": { description: not modified }\n        \"404\": { description: not found }"
+ },
+ "112": {
+  "html": "This file is not documentation of the shape only: a documentation page gets generated from it, and client code gets generated from it, and the responses get verified against it. And note that the status codes are written explicitly: 201 and 422 and 304 and 404. The file that says “200” only is an incomplete file, because it does not describe the cases the client will actually deal with."
+ },
+ "113": {
+  "title": "This file is written by hand",
+  "html": "This excerpt is written to show the shape, and is not verified by a tool. In a real project, the file gets checked in the deploy line, and there are tools that confirm the real responses match the description. If the gap between the file and reality is large, the file's harm becomes greater than its benefit."
+ },
+ "114": {
+  "text": "Changing a field safely: the migration"
+ },
+ "115": {
+  "html": "The hardest change is not adding a field, it is changing an existing field. The answer that works goes in three stages, and every stage takes enough time before the one after it:"
+ },
+ "116": {
+  "html": "<b>Add the new one next to the old one.</b> The response returns both fields, and the old one gets computed from the new one. No client is affected."
+ },
+ "117": {
+  "html": "<b>Watch the usage.</b> See who still reads the old one, and talk to them. This period measures whether there is a client that forgot."
+ },
+ "118": {
+  "html": "<b>Remove the old one in a new version.</b> After the usage reaches zero, and with a written announcement."
+ },
+ "119": {
+  "html": "And the second stage is the one that gets forgotten, and it is the one that prevents breaking. Without monitoring, you do not know who still uses the old field, and the decision becomes a guess. And most often the one that forgets is a mobile client that does not update, and that is what breaks two months later."
+ }
+}
