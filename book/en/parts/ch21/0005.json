@@ -1,0 +1,347 @@
+{
+ "170": {
+  "kind": "h",
+  "level": 2,
+  "text": "The ten at work",
+  "id": "h170"
+ },
+ "171": {
+  "kind": "p",
+  "html": "Each category has four lines in the same order: how it is done by hand, how it is done with the agent, the mistake it repeats in, and what you verify. Read them in that order, because the verification is what turns words into evidence."
+ },
+ "172": {
+  "kind": "aih",
+  "text": "A01 · Broken access control"
+ },
+ "174": {
+  "kind": "aih",
+  "text": "A02 · Misconfiguration"
+ },
+ "175": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r184",
+    "html": "<b>By hand</b> a short list checked before every deploy: no exposed admin page, development mode off, default accounts changed, security headers present, keys in environment variables and not in the code."
+   },
+   {
+    "id": "r185",
+    "html": "<b>With the agent in 2026</b> ask for the headers in one place (middleware or the server settings), not on every page. And ask it to show you a real answer holding the headers, not to tell you it added them."
+   },
+   {
+    "id": "r186",
+    "html": "<b>Where the agent goes wrong here</b> it adds the headers to one page, or makes a beautiful settings file that nobody wires up. And the most dangerous mistake: it says “done” without sending a single request."
+   },
+   {
+    "id": "r187",
+    "html": "<b>The check before handoff</b> <code>curl -sI http://127.0.0.1:8012/</code> and read the headers yourself. A header that is not in the answer is not there, however it is written in the code."
+   }
+  ]
+ },
+ "176": {
+  "kind": "aih",
+  "text": "A03 · Supply chain failures"
+ },
+ "177": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r189",
+    "html": "<b>By hand</b> a lockfile committed to the repo, pinned versions, and <code>npm audit</code> before every deploy. And a library unmaintained for a year gets removed, even if it has no known flaw."
+   },
+   {
+    "id": "r190",
+    "html": "<b>With the agent in 2026</b> ask it to run the check and sort the output: what gets fixed by a small upgrade, what needs a big one (breaking), and what has no fix. The decision after that is yours."
+   },
+   {
+    "id": "r191",
+    "html": "<b>Where the agent goes wrong here</b> it runs <code>npm audit fix --force</code>, upgrades big versions and breaks the project, or it says “all fine” without running anything. Both happen, and the second is more dangerous because it does not show."
+   },
+   {
+    "id": "r192",
+    "html": "<b>The check before handoff</b> run <code>npm audit</code> yourself before and after, and compare the numbers. The difference has to be written in the PR."
+   }
+  ]
+ },
+ "178": {
+  "kind": "aih",
+  "text": "A04 · Cryptographic failures"
+ },
+ "179": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r194",
+    "html": "<b>By hand</b> passwords through a deliberately slow function (pbkdf2 or argon2 or bcrypt) with a salt per user, and a constant-time comparison. And sensitive data does not show in the log or in links."
+   },
+   {
+    "id": "r195",
+    "html": "<b>With the agent in 2026</b> name the algorithm and the iteration count in the request. If you leave it open, it picks the easiest, and the easiest is usually sha256 once."
+   },
+   {
+    "id": "r196",
+    "html": "<b>Where the agent goes wrong here</b> it writes <code>sha256(password)</code> and calls it “encryption”, or it uses md5 because it found it in an old example. Neither is encryption at all: they are hashes, and the difference is that a hash is computed in a microsecond."
+   },
+   {
+    "id": "r197",
+    "html": "<b>The check before handoff</b> open a user row in the database: if the hash is exactly 32 or 64 characters, that is a sign it is md5 or sha256. The right hash is longer and has the algorithm, the iterations and the salt written in it."
+   }
+  ]
+ },
+ "180": {
+  "kind": "aih",
+  "text": "A05 · Injection"
+ },
+ "182": {
+  "kind": "aih",
+  "text": "A06 · Insecure design"
+ },
+ "183": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r204",
+    "html": "<b>By hand</b> the rule gets written before the code: the coupon once per user, the reset token random 32 bytes and valid 15 minutes, and any financial operation has a ceiling."
+   },
+   {
+    "id": "r205",
+    "html": "<b>With the agent in 2026</b> ask it to write the rule as a test before the implementation. The test is a description of the rule in the language of code, and the agent sticks to it more than to any words."
+   },
+   {
+    "id": "r206",
+    "html": "<b>Where the agent goes wrong here</b> it implements exactly what you asked and leaves the edge cases: pressing twice in the same second, a retry, the same coupon used from two tabs. Those cases are not in the request, so they are not in the code."
+   },
+   {
+    "id": "r207",
+    "html": "<b>The check before handoff</b> try the coupon twice with the same user, and try two requests at the same moment. If both succeed, the rule does not exist."
+   }
+  ]
+ },
+ "184": {
+  "kind": "aih",
+  "text": "A07 · Authentication failures"
+ },
+ "185": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r209",
+    "html": "<b>By hand</b> a session cookie signed with a key on the server, <code>HttpOnly</code> and <code>SameSite</code>, an expiry, and a limit on sign-in attempts per email and per IP."
+   },
+   {
+    "id": "r210",
+    "html": "<b>With the agent in 2026</b> ask for a test of the limit: “6 wrong attempts in a row, the sixth returns 429”. And ask it to show the <code>Set-Cookie</code> it returns."
+   },
+   {
+    "id": "r211",
+    "html": "<b>Where the agent goes wrong here</b> it puts the token in <code>localStorage</code> or in the link, or it limits the attempts in server memory only (which goes with the first restart, and does not work with more than one copy)."
+   },
+   {
+    "id": "r212",
+    "html": "<b>The check before handoff</b> edit the cookie by hand in the browser and try to get in. If you get in, the session is not signed. And then try 6 sign-in attempts and look at the response code."
+   }
+  ]
+ },
+ "186": {
+  "kind": "aih",
+  "text": "A08 · Data integrity failures"
+ },
+ "188": {
+  "kind": "aih",
+  "text": "A09 · Logging and alerting failures"
+ },
+ "189": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r219",
+    "html": "<b>By hand</b> a log line for every sign-in attempt (successful and failed) holding the time, the email and the IP, and an alert when 10 failed attempts happen in a minute, and no passwords or tokens in the log."
+   },
+   {
+    "id": "r220",
+    "html": "<b>With the agent in 2026</b> ask for the log plus one simple alert (an email or a message). The alert is what makes the difference: a log nobody reads is not protection."
+   },
+   {
+    "id": "r221",
+    "html": "<b>Where the agent goes wrong here</b> it logs the whole request, which puts the password and the token in the log. Or it logs everything with no alert, so the logs turn into noise nobody opens."
+   },
+   {
+    "id": "r222",
+    "html": "<b>The check before handoff</b> make one failed sign-in attempt, then <code>grep -c failed-login</code> in the log: it has to be 1. And then <code>grep</code> for the password itself: it has to be 0."
+   }
+  ]
+ },
+ "190": {
+  "kind": "aih",
+  "text": "A10 · Mishandling of exceptional conditions"
+ },
+ "192": {
+  "kind": "h",
+  "level": 2,
+  "text": "The check you run before every handoff",
+  "id": "h192"
+ },
+ "193": {
+  "kind": "p",
+  "html": "Three commands only, taking a minute, and they catch most of what the agent leaves. The first looks at the libraries, the second at what actually answers, and the third searches the code for the dangerous patterns."
+ },
+ "194": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ npm audit\n10 vulnerabilities (3 low, 6 high, 1 critical)\n\n$ curl -sI http://127.0.0.1:8012/\nContent-Security-Policy: default-src 'self'; script-src 'self'\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: no-referrer\nStrict-Transport-Security: max-age=31536000\n\n$ rg -n \"execute\\(.*\\+\" app.py\n130: r = c.execute(\"SELECT id,name,email,role,card FROM users WHERE id=\" + uid).fetchall()\n139: r = c.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",)).fetchall()"
+ },
+ "195": {
+  "kind": "codecap",
+  "html": "Line 130 pastes the input into the command, and line 139 uses a parameter. The same file, the same day, and two different results. The search catches the place, and the reading tells you which one is right."
+ },
+ "196": {
+  "kind": "p",
+  "html": "Note that the third command returned both lines: one broken and one sound. That is deliberate: any pattern search returns noise, and your job is to read the line and decide. The tool narrows the place, it does not take the decision."
+ },
+ "197": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercises, with their answers",
+  "id": "h197"
+ },
+ "198": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 1 · What is wrong in these two lines?",
+  "id": "h198"
+ },
+ "199": {
+  "kind": "code",
+  "lang": null,
+  "text": "sql = \"SELECT * FROM orders WHERE user_id = \" + user_id\ncur.execute(sql)\nresp = f\"<h1>order {order_id}</h1>\""
+ },
+ "200": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The first line: user_id gets pasted into the query. If it comes from the link, that is injection. The answer: cur.execute(\"SELECT * FROM orders WHERE user_id = ?\", (user_id,)).",
+   "The third line: order_id goes into HTML with no escaping. If it comes from the user, that is XSS. The answer: html.escape(order_id).",
+   "And a third thing that does not show: SELECT * returns every column, including the ones you do not need. Ask for the columns you will display only."
+  ]
+ },
+ "201": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 2 · Read this output and say what you will do",
+  "id": "h201"
+ },
+ "202": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ npm audit\n1 critical severity vulnerability\n  lodash  <4.17.21\n  Prototype Pollution - https://github.com/advisories/GHSA-xxxx\n  fix available via `npm audit fix`"
+ },
+ "203": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The fix is available with an ordinary command, not --force: meaning the upgrade stays within the same range. Run npm audit fix.",
+   "Then run npm audit again, and compare: the number has to drop or reach zero. If it does not drop, then another library depends on the same old version.",
+   "Run the tests and the build after the upgrade. An upgrade that breaks the project is worse than a flaw that is not exploited.",
+   "Record in the PR: what was updated, and the count before and after."
+  ]
+ },
+ "204": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 3 · Write acceptance criteria for a “change password” box",
+  "id": "h204"
+ },
+ "205": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "The old password is required, and if it is wrong the answer is 401 with no change.",
+   "A new password under 12 characters is refused with a clear message, and the length is not a secret.",
+   "After the change, every other session is closed, and the current session keeps working.",
+   "The log holds a line for the change (who and when), and holds neither the old password nor the new one.",
+   "If the user is not signed in, the answer is 401 and not 500."
+  ]
+ },
+ "206": {
+  "kind": "p",
+  "html": "Note that all five are testable with one command or one request. Acceptance criteria that cannot be tested are not criteria, they are a wish."
+ },
+ "207": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> OWASP Top 10:2025 (the ten categories, read on 26 December 2026) · the OWASP Cheat Sheets for parameterised queries and output escaping · the output of <code>npm audit</code>, <code>curl</code> and <code>rg</code> from the test project, 26 December 2026."
+ },
+ "208": {
+  "kind": "h",
+  "level": 2,
+  "text": "The tool finds the pattern, and you find the meaning",
+  "id": "h208"
+ },
+ "209": {
+  "kind": "p",
+  "html": "When I ran the search for the query pattern, it returned two lines. One broken and one sound. The tool did not tell them apart, because both hold the same shape: a query with a + in it."
+ },
+ "210": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ rg -n \"execute\\(.*\\+\" app.py\n130: c.execute(\"SELECT id,name,email,role,card FROM users WHERE id=\" + uid).fetchall()\n139: c.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",)).fetchall()"
+ },
+ "211": {
+  "kind": "codecap",
+  "html": "Line 130 pastes the input into the command. Line 139 pastes <code>%</code> around the value, and the value itself goes in a parameter. Both hold a <code>+</code>, and only one of them holds a flaw."
+ },
+ "212": {
+  "kind": "p",
+  "html": "And that is not a defect in the tool: it works on shape, and shape is not enough. What makes the difference is you reading the line and knowing: does this value go to the database as a value, or as part of the text? That question needs understanding, not search."
+ },
+ "213": {
+  "kind": "table",
+  "head": [
+   "The kind of problem",
+   "Does the tool find it?",
+   "What actually finds it"
+  ],
+  "rows": [
+   [
+    "a query written as text",
+    "often yes",
+    "the tool finds the shape, and the review says whether the input comes from outside"
+   ],
+   [
+    "an HTML output with no escaping",
+    "often yes",
+    "the tool, if it knows the template"
+   ],
+   [
+    "a path returning data with no ownership check",
+    "no",
+    "review: who can reach this path, and what it returns"
+   ],
+   [
+    "a coupon that repeats",
+    "no",
+    "reviewing the rule itself: what should happen the second time"
+   ],
+   [
+    "an unsigned cookie",
+    "sometimes",
+    "reading the session code, or editing the cookie yourself"
+   ],
+   [
+    "a check that fails open",
+    "sometimes",
+    "reviewing every except: what happens after it"
+   ],
+   [
+    "a missing log",
+    "no",
+    "trying it: a failed attempt, and looking for the line"
+   ]
+  ]
+ },
+ "214": {
+  "kind": "h",
+  "level": 2,
+  "text": "The work order that prevents surprises",
+  "id": "h214"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "173": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r179",
+    "html": "<b>By hand</b> before any data, one question: who are you, and who owns this row. If they are not the same, and you are not an admin, answer 403. The check is on the server inside one function called on every path."
+   },
+   {
+    "id": "r180",
+    "html": "<b>With the agent in 2026</b> ask for one permission function with a clear name (such as <code>can_read(user, invoice)</code>) that every path calls. The agent writes it well if you say it is a requirement, and will not write it if you do not."
+   },
+   {
+    "id": "r181",
+    "html": "<b>Where the agent goes wrong here</b> it puts the check in the interface: it hides the “edit” button and leaves the path open. And that is not recklessness, it is the simplest thing: the interface in front of it. A check in the browser is not a check, anyone sending the request directly gets past it."
+   },
+   {
+    "id": "r182",
+    "html": "<b>The check before handoff</b> open an ordinary user's session, and send someone else's number: <code>curl -b cookies.txt /api/invoices/7</code>. It has to be 403. And then send a number that does not exist: it has to be 404, not 500."
+   }
+  ]
+ },
+ "181": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r199",
+    "html": "<b>By hand</b> three rules: every query is written with a parameter, every HTML output is escaped, and no system command is written as text. Those rules go into the project's instruction file once."
+   },
+   {
+    "id": "r200",
+    "html": "<b>With the agent in 2026</b> put the rules in the instruction file, and ask in every task: “if you need to write a query, use a parameter”. And ask for an acceptance criterion: one payload for every place text comes in."
+   },
+   {
+    "id": "r201",
+    "html": "<b>Where the agent goes wrong here</b> it “cleans” the text instead of parameterising: it strips the quote marks and leaves the rest. That works against simple injection and lets through injection written with no quote marks. And another mistake: it builds the command with an f-string because it is shorter."
+   },
+   {
+    "id": "r202",
+    "html": "<b>The check before handoff</b> search the code for exactly the line pasting text into a command: <code>rg -n \"execute\\(.*\\+\"</code>. And look at the output: if a line holds a <code>+</code> inside the query, that is a place needing reading."
+   }
+  ]
+ },
+ "187": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r214",
+    "html": "<b>By hand</b> no unpacking of data from an outside source in a format that allows running code. JSON instead. And any script from a CDN has <code>integrity</code> and <code>crossorigin</code>."
+   },
+   {
+    "id": "r215",
+    "html": "<b>With the agent in 2026</b> ask it to review every place that unpacks data, and write in the report: the format, the source, and who sends it. If there is no clear answer, that place needs changing."
+   },
+   {
+    "id": "r216",
+    "html": "<b>Where the agent goes wrong here</b> it uses pickle because it is the shortest line, or it puts an invented value in <code>integrity</code> so “the shape looks complete”. An invented value blocks the script entirely, and that shows in the console as an error."
+   },
+   {
+    "id": "r217",
+    "html": "<b>The check before handoff</b> open the page in the browser and read the console. A script that did not load = a red message saying <code>integrity</code>. A script that loaded = the script works, and the function is present in the page."
+   }
+  ]
+ },
+ "191": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r224",
+    "html": "<b>By hand</b> a general message for the user, and the details in the log only. And any permission check that fails, the result is “refused”, not “carry on”."
+   },
+   {
+    "id": "r225",
+    "html": "<b>With the agent in 2026</b> ask it to produce a list of every <code>except</code> in the project with what happens after it beside it. That list exposes failing open faster than any review."
+   },
+   {
+    "id": "r226",
+    "html": "<b>Where the agent goes wrong here</b> <code>except Exception: pass</code> around the check, or <code>return True</code> at the end of a permission function “just in case”. Both mean the error opens the door."
+   },
+   {
+    "id": "r227",
+    "html": "<b>The check before handoff</b> send a wrong value where a number is expected: <code>/users?id=abc</code>. If a page comes back holding a file path and a line, the details are leaking. If it comes back 400 or 403, that is fine."
+   }
+  ]
+ }
+}
