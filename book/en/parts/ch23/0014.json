@@ -1,0 +1,232 @@
+{
+ "171": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The mistake",
+   "What it looks like in the output",
+   "The check"
+  ],
+  "rows": [
+   [
+    "1",
+    "an invented number",
+    "\"it takes two days\" when the company takes a week",
+    "every number has to be in the official price list or terms"
+   ],
+   [
+    "2",
+    "a quotation that does not exist",
+    "\"as Google says on its page…\" and then words that are not on the page",
+    "open the link and search for the sentence word for word"
+   ],
+   [
+    "3",
+    "llms.txt theatre",
+    "\"I made the file, the site is now ready for answer engines\"",
+    "ask: what changed in the content itself?"
+   ],
+   [
+    "4",
+    "questions of its own",
+    "it adds FAQs nobody asks, for \"SEO\"",
+    "compare the questions with the eight that came from the customer"
+   ],
+   [
+    "5",
+    "copying a competitor's claim",
+    "\"our prices are cheaper than the market\" with no number and no source",
+    "no source? The sentence gets deleted, not tidied"
+   ],
+   [
+    "6",
+    "announcing success from a screenshot",
+    "\"we appeared in the answer\" with an image and no date",
+    "the question gets asked again, recorded with its date, and the link opened"
+   ]
+  ]
+ },
+ "177": {
+  "kind": "code",
+  "lang": null,
+  "text": "# AEO-RULES.md\n## Numbers\n- Any number (price, duration, quantity, percentage) must exist in prices.csv or the terms of service.\n- If the number is not there: write \"not available\" and do not invent a number.\n- Every page holding numbers must carry the line: \"checked on YYYY-MM-DD\".\n\n## Quotation\n- Any sentence attributed to a source must be copied word for word, with the link.\n- If you cannot find the sentence in the source: delete it, and do not reword it as if it were from the source.\n\n## Files\n- llms.txt: created once, and it cannot be presented as evidence of optimisation.\n- robots.txt: changing it without approval is forbidden, and blocking a search crawler without a written reason is forbidden.\n\n## Output\n- For every page: the passage before, the passage after, the extract.py output, the claims.py output.\n- A report with no command output at all is forbidden.\n\n## Not allowed\n- Inventing FAQs that are not in questions.txt is forbidden.\n- Saying \"we appeared\" without a date, a link and a written question is forbidden."
+ },
+ "183": {
+  "kind": "table",
+  "head": [
+   "The question",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "is there a way to guarantee my site appears in an answer?",
+    "No. There is no guarantee, and Google itself says indexing and serving are not guaranteed. What you can do is make your page quotable and measure what can be measured."
+   ],
+   [
+    "does llms.txt make me appear?",
+    "No, as far as my evidence goes: Google says it ignores it, and the measurement shows it is widespread on documentation sites, not as a visibility tool. Put it in if it helps the agents reading your site, and do not count it as optimisation work."
+   ],
+   [
+    "is structured data (schema) required?",
+    "No. Google says it is not a condition for the generative features, and it helps with rich results. Put it in if you have real product data, and do not expect it to make you appear in an answer."
+   ],
+   [
+    "should I write a page for every sub-question?",
+    "No. Google says making content for every phrasing of a question to manipulate ranking is against the scaled content policy. The answer goes on the same page people reach."
+   ],
+   [
+    "can I block GPTBot and allow OAI-SearchBot?",
+    "Yes, that works, and the two are independent in OpenAI's page. The decision is yours, but know that blocking the search crawler means absence, and blocking the training crawler does not affect visibility."
+   ],
+   [
+    "can I measure quotations with a tool?",
+    "No. There is no general tool that tells you your page was quoted. What you can do is ask the questions yourself and record the links with their dates, and that is manual work repeated weekly."
+   ],
+   [
+    "is AEO a replacement for SEO?",
+    "No. Google says its generative features are built on the same ranking systems, and what works is the foundation. Whoever does AEO and leaves the foundation is building on sand."
+   ],
+   [
+    "is a short page better than a long one?",
+    "There is no ideal length. Google says that plainly. The measure is not length, the measure is whether there is a complete passage worth taking."
+   ]
+  ]
+ },
+ "187": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The check",
+   "How to confirm"
+  ],
+  "rows": [
+   [
+    "1",
+    "the page returns 200",
+    "curl -w '%{http_code}'"
+   ],
+   [
+    "2",
+    "it holds a sentence with a number, a duration and a place",
+    "extract.py"
+   ],
+   [
+    "3",
+    "every number has a check date",
+    "claims.py"
+   ],
+   [
+    "4",
+    "it holds a table of the numbers, not an image",
+    "open the page and look"
+   ],
+   [
+    "5",
+    "the first sentence makes sense on its own",
+    "put it in a file and read it"
+   ],
+   [
+    "6",
+    "the search crawler is allowed",
+    "bots.py"
+   ],
+   [
+    "7",
+    "robots.txt was not changed without a written reason",
+    "compare the file with the old version"
+   ],
+   [
+    "8",
+    "the llms.txt decision is written down",
+    "a line in the decisions file"
+   ],
+   [
+    "9",
+    "every quotation attributed to a source exists word for word",
+    "open the link and search"
+   ],
+   [
+    "10",
+    "the report holds a \"what I am not sure about\" line",
+    "read the report"
+   ]
+  ]
+ },
+ "193": {
+  "kind": "table",
+  "head": [
+   "The measure",
+   "before.html",
+   "after.html",
+   "What it proves"
+  ],
+  "rows": [
+   [
+    "status and size",
+    "200, 1,490 bytes",
+    "200, 1,579 bytes",
+    "both work; size is not a measure"
+   ],
+   [
+    "response time",
+    "0.003202 seconds",
+    "0.000948 seconds",
+    "both faster than anyone cares about"
+   ],
+   [
+    "sentences and question words",
+    "10 sentences, zero words from the question",
+    "7 sentences, all four words present",
+    "the answer is not in the first one at all"
+   ],
+   [
+    "highest passage score",
+    "0.00",
+    "0.55 for a 61-character sentence",
+    "the difference is not the wording, it is having the information"
+   ],
+   [
+    "numbers on the page",
+    "zero",
+    "4, one of them with a date and a source",
+    "the number and the date are what get taken"
+   ]
+  ]
+ },
+ "196": {
+  "kind": "table",
+  "head": [
+   "The widespread claim",
+   "Google's wording",
+   "The translation"
+  ],
+  "rows": [
+   [
+    "\"put llms.txt in\"",
+    "\"Google Search ignores them.\"",
+    "Google Search ignores them"
+   ],
+   [
+    "\"split your content into small pieces\"",
+    "\"There's no requirement to break your content into tiny pieces for AI to better understand it.\"",
+    "there is no requirement to split the content into small pieces"
+   ],
+   [
+    "\"write in a language made for AI\"",
+    "\"You don't need to write in a specific way just for generative AI search.\"",
+    "you do not need to write in a special way"
+   ],
+   [
+    "\"collect mentions from anywhere\"",
+    "\"seeking inauthentic 'mentions' across the web isn't as helpful as it might seem\"",
+    "collecting inauthentic mentions is not as useful as it looks"
+   ]
+  ]
+ },
+ "198": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSL -o /dev/null -w '%{http_code} %{size_download} -> %{url_effective}\\n' https://.../llms.txt\ndocs.claude.com/llms.txt        200 162593  -> platform.claude.com/llms.txt\nplatform.openai.com/llms.txt    200   6785  -> developers.openai.com/llms.txt\nai.google.dev/llms.txt          200  93043  -> aistudio.google.com/llms.txt\ndocs.perplexity.ai/llms.txt     200  53546\nstripe.com/llms.txt             200  69815\nwww.shopify.com/llms.txt        200  12642\nopenai.com/llms.txt             404 134589\nwww.anthropic.com/llms.txt      404  85903\ndevelopers.google.com/llms.txt  404  47673",
+  "i": 198
+ }
+}
