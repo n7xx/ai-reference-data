@@ -1,0 +1,171 @@
+{
+ "107": {
+  "html": "Here is the problem that does not show except with numbers. The sentence “لمبة LED 12 واط — السعر 250 EGP (شامل الضريبة)” holds Arabic, English and numbers. The browser uses a bidirectional algorithm (bidi) that calculates each part on its own, and the decision changes with the container's direction. The same sentence in three cases:"
+ },
+ "108": {
+  "alt": "The same Arabic sentence in RTL direction, in an LTR container, and with isolation",
+  "caption": "Screenshot 26 December 2026 — top: RTL direction, the sentence readable and “السعر 250 EGP” in its place. Middle: the same sentence inside a direction:ltr container, so the numbers and Latin words jumped out of place and the sentence became scrambled. Bottom: RTL with the Latin part isolated in bdi, and it came back readable."
+ },
+ "109": {
+  "html": "The middle case is the one the agent falls into: it drops in a ready-made component from a foreign library, and the component carries direction:ltr on the container to fix its numbers, so it breaks every Arabic sentence inside it. The answer is not to reverse the component, the answer is to set the direction at the page level and use bdi or dir on the Latin part alone:"
+ },
+ "111": {
+  "html": "The isolation tells the browser: this part is read in its own direction, and does not affect the sentence around it."
+ },
+ "112": {
+  "items": [
+   "The first line in the project: &lt;html lang=\"ar\" dir=\"rtl\"&gt;. If the project is multilingual, the direction comes from the language, not from a style file.",
+   "Forbid yourself: left and right and margin-left and text-align:left in any new code. Replace them with the logical ones.",
+   "Do not write an rtl.css file. If you find yourself making one, the whole styling needs rewriting with logical properties.",
+   "Test in both directions and screenshot. The two images must be mirrors. Any element fixed in its place in both = a physical property.",
+   "Any number, code or English word inside an Arabic sentence, wrap it in bdi or a suitable dir."
+  ]
+ },
+ "113": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for <code>margin-inline-start</code> (available in the main browsers since January 2020, read 26 December 2026), <code>direction</code> and <code>bdi</code> · the Unicode bidirectional algorithm UAX #9 · the measurements from the experiment page, Chrome 159.0.8154.58."
+ },
+ "114": {
+  "text": "A table: the old property and the logical alternative"
+ },
+ "115": {
+  "html": "Logical properties are not new names for a new thing: they are the same properties with names that follow the page's direction. This table is what you come back to every time you find a physical property holding an element in its place."
+ },
+ "116": {
+  "head": [
+   "The logical alternative",
+   "The physical property",
+   "What it does"
+  ],
+  "rows": [
+   [
+    "margin-inline-start",
+    "margin-left",
+    "a space from the line's start side"
+   ],
+   [
+    "margin-inline-end",
+    "margin-right",
+    "a space from the line's end side"
+   ],
+   [
+    "padding-inline",
+    "padding-left + padding-right",
+    "both sides' padding in one line"
+   ],
+   [
+    "inset-inline-start",
+    "left",
+    "the element's edge on the start side"
+   ],
+   [
+    "inset-block-start",
+    "top",
+    "the element's edge from the top"
+   ],
+   [
+    "border-inline-start",
+    "border-left",
+    "a line on the start side"
+   ],
+   [
+    "inline-size",
+    "width",
+    "the width in the line's direction"
+   ],
+   [
+    "block-size",
+    "height",
+    "the height in the columns' direction"
+   ],
+   [
+    "text-align:start",
+    "text-align:left",
+    "alignment to the line's start"
+   ],
+   [
+    "float:inline-start",
+    "float:left",
+    "floating to the start side"
+   ],
+   [
+    "inset-inline-end",
+    "right",
+    "the element's edge on the end side"
+   ],
+   [
+    "padding-block",
+    "padding-top + padding-bottom",
+    "top and bottom padding in one line"
+   ],
+   [
+    "scroll-margin-inline",
+    "scroll-margin-left + scroll-margin-right",
+    "the safety margin when the page jumps to an element"
+   ]
+  ]
+ },
+ "117": {
+  "html": "You do not have to rewrite the whole project. Start with what touches direction: the spacings, the borders, the floating and the alignment. The rest stays as it is. And in large projects, one rule cleans up ninety per cent: any property carrying left or right in its name, ask yourself whether it should be inline."
+ },
+ "118": {
+  "title": "One command that finds the physical properties",
+  "html": "Instead of searching file by file, run this command on the source folder. Every line it produces must be looked at and converted to the logical property, unless the shape is intended to stay fixed in both directions: grep -rnE \"margin-(left|right)|padding-(left|right)|text-align:\\s*(left|right)|float:\\s*(left|right)\" src/ And what comes out most in Arabic projects is three things: left:0 on a dropdown, text-align:left on a table cell holding numbers, and border-left on an alert. All three have a logical alternative of the same shape, and the difference between them shows in one moment: when the page flips to Arabic, the alternative flips with it and the physical one stays in place."
+ },
+ "119": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for the logical properties (<code>margin-inline-start</code> supported since January 2020) · <code>float:inline-start</code> is newer, so test its support before relying on it in an old browser · the table is built on the CSS Logical Properties specification."
+ },
+ "120": {
+  "html": "First layer · from zero"
+ },
+ "121": {
+  "text": "The idea from zero: handwriting"
+ },
+ "122": {
+  "html": "If someone wrote you the word «محمد» on a paper, you would find the letters joined into one word. And if they wrote it letter by letter: «م ح م د», you would still read it but you would feel it is cut. Arabic is read in its joined form, and anything that separates the letters makes reading slower even if all the letters are there."
+ },
+ "123": {
+  "html": "And there is another thing: Arabic needs longer spacing between lines, because the letters carry dots and diacritics (if present) and elongations, and a tight line makes the lines stick together so the eye gets lost moving from one line to the next."
+ },
+ "124": {
+  "text": "The term: font family, line height, and letter spacing"
+ },
+ "125": {
+  "html": "The font family (font-family) is the list the browser tries in order. If no font is defined at all, the browser uses a default font, and the result I measured on the page with no CSS was \"Times New Roman\" at 16 pixels: a Latin font trying to draw Arabic, looking completely unlike any visual identity. The answer is that you define the font with an @font-face file and give it to the browser with the page itself, rather than relying on it being installed on the user's machine."
+ },
+ "126": {
+  "html": "Line height (line-height) is the distance between one line and the next, and it is written as a multiple of the font size. Arabic needs 1.6 to 1.8 in ordinary text. And letter spacing (letter-spacing) increases the gap between the letters, and it is not an Arabic habit: it pulls the word's shape apart."
+ },
+ "127": {
+  "text": "The spine of this subject"
+ },
+ "128": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "a font defined by a file, line height 1.7, alignment from the start rather than justified, and breaking long words.",
+    "the measurement: font-family is not the default font, and line-height in pixels, and scrollWidth equal to the container."
+   ],
+   [
+    "with an agent in 2026",
+    "you give the agent the font file and the text rules, and ask it to remove any letter-spacing and justify from Arabic.",
+    "a screenshot of the text, and a measurement of the longest word's width against the container's width."
+   ],
+   [
+    "the agent's mistake here",
+    "it uses letter-spacing on headings “so they look luxurious”, and text-align:justify, and a Latin font for Arabic.",
+    "the check: measure letter-spacing on every text element, and open the page at 360 pixels and look at the long word."
+   ]
+  ]
+ },
+ "129": {
+  "text": "Step 8: the font loads with the page"
+ },
+ "130": {
+  "html": "The font is defined twice: in CSS by a file, and in use by its name. And the benefit of defining it with the page is that its shape is fixed for everyone, rather than depending on their device:"
+ }
+}
