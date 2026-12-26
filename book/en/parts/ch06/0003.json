@@ -1,0 +1,175 @@
+{
+ "75": {
+  "html": "And there is something important in that session: textContent puts text, not HTML. Put &lt;b&gt;order&lt;/b&gt; in it and it shows exactly as written, not bold. That is deliberate, and it is what protects you from text coming from a user turning into code that runs. If you really want HTML there is innerHTML, but do not use it with text coming from outside the page."
+ },
+ "76": {
+  "title": "The difference between reading the tree and changing it",
+  "html": "Reading is safe and costs nothing. Changing gives the browser work: recalculating measurements and repainting. Which is why in serious work you gather the changes and apply them once, rather than changing node by node in a long loop."
+ },
+ "77": {
+  "text": "The tree you see is not the file you wrote"
+ },
+ "78": {
+  "html": "This is the first difference beginners get wrong. The file on disk holds what you wrote. The tree in the browser holds what you wrote plus what the browser corrected plus what JavaScript changed. Write &lt;table&gt; and forget &lt;tbody&gt;, and the browser adds it itself. And change something from the console, and the tree changes while the file stays as it was."
+ },
+ "79": {
+  "title": "Evidence from the screen",
+  "html": "In the screenshot for section 6.5 you will find in the Styles pane a line element.style holding background: rgb(242, 234, 248). That is a colour set from the console with one command, and it is not in the file at all. The tree changed, and the file did not. Which is why any change you like in Elements has to be carried into the file by hand, or it is lost the moment you refresh."
+ },
+ "80": {
+  "html": "And to tell the two apart you have two commands: Ctrl+U opens the source (the file as it is from the server), and Elements shows you the current tree. If the two differ, something changed the tree after loading."
+ },
+ "81": {
+  "items": [
+   "Write the page above into a file, open it, press F12, and compare what you wrote with what is in the tree.",
+   "Count the elements with document.querySelectorAll('*').length, and record the number.",
+   "In Elements, press the small arrow beside body to open the branches, and walk the tree until you reach the deepest thing. Count the levels.",
+   "Try changing the heading's text from Elements, then press refresh. It goes back as it was, because you changed the tree, not the file."
+  ]
+ },
+ "82": {
+  "text": "Five tree mistakes that repeat"
+ },
+ "83": {
+  "html": "The tree is not a theoretical subject, it is where most interface faults are born. These five are what repeats in review:"
+ },
+ "84": {
+  "head": [
+   "The mistake",
+   "What happens after it"
+  ],
+  "rows": [
+   [
+    "a tag opened and never closed",
+    "the browser closes it somewhere else, so elements end up nested wrongly"
+   ],
+   [
+    "headings in reverse order (h1 after h3)",
+    "whoever navigates by headings gets lost in the order"
+   ],
+   [
+    "a table built out of divs",
+    "no rows and no cells, and the reader reads numbers with nothing tying them together"
+   ],
+   [
+    "elements moved by JavaScript before the tree is done",
+    "the element does not exist at run time, so the command fails silently"
+   ],
+   [
+    "content hidden with display:none that the reader needs",
+    "the element leaves the tree entirely and nobody can read it"
+   ]
+  ]
+ },
+ "85": {
+  "title": "How to check the tree quickly",
+  "html": "Open Elements, and run your eye down the tree once. If you find nodes you did not expect, or text with no logical parent, or a heading that is not inside its section, you have a tree problem and not a styling one."
+ },
+ "86": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · Document Object Model (DOM)</span> and <span class=\"ltr\" dir=\"ltr\">Introduction to the DOM</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">WHATWG HTML · Parsing HTML documents</span> · screenshots 1 and 2 and the element counts from a local run, 26 December 2026."
+ },
+ "87": {
+  "text": "What a rule looks like"
+ },
+ "88": {
+  "html": "A CSS file is not commands, it is rules. Each rule has two parts: a selector saying who the rule is for, and declarations inside braces, each declaration a property and a value. The browser reads the whole file and produces a table from it: for each element, which rules apply to it. That table is the CSSOM."
+ },
+ "89": {
+  "text": "/* a selector + declarations */\nsection h2 { font-size: 20px; margin: 0 0 6px; }\n  └ selector ┘   └ declaration 1 ┘  └ declaration 2 ┘"
+ },
+ "90": {
+  "html": "One rule from our page, and it really is on line 13 of the file as it appears in screenshot 2."
+ },
+ "91": {
+  "text": "The work by hand: from unstyled to styled"
+ },
+ "92": {
+  "html": "This step adds one &lt;style&gt; block in head. The file became 1388 bytes, holding 10 rules. The measured time: the page appeared in about the same 23 milliseconds, because it is one small local file; on a real site every extra CSS file delays the first paint."
+ },
+ "94": {
+  "html": "Only ten rules. What changed the whole page's appearance: the background, the grid that put the two cards side by side, the borders, and the button."
+ },
+ "95": {
+  "alt": "The page after adding CSS",
+  "caption": "Screenshot 3 — 26 December 2026: the same page after the 10 rules. The two cards are now side by side from right to left, the background is light, the button is purple, and the font is Tajawal. Not one letter changed in the HTML: the tree is as it was, what changed is the rules applied to it."
+ },
+ "96": {
+  "html": "Compare screenshot 1 with screenshot 3. The same tree, letter for letter. The whole difference is in the second step. And that is the most important lesson in the chapter: when the appearance breaks, the problem is not in the content, it is in the rules applied to it, or in the order they apply in."
+ },
+ "97": {
+  "text": "Who wins: the three things that rule"
+ },
+ "98": {
+  "head": [
+   "The ruler",
+   "What it means",
+   "An example from our page"
+  ],
+  "rows": [
+   [
+    "importance and origin",
+    "the browser's own rules are weaker than yours, and !important reverses the order",
+    "the browser's rule for h2 lost immediately once you wrote yours"
+   ],
+   [
+    "specificity",
+    "the more specific selector wins, even when written first",
+    "section h2 is stronger than h2"
+   ],
+   [
+    "order",
+    "if the first two are equal, the later one wins",
+    "two files holding the same rule: the later in order wins"
+   ]
+  ]
+ },
+ "99": {
+  "text": "Specificity is calculated like this"
+ },
+ "100": {
+  "html": "Every selector turns into three numbers: the number of ids, the number of classes, attributes and states, and the number of tags. Compare the first number, then if equal the second, then if equal the third."
+ },
+ "101": {
+  "head": [
+   "The selector",
+   "The numbers",
+   "What it beats"
+  ],
+  "rows": [
+   [
+    "h2",
+    "(0, 0, 1)",
+    "the browser's default rule"
+   ],
+   [
+    "section h2",
+    "(0, 0, 2)",
+    "h2 alone"
+   ],
+   [
+    ".card h2",
+    "(0, 1, 1)",
+    "section h2"
+   ],
+   [
+    "#special",
+    "(1, 0, 0)",
+    "any class or tag"
+   ],
+   [
+    "style=\"…\" (inline style)",
+    "stronger than all the numbers",
+    "any rule in a file"
+   ]
+  ]
+ },
+ "102": {
+  "text": "A real experiment: who actually won"
+ },
+ "103": {
+  "html": "I wrote a page holding one heading, and put five conflicting rules on it at the same time: a tag, a tag inside a tag, a class, an id, and an inline style. Then I removed them one by one, and recorded the final size after each removal. These are the outputs as they came:"
+ },
+ "104": {
+  "text": "// the final size after each step, from the same page\n[inline style present      , \"50px\"]\n[removed the inline style  , \"30px\"]\n[removed the id            , \"22px\"]\n[removed the class         , \"26px\"]"
+ }
+}
