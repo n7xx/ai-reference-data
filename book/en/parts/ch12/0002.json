@@ -1,0 +1,106 @@
+{
+ "27": {
+  "text": "The process: the thing that falls over"
+ },
+ "28": {
+  "html": "The running program is called a process. The process has its own memory, and its own open files, and its own listening ports. And when you say “the server fell over”, it means the process finished: either it exited on its own because of an error, or the system killed it because it consumed too much memory, or you stopped it."
+ },
+ "29": {
+  "html": "And that is why in production there is no single server: there is more than one process, and something watches them and restarts the one that fell. This chapter explains the single process; running a fleet of processes is another thing (containers and platforms) and has a chapter later."
+ },
+ "30": {
+  "text": "The binding: which address the server listens on"
+ },
+ "31": {
+  "html": "When the server starts, it chooses an address to listen on. There is a big difference between listening on 127.0.0.1 (the device itself only) or on 0.0.0.0 (every network the device is on). That difference is the cause of “it works on my machine and does not work on the server” in half the cases. I tested both on the same machine:"
+ },
+ "33": {
+  "html": "The same machine, the same moment, and the difference in one line of code: the Python server was bound to the address 127.0.0.1, so it does not answer on the network address. And the Node server used listen(PORT) with no address, so it listened on all interfaces and answered. In development the difference does not show because you open from the same machine, and in a container or on a server it shows straight away."
+ },
+ "34": {
+  "title": "A practical rule",
+  "html": "In development, listen on 127.0.0.1 if you do not need anyone else to see it. In a container or on a real server, listen on 0.0.0.0, otherwise the platform will not reach your server. And the difference between the two cases is verified with one command: curl on the device's address, not on 127.0.0.1."
+ },
+ "35": {
+  "text": "The first second in a server's life"
+ },
+ "36": {
+  "html": "Before the server receives any request, there is an order that happens in the first second. Understanding it saves you hours when something fails at start-up:"
+ },
+ "37": {
+  "html": "<b>Reading the settings.</b> The code reads the environment variables and the files. If a value is missing, this is the right moment for it to stop with a clear message."
+ },
+ "38": {
+  "html": "<b>Opening the resources.</b> The database connection, the files, and the services. Any resource not ready must fail fast rather than after the first request."
+ },
+ "39": {
+  "html": "<b>Binding to the port.</b> The server asks the system for the port. If it is taken, an error appears here, not a minute later."
+ },
+ "40": {
+  "html": "<b>Announcing.</b> A line in the log saying what it is listening on. That line is the first thing you look for when you suspect the server is not running."
+ },
+ "41": {
+  "html": "<b>Receiving.</b> From this moment, requests come in. Any deferred work (loading a cache, cleaning files) happens after the announcement, not before it."
+ },
+ "42": {
+  "html": "And this order has a practical result: if the server announces before it has prepared its resources, the platform will think it is ready while it is sending it requests it cannot serve. And if it waits for optional resources (like an analytics service) before announcing, the first service to go down will prevent it from starting at all. The rule: announce after the essential, and defer the optional."
+ },
+ "43": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write a route for everything, set the port from an environment variable, and make the port print in the log at start-up.",
+    "the log says which port it is listening on, and the port is not a hard number in the code"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for a health route (/health) and a route for each function, and ask it to print every request in the log in one line.",
+    "you open the two routes yourself with curl, and see two lines in the log"
+   ],
+   [
+    "the agent's mistake here",
+    "it puts a hard number for the port in the code, and answers 200 on any route even if it does not exist, so the faults disappear from the log.",
+    "the check: request a wrong route, it must return 404 not 200"
+   ]
+  ]
+ },
+ "44": {
+  "items": [
+   "Run the server, and look at the log: it must say which port it is listening on. If it does not, add that line first.",
+   "Request a wrong route with curl: it must return 404. If it returned 200, you have a route catching everything and hiding the faults.",
+   "Make the port come from an environment variable, because the hosting sets it and you do not know it."
+  ]
+ },
+ "45": {
+  "html": "Source: Node's documentation for http.createServer and server.listen · MDN's documentation for the request and response cycle and the Content-Type header · the reserved port numbers from the IANA list."
+ },
+ "46": {
+  "text": "In JavaScript on Node"
+ },
+ "47": {
+  "html": "This code is complete and running. It does three routes: a route answering text, a route answering JSON data, and a route answering “not found” for everything else. And the last line prints in the log that the server is listening, and on which port:"
+ },
+ "49": {
+  "html": "I ran it, and the log said this line exactly:"
+ },
+ "51": {
+  "html": "Three things worth pausing on. The server started in one millisecond, and that is what makes development fast. And the wrong route returned 404, meaning the server distinguishes between the routes. And the /json route returned 200 elements in UTF-8 encoding, and the proof is that the Arabic came out correctly in the response."
+ },
+ "52": {
+  "text": "The same thing in Python"
+ },
+ "53": {
+  "html": "This code has the same meaning, with the standard http.server library. The difference is in the shape, not the idea: a class handling the requests, a function answering, and a server wrapping around it:"
+ },
+ "55": {
+  "html": "And the log here too said it was listening in one millisecond. Meaning the start-up time is not a difference in either case: both start at roughly the same time, because nothing gets loaded before running."
+ },
+ "56": {
+  "text": "What the request looks like when it arrives"
+ }
+}
