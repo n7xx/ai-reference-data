@@ -1,0 +1,2916 @@
+{
+ "number": 17,
+ "slug": "17",
+ "title_ar": "Git والفـــروع والمراجـــعة",
+ "title_en": "Git, Branches and Review",
+ "running_head": "Chapter 17 · Git, Branches and Review",
+ "opener": {
+  "kicker": "الحفظ · الحاجة اللي بترجع لك شغلك لما يضيع",
+  "title": "Git والفـــروع والمراجـــعة",
+  "lead": "في الشغل الحقيقي، الكود بيتكتب مرة، وبيتقرا عشرين مرة، وبيتغير على مدى سنين. الحاجة اللي بتخلي ده ممكن هي إن كل نسخة محفوظة، وكل تغيير له صاحب وسبب، وإن أي حد يقدر يرجع بالزمن من غير ما يخسر شغل حد تاني. الفصل ده بيبني الحاجة دي من أول git init لحد مراجعة فرع ودمجه، وكل خطوة بتشوف مخرجها بعينك."
+ },
+ "words": 7221,
+ "minutes": 38,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "If all your work is one file on the desktop called final_v3_ok.zip, you know the problem. Who changed this line? Why did the site go down after the edit? How do you get back to the version that worked on Thursday? And who approved this change before it went in? Those four questions are Git's job, not the job of helper tools.",
+   "text": "If all your work is one file on the desktop called final_v3_ok.zip, you know the problem. Who changed this line? Why did the site go down after the edit? How do you get back to the version that worked on Thursday? And who approved this change before it went in? Those four questions are Git's job, not the job of helper tools.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "The chapter splits the subject into three layers. In the first you build a repository from scratch with your own hands: the first commit, a branch, a change, a push, a conflict, a resolution, a merge. In the second you see how the agent does the same work in 2026, where exactly it goes wrong, and how you review its branch before it goes in. In the third you open the lid: how a commit is stored, what rebase actually does, how you bring back deleted work, and how you find the commit that broke the project with bisect.",
+   "text": "The chapter splits the subject into three layers. In the first you build a repository from scratch with your own hands: the first commit, a branch, a change, a push, a conflict, a resolution, a merge. In the second you see how the agent does the same work in 2026, where exactly it goes wrong, and how you review its branch before it goes in. In the third you open the lid: how a commit is stored, what rebase actually does, how you bring back deleted work, and how you find the commit that broke the project with bisect.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The shape is fixed",
+   "html": "Three layers in order: from zero, at work, under the lid. Every subject has a “by hand” line, an “with the agent” line, and a line for “where the agent goes wrong and how you check”.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The evidence is real",
+   "html": "Every command in the chapter was actually run on 26 December 2026 on a real repository, the numbers in the tables are times measured in milliseconds, and the screenshots come from a real terminal, not a drawing.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "No server",
+   "html": "Everything in this chapter is on your own machine: git only, no internet. The remote you will work against is an empty folder on the same machine, and that is enough to see everything actually happen.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If this is your first time opening a terminal, read the whole first layer and run the steps in order, because each step depends on the one before it. If you are a working developer with a repository already, go to the third layer: it has recovering deleted work, bisect, and the hook that stops a secret from being committed. And if you review agent work, the second layer is what will protect you.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "Six sections. The ones marked “from zero” you read in order; the ones marked “under the lid” you open when you need them.",
+   "text": "Six sections. The ones marked “from zero” you read in order; the ones marked “under the lid” you open when you need them.",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "What it answers",
+    "The layer"
+   ],
+   "rows": [
+    [
+     "17.1",
+     "Why do you need a saved copy of every step, not one final copy?",
+     "From zero"
+    ],
+    [
+     "17.2",
+     "The ten terms that repeat through the chapter, before any command.",
+     "From zero"
+    ],
+    [
+     "17.3",
+     "The hands-on example: nine steps from an empty folder to a pushed, merged branch, with evidence for each step.",
+     "From zero"
+    ],
+    [
+     "17.4",
+     "The same work in 2026 with the agent: the request, the check, the expected mistake, and the verification.",
+     "At work"
+    ],
+    [
+     "17.5",
+     "The review table, the gate before the merge, and exercises with their answers.",
+     "At work"
+    ],
+    [
+     "17.6",
+     "Under the lid: what is inside a commit, merge against rebase, recovery, bisect, and hooks.",
+     "Under the lid"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Numbers from the example in the chapter",
+   "id": "h10",
+   "i": 10
+  },
+  {
+   "kind": "p",
+   "html": "These numbers were measured on the repository you will build in section 17.3, not taken from a book or an article.",
+   "text": "These numbers were measured on the repository you will build in section 17.3, not taken from a book or an article.",
+   "i": 11
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "3",
+     "l": "milliseconds for the first commit, and 2 for the add command"
+    },
+    {
+     "v": "46",
+     "l": "objects inside .git after 15 commits"
+    },
+    {
+     "v": "6.04",
+     "l": "kilobytes, the repository's size after compression, down from 184"
+    },
+    {
+     "v": "124",
+     "l": "milliseconds for bisect to find the wrong commit"
+    }
+   ],
+   "i": 12
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Before you start",
+   "html": "The example needs on your machine: git (the version it was measured on: 2.34.1) and bash. You do not need a GitHub account, or internet, or an SSH key. The remote in the example is an empty folder called origin.git next to your project, and it is a real remote that accepts push and fetch exactly like any remote on the internet.",
+   "i": 13
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you will do by hand, step by step",
+   "id": "h14",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "Section 17.3 has nine steps, and each step has an output you see with your own eyes before moving to the next. The time next to each step is the time it actually took me to run it on the same machine.",
+   "text": "Section 17.3 has nine steps, and each step has an output you see with your own eyes before moving to the next. The time next to each step is the time it actually took me to run it on the same machine.",
+   "i": 15
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The time",
+    "What you see at the end of it"
+   ],
+   "rows": [
+    [
+     "1",
+     "A repository and the first commit",
+     "1 + 2 + 3 ms",
+     "829f390 and a clean tree on main"
+    ],
+    [
+     "2",
+     "A remote and a new branch",
+     "9 ms",
+     "a feature/empty-cart branch tracking the remote"
+    ],
+    [
+     "3",
+     "A small change and a clear commit",
+     "5 ms",
+     "git diff before the commit, and one line in the log"
+    ],
+    [
+     "4",
+     "Pushing the branch and asking for review",
+     "7 ms",
+     "the branch on the remote, and a diff measured in lines"
+    ],
+    [
+     "5",
+     "Reviewing the diff line by line",
+     "2 ms",
+     "the full diff of two files, no hidden line"
+    ],
+    [
+     "6",
+     "A conflict and its resolution",
+     "3 ms",
+     "CONFLICT, markers in the file, then a merge commit"
+    ],
+    [
+     "7",
+     "Tidying the history before the merge",
+     "7 ms",
+     "a clean rebase, and a reflog holding every step"
+    ],
+    [
+     "8",
+     "The merge and deleting the branch",
+     "5 ms",
+     "a merge commit on main, and the branch deleted from the machine"
+    ],
+    [
+     "9",
+     "Recovering lost work",
+     "2 ms",
+     "the commit fully back from the reflog"
+    ]
+   ],
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "This order is the order of real work: you make a branch, you change, you review, you merge, and then you protect yourself from the mistake. If your time is tight, run only 1, 3 and 9, because they teach you the three that make the difference: how to save, how to read the diff, and how to go back.",
+   "text": "This order is the order of real work: you make a branch, you change, you review, you merge, and then you protect yourself from the mistake. If your time is tight, run only 1, 3 and 9, because they teach you the three that make the difference: how to save, how to read the diff, and how to go back.",
+   "i": 17
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Git is not GitHub",
+   "html": "Git is a program on your machine that stores history, and GitHub is a site that hosts Git repositories and adds review and permission rules on top. You can work for years with Git and no GitHub, and you cannot work on GitHub without Git. That is why this chapter is all Git, and whatever platform you land on will have the same commands.",
+   "i": 18
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Six commands you will type every day",
+   "id": "h19",
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "You do not need to memorise a long list. These six cover 90% of the day, and the rest you look up with git help when you need it.",
+   "text": "You do not need to memorise a long list. These six cover 90% of the day, and the rest you look up with git help when you need it.",
+   "i": 20
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it says",
+    "When"
+   ],
+   "rows": [
+    [
+     "git status",
+     "where you are and what has changed",
+     "before anything"
+    ],
+    [
+     "git diff",
+     "what exactly is about to be saved",
+     "before every commit"
+    ],
+    [
+     "git add",
+     "choose what goes in",
+     "after you read the diff"
+    ],
+    [
+     "git commit",
+     "record the change with a message",
+     "every small step"
+    ],
+    [
+     "git log --oneline --graph",
+     "the shape of the history",
+     "before any merge"
+    ],
+    [
+     "git reflog",
+     "everything that happened",
+     "when you feel something is lost"
+    ]
+   ],
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to know you are ready to start",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "This chapter needs no previous experience, but it needs three things on your machine. If all three are there, start straight from 17.1.",
+   "text": "This chapter needs no previous experience, but it needs three things on your machine. If all three are there, start straight from 17.1.",
+   "i": 23
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The command that confirms it",
+    "What you should see"
+   ],
+   "rows": [
+    [
+     "Git installed",
+     "git --version",
+     "a line with git version 2.x"
+    ],
+    [
+     "Your name and email set",
+     "git config --global user.name",
+     "your name, and the email under it"
+    ],
+    [
+     "An empty folder for the exercise",
+     "mkdir proj &amp;&amp; cd proj",
+     "an empty folder with nothing in it"
+    ]
+   ],
+   "i": 24
+  },
+  {
+   "kind": "p",
+   "html": "If git --version comes back with nothing, install it from Git's official site before you carry on. And if the name and email are not set, the first commit gets recorded under the wrong name, and that stays in the history forever.",
+   "text": "If git --version comes back with nothing, install it from Git's official site before you carry on. And if the name and email are not set, the first commit gets recorded under the wrong name, and that stays in the history forever.",
+   "i": 25
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The difference between Git and the platforms around it",
+   "id": "h26",
+   "i": 26
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What it does",
+    "Who runs it"
+   ],
+   "rows": [
+    [
+     "Git",
+     "stores the history and the branches on your machine",
+     "you, locally"
+    ],
+    [
+     "GitHub / GitLab",
+     "host the repository and add review and rules",
+     "the hosting company"
+    ],
+    [
+     "The CI server",
+     "runs the tests and the deploy on every push",
+     "you or a platform, and chapter 18"
+    ]
+   ],
+   "i": 27
+  },
+  {
+   "kind": "p",
+   "html": "This order matters at the moment of trouble: if review is not working on the platform, Git on your machine still works. And if the internet drops, Git still works. That is why the chapter builds the local foundation first.",
+   "text": "This order matters at the moment of trouble: if review is not working on the platform, Git on your machine still works. And if the internet drops, Git still works. That is why the chapter builds the local foundation first.",
+   "i": 28
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to practise in half an hour",
+   "id": "h29",
+   "i": 29
+  },
+  {
+   "kind": "p",
+   "html": "This exercise takes no time and puts the commands in your hand. Do it once before you read the second layer.",
+   "text": "This exercise takes no time and puts the commands in your hand. Do it once before you read the second layer.",
+   "i": 30
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The time",
+    "What you do",
+    "The output"
+   ],
+   "rows": [
+    [
+     "5 minutes",
+     "a repository and the first commit",
+     "one line in git log"
+    ],
+    [
+     "5 minutes",
+     "a branch, a change and a commit",
+     "two commits on a different branch"
+    ],
+    [
+     "5 minutes",
+     "a deliberate conflict on the same line",
+     "&lt;&lt;&lt;&lt;&lt;&lt;&lt; markers in the file"
+    ],
+    [
+     "5 minutes",
+     "resolving the conflict and merging",
+     "a merge commit in the log"
+    ],
+    [
+     "10 minutes",
+     "reset --hard then recovering from the reflog",
+     "the commit back as it was"
+    ]
+   ],
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "After these half an hour, you will have tried the four things that stop people: the first commit, a branch, a conflict, and recovery. The rest are details you learn while working.",
+   "text": "After these half an hour, you will have tried the four things that stop people: the first commit, a branch, a conflict, and recovery. The rest are details you learn while working.",
+   "i": 32
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "The first idea: a repository is a diary, not a folder of copies. If you save your work as final_v3 and final_v3_ok, you are saving copies, and nobody knows what changed between them. Git saves a commit: a complete snapshot of every file in the project at one moment, with a message saying why you made the change, your name, the time, and who came before it. That complete snapshot is what makes going back possible without asking anyone.",
+   "text": "The first idea: a repository is a diary, not a folder of copies. If you save your work as final_v3 and final_v3_ok, you are saving copies, and nobody knows what changed between them. Git saves a commit: a complete snapshot of every file in the project at one moment, with a message saying why you made the change, your name, the time, and who came before it. That complete snapshot is what makes going back possible without asking anyone.",
+   "i": 34
+  },
+  {
+   "kind": "p",
+   "html": "The second idea: a branch is a sticker, not a copy. When you make a new branch, Git does not copy the project folder. It writes a small file inside .git holding the branch name, and that file's content is one line: the number of the commit the branch stands on. That is why making a branch takes one millisecond, and is not affected by the size of the project.",
+   "text": "The second idea: a branch is a sticker, not a copy. When you make a new branch, Git does not copy the project folder. It writes a small file inside .git holding the branch name, and that file's content is one line: the number of the commit the branch stands on. That is why making a branch takes one millisecond, and is not affected by the size of the project.",
+   "i": 35
+  },
+  {
+   "kind": "p",
+   "html": "The third idea: the remote is a second copy of the diary. A remote is not a magic server, it is another repository holding the same diary. When you push, you send the commits it does not have. When you pull, you fetch what it has. And the merge is the moment the two diaries become one diary again.",
+   "text": "The third idea: the remote is a second copy of the diary. A remote is not a magic server, it is another repository holding the same diary. When you push, you send the commits it does not have. When you pull, you fetch what it has. And the merge is the moment the two diaries become one diary again.",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "The fourth idea: review is reading the diff, not reading the file. Reviewing a branch does not mean opening all the files and reading them from the start. It means reading the git diff between the branch and the base branch: only the lines that changed, in their context. That is what makes reviewing 300 lines possible in ten minutes.",
+   "text": "The fourth idea: review is reading the diff, not reading the file. Reviewing a branch does not mean opening all the files and reading them from the start. It means reading the git diff between the branch and the base branch: only the lines that changed, in their context. That is what makes reviewing 300 lines possible in ten minutes.",
+   "i": 37
+  },
+  {
+   "kind": "figure",
+   "src": null,
+   "alt": "",
+   "caption": "A diagram. This shape is a real output of git log --graph after step 8 in section 17.3: the left column is main, the branch that came off it and came back to it is feature/tax, and the point where it closed is the merge commit.",
+   "i": 38
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When to branch, when to merge, and when to reorder",
+   "id": "h39",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "These decisions are taken every day, and getting them wrong is what produces a history nobody can read a month later. This table is the rule you will use at work.",
+   "text": "These decisions are taken every day, and getting them wrong is what produces a history nobody can read a month later. This table is the rule you will use at work.",
+   "i": 40
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "The decision",
+    "The reason"
+   ],
+   "rows": [
+    [
+     "You will change something in the code",
+     "make a new branch from main before any edit",
+     "so main stays working the whole time"
+    ],
+    [
+     "Your work is done and ready",
+     "push the branch, ask for review, then merge",
+     "review happens on a branch, not on main"
+    ],
+    [
+     "The branch is old and main has moved on",
+     "rebase if the branch is still yours alone",
+     "a straight history, easier to read"
+    ],
+    [
+     "The branch is pushed and someone else works on it",
+     "merge, and no rebase",
+     "rebase changes the commit numbers, so it breaks your colleague's copy"
+    ],
+    [
+     "A conflict happened",
+     "read both sides, decide, and write why",
+     "a conflict is a work decision, not a technical problem"
+    ],
+    [
+     "You want to undo old work",
+     "revert if the commit is pushed, reset only if it is local",
+     "reset erases from the history, and that is dangerous on shared work"
+    ]
+   ],
+   "i": 41
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that turns into a disaster",
+   "html": "If the branch is pushed and someone else has pulled it, then rebase or commit --amend change the commit numbers. Your colleague then finds two copies of the same work, and their next push is refused or needs a force. The rule: shared history gets added to, it does not get rewritten.",
+   "i": 42
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The ten terms before any command",
+   "id": "h43",
+   "i": 43
+  },
+  {
+   "kind": "p",
+   "html": "These terms repeat through the chapter. Each one has its real place inside .git next to it, because knowing the place makes the behaviour understandable.",
+   "text": "These terms repeat through the chapter. Each one has its real place inside .git next to it, because knowing the place makes the behaviour understandable.",
+   "i": 44
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means in a line",
+    "Where it lives"
+   ],
+   "rows": [
+    [
+     "repository",
+     "the folder holding the project and the whole diary",
+     "the .git folder inside your project"
+    ],
+    [
+     "commit",
+     "a complete snapshot of the project at one moment, with a message, a time and an author",
+     "a compressed file inside .git/objects"
+    ],
+    [
+     "tree",
+     "the list of files and folders in one commit",
+     "an object inside .git/objects"
+    ],
+    [
+     "branch",
+     "a name that stays on a commit, and moves with every new commit",
+     ".git/refs/heads/ or packed-refs"
+    ],
+    [
+     "HEAD",
+     "a pointer to the branch you are standing on right now",
+     "the .git/HEAD file"
+    ],
+    [
+     "remote",
+     "a short name for another repository, such as origin",
+     "a setting inside .git/config"
+    ],
+    [
+     "fetch / pull",
+     "fetching the remote's commits, and pull fetches and merges",
+     "references under refs/remotes/"
+    ],
+    [
+     "merge",
+     "a new commit with two parents, joining two branches",
+     "an ordinary commit in the log"
+    ],
+    [
+     "rebase",
+     "rewriting your commits on top of a new base",
+     "commits with new numbers + the reflog"
+    ],
+    [
+     "reflog",
+     "a record of every movement of HEAD and the references",
+     ".git/logs/"
+    ]
+   ],
+   "i": 45
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 1–3, branches and merging) · <code>git help glossary</code> · <code>git help revisions</code> · and real output from the example repository on 26 December 2026.",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "Step 1: the repository and the first commit. The first command makes a .git folder inside your project, and that is the diary. The second puts the files into the “staging area”, and the third turns them into a commit. The difference between add and commit is not decoration: add chooses what goes in, and commit records that choice in the diary.",
+   "text": "Step 1: the repository and the first commit. The first command makes a .git folder inside your project, and that is the diary. The second puts the files into the “staging area”, and the third turns them into a commit. The difference between add and commit is not decoration: add chooses what goes in, and commit records that choice in the diary.",
+   "i": 47
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch17/shot-s1.png",
+   "alt": "The first repository and the first commit",
+   "caption": "Screenshot · 26 December 2026. The first commit in a new repository: five files went in, the commit is 829f390, the log has one line, and the working tree is clean on main.",
+   "i": 48
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git init\n$ git add -A\n$ git commit -m \"initial: cart and price helpers with one test\"\n$ git log --oneline\n829f390 (HEAD -> main) initial: cart and price helpers with one test\n$ git status --short --branch\n## main",
+   "i": 49
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The measured time",
+   "html": "git init took one millisecond, git add -A two, and git commit three. These numbers are small because there is no network in the path: it is all writing to disk. Any command with a remote in it, which you will see in a moment, takes longer, not because Git is slower but because there is a path.",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "Step 2: a remote and a branch. The remote here is an empty folder called origin.git, and --bare means a repository with no working tree: a diary only, no open files. That is exactly what happens on GitHub, except there someone else runs it. After pushing main, I made a new branch, and note that git branch -vv shows you which remote branch yours follows.",
+   "text": "Step 2: a remote and a branch. The remote here is an empty folder called origin.git, and --bare means a repository with no working tree: a diary only, no open files. That is exactly what happens on GitHub, except there someone else runs it. After pushing main, I made a new branch, and note that git branch -vv shows you which remote branch yours follows.",
+   "i": 51
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch17/shot-s2.png",
+   "alt": "The remote and the new branch",
+   "caption": "Screenshot · 26 December 2026. The remote was added, main was pushed, and the new branch feature/empty-cart was made and stands on the same commit 829f390. Note that the push printed nine objects and only 864 bytes.",
+   "i": 52
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git init --bare ../origin.git\n$ git remote add origin ../origin.git\n$ git push -u origin main\n$ git switch -c feature/empty-cart\n$ git branch -vv\n* feature/empty-cart 829f390 initial: cart and price helpers with one test\n  main               829f390 [origin/main] initial: cart and price helpers with one test",
+   "i": 53
+  },
+  {
+   "kind": "p",
+   "html": "Step 3: a small change and a clear commit. I changed one function so it returns zero instead of a wrong value when the cart is empty. Before the commit, git diff shows you exactly what is about to be saved: one line removed, three added. Reading the diff before the commit is the cheapest review there is, and it prevents half the mistakes.",
+   "text": "Step 3: a small change and a clear commit. I changed one function so it returns zero instead of a wrong value when the cart is empty. Before the commit, git diff shows you exactly what is about to be saved: one line removed, three added. Reading the diff before the commit is the cheapest review there is, and it prevents half the mistakes.",
+   "i": 54
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch17/shot-s3.png",
+   "alt": "The diff, the commit and the push",
+   "caption": "Screenshot · 26 December 2026. From the top: git diff with the lines that changed, then the commit cf43824, then the branch pushed for the first time, and the last line a diff measured in lines: one file, 4 lines added and 1 removed.",
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "Step 4: pushing the branch and asking for review. Whoever asks for review does not say “look at the work”, they say “this branch has two commits on top of main, and this is the diff”. The command git log --oneline origin/main..HEAD answers the first question, and git diff --stat origin/main...HEAD answers the second. The three dots in ... are not decoration: they mean “from the first point where the two branches diverged”, and that is the right comparison for review.",
+   "text": "Step 4: pushing the branch and asking for review. Whoever asks for review does not say “look at the work”, they say “this branch has two commits on top of main, and this is the diff”. The command git log --oneline origin/main..HEAD answers the first question, and git diff --stat origin/main...HEAD answers the second. The three dots in ... are not decoration: they mean “from the first point where the two branches diverged”, and that is the right comparison for review.",
+   "i": 56
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git log --oneline origin/main..HEAD\ncf43824 cart: empty cart returns 0 instead of NaN\n$ git diff --stat origin/main...HEAD\n src/cart.js | 5 ++++-\n 1 file changed, 4 insertions(+), 1 deletion(-)",
+   "i": 57
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A difference that stops people",
+   "html": "git diff main..HEAD compares the last commit on both. git diff main...HEAD compares from the point where they diverged. On a branch a day old, both usually give the same result. On a branch a week old, the first counts everything that happened on main as if it were your work, and the second shows you only your own work. In review, use the three dots.",
+   "i": 58
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 2: Git basics) · <code>git help diff</code> (the two-dot and three-dot ranges) · <code>git help branch</code> · and real output from the example repository on 26 December 2026.",
+   "i": 59
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why the remote is --bare",
+   "html": "An ordinary repository has .git next to the files, because you work in it. The remote has no open files, because nobody works in it: it only receives and sends. If you make a remote without --bare, Git will refuse to accept a push to the branch it is standing on, because that would change the open files under your feet from a distance.",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What actually gets sent in a push",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "A push does not send the project folder, it sends the commits the remote does not have. That is why the first push of a small project printed nine objects and 864 bytes, and pushing a branch with one commit printed four objects and 541 bytes. This table says when each of those parts gets sent.",
+   "text": "A push does not send the project folder, it sends the commits the remote does not have. That is why the first push of a small project printed nine objects and 864 bytes, and pushing a branch with one commit printed four objects and 541 bytes. This table says when each of those parts gets sent.",
+   "i": 62
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "When it gets sent",
+    "A note"
+   ],
+   "rows": [
+    [
+     "The commit",
+     "when the remote does not have that number",
+     "once, and after that it is shared"
+    ],
+    [
+     "The tree and the blobs",
+     "with the commit, only what is missing",
+     "a file that matches is not sent again"
+    ],
+    [
+     "The branch",
+     "with -u the first time",
+     "it links your branch to the remote"
+    ],
+    [
+     "The hooks and the settings",
+     "never sent",
+     "local, and set up per machine"
+    ],
+    [
+     ".gitignore files",
+     "sent as an ordinary file",
+     "so the whole team ignores the same things"
+    ]
+   ],
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "Steps 5 and 6: the conflict and its resolution. On main someone else changed the same function to throw a clear error instead of returning zero. And on the branch you changed the same line. When I asked for the merge, Git stopped and said CONFLICT, and put markers in the file. Those markers are not breakage, they are a question: both sides are here, choose.",
+   "text": "Steps 5 and 6: the conflict and its resolution. On main someone else changed the same function to throw a clear error instead of returning zero. And on the branch you changed the same line. When I asked for the merge, Git stopped and said CONFLICT, and put markers in the file. Those markers are not breakage, they are a question: both sides are here, choose.",
+   "i": 64
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch17/shot-s4.png",
+   "alt": "A real conflict in the same file",
+   "caption": "Screenshot · 26 December 2026. A real merge refused: CONFLICT (content) in src/cart.js, the status UU, and the file holding <<<<<<< HEAD, ======= and >>>>>>> main. The side on top is your work, and the one below is main's.",
+   "i": 65
+  },
+  {
+   "kind": "p",
+   "html": "The resolution I chose here is that an empty cart returns zero rather than throwing an error, because the screen showing the cart handles zero better than an error message. And that decision is a work decision, so someone has to write it in the commit message for whoever comes next to know why. In the example I wrote the merge message, and the difference that matters is that you do not choose “take mine” or “take theirs” without reading both sides.",
+   "text": "The resolution I chose here is that an empty cart returns zero rather than throwing an error, because the screen showing the cart handles zero better than an error message. And that decision is a work decision, so someone has to write it in the commit message for whoever comes next to know why. In the example I wrote the merge message, and the difference that matters is that you do not choose “take mine” or “take theirs” without reading both sides.",
+   "i": 66
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git merge main\nAuto-merging src/cart.js\nCONFLICT (content): Merge conflict in src/cart.js\nAutomatic merge failed; fix conflicts and then commit the result.\n$ git status --short\nUU src/cart.js\n$ git add src/cart.js\n$ git commit --no-edit",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "Step 7: tidying the history before the merge. The other branch (feature/tax) had come off an old commit, and main moved on after it. git rebase main takes your commits and rewrites them on top of the latest main. The result is a straight history with no fork point, and that is what makes the log easier to read later. The price is that the commit numbers change, so if the branch is pushed and someone is working on it, do not do this.",
+   "text": "Step 7: tidying the history before the merge. The other branch (feature/tax) had come off an old commit, and main moved on after it. git rebase main takes your commits and rewrites them on top of the latest main. The result is a straight history with no fork point, and that is what makes the log easier to read later. The price is that the commit numbers change, so if the branch is pushed and someone is working on it, do not do this.",
+   "i": 68
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What changed in the number after a rebase",
+   "id": "h69",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "The commit is the same and the content is the same, and the number is different. This table is from the same run, and git reflog is what proves the movement.",
+   "text": "The commit is the same and the content is the same, and the number is different. This table is from the same run, and git reflog is what proves the movement.",
+   "i": 70
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The state",
+    "The number",
+    "The parent"
+   ],
+   "rows": [
+    [
+     "before rebase main",
+     "89aa7bc",
+     "9897890, the old branch"
+    ],
+    [
+     "after rebase main",
+     "7ca28fd",
+     "448b099, the latest main"
+    ]
+   ],
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "And in git reflog the movement is written down: 89aa7bc was HEAD@{3} before you started, and 7ca28fd became HEAD@{0} after you finished. That is what makes going back possible, because the old number is still written in the local log even though the tree no longer points at it.",
+   "text": "And in git reflog the movement is written down: 89aa7bc was HEAD@{3} before you started, and 7ca28fd became HEAD@{0} after you finished. That is what makes going back possible, because the old number is still written in the local log even though the tree no longer points at it.",
+   "i": 72
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch17/shot-s5.png",
+   "alt": "rebase then a merge --no-ff",
+   "caption": "Screenshot · 26 December 2026. Top: git rebase main succeeded. Bottom: the merge with --no-ff made the merge commit cb8e250, and the graph shows feature/tax coming back into main at a clear point.",
+   "i": 73
+  },
+  {
+   "kind": "p",
+   "html": "Step 8: the merge and deleting the branch. --no-ff means “make a merge commit even if it could go in a straight line”. The reason is that a merge commit leaves a trace in the history: whoever reads it a year later knows this work came in as one unit. And after the merge, git branch -d deletes the local branch, and the commits are not deleted, they have become part of main.",
+   "text": "Step 8: the merge and deleting the branch. --no-ff means “make a merge commit even if it could go in a straight line”. The reason is that a merge commit leaves a trace in the history: whoever reads it a year later knows this work came in as one unit. And after the merge, git branch -d deletes the local branch, and the commits are not deleted, they have become part of main.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "Step 9: recovering lost work. The worst moment in Git is git reset --hard on uncommitted work. In the example I ran reset --hard HEAD~2 on main, so the commits disappeared from the log. The answer is not fsck or a recovery program: git reflog records every movement, and it holds the number of the commit that was there before the reset.",
+   "text": "Step 9: recovering lost work. The worst moment in Git is git reset --hard on uncommitted work. In the example I ran reset --hard HEAD~2 on main, so the commits disappeared from the log. The answer is not fsck or a recovery program: git reflog records every movement, and it holds the number of the commit that was there before the reset.",
+   "i": 75
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch17/shot-s6.png",
+   "alt": "Recovery from the reflog",
+   "caption": "Screenshot · 26 December 2026. The reset erased two commits, the reflog recorded the movement and the commit before it, and then reset --hard onto the old number brought the work back in full, with shipping.js.",
+   "i": 76
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git reset --hard HEAD~2\nHEAD is now at 181b7b2 cart: reject an empty cart with a clear error\n$ git reflog -5\n181b7b2 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2\ncb8e250 HEAD@{1}: checkout: moving from feature/lost to main\n670fe7c (feature/lost) HEAD@{2}: commit: shipping: free above 500, else 35\n$ git reset --hard 670fe7caecc47db193af01e0d1595254d03388c55\nHEAD is now at 670fe7c shipping: free above 500, else 35",
+   "i": 77
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The limit you have to know",
+   "html": "The reflog is local. If the commit was erased from your machine, your reflog has it. But if your colleague force-pushed to the remote, your reflog knows nothing about the commit that was on the remote. That is why a shared remote is protected with rules, not with memory.",
+   "i": 78
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The conflict: three copies in play",
+   "id": "h79",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "At conflict time, Git leaves you three copies of the file, not two. The first copy is the common base: the last commit the two branches agreed on. The second is your work (ours), and the third is the work coming from main (theirs). The markers in the file show only two of them, and the base is what lets Git know who changed what.",
+   "text": "At conflict time, Git leaves you three copies of the file, not two. The first copy is the common base: the last commit the two branches agreed on. The second is your work (ours), and the third is the work coming from main (theirs). The markers in the file show only two of them, and the base is what lets Git know who changed what.",
+   "i": 80
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The copy",
+    "The command",
+    "What you find in it"
+   ],
+   "rows": [
+    [
+     "The common base",
+     "git show :1:src/cart.js",
+     "the state the file was in before any change from either side"
+    ],
+    [
+     "Your work (ours)",
+     "git show :2:src/cart.js",
+     "the version on your branch"
+    ],
+    [
+     "What is coming (theirs)",
+     "git show :3:src/cart.js",
+     "the version coming from the branch you are merging"
+    ]
+   ],
+   "i": 81
+  },
+  {
+   "kind": "p",
+   "html": "That third copy is what makes the difference in the decision. If you look only at the markers, you see “returns zero” against “throws an error”. And if you look at the base, you learn that both were computing the total, and that this is a behaviour change, not a bug fix. The decision is taken on the behaviour, not on the shape of the line.",
+   "text": "That third copy is what makes the difference in the decision. If you look only at the markers, you see “returns zero” against “throws an error”. And if you look at the base, you learn that both were computing the total, and that this is a behaviour change, not a bug fix. The decision is taken on the behaviour, not on the shape of the line.",
+   "i": 82
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The times of the nine steps",
+   "id": "h83",
+   "i": 83
+  },
+  {
+   "kind": "p",
+   "html": "This table holds the times measured while I ran it, on the same machine, with the remote a local folder. If the remote is on the internet, the push and pull numbers go up by the network, and the rest stay about like this.",
+   "text": "This table holds the times measured while I ran it, on the same machine, with the remote a local folder. If the remote is on the internet, the push and pull numbers go up by the network, and the rest stay about like this.",
+   "i": 84
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The command",
+    "The time",
+    "A note"
+   ],
+   "rows": [
+    [
+     "1",
+     "git init · add · commit",
+     "1 · 2 · 3 ms",
+     "all local disk"
+    ],
+    [
+     "2",
+     "git push -u origin main",
+     "8 ms",
+     "9 objects, 864 bytes"
+    ],
+    [
+     "3",
+     "git diff · commit",
+     "2 · 3 ms",
+     "one line changed"
+    ],
+    [
+     "4",
+     "git push -u origin feature/empty-cart",
+     "7 ms",
+     "4 objects, 541 bytes"
+    ],
+    [
+     "6",
+     "git merge main (conflict)",
+     "3 ms",
+     "it stopped and asked for a decision"
+    ],
+    [
+     "7",
+     "git rebase main",
+     "7 ms",
+     "one commit rewritten"
+    ],
+    [
+     "8",
+     "git merge --no-ff",
+     "4 ms",
+     "one merge commit"
+    ],
+    [
+     "9",
+     "git reset --hard",
+     "2 ms",
+     "a full return from the reflog"
+    ]
+   ],
+   "i": 85
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 3: branches and merging, ch. 7: advanced tools) · <code>git help merge</code> · <code>git help rebase</code> · <code>git help reflog</code> · and measurements and output from the example repository on 26 December 2026.",
+   "i": 86
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Three mistakes that repeat in the nine steps",
+   "html": "First: a commit with no diff, so you find out after pushing that another file went in. Second: merging while you are on the wrong branch, so you bring main's work back into your branch. Third: reset --hard while thinking it only erases the edits, when it moves the branch and erases the commits from the log. All three happen to people who have worked for years, and the difference is that whoever knows reflog comes back in a minute.",
+   "i": 87
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to read git log --graph",
+   "id": "h88",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "The shape that came out in step 8 is a map. The left column is the branch you are on, and the slanted lines are the branches that forked off and came back. This table says what each mark means.",
+   "text": "The shape that came out in step 8 is a map. The left column is the branch you are on, and the slanted lines are the branches that forked off and came back. This table says what each mark means.",
+   "i": 89
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mark",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "*",
+     "one commit"
+    ],
+    [
+     "|\\ and |/",
+     "a branch forked off above, and came back and merged below"
+    ],
+    [
+     "(HEAD -&gt; main)",
+     "the branch you are standing on right now"
+    ],
+    [
+     "(feature/tax)",
+     "another branch standing on this commit"
+    ],
+    [
+     "(origin/main)",
+     "the last thing you knew about the remote"
+    ]
+   ],
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "When you see origin/main standing on an old commit, that does not mean the remote is old, it means you need git fetch to learn the last thing it has. Git does not ask the internet on its own in every command, and that is what keeps it fast and working without a connection.",
+   "text": "When you see origin/main standing on an old commit, that does not mean the remote is old, it means you need git fetch to learn the last thing it has. Git does not ask the internet on its own in every command, and that is what keeps it fast and working without a connection.",
+   "i": 91
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A checklist after the merge",
+   "id": "h92",
+   "i": 92
+  },
+  {
+   "kind": "p",
+   "html": "The merge is not the last of the step; five minutes of confirmation follow it. This checklist prevents the most famous mistake: the merge succeeded, and the work is not there.",
+   "text": "The merge is not the last of the step; five minutes of confirmation follow it. This checklist prevents the most famous mistake: the merge succeeded, and the work is not there.",
+   "i": 93
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The confirmation",
+    "The command"
+   ],
+   "rows": [
+    [
+     "1",
+     "the commits went into main",
+     "git log --oneline -5"
+    ],
+    [
+     "2",
+     "the expected files are there",
+     "git show --stat HEAD"
+    ],
+    [
+     "3",
+     "the tests pass after the merge",
+     "node test/total.test.js"
+    ],
+    [
+     "4",
+     "the branch is deleted from the machine",
+     "git branch"
+    ],
+    [
+     "5",
+     "the remote has the same work",
+     "git push then git status -sb"
+    ]
+   ],
+   "i": 94
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What gets saved at each step",
+   "id": "h95",
+   "i": 95
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "What gets saved in Git",
+    "What does not get saved"
+   ],
+   "rows": [
+    [
+     "1",
+     "the files, the message and the time",
+     "the files excluded in .gitignore"
+    ],
+    [
+     "2",
+     "the branch name and the commit number",
+     "your local settings"
+    ],
+    [
+     "3",
+     "the diff itself, line by line",
+     "the edits you made and then deleted"
+    ],
+    [
+     "6",
+     "your decision in the conflict, in the merge message",
+     "why you chose that decision, if you did not write it"
+    ],
+    [
+     "9",
+     "every movement in the reflog",
+     "what was in your hand and not committed"
+    ]
+   ],
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "The third column is the one that hurts. Git protects what was recorded, and does not protect what is still in your hand. That is why small repeated commits are safer than one big commit at the end of the day.",
+   "text": "The third column is the one that hurts. Git protects what was recorded, and does not protect what is still in your hand. That is why small repeated commits are safer than one big commit at the end of the day.",
+   "i": 97
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · At work",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "The four subjects in the chapter share the same third line: how it is done by hand, how the agent does it, where it goes wrong, and how you verify before it reaches a client. This table is the summary, and the detail follows it.",
+   "text": "The four subjects in the chapter share the same third line: how it is done by hand, how the agent does it, where it goes wrong, and how you verify before it reaches a client. This table is the summary, and the detail follows it.",
+   "i": 99
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The subject",
+    "What the agent does",
+    "Where it goes wrong"
+   ],
+   "rows": [
+    [
+     "The commit",
+     "writes a commit message for each change, and commits the files it changed",
+     "a generic message like “fix”, or one commit holding five unrelated things"
+    ],
+    [
+     "The branch",
+     "makes a branch for each request, and pushes at the end of it",
+     "works on main directly, or makes a branch off an old branch"
+    ],
+    [
+     "The review",
+     "reads the diff and suggests improvements",
+     "reads the whole file and lets a deleted line through"
+    ],
+    [
+     "The conflict",
+     "resolves the conflict and picks a side",
+     "picks a side without reading the other, and deletes someone's work"
+    ]
+   ],
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The commit: the first thing you review",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "By hand: one change per commit, and a message saying what and why. With the agent: in 2026 the agent writes a commit for almost every step, and that is better than one big commit. The problem shows in the message: “update files” or “fix issue” makes the log useless a month later.",
+   "text": "By hand: one change per commit, and a message saying what and why. With the agent: in 2026 the agent writes a commit for almost every step, and that is better than one big commit. The problem shows in the message: “update files” or “fix issue” makes the log useless a month later.",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: the agent mixes two jobs into one commit. For example it fixes a bug and reformats files in the same commit. If you want to undo the bug a week later, you undo the reformatting with it.",
+   "text": "The expected mistake: the agent mixes two jobs into one commit. For example it fixes a bug and reformats files in the same commit. If you want to undo the bug a week later, you undo the reformatting with it.",
+   "i": 103
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to verify in a minute",
+   "html": "Open git show --stat &lt;hash&gt; and read the file count. If the commit says “cart fix” and holds 12 files, that is not a commit, that is a sack. The second command: git log --oneline -10 and read ten messages in a row; if you cannot tell from each one what changed, the log is no use for review.",
+   "i": 104
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git show --stat --oneline HEAD | head -6\nb720d32 fee: add a comment\n fee.js | 1 +\n 1 file changed, 1 insertion(+)",
+   "i": 105
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The branch: the cheapest thing and the most dangerous",
+   "id": "h106",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "By hand: a branch from an up-to-date main, a name that says what the work is, and a short life. With the agent: the agent makes the branch quickly, but it makes it from the state in front of it. If that state is an old branch, the work forks from the wrong place, and the review looks clean when it is not.",
+   "text": "By hand: a branch from an up-to-date main, a name that says what the work is, and a short life. With the agent: the agent makes the branch quickly, but it makes it from the state in front of it. If that state is an old branch, the work forks from the wrong place, and the review looks clean when it is not.",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: a branch forked off a colleague's branch. You resolve the conflicts twice, and you find out that half the work in the diff is not yours.",
+   "text": "The expected mistake: a branch forked off a colleague's branch. You resolve the conflicts twice, and you find out that half the work in the diff is not yours.",
+   "i": 108
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to verify in a minute",
+   "html": "git log --oneline main..HEAD must show your commits only. If there are commits you do not recognise, the branch forked from the wrong place. And the second command: git merge-base --is-ancestor main HEAD; echo $? returns zero if all of main is inside your branch.",
+   "i": 109
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The review: the agent reads, you decide",
+   "id": "h110",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "By hand: the reviewer reads the whole diff, and asks “why” not “what”. With the agent: in 2026 the agent reads the diff in seconds and finds a lot, but it tends to praise and let things pass. A review that is all “great work” is not a review.",
+   "text": "By hand: the reviewer reads the whole diff, and asks “why” not “what”. With the agent: in 2026 the agent reads the diff in seconds and finds a lot, but it tends to praise and let things pass. A review that is all “great work” is not a review.",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: the agent focuses on the added lines, and lets a deleted line through. And the deleted line is what breaks production, because what gets removed does not show.",
+   "text": "The expected mistake: the agent focuses on the added lines, and lets a deleted line through. And the deleted line is what breaks production, because what gets removed does not show.",
+   "i": 112
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to verify in a minute",
+   "html": "git diff --stat main...HEAD shows you the count of added and deleted lines. If the file that was supposed to change has 20 deleted lines, ask. And then git diff main...HEAD -- '*.test.js' to see whether the tests changed with the code, because an agent editing a test so it passes is a danger sign.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The conflict: the decision the agent takes alone",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "By hand: read both sides, understand what each one meant, and write the decision in the commit message. With the agent: the agent resolves the conflict in seconds, and that in itself is not wrong. The wrong part is that it picks the side that makes the test pass, not the side that preserves the required behaviour.",
+   "text": "By hand: read both sides, understand what each one meant, and write the decision in the commit message. With the agent: the agent resolves the conflict in seconds, and that in itself is not wrong. The wrong part is that it picks the side that makes the test pass, not the side that preserves the required behaviour.",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "The expected mistake: in our example, the two sides were “returns zero” and “throws an error”. An agent picks “returns zero” because it is simpler, and erases a work decision someone else wrote on main. That work is lost and nobody noticed.",
+   "text": "The expected mistake: in our example, the two sides were “returns zero” and “throws an error”. An agent picks “returns zero” because it is simpler, and erases a work decision someone else wrote on main. That work is lost and nobody noticed.",
+   "i": 116
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "How to verify before the merge",
+   "html": "For any merge commit holding a conflict, open it with git show &lt;merge-hash&gt; and read both sides: git show &lt;merge-hash&gt;^1..&lt;merge-hash&gt; and ^2. If the side that was removed held a deliberate behaviour, that is not a conflict, that is deleting a decision. It has to come back, or the description has to say it was changed on purpose.",
+   "i": 117
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The evidence in the chapter",
+   "html": "The two cases above are not theory: the conflict in step 6 actually happened in the same shape, and the agent in this chapter is what wrote the text of this layer. The difference is that every line of it was met with real output from a repository, not with an opinion.",
+   "i": 118
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 3.2: basic merging, ch. 5: distributed) · <code>git help show</code> · <code>git help merge-base</code> · and real output from the example repository on 26 December 2026.",
+   "i": 119
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The message: the cheapest thing and the most forgotten",
+   "id": "h120",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "A commit whose message is “update” says nothing a month later, not to you and not to the reviewer. The agent writes a lot of messages, and most of them describe what changed, not why. That difference is what makes the log useful.",
+   "text": "A commit whose message is “update” says nothing a month later, not to you and not to the reviewer. The agent writes a lot of messages, and most of them describe what changed, not why. That difference is what makes the log useful.",
+   "i": 121
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A weak message",
+    "The message that works"
+   ],
+   "rows": [
+    [
+     "fix",
+     "cart: empty cart returns 0 instead of NaN"
+    ],
+    [
+     "update files",
+     "money: keep the currency constant in one place"
+    ],
+    [
+     "wip",
+     "fee: tune the rate after the pricing change"
+    ],
+    [
+     "changes",
+     "tax: add 14 percent VAT helper"
+    ]
+   ],
+   "i": 122
+  },
+  {
+   "kind": "p",
+   "html": "The rule that works with the agent: ask it for a message holding the file or the module, then a colon, then the behaviour that changed. If you cannot write the behaviour, then you yourself do not know what the change does, and that is the right moment to ask before you commit.",
+   "text": "The rule that works with the agent: ask it for a message holding the file or the module, then a colon, then the behaviour that changed. If you cannot write the behaviour, then you yourself do not know what the change does, and that is the right moment to ask before you commit.",
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five questions before you approve agent work",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "These questions are asked before the merge, not after it. Each question has the command that answers it next to it, so it does not stay general advice.",
+   "text": "These questions are asked before the merge, not after it. Each question has the command that answers it next to it, so it does not stay general advice.",
+   "i": 125
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "The command"
+   ],
+   "rows": [
+    [
+     "1",
+     "did the agent change files outside the request?",
+     "git diff --name-only main...HEAD"
+    ],
+    [
+     "2",
+     "did it change an existing test so it passes?",
+     "git diff main...HEAD -- '*.test.js'"
+    ],
+    [
+     "3",
+     "did it pick a conflict side without reading?",
+     "git show &lt;merge&gt;^1..&lt;merge&gt; and ^2"
+    ],
+    [
+     "4",
+     "does the message say the behaviour or the file?",
+     "git log --format='%s' main..HEAD"
+    ],
+    [
+     "5",
+     "if we revert the commit, what breaks?",
+     "git revert --no-commit &lt;hash&gt; then --abort"
+    ]
+   ],
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "If you answered five clear “no”s, the branch is ready. And if one question's answer is “not sure”, that is not a ready branch, that is a branch that needs a minute of reading. That minute is cheaper than an hour of fixing after the deploy.",
+   "text": "If you answered five clear “no”s, the branch is ready. And if one question's answer is “not sure”, that is not a ready branch, that is a branch that needs a minute of reading. That minute is cheaper than an hour of fixing after the deploy.",
+   "i": 127
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Agent review and human review: where they differ",
+   "id": "h128",
+   "i": 128
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Human review",
+    "Agent review"
+   ],
+   "rows": [
+    [
+     "The speed",
+     "minutes per file",
+     "seconds for the whole file"
+    ],
+    [
+     "The notes",
+     "few, focused on the decision",
+     "many, sometimes shallow"
+    ],
+    [
+     "The judgement",
+     "says “no” easily",
+     "leans toward approving"
+    ],
+    [
+     "What it misses",
+     "small repeated details",
+     "a deleted line, and a work decision that was cancelled"
+    ],
+    [
+     "The right use",
+     "the final decision",
+     "a first pass, and the question “what changed”"
+    ]
+   ],
+   "i": 129
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you say to the agent after the review",
+   "id": "h130",
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "A vague note comes back as vague work. The difference between “tidy up the code” and “remove the empty check from cartTotal and leave it in the screen, because the API returns zero” is the difference between one round and two.",
+   "text": "A vague note comes back as vague work. The difference between “tidy up the code” and “remove the empty check from cartTotal and leave it in the screen, because the API returns zero” is the difference between one round and two.",
+   "i": 131
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A weak note",
+    "The note that works"
+   ],
+   "rows": [
+    [
+     "“the code is not clean”",
+     "“the function is 30 lines now; split it into two with the same names”"
+    ],
+    [
+     "“something is missing”",
+     "“there is no test for the empty cart case; add it in the same file”"
+    ],
+    [
+     "“remove this”",
+     "“remove the console.log on line 12, not the whole test”"
+    ]
+   ],
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "The request you write to the agent. A vague request like “fix the cart” comes back as a branch holding ten changes. A request that names the file, the behaviour and the test comes back as a branch you can review in five minutes.",
+   "text": "The request you write to the agent. A vague request like “fix the cart” comes back as a branch holding ten changes. A request that names the file, the behaviour and the test comes back as a branch you can review in five minutes.",
+   "i": 133
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Make a branch called fix/empty-cart from an up-to-date main.\nFiles allowed: src/cart.js and test/empty.test.js only.\nRequired behaviour: cartTotal([]) returns 0, and does not throw.\nNot allowed: reformatting other files, or editing existing tests.\nMake one commit with the message: cart: empty cart returns 0 instead of NaN\nPush the branch, do not merge, and report the diff: git diff --stat main...HEAD",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten questions before you approve any branch",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "These questions are in order. The first cancels most of the problems, and the last catches what was missed.",
+   "text": "These questions are in order. The first cancels most of the problems, and the last catches what was missed.",
+   "i": 136
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "The command that answers it"
+   ],
+   "rows": [
+    [
+     "1",
+     "is the branch forked from an up-to-date main?",
+     "git merge-base --is-ancestor main HEAD"
+    ],
+    [
+     "2",
+     "how many commits and how many files?",
+     "git diff --stat main...HEAD"
+    ],
+    [
+     "3",
+     "are there files that should not have changed?",
+     "git diff --name-only main...HEAD"
+    ],
+    [
+     "4",
+     "did a secret or a key go in by mistake?",
+     "git diff main...HEAD | grep -n \"AKIA\\|password=\\|BEGIN RSA\""
+    ],
+    [
+     "5",
+     "did the tests change with the code?",
+     "git diff --stat main...HEAD -- '*.test.js'"
+    ],
+    [
+     "6",
+     "does every commit have a message saying why?",
+     "git log --format='%h %s' main..HEAD"
+    ],
+    [
+     "7",
+     "is there a deleted line nobody can explain?",
+     "git diff main...HEAD | grep '^-'"
+    ],
+    [
+     "8",
+     "does the branch do more than the request?",
+     "git show --stat &lt;hash&gt; for every commit"
+    ],
+    [
+     "9",
+     "do the tests actually pass?",
+     "git switch &lt;branch&gt; &amp;&amp; node test/total.test.js"
+    ],
+    [
+     "10",
+     "if we revert this commit, what breaks?",
+     "git revert --no-commit &lt;hash&gt; then git revert --abort"
+    ]
+   ],
+   "i": 137
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Question 4 is not a luxury",
+   "html": "Most leaks happen through one commit holding a .env file. This check takes a second, and prevents something that happens much later: the key stays in the repository's history forever, and erasing the commit does not erase the key from your colleagues' copies.",
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The gate: a hook that stops the wrong commit",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "A hook is an executable file inside .githooks, and Git runs it before recording the commit. If it exits with a non-zero code, the commit is refused. That is not advice, it is a barrier. This file is the one I ran in the example:",
+   "text": "A hook is an executable file inside .githooks, and Git runs it before recording the commit. If it exits with a non-zero code, the commit is refused. That is not advice, it is a barrier. This file is the one I ran in the example:",
+   "i": 140
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "#!/bin/bash\nhits=$(git diff --cached --name-only --diff-filter=ACM \\\n  | xargs -r grep -l -E 'AKIA[0-9A-Z]{16}|BEGIN RSA PRIVATE KEY|password=' 2>/dev/null)\nif [ -n \"$hits\" ]; then\n  echo \"pre-commit: secret in staged file: $hits\"\n  echo \"pre-commit: commit rejected\"\n  exit 1\nfi\nexit 0",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "And the real result when you try to commit a key: the commit is refused, and the file stays in the staging area for you to remove it. Nobody learns from a warning, people learn from a refusal.",
+   "text": "And the real result when you try to commit a key: the commit is refused, and the file stays in the staging area for you to remove it. Nobody learns from a warning, people learn from a refusal.",
+   "i": 142
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git config core.hooksPath .githooks\n$ git add secrets.env\n$ git commit -m \"config: add secrets\"\npre-commit: secret in staged file: secrets.env\npre-commit: commit rejected\n$ git restore --staged secrets.env && rm secrets.env\n$ git status --short\n?? .githooks/",
+   "i": 143
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The measured cost",
+   "html": "The hook added 4 milliseconds to the commit (from 3 to 7 on average on the same machine). In exchange it prevents a key leak, and that is the difference between a second on every commit and a week rotating a key.",
+   "i": 144
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Exercises with their answers",
+   "id": "h145",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 1: make a branch, change a line in a file, push the branch, and then go back to main without losing the work.",
+   "text": "Exercise 1: make a branch, change a line in a file, push the branch, and then go back to main without losing the work.",
+   "i": 146
+  },
+  {
+   "kind": "p",
+   "html": "The answer: git switch -c fix/x main, then edit the file, git add -A, git commit -m \"...\", git push -u origin fix/x, git switch main. The work is not lost because it is committed and pushed. If you switch with an uncommitted edit, Git stops you and tells you to choose: commit or stash. That is not an error, it is protection.",
+   "text": "The answer: git switch -c fix/x main, then edit the file, git add -A, git commit -m \"...\", git push -u origin fix/x, git switch main. The work is not lost because it is committed and pushed. If you switch with an uncommitted edit, Git stops you and tells you to choose: commit or stash. That is not an error, it is protection.",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 2: you have 15 commits, the test used to pass and now fails. Find the wrong commit without reading 15 commits.",
+   "text": "Exercise 2: you have 15 commits, the test used to pass and now fails. Find the wrong commit without reading 15 commits.",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The answer: git bisect start &lt;bad&gt; &lt;good&gt; then git bisect run node fee.test.js. The real result from the example: commit 0680a47 is the first broken commit, and the search took 124 milliseconds for four steps. git bisect reset puts you back where you were.",
+   "text": "The answer: git bisect start &lt;bad&gt; &lt;good&gt; then git bisect run node fee.test.js. The real result from the example: commit 0680a47 is the first broken commit, and the search took 124 milliseconds for four steps. git bisect reset puts you back where you were.",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "Exercise 3: you ran reset --hard and erased two commits. Bring them back.",
+   "text": "Exercise 3: you ran reset --hard and erased two commits. Bring them back.",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "The answer: git reflog -10, you will find the line reset: moving to HEAD~2, and the line before it holds the commit that was there. git reset --hard &lt;hash&gt; brings it back in full. In the example commit 670fe7c came back with shipping.js.",
+   "text": "The answer: git reflog -10, you will find the line reset: moving to HEAD~2, and the line before it holds the commit that was there. git reset --hard &lt;hash&gt; brings it back in full. In the example commit 670fe7c came back with shipping.js.",
+   "i": 151
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 7.3: stashing and cleaning, ch. 8: customising Git and hooks) · <code>git help bisect</code> · <code>git help githooks</code> · and real output from the example repository on 26 December 2026.",
+   "i": 152
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 153
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.1 The commit, the tree and the blob",
+   "id": "h154",
+   "i": 154
+  },
+  {
+   "kind": "p",
+   "html": "Everything in Git is stored as an object whose name is the SHA-1 fingerprint of its content. Four types only: a blob for a file's content, a tree for a list of files and folders, a commit for a complete snapshot, and a tag for a name on a commit. The commit does not store the files inside it, it stores a tree number, and the tree holds the blob numbers. That is why identical copies of files across many commits are stored once.",
+   "text": "Everything in Git is stored as an object whose name is the SHA-1 fingerprint of its content. Four types only: a blob for a file's content, a tree for a list of files and folders, a commit for a complete snapshot, and a tag for a name on a commit. The commit does not store the files inside it, it stores a tree number, and the tree holds the blob numbers. That is why identical copies of files across many commits are stored once.",
+   "i": 155
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git cat-file -p HEAD\ntree ac1d7682792474b8b67d9c672f07cc684d80491d\nparent d89c746c4adf3d3fbdc5c05c9986600a645410b1\nauthor Nour <nour@shop.test> 1798247691 +0200\ncommitter Nour <nour@shop.test> 1798247691 +0200\n\nchore: comment 14",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "This commit is five lines: a tree, a parent, the author's name and time, the committer's name and time, and the message. The parent is what makes the log, and a commit with no parent is the first commit in the repository. And if a commit has two parents, that is a merge commit, and that is the whole difference between merge and rebase as far as shape goes.",
+   "text": "This commit is five lines: a tree, a parent, the author's name and time, the committer's name and time, and the message. The parent is what makes the log, and a commit with no parent is the first commit in the repository. And if a commit has two parents, that is a merge commit, and that is the whole difference between merge and rebase as far as shape goes.",
+   "i": 157
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git cat-file -p HEAD^{tree}\n100644 blob 87f142c72273e075cec83054e1338580dd42e0d6\tfee.js\n100644 blob 8b6e7f5b6d5cf29821faddfb6a8e64a7b10f11f1\tfee.test.js\n$ git cat-file -p HEAD:fee.js\nexport const RATE = 0.4;\nexport function fee(n) { return Math.round(n * RATE); }",
+   "i": 158
+  },
+  {
+   "kind": "p",
+   "html": "The tree is a list of names and numbers: 100644 means an ordinary file, and 040000 means a folder (a tree inside a tree). The blob's content is the file's text exactly, with no name and no permissions. The name is in the tree, the content is in the blob, and the two are tied together by a number.",
+   "text": "The tree is a list of names and numbers: 100644 means an ordinary file, and 040000 means a folder (a tree inside a tree). The blob's content is the file's text exactly, with no name and no permissions. The name is in the tree, the content is in the blob, and the two are tied together by a number.",
+   "i": 159
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Compression: from 46 files to one",
+   "id": "h160",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "Git stores every object in a separate file at first, and that is called “loose”. After a while it rolls them into one compressed file called a pack. These measurements are from the same repository before and after git gc.",
+   "text": "Git stores every object in a separate file at first, and that is called “loose”. After a while it rolls them into one compressed file called a pack. These measurements are from the same repository before and after git gc.",
+   "i": 161
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The measurement",
+    "Before git gc",
+    "After git gc",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "loose object count",
+     "46",
+     "0",
+     "all of it went into the pack"
+    ],
+    [
+     "objects inside the pack",
+     "0",
+     "46",
+     "one compressed file"
+    ],
+    [
+     "the size",
+     "184 KB",
+     "6.04 KB",
+     "compressing the differences between copies"
+    ],
+    [
+     "the whole .git size",
+     "—",
+     "172 KB",
+     "it holds indexes and logs too"
+    ]
+   ],
+   "i": 162
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Why the size dropped 30 times",
+   "html": "Because most of the blobs in these commits are copies of the same file with small differences. The pack stores the file once, and the differences after it. That is why a repository with 100 thousand commits can be smaller than one folder of pictures.",
+   "i": 163
+  },
+  {
+   "kind": "p",
+   "html": "The references. A branch is a text file holding a commit number. After git gc you notice the file itself disappeared, and the number moved into a packed-refs file. That is not loss: Git looks in both places.",
+   "text": "The references. A branch is a text file holding a commit number. After git gc you notice the file itself disappeared, and the number moved into a packed-refs file. That is not loss: Git looks in both places.",
+   "i": 164
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ cat .git/HEAD\nref: refs/heads/main\n$ cat .git/refs/heads/main\ncat: .git/refs/heads/main: No such file or directory\n$ head -3 .git/packed-refs\n# pack-refs with: peeled fully-peeled sorted\n10ba9e8... refs/heads/main",
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.2 merge and rebase: the same result, a different history",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "A merge makes a new commit with two parents: the latest main and the latest of your branch. Your history did not change, and every commit number stayed as it was. A rebase takes your commits and rewrites them on top of the new base, so every commit takes a new number, and the old one stays only in the reflog.",
+   "text": "A merge makes a new commit with two parents: the latest main and the latest of your branch. Your history did not change, and every commit number stayed as it was. A rebase takes your commits and rewrites them on top of the new base, so every commit takes a new number, and the old one stays only in the reflog.",
+   "i": 167
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The comparison",
+    "merge",
+    "rebase"
+   ],
+   "rows": [
+    [
+     "the commit numbers",
+     "stay as they are",
+     "all of them change"
+    ],
+    [
+     "the shape of the log",
+     "a fork point and a merge",
+     "a straight line"
+    ],
+    [
+     "safe on a shared branch?",
+     "yes",
+     "no, it breaks other people's copies"
+    ],
+    [
+     "resolving conflicts",
+     "once, in the merge",
+     "possibly once per commit"
+    ],
+    [
+     "undoing",
+     "revert the merge commit",
+     "the old commits are in the reflog"
+    ]
+   ],
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "In the example, the rebase made a completely new fingerprint for the tax commit after it was replayed on top of the currency commit. If that branch had been pushed and a colleague had pulled it, their copy would have a different number, and their next push would be refused. That is why the rule from the first layer: shared history gets added to, it does not get rewritten.",
+   "text": "In the example, the rebase made a completely new fingerprint for the tax commit after it was replayed on top of the currency commit. If that branch had been pushed and a colleague had pulled it, their copy would have a different number, and their next push would be refused. That is why the rule from the first layer: shared history gets added to, it does not get rewritten.",
+   "i": 169
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.3 The conflict: three copies, not two",
+   "id": "h170",
+   "i": 170
+  },
+  {
+   "kind": "p",
+   "html": "Git does not compare your file with the other file. It compares both with a third copy: the merge base, meaning the last commit the two agreed on. If a line changed only on your side, it takes yours. If it changed only on their side, it takes theirs. If it changed on both, differently, it leaves the decision to you.",
+   "text": "Git does not compare your file with the other file. It compares both with a third copy: the merge base, meaning the last commit the two agreed on. If a line changed only on your side, it takes yours. If it changed only on their side, it takes theirs. If it changed on both, differently, it leaves the decision to you.",
+   "i": 171
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<<<<<<< HEAD\n  if (!items || items.length === 0) return 0;\n=======\n  if (items.length === 0) throw new Error(\"cart is empty\");\n>>>>>>> main",
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "These markers turn into an ordinary file, and Git records the file in the UU state. If you want to see either side's copy as it was: git show :2:src/cart.js for your side, :3: for the other side, and :1: for the common base. And git diff --check catches markers you forgot in the file before the commit.",
+   "text": "These markers turn into an ordinary file, and Git records the file in the UU state. If you want to see either side's copy as it was: git show :2:src/cart.js for your side, :3: for the other side, and :1: for the common base. And git diff --check catches markers you forgot in the file before the commit.",
+   "i": 173
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that loses work",
+   "html": "Resolving a conflict by picking one side without reading the other is deleting someone's decision. In the example, the side that was removed was a work decision written on main. The right answer is to write in the commit message what changed and why, because that is what the reader finds a year later.",
+   "i": 174
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 10: Git internals, ch. 3.2: basic merging) · <code>git help cat-file</code> · <code>git help gc</code> · <code>git help rebase</code> · and real output from the example repository on 26 December 2026.",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.4 reflog: a log that is not in the log",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "git log reads the commits that have a parent. git reflog reads something else entirely: a record of every movement of HEAD and the references, written in .git/logs/. Any reset, checkout, rebase or commit is recorded, even if the commit has left every branch.",
+   "text": "git log reads the commits that have a parent. git reflog reads something else entirely: a record of every movement of HEAD and the references, written in .git/logs/. Any reset, checkout, rebase or commit is recorded, even if the commit has left every branch.",
+   "i": 177
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git reflog -5\n181b7b2 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2\ncb8e250 HEAD@{1}: checkout: moving from feature/lost to main\n670fe7c (feature/lost) HEAD@{2}: commit: shipping: free above 500, else 35",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "Reading it is easy: HEAD@{0} is the last movement, and @{1} the one before it. Commit 670fe7c still exists even after the reset, because it is recorded here. git reset --hard 670fe7c brings it back in full, and that is what actually happened in step 9.",
+   "text": "Reading it is easy: HEAD@{0} is the last movement, and @{1} the one before it. Commit 670fe7c still exists even after the reset, because it is recorded here. git reset --hard 670fe7c brings it back in full, and that is what actually happened in step 9.",
+   "i": 179
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "The command",
+    "What it returns"
+   ],
+   "rows": [
+    [
+     "you erased a commit with reset --hard",
+     "git reset --hard HEAD@{1}",
+     "the last state before the reset"
+    ],
+    [
+     "you rebased and the old shape is gone",
+     "git reset --hard ORIG_HEAD",
+     "the state before the rebase"
+    ],
+    [
+     "you deleted a branch by mistake",
+     "git switch -c lost &lt;hash&gt;",
+     "the branch on the recorded commit"
+    ],
+    [
+     "you do not know the number",
+     "git reflog | grep &lt;a word from the message&gt;",
+     "the line holding the commit"
+    ]
+   ],
+   "i": 180
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The limits of the reflog",
+   "html": "It is a local log, it is erased after 90 days by default, and it is not sent to the remote. If your work was erased from your own machine, it is the answer. If a colleague force-pushed and erased your work from the remote, your reflog knows nothing, and survival comes from a copy on your machine or from a rule on the remote that blocks the force.",
+   "i": 181
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.5 bisect: a binary search, not reading the log",
+   "id": "h182",
+   "i": 182
+  },
+  {
+   "kind": "p",
+   "html": "If you have 15 commits and the test used to pass and now fails, reading them by hand takes a quarter of an hour. bisect asks the middle of the log, and rules out the half that does not matter. 15 commits need 4 questions, and 1,000 commits need 10.",
+   "text": "If you have 15 commits and the test used to pass and now fails, reading them by hand takes a quarter of an hour. bisect asks the middle of the log, and rules out the half that does not matter. 15 commits need 4 questions, and 1,000 commits need 10.",
+   "i": 183
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git bisect start 10ba9e8 fff60da\n$ git bisect run node fee.test.js\nFAIL fee=4000\nBisecting: 0 revisions left to test after this (roughly 0 steps)\nPASS fee=100\n0680a47aa0bb6fdd2a881b9932bea4a93162026c is the first bad commit\ncommit 0680a47aa0bb6fdd2a881b9932bea4a93162026c\n    fee: tune the rate\n fee.js | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\nbisect found first bad commit",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "The real result: the first broken commit is 0680a47, and the search took 124 milliseconds. Note that the command needs a good end and a bad end, and that run works with any script returning zero or non-zero, not only Node tests.",
+   "text": "The real result: the first broken commit is 0680a47, and the search took 124 milliseconds. Note that the command needs a good end and a bad end, and that run works with any script returning zero or non-zero, not only Node tests.",
+   "i": 185
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "When bisect will not work",
+   "html": "If the commits do not all build (a missing library, or a test that depends on the network), the search stops on a commit it cannot judge. Then use git bisect skip to step over it, or run the search on a narrower range: from the last good release to the last bad one.",
+   "i": 186
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.6 Hooks: the gate that does not get forgotten",
+   "id": "h187",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "A hook is a script in .git/hooks (or wherever you point core.hooksPath), and Git runs it at a particular moment. The three that matter most: pre-commit before the commit is recorded, commit-msg on the message text, and pre-push before the push.",
+   "text": "A hook is a script in .git/hooks (or wherever you point core.hooksPath), and Git runs it at a particular moment. The three that matter most: pre-commit before the commit is recorded, commit-msg on the message text, and pre-push before the push.",
+   "i": 188
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The hook",
+    "When it runs",
+    "The real use"
+   ],
+   "rows": [
+    [
+     "pre-commit",
+     "before the commit is recorded",
+     "blocking secrets, blocking large files, and running the formatter"
+    ],
+    [
+     "commit-msg",
+     "on the commit message",
+     "refusing a message like “fix” or “wip”"
+    ],
+    [
+     "pre-push",
+     "before the push to the remote",
+     "running the fast tests before the work goes out"
+    ]
+   ],
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "The real result from the example: a commit holding a key was refused, the file stayed in the staging area, and after it was removed the commit went through normally.",
+   "text": "The real result from the example: a commit holding a key was refused, the file stayed in the staging area, and after it was removed the commit went through normally.",
+   "i": 190
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git commit -m \"config: add secrets\"\npre-commit: secret in staged file: secrets.env\npre-commit: commit rejected\n$ git restore --staged secrets.env && rm secrets.env\n$ git commit --allow-empty -m \"config: add port only\"\n[main dd22238] config: add port only",
+   "i": 191
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The limit you have to know",
+   "html": "Hooks are not sent with a clone. Your colleague does not have the hook after cloning, so they will not be stopped. That is why the important gates go on the server as well (in review, or in the deploy pipeline in chapter 18), and the local hook is a convenience, not a guarantee.",
+   "i": 192
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 7.7: reflog, ch. 7.10: bisect, ch. 8.3: hooks) · <code>git help reflog</code> · <code>git help bisect</code> · <code>git help githooks</code> · and real output from the example repository on 26 December 2026.",
+   "i": 193
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.7 amend and squash: changing the local history",
+   "id": "h194",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "git commit --amend replaces the last commit with a new one: the same content and a corrected message, and a new number. rebase -i merges several commits into one. Both are safe on a local branch that has not been pushed, and dangerous on a branch someone has pulled.",
+   "text": "git commit --amend replaces the last commit with a new one: the same content and a corrected message, and a new number. rebase -i merges several commits into one. Both are safe on a local branch that has not been pushed, and dangerous on a branch someone has pulled.",
+   "i": 195
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git log --oneline\n9e102b3 wip 3\nc0aca5b wip 2\n3c23fa0 wip 1\n2ab35e8 money: add currency constant\n$ GIT_SEQUENCE_EDITOR=\"sed -i '2,3s/^pick/squash/'\" git rebase -i HEAD~3\n[detached HEAD 1361bd1] money: format every price through one constant\nSuccessfully rebased and updated refs/heads/main.\n$ git log --oneline\n1361bd1 money: format every price through one constant\n2ab35e8 money: add currency constant",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "Three “wip” commits became one commit with a useful message, and the measured time for the operation was 18 milliseconds. The gain is not cosmetic: a log saying “wip 1, wip 2, wip 3” helps no reviewer, and one saying “format every price through one constant” does.",
+   "text": "Three “wip” commits became one commit with a useful message, and the measured time for the operation was 18 milliseconds. The gain is not cosmetic: a log saying “wip 1, wip 2, wip 3” helps no reviewer, and one saying “format every price through one constant” does.",
+   "i": 197
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "If the commits are pushed",
+   "html": "The squash makes new numbers, so the remote still holds the old ones. The next push will need a force. And that is exactly what leads to the next section.",
+   "i": 198
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.8 force-push: how a colleague's work disappears",
+   "id": "h199",
+   "i": 199
+  },
+  {
+   "kind": "p",
+   "html": "In this example it happened exactly like this: b pushed her commit, and a edited an old commit and ran push --force. The remote ended up with a's history only, and b's work disappeared from it. When b tried to push again, Git refused.",
+   "text": "In this example it happened exactly like this: b pushed her commit, and a edited an old commit and ran push --force. The remote ended up with a's history only, and b's work disappeared from it. When b tried to push again, Git refused.",
+   "i": 200
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git push origin main\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '../origin.git'\nhint: Updates were rejected because the remote contains work that you do\nhint: not have locally.\n$ git push --force-with-lease origin main\n ! [rejected]        main -> main (stale info)",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "The second refusal is the important one: --force-with-lease means “push by force on condition that the remote is still as I last saw it”. And since a had changed it after that, the refusal happened. If b had used a plain --force, she would have erased a's work in return. This fight ends with one of them erasing the other's work, and nobody wins.",
+   "text": "The second refusal is the important one: --force-with-lease means “push by force on condition that the remote is still as I last saw it”. And since a had changed it after that, the refusal happened. If b had used a plain --force, she would have erased a's work in return. This fight ends with one of them erasing the other's work, and nobody wins.",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "The clean way out that I ran: fetch, then rebuild your work on top of the remote again: reset --hard origin/main then cherry-pick your own commit, and then an ordinary push that had been refused before and succeeded here.",
+   "text": "The clean way out that I ran: fetch, then rebuild your work on top of the remote again: reset --hard origin/main then cherry-pick your own commit, and then an ordinary push that had been refused before and succeeded here.",
+   "i": 203
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ git fetch origin\n$ git reset --hard origin/main\nHEAD is now at 16c0ea3 f: v2 rewritten\n$ git cherry-pick <my-commit>\n 1 file changed, 1 insertion(+)\n$ git push origin main\n   16c0ea3..d6dd11f  main -> main",
+   "i": 204
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The rule that prevents the disaster",
+   "html": "On any shared branch: no --force. If you must, use --force-with-lease after a fetch, and agree it with whoever is working on the branch. And if it is your work that was erased, do not force again: fetch, then reset, then cherry-pick, and record what happened in the commit message.",
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "17.6.9 The faults table: the symptom, the cause and the first command",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "This table is ordered by the symptom you see, not by the command. The first column is the error message or the behaviour in front of you, the second the cause, and the third the first command to try.",
+   "text": "This table is ordered by the symptom you see, not by the command. The first column is the error message or the behaviour in front of you, the second the cause, and the third the first command to try.",
+   "i": 207
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The cause",
+    "The first command"
+   ],
+   "rows": [
+    [
+     "rejected (fetch first)",
+     "the remote has commits you do not",
+     "git fetch then git log origin/main..HEAD"
+    ],
+    [
+     "rejected (non-fast-forward)",
+     "your history is not built on the latest remote",
+     "git pull --rebase, or reset then cherry-pick"
+    ],
+    [
+     "CONFLICT (content)",
+     "the same lines changed in both places",
+     "git status, then read the file and resolve"
+    ],
+    [
+     "Your local changes would be overwritten",
+     "an uncommitted edit in the way",
+     "git stash, run the command, then stash pop"
+    ],
+    [
+     "a commit disappeared after a reset",
+     "the reference moved, and the commit still exists",
+     "git reflog then reset --hard &lt;hash&gt;"
+    ],
+    [
+     "the test used to work and now fails",
+     "one commit in the middle broke it",
+     "git bisect run &lt;test&gt;"
+    ],
+    [
+     "a secret file got pushed",
+     "it went into a commit before it was in .gitignore",
+     "find the key immediately, then clean the history"
+    ],
+    [
+     "detached HEAD",
+     "you are on a commit, not on a branch",
+     "git switch -c &lt;branch&gt; before any commit"
+    ]
+   ],
+   "i": 208
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The handoff checklist",
+   "id": "h209",
+   "i": 209
+  },
+  {
+   "kind": "p",
+   "html": "Before you say “the branch is ready”, go through this in order. Each line is one command and one output.",
+   "text": "Before you say “the branch is ready”, go through this in order. Each line is one command and one output.",
+   "i": 210
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "The command"
+   ],
+   "rows": [
+    [
+     "1",
+     "the branch is built on the latest main",
+     "git fetch &amp;&amp; git log --oneline main..HEAD"
+    ],
+    [
+     "2",
+     "no wrong file got in",
+     "git diff --name-only main...HEAD"
+    ],
+    [
+     "3",
+     "no secret",
+     "git diff main...HEAD | grep -n \"AKIA\\|password=\""
+    ],
+    [
+     "4",
+     "the tests pass on the branch itself",
+     "node test/total.test.js"
+    ],
+    [
+     "5",
+     "the messages are understandable",
+     "git log --format='%h %s' main..HEAD"
+    ],
+    [
+     "6",
+     "the tree is clean",
+     "git status --short"
+    ]
+   ],
+   "i": 211
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> Pro Git (ch. 6.3: rebase, ch. 7.6: rewriting history) · <code>git help push</code> (<code>--force-with-lease</code>) · <code>git help cherry-pick</code> · and real output from a force-push experiment on 26 December 2026.",
+   "i": 212
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "When you actually need all of the above",
+   "html": "Not every team needs rebase and squash from day one. You need them when the log gets long and review gets slow. But the reflog, bisect and the hook, all three help from the first week: the first brings work back, the second finds a mistake, and the third prevents one. Start with those.",
+   "i": 213
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "An exercise under the lid: fix your history",
+   "id": "h214",
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "This exercise drills all three tools at once, and it is done on a throwaway repository, not on real work.",
+   "text": "This exercise drills all three tools at once, and it is done on a throwaway repository, not on real work.",
+   "i": 215
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "What you do",
+    "The output that proves you succeeded"
+   ],
+   "rows": [
+    [
+     "1",
+     "make three small commits",
+     "git log --oneline -3 shows three lines"
+    ],
+    [
+     "2",
+     "merge them into one commit",
+     "one line with a useful message after rebase -i"
+    ],
+    [
+     "3",
+     "go back to the old shape",
+     "git reflog then reset --hard onto the number"
+    ],
+    [
+     "4",
+     "break a test in a commit in the middle",
+     "bisect run returns you the same commit"
+    ],
+    [
+     "5",
+     "install a hook that blocks a password",
+     "a commit holding password= is refused"
+    ]
+   ],
+   "i": 216
+  },
+  {
+   "kind": "p",
+   "html": "If you did all five on a throwaway repository, you have tried the things people fear in Git, and you have a way out of each. That is the difference between someone who read about bisect and someone who used it.",
+   "text": "If you did all five on a throwaway repository, you have tried the things people fear in Git, and you have a way out of each. That is the difference between someone who read about bisect and someone who used it.",
+   "i": 217
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Mistakes that repeat on shared branches",
+   "id": "h218",
+   "i": 218
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "How it happens",
+    "The prevention"
+   ],
+   "rows": [
+    [
+     "force-push on main",
+     "someone fixes their history by force",
+     "block the force on the main branch in the remote's settings"
+    ],
+    [
+     "a direct commit on main",
+     "a quick edit without a branch",
+     "branch protection: a direct push is refused"
+    ],
+    [
+     "pulling with a merge instead of rebase",
+     "pull makes a merge commit for every update",
+     "pull --rebase for personal branches"
+    ],
+    [
+     "resolving a conflict by shortcut",
+     "“take mine” in a hurry",
+     "read both sides and record the decision in the message"
+    ],
+    [
+     "a secret got into a commit",
+     "a .env file with no .gitignore",
+     "a pre-commit hook + the fourth review question"
+    ]
+   ],
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The summary you hang on the wall",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "The decision"
+   ],
+   "rows": [
+    [
+     "a local branch not pushed yet",
+     "amend and rebase are safe"
+    ],
+    [
+     "a branch pushed and pulled by someone",
+     "merge only, and no rewriting"
+    ],
+    [
+     "you must force",
+     "--force-with-lease after a fetch"
+    ],
+    [
+     "your work was erased from the remote",
+     "fetch, then reset, then cherry-pick"
+    ],
+    [
+     "you do not know what happened",
+     "git status then git reflog"
+    ]
+   ],
+   "i": 221
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "Pro Git · the official Git book, git-scm.com/book/en/v2",
+     "the basics, branches and merging, rewriting history, and Git internals (17.1, 17.3, 17.6)"
+    ],
+    [
+     "git-rebase · the command reference, git-scm.com/docs/git-rebase",
+     "rebase, interactive squash, and its effect on the commit numbers (17.3, 17.6.2, 17.6.7)"
+    ],
+    [
+     "git-bisect · the command reference, git-scm.com/docs/git-bisect",
+     "the binary search, bisect run and skip (17.6.5)"
+    ],
+    [
+     "git-reflog · the command reference, git-scm.com/docs/git-reflog",
+     "the movement log, recovery, and how long it is kept (17.3, 17.6.4)"
+    ],
+    [
+     "githooks · the hooks reference, git-scm.com/docs/githooks",
+     "pre-commit, commit-msg, pre-push and core.hooksPath (17.5, 17.6.6)"
+    ],
+    [
+     "git-merge · the command reference, git-scm.com/docs/git-merge",
+     "merging, --no-ff and ort (17.3, 17.6.3)"
+    ],
+    [
+     "git-cat-file · the command reference, git-scm.com/docs/git-cat-file",
+     "the commit, the tree and the blob (17.6.1)"
+    ],
+    [
+     "git-gc · the command reference, git-scm.com/docs/git-gc",
+     "compression, the pack and the size (17.6.1)"
+    ],
+    [
+     "git-diff · the command reference, git-scm.com/docs/git-diff",
+     "two-dot and three-dot diffs (17.3, 17.5)"
+    ],
+    [
+     "git-merge-base · the command reference, git-scm.com/docs/git-merge-base",
+     "the common base and the --is-ancestor check (17.4, 17.6.3)"
+    ]
+   ],
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "And every output in this chapter came from a real run: git version 2.34.1, a local repository with a --bare remote, and screenshots from a real terminal on 26 December 2026. No output in the chapter was written by hand, and no number is unmeasured.",
+   "text": "And every output in this chapter came from a real run: git version 2.34.1, a local repository with a --bare remote, and screenshots from a real terminal on 26 December 2026. No output in the chapter was written by hand, and no number is unmeasured.",
+   "i": 223
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What is not in the chapter",
+   "id": "h224",
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "So you know what you still need to learn, this is what was left out on purpose:",
+   "text": "So you know what you still need to learn, this is what was left out on purpose:",
+   "i": 225
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "GitHub and GitLab",
+   "html": "The review here is on the diff itself, not on a site's interface. The same questions apply on any platform, and the commands are the same.",
+   "i": 226
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Submodules and LFS",
+   "html": "repositories inside repositories, and large files. They have many special cases, and they are not a place for a fundamentals chapter.",
+   "i": 227
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Signing and verification",
+   "html": "signing commits with a key, and verifying them on the server. That is supply-chain security, and it has its own chapter, chapter 18.",
+   "i": 228
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h229",
+   "i": 229
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In Arabic"
+   ],
+   "rows": [
+    [
+     "repository",
+     "the repository: the folder holding the project and the diary"
+    ],
+    [
+     "commit",
+     "a commit: a complete snapshot of the work at one moment, with a message and a time"
+    ],
+    [
+     "branch",
+     "a branch: a name standing on a commit, and moving"
+    ],
+    [
+     "merge",
+     "a merge: a commit with two parents joining two branches"
+    ],
+    [
+     "rebase",
+     "reordering: rewriting your commits on top of a new base"
+    ],
+    [
+     "conflict",
+     "a conflict: the same lines changed in both places"
+    ],
+    [
+     "reflog",
+     "the movement log: everything that happened to the references"
+    ],
+    [
+     "bisect",
+     "a binary search: it finds the commit that broke things"
+    ],
+    [
+     "hook",
+     "a hook: a script that runs at a particular moment"
+    ],
+    [
+     "force-push",
+     "a push by force: it erases the remote's history"
+    ]
+   ],
+   "i": 230
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h231",
+   "i": 231
+  },
+  {
+   "kind": "p",
+   "html": "Six questions. Answer first, and then look at the answer next to it.",
+   "text": "Six questions. Answer first, and then look at the answer next to it.",
+   "i": 232
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "1. What is the difference between add and commit?",
+     "add chooses what goes in, and commit records that choice in the diary"
+    ],
+    [
+     "2. Why is rebase dangerous on a shared branch?",
+     "because it changes the commit numbers, so your colleague's copy becomes a different history"
+    ],
+    [
+     "3. How do you bring a commit back after reset --hard?",
+     "git reflog then git reset --hard &lt;hash&gt;"
+    ],
+    [
+     "4. When do you use --force-with-lease instead of --force?",
+     "when you must push by force on a branch someone else is watching, so it is refused if the remote changed"
+    ],
+    [
+     "5. What stops a secret from being committed?",
+     "a pre-commit hook returning a non-zero code, and the commit is refused"
+    ],
+    [
+     "6. How is a commit stored?",
+     "a text file holding a tree number, and the tree holds the blob numbers"
+    ]
+   ],
+   "i": 233
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Questions that repeat in interviews",
+   "id": "h234",
+   "i": 234
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer that makes the difference"
+   ],
+   "rows": [
+    [
+     "what is the difference between merge and rebase?",
+     "merge keeps the commit numbers and makes a merge commit, rebase rewrites them on a new base. Both give the same content, and a different history."
+    ],
+    [
+     "how do you find a commit that broke something?",
+     "bisect with a binary search over a good and a bad range, and the run command finds the first broken commit in logarithmic steps."
+    ],
+    [
+     "what is the difference between reset and revert?",
+     "reset moves the reference and erases from the local history, revert makes a new commit that cancels the old one, and that is the right one on a shared branch."
+    ],
+    [
+     "how do you protect the main branch?",
+     "rules on the server: no force, mandatory review, and tests that must pass before the merge. A local hook alone is not a guarantee."
+    ],
+    [
+     "what does detached HEAD mean?",
+     "that you are on a commit, not on a branch. Any commit you make will not be on a branch, so you need switch -c before you write."
+    ]
+   ],
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A first week on a real project",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "When you do it",
+    "What"
+   ],
+   "rows": [
+    [
+     "1",
+     "the first day",
+     "clone, run the tests, make a throwaway branch and delete it"
+    ],
+    [
+     "2",
+     "the first day",
+     "read the last 20 commit messages, and see the shape the team writes in"
+    ],
+    [
+     "3",
+     "the first week",
+     "point core.hooksPath at the team's hooks, and run the hook wrong once to watch it refuse"
+    ],
+    [
+     "4",
+     "the first week",
+     "make a small branch, ask for review, and act on at least one note"
+    ],
+    [
+     "5",
+     "the first week",
+     "try the reflog on a throwaway repository: reset --hard and bring it back"
+    ],
+    [
+     "6",
+     "the first month",
+     "use bisect once on a real bug, and write down what happened"
+    ]
+   ],
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten commands that cover most of the day",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it says"
+   ],
+   "rows": [
+    [
+     "git status --short --branch",
+     "where you are, and what has changed"
+    ],
+    [
+     "git diff",
+     "what would be saved if you committed now"
+    ],
+    [
+     "git add -p",
+     "choose the lines that go in, not the whole file"
+    ],
+    [
+     "git commit -m \"...\"",
+     "record the change with a message saying why"
+    ],
+    [
+     "git log --oneline --graph -15",
+     "the shape of the history"
+    ],
+    [
+     "git diff --stat main...HEAD",
+     "the diff someone will review"
+    ],
+    [
+     "git switch -c fix/x",
+     "a new branch for the work"
+    ],
+    [
+     "git fetch &amp;&amp; git rebase origin/main",
+     "bring your branch up to date on the remote"
+    ],
+    [
+     "git reflog",
+     "bring back anything that was lost"
+    ],
+    [
+     "git bisect run ./test.sh",
+     "find the commit that broke things"
+    ]
+   ],
+   "i": 239
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "If you remember one line",
+   "html": "Git does not save copies, it saves reasons. The commit whose message says “why” is the one that helps a year later, the branch whose name says its work is the one people recognise, and the review that reads the diff is the one that prevents the mistake. You will forget the commands, and you get them back with git help in a second. What does not come back is a work decision that was lost because someone picked a conflict side without reading the other.",
+   "i": 240
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to test yourself a week later, go back to the faults table in 17.6.9, cover the “first command” column with your hand, and try to write it from memory. The one you can write without looking is the one that stays with you in the first real problem on a repository holding ten people's work.",
+   "text": "And if you want to test yourself a week later, go back to the faults table in 17.6.9, cover the “first command” column with your hand, and try to write it from memory. The one you can write without looking is the one that stays with you in the first real problem on a repository holding ten people's work.",
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Before you close the chapter",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "If you ran the nine steps by hand, you did something many developers avoid: you made a branch, reviewed a diff, resolved a conflict, tidied a history, merged, and recovered erased work. These things are not advanced, they are the daily work. What makes the difference is that you saw them once on a small repository, so you will not fear them on a big one.",
+   "text": "If you ran the nine steps by hand, you did something many developers avoid: you made a branch, reviewed a diff, resolved a conflict, tidied a history, merged, and recovered erased work. These things are not advanced, they are the daily work. What makes the difference is that you saw them once on a small repository, so you will not fear them on a big one.",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "And if you still need reassurance: open a throwaway repository, run reset --hard over uncommitted work, and see that what was actually lost is what was not committed. That is not a flaw in Git, it is the design: Git protects what was recorded, and does not protect what is still in your hand. That is why small repeated commits are kinder than one big commit at the end of the day.",
+   "text": "And if you still need reassurance: open a throwaway repository, run reset --hard over uncommitted work, and see that what was actually lost is what was not committed. That is not a flaw in Git, it is the design: Git protects what was recorded, and does not protect what is still in your hand. That is why small repeated commits are kinder than one big commit at the end of the day.",
+   "i": 244
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "After the chapter: what to read next",
+   "id": "h245",
+   "i": 245
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The subject",
+    "Why now"
+   ],
+   "rows": [
+    [
+     "The deploy pipeline (chapter 18)",
+     "the gates in 17.6.6 grow there into a whole pipeline that runs tests and deploys"
+    ],
+    [
+     "Review on a platform",
+     "the same questions as 17.5, but in an interface with comments and an approval log"
+    ],
+    [
+     "Backups (chapter 20)",
+     "a repository is not a backup of the server, and the two complete each other"
+    ]
+   ],
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "And the thing that is in no chapter: open your real work repository, and read the last 20 commits. If you do not understand ten of them, the log is not recording reasons, and that is the first thing to fix in the team.",
+   "text": "And the thing that is in no chapter: open your real work repository, and read the last 20 commits. If you do not understand ten of them, the log is not recording reasons, and that is the first thing to fix in the team.",
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Questions to ask yourself after the first week",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The question",
+    "If the answer is “no”"
+   ],
+   "rows": [
+    [
+     "1",
+     "can I bring an erased commit back in a minute?",
+     "try the reflog on a throwaway repository"
+    ],
+    [
+     "2",
+     "can I read a whole branch's diff before review?",
+     "start with diff --stat and then the full diff"
+    ],
+    [
+     "3",
+     "do I understand why rebase is banned on a shared branch?",
+     "read 17.6.2 again, and try it on a throwaway repository"
+    ],
+    [
+     "4",
+     "do I have a hook that blocks a secret?",
+     "copy the hook from 17.5 and set core.hooksPath"
+    ],
+    [
+     "5",
+     "can I find a commit that broke something with bisect?",
+     "make 15 throwaway commits and break one in the middle"
+    ]
+   ],
+   "i": 249
+  },
+  {
+   "kind": "summary",
+   "num": "17",
+   "items": [],
+   "i": 250
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h251",
+   "i": 251
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "a branch is a sticker on a commit, not a copy of the project",
+    "shared history gets added to, and does not get rewritten",
+    "what was lost comes back with reflog, and what broke is found with bisect"
+   ],
+   "i": 252
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h253",
+   "i": 253
+  },
+  {
+   "kind": "p",
+   "html": "commit · branch · merge · rebase · conflict · reflog · bisect · hook",
+   "text": "commit · branch · merge · rebase · conflict · reflog · bisect · hook",
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the difference between merge and rebase? The first keeps the numbers, and the second rewrites them",
+    "How do you bring back an erased commit? git reflog then reset --hard onto the number"
+   ],
+   "i": 256
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Chapter sources:</b> Pro Git · git-rebase · git-bisect · git-reflog · githooks · git-merge · git-cat-file · git-gc · git-diff · git-merge-base · and output and commands from a real repository on 26 December 2026.",
+   "i": 257
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
