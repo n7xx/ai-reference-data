@@ -1,0 +1,200 @@
+{
+ "145": {
+  "text": "What the index holds inside"
+ },
+ "146": {
+  "html": "The index in most databases is a balanced tree of the B-tree kind. The idea: every node holds a set of ordered keys, and every key points at a smaller or larger node. To reach a value, you start from the root and go down level by level. Every level divides the space roughly in half, so the step count equals the logarithm of the row count."
+ },
+ "147": {
+  "html": "On 200 thousand rows, the logarithm base 200 is roughly 3 or 4 levels. Meaning 4 reads instead of 200 thousand. That is what explains the time dropping from 4.25 milliseconds to 0.01: not a 10 percent improvement, a change in the kind of operation itself."
+ },
+ "148": {
+  "head": [
+   "The row count",
+   "A full read (SCAN)",
+   "An index (SEARCH)"
+  ],
+  "rows": [
+   [
+    "100",
+    "100 rows",
+    "two levels"
+   ],
+   [
+    "200000",
+    "200000 rows",
+    "3 to 4 levels"
+   ],
+   [
+    "200000000",
+    "20 million rows",
+    "4 to 5 levels"
+   ]
+  ]
+ },
+ "149": {
+  "html": "This table is not a measurement, it is a calculation from the tree's shape, and that is what explains why the difference grows with the data: the full read grows linearly, and the index grows very slowly."
+ },
+ "150": {
+  "text": "And the index's cost on writing"
+ },
+ "151": {
+  "html": "The index is not free. Every INSERT must add a key in every index on the table, and every UPDATE on an indexed column must remove the old key and add the new one. And every key takes space on the disk. That is why an index on every column is a bad idea: it speeds one read and slows every write."
+ },
+ "152": {
+  "html": "The reckoning the work goes by: an index not used in any query takes space and writing time with no benefit. Review your indexes every so often and remove the ones not read."
+ },
+ "153": {
+  "text": "The page and the log: the unit of work on the disk"
+ },
+ "154": {
+  "html": "The database does not read one row, it reads a page. A SQLite page is 4 kilobytes by default. If your row is small, the page holds tens of rows, so reading one row brings its neighbours with it. And this affects a decision: if the query reads neighbouring rows (like the last 20 orders), the pages are neighbouring on the disk and the read is fast. If it reads scattered rows, every row is in another page, and the read multiplies."
+ },
+ "155": {
+  "html": "And from here comes the idea of “ordering the rows”: storing the rows in an order close to your read order reduces the pages read. And some databases let you define the storage order explicitly, but in SQLite the order follows the primary key."
+ },
+ "156": {
+  "text": "The write-ahead log (WAL)"
+ },
+ "157": {
+  "html": "SQLite runs in two modes: the old rollback journal mode, and the WAL mode. In WAL, the write gets written into a log file first, and the read continues from the original file. The benefit: the read does not stop for the write, and the write does not stop for the read."
+ },
+ "158": {
+  "html": "And this explains something you see at work: a database read a lot and written a little holds up with WAL much better than the old mode. But WAL has a limit: one writer at a moment. If you have ten write operations in the same second, they stand in a queue. And the answer is not “raise the timeout”, the answer is to reduce the number of writes or gather them in one transaction, and that is what you saw in 14.5."
+ },
+ "159": {
+  "text": "Isolation: its levels and what leaks"
+ },
+ "160": {
+  "html": "Isolation is what defines what another transaction sees while you are still working. The levels from the lowest to the highest:"
+ },
+ "161": {
+  "head": [
+   "The level",
+   "What it allows",
+   "The problem that shows"
+  ],
+  "rows": [
+   [
+    "Read uncommitted",
+    "you see a write that is not confirmed",
+    "a dirty read: data that may go back"
+   ],
+   [
+    "Read committed",
+    "you see the confirmed only",
+    "the same query returns a different result in the same transaction"
+   ],
+   [
+    "Repeatable read",
+    "the same rows through the transaction",
+    "new rows show up (phantom)"
+   ],
+   [
+    "Serializable",
+    "as if the transactions are in order",
+    "slower, and it may fail and need a retry"
+   ]
+  ]
+ },
+ "162": {
+  "html": "SQLite is simpler than that: a write transaction locks writing entirely. Meaning in practice you have strong isolation and weak concurrency. The decision in the app: gather the writes in one short transaction, and a second attempt if it comes back “busy”."
+ },
+ "163": {
+  "text": "PRAGMA journal_mode=WAL;\nPRAGMA busy_timeout=5000;   -- wait 5 seconds before refusing"
+ },
+ "164": {
+  "html": "And these two lines must be run on every connection, like foreign_keys. SQLite's settings are not saved in the file, they are per connection."
+ },
+ "165": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you read the execution plan and know how to read the tree, and set the connection settings explicitly.",
+    "the settings are written in the connection-opening code, not in your head"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it to explain the plan, not to say “the index is faster”.",
+    "you read the plan yourself and see SEARCH or SCAN"
+   ],
+   [
+    "the agent's mistake here",
+    "it adds indexes on everything, and raises busy_timeout to “solve” the crowding.",
+    "the check: the index count, and the concurrent write count, and the transaction sizes"
+   ]
+  ]
+ },
+ "166": {
+  "items": [
+   "Run WAL and busy_timeout and foreign_keys explicitly when opening the connection.",
+   "Remove any index not used in a real query.",
+   "If you have many “busy” answers, reduce the transaction count or shorten them, do not raise the wait."
+  ]
+ },
+ "167": {
+  "html": "Source: SQLite's documentation for journal_mode and busy_timeout and the isolation levels · the level calculation from the tree's shape, and the time from the chapter's measurement."
+ },
+ "168": {
+  "text": "The order the work goes by"
+ },
+ "169": {
+  "html": "If the database is slow, this order solves most cases with no cost at all:"
+ },
+ "170": {
+  "head": [
+   "The step",
+   "What it does",
+   "The cost"
+  ],
+  "rows": [
+   [
+    "1",
+    "measure the slow query, and look at its plan",
+    "minutes"
+   ],
+   [
+    "2",
+    "add an index on the filter column",
+    "minutes, and a little space"
+   ],
+   [
+    "3",
+    "change the query's shape: a join instead of a loop, defined columns",
+    "hours"
+   ],
+   [
+    "4",
+    "reduce the data moved, and add a cache for the repeated read",
+    "days"
+   ],
+   [
+    "5",
+    "a read replica for the reports",
+    "days, and a server cost"
+   ],
+   [
+    "6",
+    "splitting the table (sharding) over more than one database",
+    "weeks, and permanent complexity"
+   ]
+  ]
+ },
+ "171": {
+  "html": "The order is not arbitrary: every step adds permanent complexity. The index gets removed easily, and the split stays with you forever, and changes every query and every backup and every report."
+ },
+ "172": {
+  "text": "The read replica: what it fixes and what it does"
+ },
+ "173": {
+  "html": "If 90 percent of the load is reading, a read replica lightens the load. But it has a problem you must know: the replica lags behind the original (replication lag). Meaning a user may write something, refresh the page, and not see it. That is not a defect in the database, it is a design you must deal with: read from the original right after writing, and read from the replica in the reports."
+ },
+ "174": {
+  "html": "And in SQLite there is no live read replica of the same shape. The alternative that works: a database for writing and a database for the reports updated every so often, or one database with WAL and fast reads. The choice depends on the write volume, and it is a decision you measure not guess."
+ }
+}
