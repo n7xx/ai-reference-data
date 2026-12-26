@@ -1,0 +1,295 @@
+{
+ "235": {
+  "html": "This chapter is all on SQLite, because it runs with one command and shows you the tree and the log with your own eyes. But the choice at work is not “the easiest”, it is “the one that holds your load's shape”."
+ },
+ "236": {
+  "head": [
+   "The database",
+   "It works when",
+   "It struggles when"
+  ],
+  "rows": [
+   [
+    "SQLite",
+    "a small or medium app, reading more than writing, one file copied easily",
+    "much concurrent writing, or more than one server writing to the same file"
+   ],
+   [
+    "PostgreSQL",
+    "complex relations, reports, strong types, respectable transactions",
+    "it needs a team that knows how to tune and monitor it, and a server cost"
+   ],
+   [
+    "MySQL / MariaDB",
+    "traditional web apps, hosting available, experience present",
+    "complex analytical queries on large data"
+   ],
+   [
+    "document databases",
+    "the data's shape is not fixed, and the document is read as a unit",
+    "many relations and gathering over more than one document"
+   ],
+   [
+    "a key-value store",
+    "cache and sessions and a read by key",
+    "a query with a condition on more than one field"
+   ]
+  ]
+ },
+ "237": {
+  "html": "What actually makes the difference in the decision: the write count a second, and the data's size, and whether you have more than one server reading and writing, and the queries' shape (one key or conditions and gathering). These four get measured, and the rest are preferences."
+ },
+ "238": {
+  "html": "And the decision is not final: a small database starts on SQLite and moves to Postgres when the writing crowds. The move costs, but the cost is far less than starting big with complexity you do not need."
+ },
+ "239": {
+  "html": "And there is a question asked after every chapter: “do I start with a database or a JSON file?”. The practical answer: if the data gets read and written from more than one place, or you need to guarantee the whole write happened or did not, start with a database from the first day. The file works in the experiment, and hurts the first time you need a transaction."
+ },
+ "240": {
+  "items": [
+   "Take these questions as a review list before any database handoff.",
+   "Any question whose answer is “do not know”, that is a place holding a decision taken by guessing.",
+   "Write the decision in one place, so whoever comes after you reads it."
+  ]
+ },
+ "241": {
+  "html": "Source: every answer built on a measurement or a real mistake in this chapter · SQLite's documentation for the constraints and the backup."
+ },
+ "242": {
+  "text": "When to start thinking about moving"
+ },
+ "243": {
+  "html": "The signs telling you the file has finished its job: more than one server needing to write at the same time, or the write coming back “busy” repeatedly, or the backup taking a long time, or you needing a read replica for the reports. Before that, the index and the transaction and the archiving solve things far more cheaply."
+ },
+ "244": {
+  "text": "The four stages"
+ },
+ "245": {
+  "html": "<b>The shape.</b> Write the schema as a numbered migration file, not commands you run by hand. The exit condition: the schema builds from scratch on an empty database with one command."
+ },
+ "246": {
+  "html": "<b>The data.</b> Move the rows in batches, and confirm the types got converted right: the money in piastres, and the dates UTC, and the texts in one encoding. The exit condition: the row count in the two databases is equal, and the money column's sum is equal."
+ },
+ "247": {
+  "html": "<b>The code.</b> The parameterised queries run on the two databases, and the constraints are enabled, and the foreign keys are there. The exit condition: the same check from the lab passes on the new database."
+ },
+ "248": {
+  "html": "<b>The switch.</b> A double run for a period: the old database stays the reference, and the read from the new one, and the comparison every day. The exit condition: a week with no difference in the counts nor in the totals."
+ },
+ "249": {
+  "text": "The check done before and after"
+ },
+ "250": {
+  "head": [
+   "The check",
+   "The command",
+   "The expected"
+  ],
+  "rows": [
+   [
+    "the row count",
+    "SELECT count(*) FROM orders",
+    "the same number in the two databases"
+   ],
+   [
+    "the money's sum",
+    "SELECT sum(total_cents) FROM orders",
+    "the same number in piastres"
+   ],
+   [
+    "the oldest and newest date",
+    "SELECT min(created_at), max(created_at)",
+    "the same two values"
+   ],
+   [
+    "the orphan references",
+    "count the orders whose customer is not there",
+    "zero"
+   ],
+   [
+    "the plan",
+    "EXPLAIN QUERY PLAN for the important queries",
+    "an index used in every one"
+   ]
+  ]
+ },
+ "251": {
+  "html": "These checks are simple, and they are what catch 90 percent of the migration's mistakes. The fourth check specifically is what reveals the references that entered while the constraint was off."
+ },
+ "252": {
+  "text": "The things that differ between databases"
+ },
+ "253": {
+  "head": [
+   "The thing",
+   "In SQLite",
+   "On the server"
+  ],
+  "rows": [
+   [
+    "the automatic key",
+    "INTEGER PRIMARY KEY",
+    "serial or identity depending on the database"
+   ],
+   [
+    "the date",
+    "text or a number",
+    "a dedicated date type"
+   ],
+   [
+    "the foreign key",
+    "off by default",
+    "enabled with the table's definition"
+   ],
+   [
+    "the backup",
+    "a file and .backup",
+    "the database's tool, and it has a schedule"
+   ],
+   [
+    "concurrent writing",
+    "one writer",
+    "many writers with transactions"
+   ]
+  ]
+ },
+ "254": {
+  "html": "This table is not for the details, it is to remind you that the move is not changing a connection line. Every row in it needs a review in the code."
+ },
+ "255": {
+  "text": "Common faults after the move"
+ },
+ "256": {
+  "head": [
+   "The fault",
+   "The sign",
+   "The likely cause"
+  ],
+  "rows": [
+   [
+    "the money numbers differ by a fraction",
+    "a piastre difference in the reports",
+    "the column was decimal and the move turned it into an approximate type"
+   ],
+   [
+    "dates shift an hour",
+    "orders showing on the wrong day",
+    "a local time entered instead of UTC"
+   ],
+   [
+    "repeated rows after the move",
+    "a larger count than the old one",
+    "a batch moved twice with no key preventing repetition"
+   ],
+   [
+    "orphan references",
+    "an order with an empty customer name",
+    "the foreign key was off during the move"
+   ],
+   [
+    "a query became slow",
+    "the same code and a worse number",
+    "an index did not move, or the table's statistics are not updated"
+   ],
+   [
+    "the write returns an error under load",
+    "intermittent errors at the moment of crowding",
+    "long transactions locking rows they do not need"
+   ]
+  ]
+ },
+ "257": {
+  "html": "Every fault in this table gets caught by one simple check: a count, and a sum, and the oldest date, and orphan references. These four get done in two minutes, and save a week of correcting after launch."
+ },
+ "258": {
+  "title": "The rule of the move",
+  "html": "The old one does not get switched off until the new one passes all the checks for a full week. This period is not a luxury, it is what catches the faults that do not show on the first day."
+ },
+ "259": {
+  "items": [
+   "Write the exit condition for every stage before you start, not after.",
+   "Move in batches, and compare the counts and the sums after every batch.",
+   "Run double for a week before switching off the old one, and do not switch it off before that."
+  ]
+ },
+ "260": {
+  "html": "Source: SQLite's documentation for the key types and the copies · the move's steps from known migration experiences, and the numbers in the chapter from a database of 200 thousand orders."
+ },
+ "261": {
+  "head": [
+   "#",
+   "The rule",
+   "What it solves",
+   "The question you ask yourself"
+  ],
+  "rows": [
+   [
+    "1",
+    "every table has a primary key and a constraint",
+    "it prevents repeated rows and broken references",
+    "is there a PRIMARY KEY and NOT NULL on every table?"
+   ],
+   [
+    "2",
+    "the foreign key enabled explicitly",
+    "it prevents an item without an order",
+    "did you run PRAGMA foreign_keys=ON?"
+   ],
+   [
+    "3",
+    "the index on the filter column",
+    "it drops from 4.25 to 0.01 milliseconds",
+    "is the plan holding SEARCH or SCAN?"
+   ],
+   [
+    "4",
+    "a join instead of a loop",
+    "it prevents 21 trips for one page",
+    "how many queries does the page make?"
+   ],
+   [
+    "5",
+    "defined columns instead of *",
+    "it reduces the data and prevents a column leaking",
+    "is the query bringing columns not used?"
+   ],
+   [
+    "6",
+    "keyset instead of a deep OFFSET",
+    "it makes the last page like the first",
+    "how much does the deep page measure?"
+   ],
+   [
+    "7",
+    "one transaction for the multiple write",
+    "it drops from 136 to 0.96 milliseconds",
+    "is there a commit inside a loop?"
+   ],
+   [
+    "8",
+    "the money a whole number and the date UTC",
+    "it prevents piastre differences and hours",
+    "what is the column's type?"
+   ],
+   [
+    "9",
+    "a tried backup",
+    "it prevents losing data",
+    "did you open the backup and count the rows?"
+   ],
+   [
+    "10",
+    "measure before you grow",
+    "it prevents “get a bigger database” with no evidence",
+    "do you have a number before and after?"
+   ]
+  ]
+ },
+ "262": {
+  "num": "14",
+  "items": []
+ },
+ "263": {
+  "text": "The three most important ideas"
+ }
+}
