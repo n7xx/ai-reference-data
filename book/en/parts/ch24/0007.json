@@ -1,0 +1,184 @@
+{
+ "80": {
+  "kind": "p",
+  "html": "From the real load data in the experiment, every image on the optimised page downloaded in under a second:"
+ },
+ "81": {
+  "kind": "table",
+  "head": [
+   "The file",
+   "The size",
+   "The time",
+   "A note"
+  ],
+  "rows": [
+   [
+    "photo1-1200.webp",
+    "58,646",
+    "774 ms",
+    "the first image, at high priority"
+   ],
+   [
+    "photo2-900.webp",
+    "35,326",
+    "653 ms",
+    "below the screen"
+   ],
+   [
+    "photo3-800.webp",
+    "32,246",
+    "625 ms",
+    "below the screen"
+   ]
+  ]
+ },
+ "82": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "When resizing is not a good idea",
+  "html": "If the image holds small text or thin lines (a screenshot or a chart), resizing makes it pixelated, and JPEG puts a halo around the letters. In that case use high-quality WebP or compressed PNG, and test with your eye, not with the number. Performance is not a number at the cost of clarity."
+ },
+ "83": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the images and sizes from <code>/workspace/lab/perf/site/img</code> on 26 December 2026, processed with Pillow 10 · the load times from <code>performance.getEntriesByType('resource')</code> on <code>127.0.0.1:8041</code> on the same date · <code>fetchpriority</code> and <code>loading</code> from MDN's documentation (26 December 2026)."
+ },
+ "84": {
+  "kind": "h",
+  "level": 2,
+  "text": "The timeline: when every request starts",
+  "id": "h84"
+ },
+ "85": {
+  "kind": "p",
+  "html": "The number tells you the page is slow, and the timeline tells you what slowed it. The browser records every request: when it started, how long it took to finish, and how many bytes it downloaded. This table is from the same two pages, from the browser's performance interface, on 26 December 2026."
+ },
+ "86": {
+  "kind": "h",
+  "level": 3,
+  "text": "The heavy page",
+  "id": "h86"
+ },
+ "88": {
+  "kind": "codecap",
+  "html": "Watch the \"start\" column: everything started at almost the same moment (180 ms), and the duration is what differed. The browser asks for all the files together, but the slow network makes the big files queue up on the same path, so the last image finished at 11 seconds."
+ },
+ "89": {
+  "kind": "h",
+  "level": 3,
+  "text": "The optimised page",
+  "id": "h89"
+ },
+ "91": {
+  "kind": "codecap",
+  "html": "Almost the same number of requests (five against six), and the whole difference is in the bytes. The CSS that was taking 7.5 seconds on its own is gone, because it is now written inside the page (290 bytes) instead of a half-megabyte file."
+ },
+ "92": {
+  "kind": "h",
+  "level": 3,
+  "text": "How to read the table in three steps",
+  "id": "h92"
+ },
+ "93": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Look at the start: if every request started together, the problem is the size, not the order.",
+   "Look at the duration: the request whose duration is far longer than the rest is what sets the final number, because the page does not finish before it.",
+   "Look at the bytes: if the duration is long and the bytes are few, the problem is the server (TTFB), not the file."
+  ]
+ },
+ "95": {
+  "kind": "h",
+  "level": 3,
+  "text": "Two things the table exposes immediately",
+  "id": "h95"
+ },
+ "96": {
+  "kind": "p",
+  "html": "The first: the CSS file was taking 7,581 milliseconds, and although the images are bigger than it, it was the thing blocking the paint. If you resized the images only and left the CSS, FCP would still be bad. That is a real example that fixing one thing does not solve everything."
+ },
+ "97": {
+  "kind": "p",
+  "html": "The second: the favicon is a small request (769 bytes) at the end of the list, and it started at 11,192 milliseconds. That small request does not affect the number, but its presence in the table reminds you that the browser asks for things you did not ask for, and they all queue on the network."
+ },
+ "98": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Something to do in a minute",
+  "html": "Open your page, look at the request list in the browser tools, and sort it by size. You will most likely find one file or two images making up most of the weight. Start with them, and once you have fixed them, look at the list again. The order changes, and what was biggest will not stay biggest."
+ },
+ "99": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the resource timings from <code>performance.getEntriesByType('resource')</code> on <code>127.0.0.1:8040</code> and <code>8041</code> on 26 December 2026, on a 1.6 megabit network with the cache disabled · the order of CSS's effect on the paint from web.dev (26 December 2026)."
+ },
+ "100": {
+  "kind": "h",
+  "level": 2,
+  "text": "The phone and TTFB: the two things not in your hands",
+  "id": "h100"
+ },
+ "101": {
+  "kind": "p",
+  "html": "In every experiment, part of the number is your responsibility and part is not. The images, the CSS and the JavaScript are in your hands. The network time and the distance between the user and the server are not, and TTFB is the number that adds them up."
+ },
+ "102": {
+  "kind": "h",
+  "level": 3,
+  "text": "Why the phone always comes out with worse numbers",
+  "id": "h102"
+ },
+ "103": {
+  "kind": "p",
+  "html": "In the experiment, the screen was 390 pixels, the processor was throttled four times, and the network was 1.6 megabits. Those three are not a punishment, they are a description close to many people's experience: an average phone, a network that is not ideal, and a browser working on other things at the same time. The difference between your fast machine and the user's network is the most common reason for \"the site is fast for me and slow for people\"."
+ },
+ "104": {
+  "kind": "table",
+  "head": [
+   "The factor",
+   "In the experiment",
+   "Its effect on the numbers"
+  ],
+  "rows": [
+   [
+    "the network",
+    "1.6 megabits down, 150 ms latency",
+    "big files queue, so the duration goes up"
+   ],
+   [
+    "the processor",
+    "4 times slower",
+    "scripts take longer, and TBT goes up"
+   ],
+   [
+    "the screen",
+    "390×844",
+    "images display smaller, so resizing is a bigger gain"
+   ],
+   [
+    "the cache",
+    "disabled",
+    "every run starts from zero"
+   ]
+  ]
+ },
+ "105": {
+  "kind": "h",
+  "level": 3,
+  "text": "TTFB: the number that judges everything",
+  "id": "h105"
+ },
+ "106": {
+  "kind": "p",
+  "html": "In the experiment, TTFB was 155 milliseconds on both pages, because the server is the same. If you are on a distant host, that number rises with the distance, and no image optimisation will touch it. That is why the investigation order starts with it: if it is the weak one, the rest will not make much difference."
+ },
+ "107": {
+  "kind": "p",
+  "html": "And there is something that gets forgotten: the secure connection time (TLS) and the DNS time happen before TTFB. The local server in the experiment does neither, so real numbers on the internet come out higher than this. That is written in the chapter's limits, and it is not a small detail: it is the difference between 155 milliseconds and 400 on a real site."
+ },
+ "108": {
+  "kind": "h",
+  "level": 3,
+  "text": "What you can do on a server that is not yours",
+  "id": "h108"
+ }
+}
