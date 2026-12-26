@@ -1,0 +1,149 @@
+{
+ "140": {
+  "kind": "p",
+  "html": "And in the end, the difference between 180 milliseconds and 10,712 is what makes one person say \"the site is fast\" and another say \"I could never wait that long\". Both are measuring the same page, and the difference is the condition they measured under. That is why the condition gets written with the number, not after it."
+ },
+ "141": {
+  "kind": "h",
+  "level": 3,
+  "text": "A fully worked example",
+  "id": "h141"
+ },
+ "142": {
+  "kind": "p",
+  "html": "Take the same numbers and turn them into a decision. The page is 2.2 megabytes on a 1.6 megabit network: the theoretical download time = the size divided by the network speed. 2,273,551 bytes = 18,188,408 bits. At 1.6 megabits a second that is about 11.3 seconds, and that is close to the measured 10.7 seconds. Meaning the number is not random: it is the download itself."
+ },
+ "143": {
+  "kind": "p",
+  "html": "And after the optimisation: 127,687 bytes = 1,021,496 bits, meaning 0.64 seconds in theory, and the measured number is 0.9 seconds. The small gap between theory and measurement is the processing time and the small requests, and it is the gap you saw on the fast network (180 milliseconds)."
+ },
+ "144": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "What this calculation gives you",
+  "html": "If the measured number is far from the theoretical one, the problem is not the size: something is delaying the download or preventing it. This simple calculation separates \"the files are big\" from \"something else is happening\", and that is the first question in any performance investigation."
+ },
+ "145": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> <code>net.js</code> on <code>127.0.0.1:8040/heavy.html</code> on 26 December 2026, three runs per profile · the definition of LCP from web.dev (26 December 2026) · the rest of the numbers from <code>measure.js</code> on the same day."
+ },
+ "146": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The second layer · At work"
+ },
+ "147": {
+  "kind": "h",
+  "level": 2,
+  "text": "Four steps, once per page",
+  "id": "h147"
+ },
+ "149": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · The measurement",
+  "id": "h149"
+ },
+ "150": {
+  "kind": "p",
+  "html": "At least three runs, and take the median, not the average. Why? Because one run can come out with an odd number because of something on the machine, and the average is affected by the odd one. The median describes the common case."
+ },
+ "151": {
+  "kind": "code",
+  "lang": null,
+  "text": "# before any change\n$ node measure.js 5\nname   ttfb  fcp    lcp  cls   tbt   bytes    reqs\nheavy   155  8100  10796    0    58  2273551     6"
+ },
+ "152": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · The choice: the biggest number that is late",
+  "id": "h152"
+ },
+ "153": {
+  "kind": "p",
+  "html": "Not the biggest number in the table, the biggest number that is behind its limit. TTFB at 155 milliseconds is a good number, and there is no reason to touch it even though it is the first number. LCP at 10,796 milliseconds is what stops the page being acceptable, so that is the first target. The order that works: TTFB first (because it affects everything), then LCP, then CLS, and finally interaction."
+ },
+ "154": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · One fix",
+  "id": "h154"
+ },
+ "155": {
+  "kind": "p",
+  "html": "In the experiment, the fix that made the biggest difference was the images: from 1.7 megabytes to 125 kilobytes. If compression and the cache had been done with it at the same time, it would have been hard to know which one helped by how much. One fix gives you one number to attribute to it."
+ },
+ "156": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · The second measurement, and the record",
+  "id": "h156"
+ },
+ "157": {
+  "kind": "code",
+  "lang": null,
+  "text": "# after fixing the images only\nname   ttfb  fcp    lcp  cls   tbt   bytes    reqs\nfast    155   268    944    0     0   127687     5"
+ },
+ "158": {
+  "kind": "codecap",
+  "html": "The difference: LCP from 10,796 to 944 milliseconds, and the bytes from 2,273,551 to 127,687. That change gets written in the report in one line: \"images resized and served as WebP, LCP 10.8 → 0.9 seconds\"."
+ },
+ "159": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you hand the agent: ten things",
+  "id": "h159"
+ },
+ "161": {
+  "kind": "h",
+  "level": 2,
+  "text": "The three commands before handover",
+  "id": "h161"
+ },
+ "162": {
+  "kind": "code",
+  "lang": null,
+  "text": "# 1) the five numbers, five times\nnode measure.js 5\n# 2) the size and the compression from the server\ncurl -sS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8041/heavy.css\n# 3) CLS if there is an element that arrives late\nnode cls.js"
+ },
+ "163": {
+  "kind": "codecap",
+  "html": "Three commands: one for the numbers, one for the size and the headers, and one for the shifting. Any performance report without these three is an opinion written in numbers."
+ },
+ "164": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercises, and their solutions",
+  "id": "h164"
+ },
+ "165": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 1 · The page is slow and the images are small",
+  "id": "h165"
+ },
+ "166": {
+  "kind": "p",
+  "html": "A site whose images are 80 kilobytes, and LCP is still 6 seconds. What do you do?"
+ },
+ "167": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Measure TTFB first: if it is the weak one, the problem is the server, not the images.",
+   "Look at FCP: if the screen is empty for 5 seconds, something is delaying the paint (a script in the head, or a huge CSS file).",
+   "Look at the number of requests: many small images slow things down more than one big image.",
+   "Fix the biggest and measure again, and do not say \"the site is slow\" before you know which number."
+  ]
+ },
+ "168": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 2 · A good number in the lab and a bad one for people",
+  "id": "h168"
+ },
+ "169": {
+  "kind": "p",
+  "html": "Your measurement says LCP 1.1 seconds, and someone tells you the site is slow for customers. Who is wrong?"
+ }
+}
