@@ -1,0 +1,216 @@
+{
+ "55": {
+  "html": "The index speeds the read on condition that the condition uses the indexed column. These examples show when the database will ignore it:"
+ },
+ "56": {
+  "head": [
+   "The query",
+   "Is the index used?",
+   "Why"
+  ],
+  "rows": [
+   [
+    "WHERE customer_id=1234",
+    "yes",
+    "a direct match on the indexed column"
+   ],
+   [
+    "WHERE customer_id &gt; 1000",
+    "yes",
+    "a range on the same column"
+   ],
+   [
+    "WHERE UPPER(status)='PAID'",
+    "no",
+    "a function on the column cancels the normal index"
+   ],
+   [
+    "WHERE total_cents*2 &gt; 500",
+    "no",
+    "a calculation on the column prevents the use"
+   ],
+   [
+    "WHERE status LIKE '%paid%'",
+    "no",
+    "a free text search inside the value"
+   ],
+   [
+    "WHERE status='paid' on a column with few values",
+    "it may ignore it",
+    "if the value repeats in half the table, the full read is cheaper"
+   ]
+  ]
+ },
+ "57": {
+  "html": "And the last row matters: the index on a column like “status” holding four values only will not help much, because half the table returns every time. The index helps when the value you are looking for is relatively rare, or when you read a small range."
+ },
+ "58": {
+  "text": "The composite index: the order of the columns makes a difference"
+ },
+ "59": {
+  "html": "If the query filters with two columns, the composite index becomes on the two, and their order makes a difference. The index (customer_id, status) helps a query filtering by the customer, or by the customer and the status together. But it will not help a query filtering by the status alone, because the customer is the first in the order."
+ },
+ "60": {
+  "text": "CREATE INDEX idx_orders_customer_status ON orders(customer_id, status);\n\n-- it helps:\nWHERE customer_id=1234 AND status='paid'\n-- it also helps:\nWHERE customer_id=1234\n-- it does not help:\nWHERE status='paid'"
+ },
+ "61": {
+  "html": "The rule: the column filtered by most, or the one showing in all the queries, comes first. And this order gets defined from the real queries you have, not from guessing."
+ },
+ "62": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you read the execution plan for the slow queries, and add an index on the columns you filter by.",
+    "the plan became SEARCH not SCAN, and the time dropped"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the execution plan before and after any index, and ask for the measured time not the description.",
+    "you run EXPLAIN yourself and compare"
+   ],
+   [
+    "the agent's mistake here",
+    "it adds indexes on every column “for speed”, so the database grows and writes get slower.",
+    "the check: the index count, and the execution plan for the important queries"
+   ]
+  ]
+ },
+ "63": {
+  "items": [
+   "Take the slowest query you have, and run EXPLAIN QUERY PLAN on it.",
+   "If there is a SCAN on a large table, add an index on the filter column, and measure again.",
+   "Remove the indexes that are not used: they cost in writing and space."
+  ]
+ },
+ "64": {
+  "html": "Source: SQLite's documentation for EXPLAIN QUERY PLAN and the indexes · all the times and plans from an actual run on 26 December 2026 on a database holding 200 thousand orders."
+ },
+ "65": {
+  "text": "The N+1 problem: the query inside a loop"
+ },
+ "66": {
+  "html": "Imagine a page showing twenty orders, and under every order the customer's name. The easiest code is this: bring the orders, and then for every order bring its customer. This code works, and the result is right, and the trips to the database are 21: one for the orders and twenty for the customers."
+ },
+ "67": {
+  "html": "The problem is not that every trip is slow. The problem is that every trip has a fixed cost: preparing the query, the network, the response. Twenty times a fixed cost is smaller than once with a larger quantity."
+ },
+ "68": {
+  "text": "The measurement: a loop against a join"
+ },
+ "69": {
+  "html": "I ran the two ways on the same data, 20 orders, and each one 3 attempts and I took the middle:"
+ },
+ "70": {
+  "head": [
+   "The way",
+   "The trip count",
+   "The time",
+   "A note"
+  ],
+  "rows": [
+   [
+    "a loop: a query per order (N+1)",
+    "21",
+    "0.29 ms",
+    "it grows linearly with the row count"
+   ],
+   [
+    "a join: one JOIN",
+    "1",
+    "0.03 ms",
+    "roughly fixed with the same count"
+   ]
+  ]
+ },
+ "71": {
+  "text": "-- the wrong way: a query inside a loop\nrows = db.execute(\"SELECT id, customer_id FROM orders LIMIT 20\").fetchall()\nfor r in rows:\n    name = db.execute(\"SELECT name FROM customers WHERE id=?\", (r[\"customer_id\"],)).fetchone()\n\n-- the right way: one join\nSELECT o.id, c.name\nFROM orders o JOIN customers c ON c.id = o.customer_id\nLIMIT 20;"
+ },
+ "72": {
+  "html": "Ten times on 20 rows only. On a page holding 200 rows, the difference grows with the row count, and does not stay a ratio: it stays a real difference in the time consumed for every request on the server. And if the query inside a loop is inside a loop, you find yourself multiplying by yourself."
+ },
+ "73": {
+  "text": "How you see it while not sitting measuring"
+ },
+ "74": {
+  "html": "Two signs tell you there is N+1: the query count in the log is much larger than the page count you served, or the page's time grows with the row count linearly. The first thing you do is count the queries for one page, not measure the total time."
+ },
+ "75": {
+  "text": "OFFSET: the page that slows as it advances"
+ },
+ "76": {
+  "html": "Pagination with OFFSET is easy: LIMIT 20 OFFSET 190000. The problem is that the database must pass over the 190 thousand rows before them in order to leave them. Meaning the further you advance in the pages, the slower the page becomes."
+ },
+ "77": {
+  "head": [
+   "The way",
+   "The execution plan",
+   "The time",
+   "When the data grows"
+  ],
+  "rows": [
+   [
+    "LIMIT 20 OFFSET 190000",
+    "SCAN",
+    "1.52 ms",
+    "it slows with depth"
+   ],
+   [
+    "keyset: WHERE id &gt; 190000 LIMIT 20",
+    "SEARCH … USING INTEGER PRIMARY KEY",
+    "0.01 ms",
+    "roughly fixed"
+   ]
+  ]
+ },
+ "78": {
+  "text": "-- slow with depth\nSELECT * FROM orders ORDER BY id LIMIT 20 OFFSET 190000;\n\n-- fixed: the last id the user saw\nSELECT * FROM orders WHERE id > 190000 ORDER BY id LIMIT 20;"
+ },
+ "79": {
+  "html": "The keyset method (also called cursor pagination) takes the last value the user saw and starts from it. Its drawback is that it does not allow “go to page 500”, and its advantage is that the last page is as fast as the first. And this is the method the modern APIs use, and the Link header you saw in chapter 13 is the same idea."
+ },
+ "80": {
+  "text": "SELECT * and the extra read"
+ },
+ "81": {
+  "html": "SELECT * brings all the columns, and if the table holds a long text column or a large JSON, you carry data you do not need. And worse: when the table changes and you add a column, the query returns an extra column and the code handling the result breaks or carries sensitive data by mistake."
+ },
+ "82": {
+  "html": "Write the columns you use. This is not a cosmetic style, it reduces the data moved and the memory, and prevents a column like password_hash leaking in an API response."
+ },
+ "83": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the query complete from the start: a join instead of a loop, defined columns instead of *, keyset instead of a deep OFFSET.",
+    "the query count for one page is known, and the time does not grow with depth"
+   ],
+   [
+    "with an agent in 2026",
+    "you describe the data's shape and ask for one query, and ask for the query count not a performance description.",
+    "you run it on your data and count yourself"
+   ],
+   [
+    "the agent's mistake here",
+    "it writes the obvious code (a loop), and says “the data is small now”, and uses SELECT *.",
+    "the check: the count on data close to the real size"
+   ]
+  ]
+ },
+ "84": {
+  "items": [
+   "Count the queries one page makes. If more than 3 or 4, you have N+1.",
+   "Replace the loop with a JOIN, and measure again on the same data.",
+   "If you have pagination, try keyset on an indexed column, and compare the deepest page."
+  ]
+ }
+}
