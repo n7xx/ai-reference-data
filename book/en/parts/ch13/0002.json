@@ -1,0 +1,180 @@
+{
+ "30": {
+  "text": "The idea from scratch: shelves and drawers"
+ },
+ "31": {
+  "html": "Imagine a storeroom with shelves. Every shelf has a name: “items”, “users”, “orders”. And you have four movements only: see, add, edit, remove. There is no fifth movement called “do what I want”. The name identifies the thing, and the movement identifies the operation."
+ },
+ "32": {
+  "html": "That is REST: /items is the shelf, and /items/1 is item number one on the shelf. And the actions: GET sees, and POST adds a new one, and PATCH edits a part, and DELETE removes. And what marks REST out is that the names are fixed and the meaning is expected: anyone seeing GET /items/1 knows they are reading one item."
+ },
+ "33": {
+  "text": "The evidence: a list with pagination"
+ },
+ "34": {
+  "html": "Long lists do not come back all at once. The interface returns a page, with a way to ask for the next one in the link header:"
+ },
+ "35": {
+  "text": "$ curl -s -D- \"http://127.0.0.1:8030/items?limit=2\"\nHTTP/1.1 200 OK\ncontent-type: application/json; charset=utf-8\nlink: </items?limit=2&after=2>; rel=\"next\"\n\n{\"data\":[{\"id\":1,\"name\":\"حقيبة جلد\",\"price\":1250,\"ownerId\":7},\n         {\"id\":2,\"name\":\"ساعة ستانلس\",\"price\":2400,\"ownerId\":7}],\n \"next_cursor\":2}"
+ },
+ "36": {
+  "html": "The client has two ways to know how to continue: link in the header, or next_cursor in the body. Both are there because different tools read different things. And this pagination is not a luxury: a list holding 100,000 items, if it came back at once, would stop the server and stop the client's network."
+ },
+ "37": {
+  "text": "The evidence: a stored version and 304"
+ },
+ "38": {
+  "html": "A single item comes back with a fingerprint in the etag header. The client keeps it, and in the next request sends it, so if the thing did not change, the server answers 304 with no body at all:"
+ },
+ "39": {
+  "text": "$ curl -s -D- -o /dev/null http://127.0.0.1:8030/items/1 | grep -i etag\netag: \"eyJpZCI6MSwibmFt\"\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8030/items/1\n200\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -H 'If-None-Match: \"eyJpZCI6MSwibmFt\"' http://127.0.0.1:8030/items/1\n304"
+ },
+ "40": {
+  "html": "The 304 response holds no body: the server is saying “the version you have is right”. In the experiment, the full response was 60 bytes, and the 304 is far less than that. On a large list, this difference saves megabytes for every user coming back to the same page."
+ },
+ "41": {
+  "text": "The evidence: create and edit and delete"
+ },
+ "42": {
+  "text": "$ curl -s -D- -X POST -d '{\"name\":\"كوب\",\"price\":90}' http://127.0.0.1:8030/items\nHTTP/1.1 201 Created\nlocation: /items/4\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" -X DELETE http://127.0.0.1:8030/items/3\n204"
+ },
+ "43": {
+  "html": "Creating answers 201 with location: the address the client can read the new thing from. And deleting answers 204 with no body, because there is nothing to return. These two keep the client from having to guess: it knows where the thing was created, and it knows the delete happened."
+ },
+ "44": {
+  "text": "The term: the safe action and the repeated action"
+ },
+ "45": {
+  "html": "There are two classifications of actions that save the client a lot of thinking. The safe action is the one that changes nothing: GET. And the action that repeats safely (idempotent) is the one where if you repeat it ten times, the result is like once: PUT and DELETE. As for POST, it is not repeated: if the network cut and the client sent again, two items may get created."
+ },
+ "46": {
+  "head": [
+   "The action",
+   "Does it change anything?",
+   "Is it safe if repeated?",
+   "The use"
+  ],
+  "rows": [
+   [
+    "GET",
+    "no",
+    "yes",
+    "a read, and it can be stored in the cache"
+   ],
+   [
+    "POST",
+    "yes",
+    "no",
+    "creating a new one, and it needs protection from repetition"
+   ],
+   [
+    "PUT",
+    "yes",
+    "yes",
+    "replacing the resource entirely"
+   ],
+   [
+    "PATCH",
+    "yes",
+    "depends on the implementation",
+    "editing a part, and it needs care"
+   ],
+   [
+    "DELETE",
+    "yes",
+    "yes",
+    "a delete, and the second one answers 204 or 404"
+   ]
+  ]
+ },
+ "47": {
+  "html": "And the second row is the cause of the biggest problem in shops: a user presses “buy”, and the network cuts, and the client re-sends the request, so two orders get created. The answer is not in REST, the answer is in an idempotency key sent with the request, and we talk about it in section 13.7."
+ },
+ "48": {
+  "text": "Filtering and sorting: rules that save questions"
+ },
+ "49": {
+  "html": "Any list that grows needs filtering and sorting for it, and both have an expected shape that lets the client use them without long documentation. The rule: the filter is named after the field, and sorting takes a minus sign for descending, and pagination with limit and after:"
+ },
+ "50": {
+  "text": "$ curl -s \"http://127.0.0.1:8030/items?limit=1&after=1\"\n{\"data\":[{\"id\":2,\"name\":\"ساعة ستانلس\",\"price\":2400,\"ownerId\":7}],\"next_cursor\":2}\n\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" \"http://127.0.0.1:8030/items?limit=999\"\n200"
+ },
+ "51": {
+  "html": "And the second line holds a lesson: the interface accepted limit=999 and returned 200, because it clamps the value to the upper limit instead of refusing it. Clamping is more suitable than refusing here, because the client is asking for data not asking for an error, and the server must protect itself either way. What is not acceptable is for the value to be accepted as it is and executed."
+ },
+ "52": {
+  "head": [
+   "The parameter",
+   "Its meaning",
+   "The rule"
+  ],
+  "rows": [
+   [
+    "limit",
+    "the number of elements in the page",
+    "it has an upper limit, and anything above gets clamped"
+   ],
+   [
+    "after",
+    "start after this cursor",
+    "a fixed cursor, not a page number"
+   ],
+   [
+    "sort",
+    "sort by a field, and a minus for descending",
+    "defined allowed fields, not any field"
+   ],
+   [
+    "fields",
+    "the fields wanted",
+    "optional, and it reduces the response's size"
+   ]
+  ]
+ },
+ "53": {
+  "html": "And the cursor (after) is more suitable than a page number because pages creep: if a new element got added while you are on the second page, a page number returns repeated elements or leaves elements out. The cursor holds a defined place in the order, so the result is fixed."
+ },
+ "54": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you name the routes with plural names, and use the actions with their meaning, and add pagination and ETag.",
+    "every action answers with the right code, and the list returns a page and next_cursor"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the routes and the actions explicitly, and ask for a response for every case, and ask for the etag and link headers.",
+    "you run curl -D- and see the headers yourself"
+   ],
+   [
+    "the agent's mistake here",
+    "it uses POST /getItems and GET /deleteItem?id=1, so the actions became names and the safety was lost.",
+    "the check: GET does not change anything, and the routes are resource names not actions"
+   ]
+  ]
+ },
+ "55": {
+  "items": [
+   "Keep the routes as plural names: /items not /getItems.",
+   "Add pagination to every list, even if its count is small today.",
+   "Add etag to every resource read often, and test 304 with curl."
+  ]
+ },
+ "56": {
+  "html": "Source: RFC 9110 for the actions and their properties (safe and idempotent) and the ETag and If-None-Match and Location headers · RFC 8288 for the Link header · the commands from an actual run on 26 December 2026."
+ },
+ "57": {
+  "text": "The idea from scratch: a room number or a menu"
+ },
+ "58": {
+  "html": "In REST you say “bring that shelf, and bring item number one”. In RPC you say “execute this operation with these parameters”: getItemWithOwner, cancelOrder, sendInvoice. The difference is that REST talks about things, and RPC talks about actions."
+ },
+ "59": {
+  "html": "And the third pattern says: do not talk to me about routes at all, tell me what shape you need, and I return it to you in one response. That is what GraphQL does, and the simplified version in this chapter shows the same idea."
+ }
+}
