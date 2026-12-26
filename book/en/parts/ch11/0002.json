@@ -1,0 +1,153 @@
+{
+ "31": {
+  "items": [
+   "Open your project and write on a paper: every file, and where it will run: build, server, browser.",
+   "Any file holding a secret or a database connection, mark it “server” and forbid importing it from any browser component.",
+   "Run grep -r \"process.env\" dist/ on the build output. If anything comes out, there is a leak that must be fixed before anything else."
+  ]
+ },
+ "32": {
+  "html": "Source: Node's documentation for version 22.24.0 on the global objects, and MDN's documentation for window and document. Both commands are written above with their actual result on the same machine on 26 December 2026."
+ },
+ "33": {
+  "text": "The idea from zero: a printed sheet on the shelf"
+ },
+ "34": {
+  "html": "Imagine a restaurant holding a printed menu on the shelf. A customer orders, the waiter reaches out and takes a copy and hands it over. There is no cooking, and no waiting, and all the copies are exactly alike. That is static: a file sitting on disk, and the server sends it."
+ },
+ "35": {
+  "html": "Prebuilt (SSG) is the same shelf, except the paper was printed before the restaurant opened: you have the products' data in a file, you run a command, and that command produces a complete HTML page with the products written inside it. After that it is a file on the shelf like any static file."
+ },
+ "36": {
+  "text": "The first proof: the file does not change"
+ },
+ "37": {
+  "html": "I requested the same static page twice in a row and compared the hash. If the file is being sent as it is, the hash must be one:"
+ },
+ "39": {
+  "html": "And the same test on the prebuilt page, which was generated from a data file holding three products with the command node ssg/build.js:"
+ },
+ "41": {
+  "html": "The hash is one, and the file exists on disk before any visitor: ssg/out/index.html at 1477 bytes. Meaning the page the visitor saw was generated once at build time, and is not calculated again with every request."
+ },
+ "42": {
+  "text": "The second proof: the headers say the same story"
+ },
+ "43": {
+  "html": "The response headers are the paper the server sends with the file. The check on the static page:"
+ },
+ "45": {
+  "html": "Three things worth pausing on. Content-Length: 896 means the server knows the file's size in advance, and that is what lets the browser know when the response has finished without waiting for the connection to close. And Last-Modified is the file's edit date, and that is what the browser uses to ask “has it changed or not?” and take a 304 without downloading the file again. And the thing that is missing: there is no Cache-Control at all, meaning this server does not tell the browser or the CDN to store the file for a period. That is the first thing that gets fixed on any real hosting."
+ },
+ "46": {
+  "title": "Static does not mean no JavaScript",
+  "html": "The static page holds app.js at 166 bytes, and with it the basket button works. Static means the HTML is not calculated with every request, not that the page is rigid. Most sites that open fast are static HTML with a small piece of JavaScript on top of it."
+ },
+ "47": {
+  "text": "When to choose static or prebuilt"
+ },
+ "48": {
+  "html": "If the content is the same for everyone and does not depend on who is opening it, static is the right choice: product pages, articles, the “about the company” page, help files. And if the content comes from data you have and changes every day or every hour, prebuilt lets you gain the speed of static without writing the pages by hand: you edit the data, run the build, and the files get generated."
+ },
+ "49": {
+  "html": "The limit you hit is live updating: if the price must change in the same second for everyone, prebuilt will not work on its own, because the file on the shelf was printed earlier. Then you need something calculated with the request, and that is the section after this one."
+ },
+ "50": {
+  "text": "How the build works, step by step"
+ },
+ "51": {
+  "html": "The build script in the experiment is about 30 lines, and it goes through four steps: it reads the data file, turns each product into an HTML card, puts the cards into the page's template, and writes the output to disk. The command and its result:"
+ },
+ "53": {
+  "html": "Note that these files exist on disk before any visitor. And if you run the build again after editing a product in data.json, the file gets written again with the new price, and the hash changes. Meaning updating in this pattern is a deliberate operation you do, not something that happens on its own with every visitor."
+ },
+ "54": {
+  "text": "Where every file runs"
+ },
+ "55": {
+  "html": "One project holds kinds of files, and each kind has a different place it runs. This table is from the experiment's own files, with their real sizes:"
+ },
+ "56": {
+  "head": [
+   "The file",
+   "The size",
+   "Where it runs",
+   "Its role"
+  ],
+  "rows": [
+   [
+    "index.html",
+    "439 – 1501 bytes",
+    "the browser (gets drawn)",
+    "the structure and the content the visitor sees"
+   ],
+   [
+    "styles.css",
+    "614 bytes",
+    "the browser (the styling engine)",
+    "the appearance, the spacings and the colours"
+   ],
+   [
+    "app.js",
+    "166 – 446 bytes",
+    "the browser (the JavaScript engine)",
+    "the interaction: the button and the counter"
+   ],
+   [
+    "server.js",
+    "1246 bytes",
+    "the server (Node)",
+    "it builds the page and answers the requests"
+   ],
+   [
+    "build.js",
+    "1079 bytes",
+    "your machine (build time)",
+    "it generates the static files"
+   ],
+   [
+    "data.json",
+    "308 bytes",
+    "depends on the pattern",
+    "the data: at build time, or on the server, or in the browser"
+   ]
+  ]
+ },
+ "57": {
+  "html": "The last file is the key to the whole understanding. The same data file gets read in a different place depending on the pattern: in prebuilt the build reads it, and in generated the server reads it with every request, and in browser rendering it gets requested from the network after the page arrives. The thing that changes is not the file, it is who reads it and when."
+ },
+ "58": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you put ready HTML files on hosting, and set Cache-Control and a new version for every edit with a changing file name.",
+    "two requests in a row with the same hash, and Content-Length present, and Cache-Control not missing."
+   ],
+   [
+    "with an agent in 2026",
+    "you give it the data file and ask it for a build script producing a page per product, and you ask for the list of resulting files and their sizes.",
+    "you run the build yourself and compare the resulting file count with the product count in the data."
+   ],
+   [
+    "the agent's mistake here",
+    "it writes the pages by hand and puts the values hard-coded inside the HTML, so any edit in the data does not reach the page, or it generates the files into the build folder only and does not connect them to the hosting.",
+    "the check: edit a product in the data, run the build, and see whether the price changed in the resulting file."
+   ]
+  ]
+ },
+ "59": {
+  "items": [
+   "Run the build twice in a row, and compare the files' hashes: they must be one. If they differ, there is a date or a random number being written into the page at build time.",
+   "Look at the headers: curl -sI, and you must find Content-Length and Cache-Control and Last-Modified.",
+   "Edit a value in the data file, run the build, and confirm the edit appeared. If it did not, the build is reading from somewhere else."
+  ]
+ },
+ "60": {
+  "html": "Source: MDN's documentation for the Content-Length, Last-Modified and Cache-Control headers. All the commands and their results above are from an actual run on 127.0.0.1 on 26 December 2026, and the project is in the demo11 folder described in the appendix."
+ }
+}
