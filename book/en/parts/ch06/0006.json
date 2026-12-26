@@ -1,0 +1,253 @@
+{
+ "171": {
+  "text": "Things that shift the page without you seeing"
+ },
+ "172": {
+  "items": [
+   "an image with no size: the browser does not know its height, so it reserves zero, and when it loads it pushes what is below it down. The fix: set width and height in the tag, or an aspect ratio in CSS.",
+   "a font that loads late: the default font has different measurements, so when the new font arrives the text shifts. The fix: font-display: swap with a fallback font of a close size.",
+   "an ad or a notice inserted above the content: it pushes the whole page. The fix: reserve its place up front, or keep it above the content without pushing it.",
+   "tables and numbers that change: a column grows when the number gets longer, so the whole row moves. The fix: a fixed width, or numbers of equal width."
+  ]
+ },
+ "173": {
+  "title": "How to see the shift",
+  "html": "In the Rendering tab (as we will do in 6.5) there is an option called Layout Shift Regions. Turn it on and anything shifting the page shows a blue outline for a moment. That is the fastest way to prove to a client there is a problem, and to prove to yourself the fix worked."
+ },
+ "174": {
+  "items": [
+   "Put box-sizing: border-box at the top of your CSS file, from day one.",
+   "Use logical properties (margin-inline-start and padding-inline) instead of left and right.",
+   "Any image or video: set the size or the aspect ratio before it loads.",
+   "If the code loops over many elements, separate reading from changing, and try measuring before and after."
+  ]
+ },
+ "175": {
+  "html": "And if you want to know whether you have a layout problem, do not guess. Open Performance, record ten seconds while using the page, and look at the Layout bar. That bar tells you how many milliseconds went into calculating measurements. If that step dominates the work, your problem is layout, and if painting dominates, your problem is painting."
+ },
+ "176": {
+  "head": [
+   "What you see in Performance",
+   "Where the problem is",
+   "What you do"
+  ],
+  "rows": [
+   [
+    "a long Layout bar",
+    "reading and writing in the same loop",
+    "separate reading from changing, and measure before and after"
+   ],
+   [
+    "a long Style bar",
+    "many selectors and large style files",
+    "simplify the selectors, and reduce the number of files"
+   ],
+   [
+    "a long Paint bar",
+    "many shadows, gradients and layers",
+    "remove the shadow where it is not needed, and reduce the layers"
+   ]
+  ]
+ },
+ "177": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · CSS box model</span> and <span class=\"ltr\" dir=\"ltr\">Block and inline layout</span> (read 26 December 2026) · <span class=\"ltr\" dir=\"ltr\">web.dev · Avoid large, complex layouts and layout thrashing</span> · the performance measurement and its output from a local run in Chrome 159, 26 December 2026."
+ },
+ "178": {
+  "text": "Painting in order"
+ },
+ "179": {
+  "html": "The browser paints every box in stages, in a fixed order: the background, then the borders, then the content (text or image), then the things above the content like the shadow or the outline. That order is what decides who covers whom when elements overlap. Which is why of two elements at the same level, the one later in the tree is painted on top."
+ },
+ "180": {
+  "html": "And after painting, the browser gathers the result into layers, then puts the layers together on screen in a step called compositing. Things that move a lot (like an element that slides, or a menu that opens) go into a layer of their own, so they move without the whole page being painted again."
+ },
+ "181": {
+  "label": "Diagram 2 · the difference between recalculating, repainting and compositing",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · a size change</b>width, padding, font, text<br><span>calculate + paint + composite</span>"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · a colour change</b>background, text colour, shadow<br><span>paint + composite</span>"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · motion</b>transform, opacity<br><span>composite only</span>"
+   },
+   {
+    "k": "dnote",
+    "html": "The rule: moving with transform and opacity is cheaper than moving with left and top, because the first does no measurement calculation."
+   }
+  ]
+ },
+ "182": {
+  "html": "And before you look at the image, know what you are looking for. The green in the screenshot is not decoration: every green rectangle means the browser painted that area again at the moment the image was taken."
+ },
+ "183": {
+  "head": [
+   "What you see",
+   "What it means",
+   "Does it mean a problem?"
+  ],
+  "rows": [
+   [
+    "green over the whole page",
+    "a full repaint",
+    "yes, if it happens on every press"
+   ],
+   [
+    "green over a small element",
+    "a limited repaint",
+    "no, that is normal"
+   ],
+   [
+    "green staying fixed while you type",
+    "painting repeats with every letter",
+    "yes, look at the state and the layers"
+   ]
+  ]
+ },
+ "184": {
+  "text": "Seeing the painting with your own eyes"
+ },
+ "185": {
+  "html": "Chrome has a tool that lets you see everything being painted: it colours the painted area green for a moment. It is called Paint flashing, and it answers the question “is this repainting everything every time?”."
+ },
+ "186": {
+  "html": "I did that on our page: opened Rendering, chose Paint flashing, then changed the page's background colour from the console every 220 milliseconds. The result is in the image:"
+ },
+ "187": {
+  "alt": "The whole page green with Paint flashing on",
+  "caption": "Screenshot 5 — 26 December 2026: the whole page turned green, which means the entire page was painted again, not part of it. In the Styles pane on the right, element.style shows background: rgb(242, 234, 248), the colour I set from the console. And below, in the console, the same command shows: setInterval changing the colour every 220 milliseconds."
+ },
+ "188": {
+  "html": "That image proves three things at once. The first is that changing the background colour on body repaints the whole area, because everything inside it is painted over the background. The second is that painting happens every time the colour changes, not once. The third is that this is not theory: the screen shows you the areas exactly."
+ },
+ "189": {
+  "title": "How to open it",
+  "html": "Press Ctrl+Shift+P, type Show Rendering, then tick Paint flashing. After that anything painted shows green for a moment. Leave it open while you tune a transition or a hover, and you will see with your own eyes the thing repainting more than it should."
+ },
+ "190": {
+  "text": "Motion: why transform is cheaper than left"
+ },
+ "191": {
+  "html": "When you move an element with left, you change its place, so the browser has to recalculate measurements. When you move it with transform, you are telling it “shift the final image”, so there is no measurement calculation, no new painting, only compositing. I measured the difference on the same element, 2000 rounds, reading the size each time to force the calculation:"
+ },
+ "192": {
+  "text": "// 2000 rounds, Chrome 159, 26 December 2026\nmoving with left       →  25.0 ms\nmoving with transform  →   7.7 ms\nchanging opacity       →   5.1 ms"
+ },
+ "193": {
+  "html": "The same motion on screen, and the cost is under a third. These numbers are why the well-known rule exists: animate with transform, and do not change left."
+ },
+ "194": {
+  "text": "Who works: the main thread and the rest"
+ },
+ "195": {
+  "html": "The page does not work on one thread. There is a main thread doing HTML parsing, layout calculation and JavaScript. And there are other threads doing the actual painting and turning layers into an image. The reason for that split is one: if everything were on one thread, any long script would stop the painting and the screen would freeze."
+ },
+ "196": {
+  "label": "Diagram 3 · who does what",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>The main thread</b>parsing · layout · script · paint ordering"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>The paint threads</b>turning the commands into pixels in the background"
+   },
+   {
+    "k": "arrow",
+    "html": "→"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>Compositing</b>gathering the layers and showing them on screen"
+   },
+   {
+    "k": "dnote",
+    "html": "If the main thread is busy, nothing new appears, even when the other threads are idle. Which is why a heavy script looks like the page freezing."
+   }
+  ]
+ },
+ "197": {
+  "html": "And there is something called a long task: any work on the main thread taking more than 50 milliseconds prevents the browser from answering the user, so a press appears late. If you find interaction slow, look for that work first, before looking at painting."
+ },
+ "198": {
+  "text": "When the browser makes a new layer"
+ },
+ "199": {
+  "html": "A layer is not a luxury, it is the browser's decision. It makes a layer when it sees a reason: an element that moves on its own, an element moving in a third dimension, a video, an element clipping its own shape, or something marked with will-change. The rule: a layer helps when the element moves, and hurts when the element is static, because every layer takes memory."
+ },
+ "200": {
+  "head": [
+   "The reason",
+   "Does it make a layer?",
+   "A note"
+  ],
+  "rows": [
+   [
+    "transform: translate3d() or translateZ(0)",
+    "yes",
+    "an old trick for smooth motion, and it works but costs memory"
+   ],
+   [
+    "will-change: transform",
+    "yes",
+    "put it on the element that moves, and remove it afterwards"
+   ],
+   [
+    "position: fixed",
+    "usually",
+    "it stays fixed while you scroll, so it goes into a layer"
+   ],
+   [
+    "a moving opacity",
+    "usually",
+    "transparency is handled in compositing"
+   ],
+   [
+    "filter or backdrop-filter",
+    "yes",
+    "filters are calculated on the whole layer"
+   ],
+   [
+    "a static element with a large box-shadow",
+    "no",
+    "it paints normally, but costs in the painting itself"
+   ]
+  ]
+ },
+ "201": {
+  "title": "See the layers yourself",
+  "html": "Press Ctrl+Shift+P and type Show Layers. The panel shows you the layers the browser made, and the memory each takes. Find twenty layers on a page with no motion and something in the CSS is making the browser create layers for nothing."
+ },
+ "202": {
+  "text": "Two traps that repeat in every project"
+ },
+ "203": {
+  "title": "will-change on everything",
+  "html": "The will-change property tells the browser “this element is going to move, prepare a layer for it”. Put it on every element and the browser makes many layers, memory suffers, and the result is worse than before. Put it on the element that really moves, and remove it after the motion if you can."
+ },
+ "204": {
+  "title": "Shadows and filters over a large area",
+  "html": "A large shadow and a filter (blur) are calculated on every pixel in the area. A shadow on one card is ordinary, and a shadow on 50 cards in a scrolling list is pain. Try removing the shadow and watch the difference while scrolling."
+ },
+ "205": {
+  "html": "And there is a third, harder case: an element holding content that changes a lot (like a counter or a chat), itself inside a layer that moves. There the browser repaints the content every time, so if you can put the content in a layer of its own, the motion stays smooth and the counter updates on its own."
+ }
+}
