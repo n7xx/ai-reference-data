@@ -1,0 +1,2869 @@
+{
+ "number": 19,
+ "slug": "19",
+ "title_ar": "مـــن لابتوبـــك للعالـــم: الاســـتضافة والنشـــر",
+ "title_en": "From your laptop to the world: hosting and publishing",
+ "running_head": "Chapter 19 · From your laptop to the world: hosting and publishing",
+ "opener": {
+  "kicker": "الاستضافة والنشر",
+  "title": "مـــن لابتوبـــك للعالـــم: الاســـتضافة والنشـــر",
+  "lead": "الموقع اللي على جهازك محدش بيشوفه. عشان الناس تشوفه، محتاج تلات حاجات: اسم بيتكتب في المتصفح، وجهاز شغال على طول بيرد، وشهادة بتقول للمتصفح إن الجهاز ده هو هو. الفصل ده بيمشي على التلاتة واحدة واحدة، وبينشر موقع حقيقي في النص، وبعدين بيرجع النسخة القديمة، وكل خطوة معاها رقم وقت حقيقي."
+ },
+ "words": 8127,
+ "minutes": 43,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it is slow",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "There is something that makes people laugh at their first job: the site works perfectly on its owner's laptop, and the moment it goes up it falls over. The reason is not magic, it is that a laptop and the internet are two different things. On your laptop, you are the one who opened the file, you are the only one asking for it, and nobody else is trying. On the internet, people ask in the same second, there is a network between you and them, and there is a machine that has to stay awake at night.",
+   "text": "There is something that makes people laugh at their first job: the site works perfectly on its owner's laptop, and the moment it goes up it falls over. The reason is not magic, it is that a laptop and the internet are two different things. On your laptop, you are the one who opened the file, you are the only one asking for it, and nobody else is trying. On the internet, people ask in the same second, there is a network between you and them, and there is a machine that has to stay awake at night.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "This chapter is not a list of platforms or a price comparison. It is an explanation of what actually happens from the moment someone types the name to the moment the word appears on their screen, and after that, how it stays appearing. Every number in this chapter was measured on 26 December 2026, and the command that produced the number is written next to it, so you can repeat it yourself.",
+   "text": "This chapter is not a list of platforms or a price comparison. It is an explanation of what actually happens from the moment someone types the name to the moment the word appears on their screen, and after that, how it stays appearing. Every number in this chapter was measured on 26 December 2026, and the command that produced the number is written next to it, so you can repeat it yourself.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The name",
+   "html": "The domain is the address people memorise. DNS is what translates it into a number. Without them, nobody reaches you except by the number.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The machine",
+   "html": "You need a machine that is always up, holding the files, listening on a port, running a program that answers. That is what hosting means.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The certificate",
+   "html": "The certificate is what makes the browser say “secure”. Without it, the password crosses the path and nobody can be sure the thing answering is your site.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If this is your first time publishing anything, read 19.1, 19.2 and 19.3 in order, then do the example in 19.4 with your own hands. If you have published before and you are solving a problem right now, go to the faults table in 19.9, take the line that looks like your case, and read the command next to it. If you are responsible for publishing a client's work, 19.10 is what you should have with you before any real domain.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you will see with your own eyes in this chapter",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "The chapter does not tell you “do such and such”. It does the thing in front of you, and the output on the next pages is the output of commands actually run on the same day. This is the list, and each one has its place in the chapter:",
+   "text": "The chapter does not tell you “do such and such”. It does the thing in front of you, and the output on the next pages is the output of commands actually run on the same day. This is the list, and each one has its place in the chapter:",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What was done",
+    "The tool",
+    "The real number"
+   ],
+   "rows": [
+    [
+     "translating a domain name into a number",
+     "dig",
+     "an A record with a 60-second lifetime"
+    ],
+    [
+     "deploying a complete version to a server",
+     "deploy.sh",
+     "180 milliseconds to copy, 2 to switch"
+    ],
+    [
+     "rolling back to the old version",
+     "ln -sfn",
+     "2 milliseconds"
+    ],
+    [
+     "a self-signed certificate on a local server",
+     "openssl",
+     "the browser refused it, and the error was read"
+    ],
+    [
+     "publishing on the internet with a real certificate",
+     "a public tunnel",
+     "a Let's Encrypt certificate valid for 90 days"
+    ],
+    [
+     "reading the headers of a real site",
+     "curl -I",
+     "a CDN cache saying HIT"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "About the numbers",
+   "html": "Every number here was read from a command's output, with the date written beside it. Whatever I could not confirm, I said so in its place on the page. These numbers are not targets to hit, they are measurements of one machine and one network on one day; on your machine you will get different numbers, and what matters is that you know how to measure them.",
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 11
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The story, slowly",
+   "id": "h12",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a shop on a street. For someone to reach you, they need to know the shop's name, know its address, find someone standing in the shop to open for them, and be sure that this is the shop they meant and not another one with the same name.",
+   "text": "Imagine a shop on a street. For someone to reach you, they need to know the shop's name, know its address, find someone standing in the shop to open for them, and be sure that this is the shop they meant and not another one with the same name.",
+   "i": 13
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "In the shop",
+    "On the web",
+    "What happens if it is missing"
+   ],
+   "rows": [
+    [
+     "the shop's name",
+     "the domain example.com",
+     "nobody can tell people where to go"
+    ],
+    [
+     "the address on the map",
+     "a DNS record tying the name to a number",
+     "the name exists and nobody can reach it"
+    ],
+    [
+     "someone standing in the shop",
+     "a running server answering requests",
+     "the address is right and the door is shut"
+    ],
+    [
+     "the licence plate",
+     "a TLS certificate signed by a known authority",
+     "people are not sure they are talking to you"
+    ]
+   ],
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "These four are not administrative details. Each one is the cause of a whole failure in 19.9, each has a tool that checks it, and each is measured in time.",
+   "text": "These four are not administrative details. Each one is the cause of a whole failure in 19.9, each has a tool that checks it, and each is measured in time.",
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The measurement: where the time goes",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "Before we talk about anything, let us see how these four get measured. The command below asks for a page from a public link, and times each stage separately. The output is not an estimate, it is real curl output against a working link:",
+   "text": "Before we talk about anything, let us see how these four get measured. The command below asks for a page from a public link, and times each stage separately. The output is not an estimate, it is real curl output against a working link:",
+   "i": 17
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "run1: code=200 dns=0.000578s connect=0.058356s tls=0.140806s ttfb=0.262195s total=0.262255s size=1049\nrun2: code=200 dns=0.000505s connect=0.058575s tls=0.137068s ttfb=0.259697s total=0.259768s size=1049\nrun3: code=200 dns=0.000416s connect=0.057940s tls=0.134868s ttfb=0.254652s total=0.254700s size=1049",
+   "i": 18
+  },
+  {
+   "kind": "codecap",
+   "html": "Each stage separately: dns is the time to translate the name, connect the time to open the line, tls the time for the certificate, ttfb the time to the first byte. This link is a public tunnel reaching a server on my machine, and the certificate on it is real.",
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "Read these numbers in order. DNS took half a millisecond, because the name was already in the cache from a second earlier. Opening the line took 58 milliseconds, and that is the real network time. The certificate took 140 milliseconds, more than half the total. And the first byte arrived after 262 milliseconds.",
+   "text": "Read these numbers in order. DNS took half a millisecond, because the name was already in the cache from a second earlier. Opening the line took 58 milliseconds, and that is the real network time. The certificate took 140 milliseconds, more than half the total. And the first byte arrived after 262 milliseconds.",
+   "i": 20
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "What that number says",
+   "html": "The content itself is only 1,065 bytes, and nobody felt it. Most of the time is paid before a single character is sent: a line and a certificate. That is why the real improvement on the first visit is not in shrinking the page, it is in reducing the number of times you pay that price.",
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The same story on a big site",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "If those numbers from one machine are not convincing, the same command against three real sites, in the same minute:",
+   "text": "If those numbers from one machine are not convincing, the same command against three real sites, in the same minute:",
+   "i": 23
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "https://example.com/  code=200 dns=0.000501 tcp=0.002236 tls=0.028178 ttfb=0.036685 total=0.036801 bytes=577\nhttps://vercel.com/  code=200 dns=0.000494 tcp=0.010963 tls=0.039125 ttfb=0.077185 total=0.118108 bytes=622145\nhttps://www.cloudflare.com/  code=200 dns=0.000516 tcp=0.002142 tls=0.021972 ttfb=0.029889 total=0.078380 bytes=1374162",
+   "i": 24
+  },
+  {
+   "kind": "codecap",
+   "html": "Three real sites, the same command, the same minute. Note that example.com is a very small page, and vercel.com downloaded 607 kilobytes in 77 milliseconds.",
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "Three notes from that line. The first is that a page of 607 kilobytes had its first byte arrive in 77 milliseconds, which is faster than a 577-byte page on another site. The size is not the story. The second is that the difference between the three sites in time to first byte was 47 milliseconds, and that is the difference that comes from the network and the cache, not from the code. The third is that all these sites answer on HTTP/2, and that is not a programming detail, it is what lets the browser ask for several things on the same line.",
+   "text": "Three notes from that line. The first is that a page of 607 kilobytes had its first byte arrive in 77 milliseconds, which is faster than a 577-byte page on another site. The size is not the story. The second is that the difference between the three sites in time to first byte was 47 milliseconds, and that is the difference that comes from the network and the cache, not from the code. The third is that all these sites answer on HTTP/2, and that is not a programming detail, it is what lets the browser ask for several things on the same line.",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "Notice something in those lines: the numbers stop at the first byte, not at the last byte. On example.com the certificate alone took 28 of 37 milliseconds, which means three quarters of the time before the page starts coming down, and the transfer of 577 bytes we did not hear. On cloudflare.com the story is reversed: the first byte came in 30 milliseconds, and the remaining 48 milliseconds went on transferring 1.37 megabytes. The same command, the same network, and two different problems: one in the deposit, and one in the size.",
+   "text": "Notice something in those lines: the numbers stop at the first byte, not at the last byte. On example.com the certificate alone took 28 of 37 milliseconds, which means three quarters of the time before the page starts coming down, and the transfer of 577 bytes we did not hear. On cloudflare.com the story is reversed: the first byte came in 30 milliseconds, and the remaining 48 milliseconds went on transferring 1.37 megabytes. The same command, the same network, and two different problems: one in the deposit, and one in the size.",
+   "i": 27
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 28
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r29",
+     "html": "<b>By hand</b> you open the terminal, run <code>curl -o /dev/null -w</code> against the link, and read the four numbers: dns, connect, tls and ttfb. If one of them is strange, you know straight away whether you have a name problem, a machine problem or a certificate problem. The command takes a second, and saves an hour of guessing."
+    },
+    {
+     "id": "r30",
+     "html": "<b>With the agent in 2026</b> you give it the link and the output, and it arranges the numbers for you and tells you which stage is slow, and suggests what to measure next. That is excellent work for the agent, because it is reading numbers, not deciding."
+    },
+    {
+     "id": "r31",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent tends to explain the wrong number with confidence: it says “the certificate is slow” when it means the network, or attributes every delay to the code. The check before the client: run the command yourself from two different machines (the home network and the mobile network), and compare. If the number changes a lot, the problem is the network, not your site. And if the agent says “improved the performance” with no two numbers before and after from the same command, treat it as a compliment, not a measurement."
+    }
+   ],
+   "i": 29
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A common mistake",
+   "html": "People measure from the same machine that holds the cache, so the numbers come out nice, and then they discover the first real visitor waited two seconds. Measure from a clean machine, or use -H 'Cache-Control: no-cache', or change the link with ?v=2 to break the cache.",
+   "i": 30
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl -w</code> against the public link and a local server, run on 26 December 2026 (at 01:22 and 01:24 UTC) · the curl documentation for the <code>-w</code> format (the official curl guide) · the description of the connection stages in the HTTP/2 documentation (RFC 9113).",
+   "i": 31
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 32
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The name is read from the end",
+   "id": "h33",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "Take www.example.com. Read it from the right: com first, then example, then www. The last part is called the top-level domain, the one before it is your own name, and the one before that is a subdomain inside your name. That order is why the name is read from the end: every dot moves you to a deeper level.",
+   "text": "Take www.example.com. Read it from the right: com first, then example, then www. The last part is called the top-level domain, the one before it is your own name, and the one before that is a subdomain inside your name. That order is why the name is read from the end: every dot moves you to a deeper level.",
+   "i": 34
+  },
+  {
+   "kind": "p",
+   "html": "When you buy a domain, you are buying the right to control the level named after you. You are not buying a machine or hosting. That is why you can point the domain at any server in the world in minutes, without touching the code.",
+   "text": "When you buy a domain, you are buying the right to control the level named after you. You are not buying a machine or hosting. That is why you can point the domain at any server in the world in minutes, without touching the code.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The records you actually write",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The type",
+    "What it says",
+    "An example from a real domain"
+   ],
+   "rows": [
+    [
+     "A",
+     "this name is an IPv4 address",
+     "two records for example.com returning two addresses"
+    ],
+    [
+     "AAAA",
+     "this name is an IPv6 address",
+     "two IPv6 addresses for the same name"
+    ],
+    [
+     "CNAME",
+     "this name is another name, not an address",
+     "www.github.com returns github.com"
+    ],
+    [
+     "MX",
+     "who receives the email",
+     "example.com refuses email with priority 0 ."
+    ],
+    [
+     "TXT",
+     "free text for verification and policies",
+     "an SPF line saying no server sends on my behalf"
+    ],
+    [
+     "NS",
+     "who is responsible for this domain",
+     "two name servers at Cloudflare"
+    ]
+   ],
+   "i": 37
+  },
+  {
+   "kind": "p",
+   "html": "And these are the real records for example.com as they came back from the server, on 26 December 2026:",
+   "text": "And these are the real records for example.com as they came back from the server, on 26 December 2026:",
+   "i": 38
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig example.com A +noall +answer\nexample.com.\t\t60\tIN\tA\t172.66.147.243\nexample.com.\t\t60\tIN\tA\t104.20.23.154\n$ dig example.com AAAA +noall +answer\nexample.com.\t\t300\tIN\tAAAA\t2606:4700:10::ac42:93f3\nexample.com.\t\t300\tIN\tAAAA\t2606:4700:10::6814:179a\n$ dig example.com NS +noall +answer\nexample.com.\t\t21600\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t21600\tIN\tNS\telliott.ns.cloudflare.com.\n$ dig example.com MX +noall +answer\nexample.com.\t\t300\tIN\tMX\t0 .\n$ dig example.com TXT +noall +answer | head -4\nexample.com.\t\t300\tIN\tTXT\t\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"\nexample.com.\t\t300\tIN\tTXT\t\"v=spf1 -all\"",
+   "i": 39
+  },
+  {
+   "kind": "codecap",
+   "html": "The four basic records for one name. The number next to the name is the TTL in seconds, which we explain below.",
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "Read these lines in order. The A records are 60 seconds old, and that is short on purpose: the site's owner wants to change the address quickly if needed. The NS records are 21,600 seconds, which is 6 hours, because changing name servers is a rare thing and should not happen by accident. The MX record returns 0 . and that is a clear announcement: this domain does not receive email, and you cannot send to it.",
+   "text": "Read these lines in order. The A records are 60 seconds old, and that is short on purpose: the site's owner wants to change the address quickly if needed. The NS records are 21,600 seconds, which is 6 hours, because changing name servers is a rare thing and should not happen by accident. The MX record returns 0 . and that is a clear announcement: this domain does not receive email, and you cannot send to it.",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "And these are the records of other names, so you see a CNAME working:",
+   "text": "And these are the records of other names, so you see a CNAME working:",
+   "i": 42
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig www.github.com CNAME +noall +answer\nwww.github.com.\t\t2933\tIN\tCNAME\tgithub.com.\n$ dig github.com A +noall +answer\ngithub.com.\t\t59\tIN\tA\t140.82.114.3\n$ dig vercel.com A +noall +answer\nvercel.com.\t\t60\tIN\tA\t64.239.109.1\nvercel.com.\t\t60\tIN\tA\t64.239.123.1\n$ dig www.cloudflare.com CNAME +noall +answer",
+   "i": 43
+  },
+  {
+   "kind": "codecap",
+   "html": "A CNAME ties a name to a name, not to an address. Note that its age is 2,933 seconds, meaning what is left of a longer period, and that is normal in a cache.",
+   "i": 44
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "TTL: the number that decides when your change arrives",
+   "id": "h45",
+   "i": 45
+  },
+  {
+   "kind": "p",
+   "html": "TTL means “keep this answer in the cache for how many seconds”. The servers in between hold the answer, and do not go back to ask before the period runs out. That is why when you change a record, the change does not reach everyone at the same moment: whoever holds the old answer keeps seeing it until its period runs out.",
+   "text": "TTL means “keep this answer in the cache for how many seconds”. The servers in between hold the answer, and do not go back to ask before the period runs out. That is why when you change a record, the change does not reach everyone at the same moment: whoever holds the old answer keeps seeing it until its period runs out.",
+   "i": 46
+  },
+  {
+   "kind": "diagram",
+   "label": "Why a change takes time",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · You wrote it</b> the new record was saved at the domain provider",
+     "text": "1 · You wrote it the new record was saved at the domain provider"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The resolver asks</b> it fetches the new answer for the first time",
+     "text": "2 · The resolver asks it fetches the new answer for the first time"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The cache holds it</b> until the TTL runs out, and people see the old one",
+     "text": "3 · The cache holds it until the TTL runs out, and people see the old one"
+    },
+    {
+     "k": "dnote",
+     "html": "Before any big change, drop the TTL to 300 seconds for a full day. The change after that arrives much faster, and you put it back once you are done.",
+     "text": "Before any big change, drop the TTL to 300 seconds for a full day. The change after that arrives much faster, and you put it back once you are done."
+    }
+   ],
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "The lookup itself walks a pyramid: you ask your resolver, it asks the name servers, and they ask the root. The command below shows that whole pyramid, from the root down to the server responsible:",
+   "text": "The lookup itself walks a pyramid: you ask your resolver, it asks the name servers, and they ask the root. The command below shows that whole pyramid, from the root down to the server responsible:",
+   "i": 48
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ dig +trace example.com A | grep -E 'IN\\s+(NS|A)' | head -14\n.\t\t\t512595\tIN\tNS\ta.root-servers.net.\n.\t\t\t512595\tIN\tNS\tb.root-servers.net.\n.\t\t\t512595\tIN\tNS\tc.root-servers.net.\n.\t\t\t512595\tIN\tNS\td.root-servers.net.\n.\t\t\t512595\tIN\tNS\te.root-servers.net.\n.\t\t\t512595\tIN\tNS\tf.root-servers.net.\n.\t\t\t512595\tIN\tNS\tg.root-servers.net.\n.\t\t\t512595\tIN\tNS\th.root-servers.net.\n.\t\t\t512595\tIN\tNS\ti.root-servers.net.\n.\t\t\t512595\tIN\tNS\tj.root-servers.net.\n.\t\t\t512595\tIN\tNS\tk.root-servers.net.\n.\t\t\t512595\tIN\tNS\tl.root-servers.net.\n.\t\t\t512595\tIN\tNS\tm.root-servers.net.\ncom.\t\t\t172800\tIN\tNS\ta.gtld-servers.net.",
+   "i": 49
+  },
+  {
+   "kind": "codecap",
+   "html": "The first lines of the trace: the root servers. After them the com servers appear, and after them the example.com servers. Each level sends you to the next, and that is what “hierarchical” means.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Which records you write for your site",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "p",
+   "html": "For most small sites, what you need is two or three lines, all in the domain provider's panel:",
+   "text": "For most small sites, what you need is two or three lines, all in the domain provider's panel:",
+   "i": 52
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The record",
+    "The value",
+    "A note"
+   ],
+   "rows": [
+    [
+     "@ or the name itself",
+     "A → the server's address",
+     "this is what opens example.com without www"
+    ],
+    [
+     "www",
+     "CNAME → the main name",
+     "or an A to the same address, and the first is cleaner"
+    ],
+    [
+     "@",
+     "TXT → the verification line",
+     "the platform gives it to you so you prove the domain is yours"
+    ],
+    [
+     "@",
+     "MX → the email provider",
+     "do not write it if you do not receive email, and that is better"
+    ]
+   ],
+   "i": 53
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A mistake that happens a lot",
+   "html": "Putting a CNAME on the main name (@). The standard allows it in only a few cases, and many servers refuse it because it conflicts with MX and TXT on the same name. The practical rule: CNAME on www or on a subdomain, and the main name stays A or AAAA.",
+   "i": 54
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 55
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r64",
+     "html": "<b>By hand</b> you write the records in the provider's panel, and check with <code>dig +short</code> on the name, then <code>dig +short @1.1.1.1</code> on another resolver. Both must return the same answer. That command shows you the difference between “I wrote it” and “the internet saw it”."
+    },
+    {
+     "id": "r65",
+     "html": "<b>With the agent in 2026</b> the agent can tell you the right records for your site, read the <code>dig</code> output and explain it, and compare two answers. That is useful work, because reading records is tedious and involves no decision."
+    },
+    {
+     "id": "r66",
+     "html": "<b>Where it goes wrong, and how you check</b> the famous mistake: it tells you “DNS propagated” after two seconds, when in fact it saw the answer from its own machine's cache. The check before the client: ask two different servers by name, and then ask the domain's own authoritative server with <code>@ns1</code>. If the authoritative one is still not updated, the change was never written. The second thing: the agent invents record values (such as an IP address of its own). Any address value has to come from the platform's panel, not from the agent."
+    }
+   ],
+   "i": 56
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something I could not confirm here",
+   "html": "I have a real server, but I do not have a domain of my own to point at it at the time of writing the chapter. That is why the check above is shown on a real domain that is not mine, and the step that needs a domain you own (writing the record in the provider's panel) is written as steps and not shown as command output. What was actually tried is the part that reads, the part that confirms, and the part that catches the mistake.",
+   "i": 57
+  },
+  {
+   "kind": "p",
+   "html": "The word “propagation” is said a lot and confuses people, and there is no such thing. No server sends the change to the other servers. What happens is that every resolver asks when its cache runs out, and each one runs out at a different time. That is why the question “has it reached people yet?” has no single answer, and the only check that means anything is asking one specific resolver directly and seeing what it answers right now. And if the change is not visible on one resolver while the rest see it, the problem is not the record, the problem is the cache that one holds. And if it is not visible to anyone at all after a full day, then the change itself was never saved, or was saved under another name, and that happens more than you would expect.",
+   "text": "The word “propagation” is said a lot and confuses people, and there is no such thing. No server sends the change to the other servers. What happens is that every resolver asks when its cache runs out, and each one runs out at a different time. That is why the question “has it reached people yet?” has no single answer, and the only check that means anything is asking one specific resolver directly and seeing what it answers right now. And if the change is not visible on one resolver while the rest see it, the problem is not the record, the problem is the cache that one holds. And if it is not visible to anyone at all after a full day, then the change itself was never saved, or was saved under another name, and that happens more than you would expect.",
+   "i": 58
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the <code>dig</code> output for example.com, github.com and vercel.com, 26 December 2026 · the DNS record type documentation in RFC 1035 and RFC 3596 · the explanation of TTL in public DNS providers' documentation · the note in RFC 1912 about not putting a CNAME on a name that has other records.",
+   "i": 59
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 60
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What actually happens when you open a site",
+   "id": "h61",
+   "i": 61
+  },
+  {
+   "kind": "p",
+   "html": "When the browser asks for a page, it opens a line to a number, sends text saying “I want this path”, and then waits for an answer. The other side has to have a program awake, waiting on a particular port, that knows how to read the request and answer. If that program is closed, or the machine is asleep, or the port is closed, the answer will not be a page, it will be an error.",
+   "text": "When the browser asks for a page, it opens a line to a number, sends text saying “I want this path”, and then waits for an answer. The other side has to have a program awake, waiting on a particular port, that knows how to read the request and answer. If that program is closed, or the machine is asleep, or the port is closed, the answer will not be a page, it will be an error.",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "To see the real shape of the answer, these are the headers of a server running on my machine, serving a simple site:",
+   "text": "To see the real shape of the answer, these are the headers of a server running on my machine, serving a simple site:",
+   "i": 63
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS http://127.0.0.1:8123/healthz\n{\"status\":\"ok\",\"release\":\"unknown\",\"uptime_s\":1}\n$ curl -sS -D - -o /dev/null http://127.0.0.1:8123/\nHTTP/1.1 200 OK\nX-Release: unknown\nX-Resp-Ms: 1.95\nETag: \"fccafb33f4c61d37\"\nContent-Type: text/html; charset=utf-8\nCache-Control: public, max-age=60, must-revalidate\nContent-Length: 1049\nDate: Sat, 26 Dec 2026 01:21:48 GMT\nConnection: keep-alive\nKeep-Alive: timeout=5",
+   "i": 64
+  },
+  {
+   "kind": "codecap",
+   "html": "A complete HTTP answer from a local server. Note the lines: the status code, the version name, the fingerprint, the cache policy, the size, and the date.",
+   "i": 65
+  },
+  {
+   "kind": "p",
+   "html": "Every line in this answer has a job. X-Release is a line I made so I know the running version without opening the page. ETag is the content's fingerprint, and it lets the browser ask “has it changed?” instead of downloading again. Cache-Control tells the browser and the intermediaries to keep the answer for 60 seconds. Content-Length is the size of the answer in bytes.",
+   "text": "Every line in this answer has a job. X-Release is a line I made so I know the running version without opening the page. ETag is the content's fingerprint, and it lets the browser ask “has it changed?” instead of downloading again. Cache-Control tells the browser and the intermediaries to keep the answer for 60 seconds. Content-Length is the size of the answer in bytes.",
+   "i": 66
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Compression: the first free improvement",
+   "id": "h67",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "Text content gets compressed before it is sent, and the browser unpacks it in an instant. The real number from the same page:",
+   "text": "Text content gets compressed before it is sent, and the browser unpacks it in an instant. The real number from the same page:",
+   "i": 68
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -H \"Accept-Encoding: gzip\" -o /dev/null -w \"%{size_download} %{time_total}\" http://127.0.0.1:8123/\n  gzip_bytes=581  total=0.003121s\n$ curl -H \"Accept-Encoding: identity\" -o /dev/null -w \"%{size_download} %{time_total}\" http://127.0.0.1:8123/\n  plain_bytes=1065  total=0.001988s\n$ wc -c < site/releases/v1/index.html\n  1065\n  saving = 45.4%",
+   "i": 69
+  },
+  {
+   "kind": "codecap",
+   "html": "The page is 1,065 bytes, and arrived at 581 bytes compressed, which is 45.4% less. Note that the actual time is very close in both cases, because the machine is local and the network is not involved.",
+   "i": 70
+  },
+  {
+   "kind": "p",
+   "html": "That is not a big improvement on a small page, but on a 300-kilobyte page the story is completely different: the saving becomes a hundred kilobytes or more, and that is real time on a mobile network. The important thing is that compression is set at the server or on the platform, not in the code, and that checking it is one line: Content-Encoding: gzip in the answer.",
+   "text": "That is not a big improvement on a small page, but on a 300-kilobyte page the story is completely different: the saving becomes a hundred kilobytes or more, and that is real time on a mobile network. The important thing is that compression is set at the server or on the platform, not in the code, and that checking it is one line: Content-Encoding: gzip in the answer.",
+   "i": 71
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "And the cache: the answer that does not come down again",
+   "id": "h72",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "The fingerprint in ETag opens a door called “validation”. The browser sends the fingerprint it has, and if the server finds the same content it answers with code 304 and no bytes at all. The real number:",
+   "text": "The fingerprint in ETag opens a door called “validation”. The browser sends the fingerprint it has, and if the server finds the same content it answers with code 304 and no bytes at all. The real number:",
+   "i": 73
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -o /dev/null -w \"%{http_code} %{size_download}\" http://127.0.0.1:8123/\n  code=200 bytes=1065\netag=\"e4635402d009bffa\"\n$ curl -H \"If-None-Match: <etag>\" -o /dev/null -w \"%{http_code} %{size_download}\" http://127.0.0.1:8123/\n  code=304 bytes=0",
+   "i": 74
+  },
+  {
+   "kind": "codecap",
+   "html": "The first request 1,065 bytes. The second request with the same fingerprint returned 304 and zero bytes. That is the cheapest answer that can reach you.",
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The kinds of hosting, honestly",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind",
+    "You are responsible for",
+    "It suits",
+    "The real risk"
+   ],
+   "rows": [
+    [
+     "A full server (VPS)",
+     "everything: the system, the updates, the security, the backups",
+     "work that needs full control, or a database on the same machine",
+     "if you sleep and nobody applies updates, the server gets broken into"
+    ],
+    [
+     "A managed platform",
+     "the code and the settings only",
+     "ordinary sites and APIs",
+     "plan limits, and the cost as it grows"
+    ],
+    [
+     "Static hosting",
+     "HTML files only",
+     "a brochure site, a blog, a landing page",
+     "there is no server, so any logic needs another service"
+    ],
+    [
+     "Cloud functions",
+     "small functions",
+     "events and occasional jobs",
+     "time limits, and the cold start being slow"
+    ]
+   ],
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "This table is not a ranking. There are projects where a full server is right, and projects where it is completely wrong. The question that settles it: who is going to wake up at 3 in the morning if the machine falls over? If the answer is “me”, then you need to know that this is part of the work, not something that happens on its own.",
+   "text": "This table is not a ranking. There are projects where a full server is right, and projects where it is completely wrong. The question that settles it: who is going to wake up at 3 in the morning if the machine falls over? If the answer is “me”, then you need to know that this is part of the work, not something that happens on its own.",
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "And there is a third question that gets forgotten at choosing time and hurts two years later: if you wanted to move, what goes with you? The code and the files move from anywhere, and the database comes out as a file from any decent platform. What does not move easily is the domain if it is registered at the same platform, the email on it, and the DNS if the platform manages it on its own. The rule: register the domain at an independent registrar, and keep the DNS at a provider you can leave in half an hour.",
+   "text": "And there is a third question that gets forgotten at choosing time and hurts two years later: if you wanted to move, what goes with you? The code and the files move from anywhere, and the database comes out as a file from any decent platform. What does not move easily is the domain if it is registered at the same platform, the email on it, and the DNS if the platform manages it on its own. The rule: register the domain at an independent registrar, and keep the DNS at a provider you can leave in half an hour.",
+   "i": 79
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 80
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r91",
+     "html": "<b>By hand</b> you choose the kind, read the plan's limits yourself from the pricing page, and write in a file: where the machine is, the port, who applies the updates, and where the backup goes. Four lines, and they prevent most of the surprises."
+    },
+    {
+     "id": "r92",
+     "html": "<b>With the agent in 2026</b> the agent is excellent at setup: it writes the server file, configures the program, runs the check, and prepares the deploy script. And it can compare hosting plans if you give it your limits (budget, visitor count, whether you need a database)."
+    },
+    {
+     "id": "r93",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent picks the plan that resembles the many examples in its data, not the one that suits you. And it says “this plan is enough” without computing. The check before the client: open the pricing page yourself and read the numeric limits (traffic, requests, project count, backups), and work out your expected usage with your own numbers. Also: if the plan is free, read its terms for commercial use yourself, because that differs from platform to platform and it changes."
+    }
+   ],
+   "i": 81
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something I confirmed on the page",
+   "html": "The limits of Vercel's free plan are written on their documentation page, including: 100 GB of data transfer, one million CDN requests, 100 deployments a day, and 200 projects. And the page says that when most limits are exceeded, the answer is to wait 30 days, not to pay more. That number (100 deployments a day) is a real limit that stops work, and not a detail.",
+   "i": 82
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl -D -</code> and <code>-w</code> from a local server on my machine, 26 December 2026 · the Hobby plan documentation at vercel.com/docs/plans/hobby (read on 26 December 2026) · the <code>ETag</code> and <code>304</code> documentation in RFC 9110 (HTTP Semantics) · the description of content compression in RFC 9110, the Content-Encoding section.",
+   "i": 83
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 84
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Before we start: the shape we work in",
+   "id": "h85",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "There are two ways to publish. The first is to copy the files over the old files in the same place. The second is to put each version in its own folder, and point one pointer at the version you want running. The second is what makes the rollback possible in a second, and that is why it is the one we use:",
+   "text": "There are two ways to publish. The first is to copy the files over the old files in the same place. The second is to put each version in its own folder, and point one pointer at the version you want running. The second is what makes the rollback possible in a second, and that is why it is the one we use:",
+   "i": 86
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · the shape of the deploy folders",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>releases/v1</b> the first version, complete",
+     "text": "releases/v1 the first version, complete"
+    },
+    {
+     "k": "arrow",
+     "html": "|",
+     "text": "|"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>releases/v2</b> the second version, complete",
+     "text": "releases/v2 the second version, complete"
+    },
+    {
+     "k": "arrow",
+     "html": "|",
+     "text": "|"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>current ←</b> one pointer saying: run this version",
+     "text": "current ← one pointer saying: run this version"
+    },
+    {
+     "k": "dnote",
+     "html": "Every version is complete and independent. The switch happens in one step, and there is no moment where the site is half old and half new.",
+     "text": "Every version is complete and independent. The switch happens in one step, and there is no moment where the site is half old and half new."
+    }
+   ],
+   "i": 87
+  },
+  {
+   "kind": "p",
+   "html": "The project we are publishing: a bakery page, with an address, three products, and a line at the end saying the version number. Two files: index.html and style.css. No database, and nothing complicated, so the focus stays on the publishing itself.",
+   "text": "The project we are publishing: a bakery page, with an address, three products, and a line at the end saying the version number. Two files: index.html and style.css. No database, and nothing complicated, so the focus stays on the publishing itself.",
+   "i": 88
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The steps, with real times",
+   "id": "h89",
+   "i": 89
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Preparing the version folder and copying the files</b> — the folder is made with the version's name, and the files are copied into it. The site is still serving the old version, and that is deliberate: preparing must not touch what is running.",
+   "i": 90
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Switching the pointer</b> — one command points <code>current</code> at the new version. That moment is the real publish, and it takes no time.",
+   "i": 91
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The health check</b> — a request to <code>/healthz</code> confirming the program answers with code 200. If it does not answer, the deploy failed even if the files are there.",
+   "i": 92
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Checking the headers</b> — the status code, the size, the fingerprint, and the version. The files can be there and the answer wrong.",
+   "i": 93
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Opening the page in a real browser</b> — the step nobody does, and the one that exposes the problems the commands cannot see.",
+   "i": 94
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Steps 1, 2 and 3: the numbers",
+   "id": "h95",
+   "i": 95
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "deploy step            time\n-----------------------------\n1 prepare_release   180 ms\n2 switch_symlink    2 ms\n3 health_check      8 ms   http_code=200\n4 first_byte        0.002538s (localhost)\n-----------------------------\nserver_side_total   190 ms\n\npage:   data-build=\"v1\"\nheader: X-Release: v1",
+   "i": 96
+  },
+  {
+   "kind": "codecap",
+   "html": "Every step with its time in milliseconds. Copying the files 180 ms, switching the pointer 2 ms, the health check 8 ms. The total on the server 190 ms.",
+   "i": 97
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4: what the headers say",
+   "id": "h98",
+   "i": 98
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v1\"\n$ curl -sSI http://127.0.0.1:8123/ | grep -i x-release\nX-Release: v1",
+   "i": 99
+  },
+  {
+   "kind": "codecap",
+   "html": "After the deploy, the page says data-build=v1, and the header says X-Release: v1. Both match, and that is what we want.",
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5: the page in the browser",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "The files are there, the answer is 200, and the header is right. So the work is done? No, because everything so far is about the files, and nobody has seen the page. This is the page actually in a real browser:",
+   "text": "The files are there, the answer is 200, and the header is right. So the work is done? No, because everything so far is about the files, and nobody has seen the page. This is the page actually in a real browser:",
+   "i": 102
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch19/v1.png",
+   "alt": "",
+   "caption": "Screenshot — 26 December 2026, 01:21 UTC. The first version of the site on a local server. The last line on the page says “version 1”, and that is what we check after every deploy.",
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "This screenshot is the only evidence that convinces. The commands say “the answer is 200”, and the picture says “the text is visible, the font is readable, and nothing is broken”. The two are not substitutes for each other.",
+   "text": "This screenshot is the only evidence that convinces. The commands say “the answer is 200”, and the picture says “the text is visible, the font is readable, and nothing is broken”. The two are not substitutes for each other.",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "Note the proportion in these numbers. All the real work was in copying the files (180 ms). The switch itself is 2 ms. That means the deploy is not slow because the switch is slow, it is slow if the copying is slow, and the copying improves by having fewer files or preparing them off the server.",
+   "text": "Note the proportion in these numbers. All the real work was in copying the files (180 ms). The switch itself is 2 ms. That means the deploy is not slow because the switch is slow, it is slow if the copying is slow, and the copying improves by having fewer files or preparing them off the server.",
+   "i": 105
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "We publish a second version, and see the difference",
+   "id": "h106",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "The second version has a real change: a new price bar, and the price of the loaf changed. Publishing it with the same script:",
+   "text": "The second version has a real change: a new price bar, and the price of the loaf changed. Publishing it with the same script:",
+   "i": 107
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "OK ver=v2 copy_ms=122 switch_ms=5 health_ms=7 total_ms=134 health=200 prev=v1",
+   "i": 108
+  },
+  {
+   "kind": "codecap",
+   "html": "Copy 122 ms, switch 5 ms, check 7 ms. The total 134 milliseconds. The line also says the previous version was v1, and that is what the automatic rollback uses.",
+   "i": 109
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v2\"\n$ curl -sSI http://127.0.0.1:8123/ | grep -i x-release\nX-Release: v2",
+   "i": 110
+  },
+  {
+   "kind": "codecap",
+   "html": "After the deploy: the page data-build=v2 and the header v2. Both changed together.",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "And this is the page after the deploy. The difference is visible without reading a line of code:",
+   "text": "And this is the page after the deploy. The difference is visible without reading a line of code:",
+   "i": 112
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch19/v2.png",
+   "alt": "",
+   "caption": "Screenshot — 26 December 2026, 01:21 UTC. The second version: a brown bar above the products announcing the price change, and the last line now reads “version 2”.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The rollback: the cheapest insurance in the whole job",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "If the second version has a problem, you do not need to redeploy the first. You flip the pointer, and that is it:",
+   "text": "If the second version has a problem, you do not need to redeploy the first. You flip the pointer, and that is it:",
+   "i": 115
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ ln -sfn site/releases/v1 current.new && mv -T current.new current\nrollback_switch_ms=2\n$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v1\"\n$ readlink current\nsite/releases/v1",
+   "i": 116
+  },
+  {
+   "kind": "codecap",
+   "html": "The switch took 2 milliseconds, and the page went back to saying data-build=v1. The second version is still on the machine if you want it back again.",
+   "i": 117
+  },
+  {
+   "kind": "p",
+   "html": "The 2 milliseconds is the reason for using this shape. If you had copied the files over each other, the rollback would mean fetching the old version from somewhere else and copying it over the files, and if it was cut in the middle, the site would be half old and half new.",
+   "text": "The 2 milliseconds is the reason for using this shape. If you had copied the files over each other, the rollback would mean fetching the old version from somewhere else and copying it over the files, and if it was cut in the middle, the site would be half old and half new.",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "And there is a small thing in this shape that piles up without you noticing: every deploy leaves a folder in releases/. Ten deploys a day, with the agent deploying faster than you, means 3,650 folders a year, each holding a complete copy of the site. Nothing gets deleted on its own. The answer is not a clever script, it is one line in the deploy script: keep the last ten deploys and delete the ones before them. And delete after you have confirmed the new version is running, not before, because the rollback needs the old version to still be there.",
+   "text": "And there is a small thing in this shape that piles up without you noticing: every deploy leaves a folder in releases/. Ten deploys a day, with the agent deploying faster than you, means 3,650 folders a year, each holding a complete copy of the site. Nothing gets deleted on its own. The answer is not a clever script, it is one line in the deploy script: keep the last ten deploys and delete the ones before them. And delete after you have confirmed the new version is running, not before, because the rollback needs the old version to still be there.",
+   "i": 119
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The last step: letting the world see it",
+   "id": "h120",
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "The site now runs, but only on my machine. For it to have a public link with a real certificate, I opened a temporary tunnel connecting the public link to the server on the machine. That link actually worked in the same minute:",
+   "text": "The site now runs, but only on my machine. For it to have a public link with a real certificate, I opened a temporary tunnel connecting the public link to the server on the machine. That link actually worked in the same minute:",
+   "i": 121
+  },
+  {
+   "kind": "p",
+   "html": "And this is the same site after the visitor gets past the warning, on HTTPS with a real certificate:",
+   "text": "And this is the same site after the visitor gets past the warning, on HTTPS with a real certificate:",
+   "i": 122
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS -H 'bypass-tunnel-reminder: 1' -D - -o /dev/null https://hungry-experts-repeat-wf2w.loca.lt/\nHTTP/1.1 200 OK\nx-release: v2\nx-resp-ms: 1.26\netag: \"9d9b8fe7cd2eb94a\"\ncontent-type: text/html; charset=utf-8\ncache-control: public, max-age=60, must-revalidate\ncontent-length: 1205\ndate: Sat, 26 Dec 2026 01:24:17 GMT\nkeep-alive: timeout=5\nx-robots-tag: noindex, nofollow, noarchive, nosnippet, nositelinksearchbox, noimageindex\nx-localtunnel-agent-ips: [\"64.70.115.141\"]",
+   "i": 123
+  },
+  {
+   "kind": "codecap",
+   "html": "The answer from the public link. Note the new lines: the no-index policy, the agent's address, and that the version is v2. The headers I wrote in the server are still showing exactly as they were.",
+   "i": 124
+  },
+  {
+   "kind": "p",
+   "html": "And the log of the real certificate on the same link:",
+   "text": "And the log of the real certificate on the same link:",
+   "i": 125
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "subject=CN = loca.lt\nissuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov  8 15:59:07 2026 GMT\nnotAfter=Feb  6 15:59:06 2027 GMT",
+   "i": 126
+  },
+  {
+   "kind": "codecap",
+   "html": "A certificate signed by Let's Encrypt, valid from 8 November 2026 to 6 February 2027, and the name in the certificate is the link's own name.",
+   "i": 127
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Something you have to know about the temporary link",
+   "html": "Before the page appears, the visitor goes through a warning page telling them “you are entering a temporary tunnel site, type the IP if you own it”. That is not a problem with the setup, it is the service's own policy. And in the headers above: x-robots-tag: noindex, meaning search engines will not index that link.",
+   "i": 128
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What I could not photograph",
+   "html": "The public link did work, and the headers, the certificate and the times below were recorded from it while it was running. But a screenshot of it is not on this page: the temporary tunnel returned a 503 error page every time I tried to take one, while preparing the chapter. What you have from the public link is real textual evidence: the answer's headers, the certificate log, and the stage times. The other pictures in the chapter are all from the local server, and they say so.",
+   "i": 129
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this example proved, and what it did not",
+   "id": "h130",
+   "i": 130
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "What it proved",
+   "html": "That publishing and rolling back can be within milliseconds if the shape is right. And that verification has to walk four layers: a file, an answer, a header, a picture.",
+   "i": 131
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "What it did not prove",
+   "html": "That this is a production setup. The tunnel is temporary, it cuts when the program stops, and the name changes every time. The server is one machine, with no second one behind it.",
+   "i": 132
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The thing I could not confirm",
+   "html": "The real domain. Everything above runs on a temporary name and a local address, and I do not have a domain of my own pointed at this server. The steps for connecting a domain are written in 19.10, but the part that happens in the provider's panel is not shown as command output, because I could not do it myself.",
+   "i": 133
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>deploy.sh</code>, <code>restore.sh</code>, <code>curl</code> and <code>openssl</code> on one machine, 26 December 2026 (01:21 – 01:24 UTC) · the documentation of <code>ln -sfn</code> and <code>mv -T</code> in the coreutils manual · the explanation of the “copies plus a pointer” pattern in the published deploy guides (blue/green and symlink releases).",
+   "i": 134
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer one · From zero",
+   "i": 135
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the certificate actually says",
+   "id": "h136",
+   "i": 136
+  },
+  {
+   "kind": "p",
+   "html": "And this is what the browser does when the visitor tries to enter on a self-signed certificate, before any theory:",
+   "text": "And this is what the browser does when the visitor tries to enter on a self-signed certificate, before any theory:",
+   "i": 137
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch19/tls-warning.png",
+   "alt": "",
+   "caption": "Screenshot — 26 December 2026, 01:21 UTC. The top of Chrome's warning page on the self-signed certificate. The inner message was ERR_CERT_AUTHORITY_INVALID, meaning “the authority that signed this certificate is not known to me”.",
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "A certificate is a file holding: the name or names it represents, its validity period, a public key, and a signature from an authority called the issuer. The browser holds a list of trusted authorities, checks the signature, checks that the name in the certificate is the name it is going to, and that the date is still within the period. If any of the three is wrong, it warns you.",
+   "text": "A certificate is a file holding: the name or names it represents, its validity period, a public key, and a signature from an authority called the issuer. The browser holds a list of trusted authorities, checks the signature, checks that the name in the certificate is the name it is going to, and that the date is still within the period. If any of the three is wrong, it warns you.",
+   "i": 139
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The experiment: a certificate of my own",
+   "id": "h140",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "I made a certificate myself on the machine, ran an HTTPS server on it, and then tried asking it three ways. The real results:",
+   "text": "I made a certificate myself on the machine, ran an HTTPS server on it, and then tried asking it three ways. The real results:",
+   "i": 141
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI https://127.0.0.1:8443/\ncurl: (60) SSL certificate problem: self-signed certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\n$ curl -sSI -k https://127.0.0.1:8443/ | head -1\nHTTP/1.1 200 OK\n$ openssl s_client -connect 127.0.0.1:8443 -servername localhost </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates\nsubject=CN = localhost\nissuer=CN = localhost\nnotBefore=Dec 26 01:21:54 2026 GMT\nnotAfter=Dec 27 01:21:54 2026 GMT\n$ openssl s_client -connect 127.0.0.1:8443 -servername localhost </dev/null 2>&1 | grep -i 'verify\\|protocol' | head -3\nverify error:num=18:self-signed certificate\nverify return:1\nverify return:1",
+   "i": 142
+  },
+  {
+   "kind": "codecap",
+   "html": "The first request: curl refused the certificate and said self-signed. The second request: with verification ignored it returned 200 (which means the encryption works). The third: openssl read the certificate and showed that the issuer is the same as the subject, and its validity is one day.",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "These lines show something important: the certificate is “working” in the sense that the connection is encrypted, and refused in the sense that nobody can guarantee you are answering for the right name. Both are true at the same moment, and the difference is what decides whether the browser lets you through or stops you.",
+   "text": "These lines show something important: the certificate is “working” in the sense that the connection is encrypted, and refused in the sense that nobody can guarantee you are answering for the right name. Both are true at the same moment, and the difference is what decides whether the browser lets you through or stops you.",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "And this is what the browser does when the visitor tries to enter:",
+   "text": "And this is what the browser does when the visitor tries to enter:",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "The difference between a certificate signed by a known authority and a “self-signed” one is that nobody has vouched for the second except you. The encryption works in both cases, but the proof is missing, which is why the browser refuses it.",
+   "text": "The difference between a certificate signed by a known authority and a “self-signed” one is that nobody has vouched for the second except you. The encryption works in both cases, but the proof is missing, which is why the browser refuses it.",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The real certificate: the same check on an accepted certificate",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "The public link we published on in 19.4 has a real certificate. The same command, a different result:",
+   "text": "The public link we published on in 19.4 has a real certificate. The same command, a different result:",
+   "i": 148
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "subject=CN = loca.lt\nissuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov  8 15:59:07 2026 GMT\nnotAfter=Feb  6 15:59:06 2027 GMT",
+   "i": 149
+  },
+  {
+   "kind": "codecap",
+   "html": "A Let's Encrypt certificate: valid for about 90 days, issued by a known authority, and the name matches the link.",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "And compare it with a big domain's certificate, to see the difference in the details:",
+   "text": "And compare it with a big domain's certificate, to see the difference in the details:",
+   "i": 151
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ openssl s_client -connect example.com:443 -servername example.com -brief </dev/null\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN = example.com\nHash used: SHA256\nSignature type: ECDSA\nVerification: OK\nServer Temp Key: X25519, 253 bits\nDONE",
+   "i": 152
+  },
+  {
+   "kind": "codecap",
+   "html": "The output of openssl -brief: the TLS version, the cipher type, the name in the certificate, the verification OK, and the length of the temporary key.",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "This certificate is valid from 24 November 2026 to 22 February 2027, which is 90 days, and it holds two DNS names. The two names are not a detail: a certificate covering example.com only will not work on www.example.com, and the browser will treat the name as not matching.",
+   "text": "This certificate is valid from 24 November 2026 to 22 February 2027, which is 90 days, and it holds two DNS names. The two names are not a detail: a certificate covering example.com only will not work on www.example.com, and the browser will treat the name as not matching.",
+   "i": 154
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four things you check on any certificate",
+   "id": "h155",
+   "i": 155
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "How",
+    "What happens if it is wrong"
+   ],
+   "rows": [
+    [
+     "the name",
+     "look at the names in the certificate, and compare them with the name you use",
+     "a “name does not match” warning on the other name only"
+    ],
+    [
+     "the period",
+     "the start and end dates",
+     "the site stops suddenly on an ordinary day"
+    ],
+    [
+     "the chain",
+     "is the issuer known to the browser, and is the chain complete",
+     "a warning on browsers only, and the commands go through"
+    ],
+    [
+     "the renewal",
+     "who renews it, and when",
+     "the certificate expires and the site stops while you are away"
+    ]
+   ],
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "Free certificates today renew automatically on most platforms, and the period is short on purpose (90 days or less) so a stolen certificate is worth less. What you have to confirm: that the renewal is actually happening, and that there is an alert at least 14 days before it expires.",
+   "text": "Free certificates today renew automatically on most platforms, and the period is short on purpose (90 days or less) so a stolen certificate is worth less. What you have to confirm: that the renewal is actually happening, and that there is an alert at least 14 days before it expires.",
+   "i": 157
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 158
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r177",
+     "html": "<b>By hand</b> you run <code>openssl s_client -connect the-name:443 -servername the-name</code> and read the date, the issuer and the names. Three lines, and it tells you everything before you hand over."
+    },
+    {
+     "id": "r178",
+     "html": "<b>With the agent in 2026</b> the agent reads the certificate output and explains it, prepares the automatic renewal setup, and adds the verification line to the run file. That is mechanical work, and the agent is good at it."
+    },
+    {
+     "id": "r179",
+     "html": "<b>Where it goes wrong, and how you check</b> the dangerous mistake here is not in the reading, it is in the suggestion: an agent suggests running HTTPS with a self-signed certificate “for testing” and leaves it there, or suggests a setup that disables verification at the server. Both open a door that does not show. The check before the client: run the check from off the machine (from another machine or a checking service), because the server itself sometimes trusts a certificate only it can see. And if you find <code>verify_return_error</code> or any setting that cancels verification in production, reject it even if the work runs."
+    }
+   ],
+   "i": 159
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Mixed content",
+   "html": "If the page is on HTTPS and holds an image or a script on http://, the browser will block it or warn. The answer is not a setting on the server, it is that all the links become relative or https, and that is checked from the browser's Console in a second.",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "And there is something that catches almost every site once: the certificate renews on its own, until the day it does not. Automatic renewal needs three things working together: a timer that runs the command, the name still reaching the server on the port that gets verified, and the certificate location the server reads being the same one the renewal writes to. If one of them changed, the renewal keeps failing silently, and the site keeps running until the day the certificate runs out.",
+   "text": "And there is something that catches almost every site once: the certificate renews on its own, until the day it does not. Automatic renewal needs three things working together: a timer that runs the command, the name still reaching the server on the port that gets verified, and the certificate location the server reads being the same one the renewal writes to. If one of them changed, the renewal keeps failing silently, and the site keeps running until the day the certificate runs out.",
+   "i": 161
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl</code> and <code>openssl s_client</code> on two certificates (local and public), 26 December 2026 · Let's Encrypt's documentation on certificate lifetime and automatic renewal · RFC 5280 (X.509 certificates) · the browser behaviour in refusing untrusted certificates as it appeared in the browser used.",
+   "i": 162
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · At work",
+   "i": 163
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The difference between “deployed” and “live”",
+   "id": "h164",
+   "i": 164
+  },
+  {
+   "kind": "p",
+   "html": "Two things get confused all the time. Deploying is the files being on the server. Releasing is users now seeing this version. In companies the two are separated on purpose, so you can deploy ten times and release once, when you feel sure.",
+   "text": "Two things get confused all the time. Deploying is the files being on the server. Releasing is users now seeing this version. In companies the two are separated on purpose, so you can deploy ten times and release once, when you feel sure.",
+   "i": 165
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The stage",
+    "What happens in it",
+    "Who decides"
+   ],
+   "rows": [
+    [
+     "build",
+     "the code is turned into files ready to run",
+     "automatic, it fails on its own if something is wrong"
+    ],
+    [
+     "check",
+     "tests, code shape, and package checks",
+     "automatic, and any failure stops the chain"
+    ],
+    [
+     "a preview version",
+     "a temporary link for the new version",
+     "automatic, with human review"
+    ],
+    [
+     "the release",
+     "the version becomes the one people see",
+     "a person, or an agreed schedule"
+    ],
+    [
+     "the rollback",
+     "returning the release to the previous version",
+     "a person, with one command"
+    ]
+   ],
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "The last line is what separates a team from a group of individuals. A team with a written, tried rollback deploys with confidence, because it knows a mistake costs a minute. A team without one either moves slowly, or deploys and hopes.",
+   "text": "The last line is what separates a team from a group of individuals. A team with a written, tried rollback deploys with confidence, because it knows a mistake costs a minute. A team without one either moves slowly, or deploys and hopes.",
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the platform does for you",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "Managed platforms take four things off you: the certificate, distributing the files to places near people, coming back up after the machine restarts, and rolling back to an old version. The real check is that these things work, not that the platform is famous. And these are the headers of a real site hosted on a platform, so you see the marks:",
+   "text": "Managed platforms take four things off you: the certificate, distributing the files to places near people, coming back up after the machine restarts, and rolling back to an old version. The real check is that these things work, not that the platform is famous. And these are the headers of a real site hosted on a platform, so you see the marks:",
+   "i": 169
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI https://vercel.com/ | grep -iE '^(HTTP|server|cache-control|age|x-vercel-cache|content-encoding|strict-transport-security|alt-svc)'\nHTTP/2 200 \nage: 27760\ncache-control: public, max-age=0, must-revalidate\nserver: Vercel\nstrict-transport-security: max-age=31536000; includeSubDomains; preload\nx-vercel-cache: HIT",
+   "i": 170
+  },
+  {
+   "kind": "codecap",
+   "html": "The headers that tell you who serves the site, whether the answer comes from a cache, and how many seconds have passed on this version.",
+   "i": 171
+  },
+  {
+   "kind": "p",
+   "html": "The line x-vercel-cache: HIT means the answer came from the cache at the platform, not from the server. And age: 27760 means this version has been stored for about 7 hours 40 minutes. Both are useful and frightening at the same time: useful because they are speed, and frightening because if you deploy a new version, people may see the old one if the cache is not set right.",
+   "text": "The line x-vercel-cache: HIT means the answer came from the cache at the platform, not from the server. And age: 27760 means this version has been stored for about 7 hours 40 minutes. Both are useful and frightening at the same time: useful because they are speed, and frightening because if you deploy a new version, people may see the old one if the cache is not set right.",
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "And the same story on a site standing behind a distribution network:",
+   "text": "And the same story on a site standing behind a distribution network:",
+   "i": 173
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI https://example.com/ | grep -iE '^(HTTP|server|cf-|cache-control|age|content-encoding)'\nHTTP/2 200 \nserver: cloudflare\nage: 12142\ncf-cache-status: HIT\ncf-ray: a6fc49357a49f67a-SEA",
+   "i": 174
+  },
+  {
+   "kind": "codecap",
+   "html": "The example.com lines: <code>server: cloudflare</code> and <code>cf-cache-status: HIT</code> and <code>cf-ray</code> holding the region code. Meaning the answer came from a nearby edge, and no origin server ran at all.",
+   "i": 175
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A note on the number",
+   "html": "age is not the age of the site, it is the age of the version stored in the cache. If the number is large and the page's content is old, that does not mean the deploy failed, it means the cache is still holding the old version.",
+   "i": 176
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The patterns that repeat in companies",
+   "id": "h177",
+   "i": 177
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The pattern",
+    "How it works",
+    "When to use it"
+   ],
+   "rows": [
+    [
+     "blue/green deployment",
+     "two versions running, and the switch between them in an instant",
+     "when the rollback has to be instant"
+    ],
+    [
+     "a gradual rollout (canary)",
+     "a small share of visitors see the new one first",
+     "when the change is risky and needs measuring"
+    ],
+    [
+     "feature flags",
+     "the code is there, and turning it on is controlled by a setting",
+     "when you need to separate the release from the deploy"
+    ],
+    [
+     "a preview version per request",
+     "a temporary link for every change before the merge",
+     "when there is human review before every merge"
+    ]
+   ],
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "You do not have to start with all of this. A small team needs only two things at first: a preview version before the merge, and a written rollback command. The rest comes when the thing starts to hurt.",
+   "text": "You do not have to start with all of this. A small team needs only two things at first: a preview version before the merge, and a written rollback command. The rest comes when the thing starts to hurt.",
+   "i": 179
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 180
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r201",
+     "html": "<b>By hand</b> you read the pipeline file (the platform's settings file) and understand from it: when it builds, when it deploys, and who can deploy. Most of the surprises live in that file, not in the code."
+    },
+    {
+     "id": "r202",
+     "html": "<b>With the agent in 2026</b> the agent prepares the pipeline file, adds the check step, and sets up the preview version. And it reads the build log and tells you the line that failed. This is one of its best uses, because it is long, specific textual work."
+    },
+    {
+     "id": "r203",
+     "html": "<b>Where it goes wrong, and how you check</b> the agent automates the full deploy “for speed”, and that means someone can change production without review. And it leaves the check step “for when we have time”. The check before the client: open the pipeline file yourself and confirm the production deploy needs an approval, that the check is a mandatory step and not optional, and that there is a written rollback step. These read in a minute, and prevent a whole incident."
+    }
+   ],
+   "i": 181
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Plan limits stop real work",
+   "html": "Vercel's free plan allows 100 deployments a day, and the page says that when the limits are exceeded the answer is usually to wait 30 days. That means one bad day in the pipeline can stop the work for a whole day. The answer is not to upgrade straight away, it is to deploy less: gather the changes, try locally, and deploy once.",
+   "i": 182
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl -I</code> for two real sites, 26 December 2026 · the Hobby plan documentation (vercel.com/docs/plans/hobby) for the numeric limits · Cloudflare's documentation on <code>cf-cache-status</code> and <code>cf-ray</code> · the descriptions of the blue/green and canary patterns in deployment engineering literature.",
+   "i": 183
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · At work",
+   "i": 184
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the agent does well",
+   "id": "h185",
+   "i": 185
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The task",
+    "How the agent does it",
+    "How you check"
+   ],
+   "rows": [
+    [
+     "building the project",
+     "runs the build command and reads the errors",
+     "the full build output, not “done”"
+    ],
+    [
+     "deploying a version",
+     "runs the deploy command or pushes a branch",
+     "the version number or the ID from the platform"
+    ],
+    [
+     "preparing the settings",
+     "writes the pipeline and environment files",
+     "you read the file yourself before paying"
+    ],
+    [
+     "checking after the deploy",
+     "requests the page and reads the headers",
+     "you open the page yourself in a browser"
+    ],
+    [
+     "preparing the rollback",
+     "writes the rollback command and tries it",
+     "you try it on a preview version"
+    ]
+   ],
+   "i": 186
+  },
+  {
+   "kind": "p",
+   "html": "Note the third column. Every line in it is a human check, not because the agent lies, but because most deploy mistakes are not execution mistakes, they are “did something else” mistakes. Deployed a different project, or a different branch, or the old version that happened to be open in the session.",
+   "text": "Note the third column. Every line in it is a human check, not because the agent lies, but because most deploy mistakes are not execution mistakes, they are “did something else” mistakes. Deployed a different project, or a different branch, or the old version that happened to be open in the session.",
+   "i": 187
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A small real incident: the header lied",
+   "id": "h188",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "In the example in 19.4, something happened worth writing down. After I deployed the second version, the page said version 2, and the X-Release header still said version 1. The cause: the server was reading the version name once at start-up, not with every request. So the files changed, the answer changed, and the header stayed as it was.",
+   "text": "In the example in 19.4, something happened worth writing down. After I deployed the second version, the page said version 2, and the X-Release header still said version 1. The cause: the server was reading the version name once at start-up, not with every request. So the files changed, the answer changed, and the header stayed as it was.",
+   "i": 189
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · why the header lied",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Start-up</b> the server read the version name: v1",
+     "text": "1 · Start-up the server read the version name: v1"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · Deploy</b> the pointer moved to v2",
+     "text": "2 · Deploy the pointer moved to v2"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · Answer</b> the page is v2 and the header is still v1",
+     "text": "3 · Answer the page is v2 and the header is still v1"
+    },
+    {
+     "k": "dnote",
+     "html": "The header is not evidence of the version. The evidence is the content the user sees, or a value written in the page itself.",
+     "text": "The header is not evidence of the version. The evidence is the content the user sees, or a value written in the page itself."
+    }
+   ],
+   "i": 190
+  },
+  {
+   "kind": "p",
+   "html": "And the fix was one line: reading the pointer with every request. After the fix, both matched:",
+   "text": "And the fix was one line: reading the pointer with every request. After the fix, both matched:",
+   "i": 191
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v2\"\n$ curl -sSI http://127.0.0.1:8123/ | grep -i x-release\nX-Release: v2",
+   "i": 192
+  },
+  {
+   "kind": "codecap",
+   "html": "After the fix: the data-build value on the page is v2, and the X-Release header is v2 as well. The check is now from both together, not from one alone.",
+   "i": 193
+  },
+  {
+   "kind": "p",
+   "html": "The lesson is not about the header. The lesson is that any number generated from the program's internal state has to be checked against the thing the user sees. If the agent says “I deployed the new version” and the only evidence is a number in a log, that is not enough. Have it tell you: what the version in the page is, what file changed, and the picture it saw.",
+   "text": "The lesson is not about the header. The lesson is that any number generated from the program's internal state has to be checked against the thing the user sees. If the agent says “I deployed the new version” and the only evidence is a number in a log, that is not enough. Have it tell you: what the version in the page is, what file changed, and the picture it saw.",
+   "i": 194
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Permissions: what you give the agent",
+   "id": "h195",
+   "i": 195
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The safe way",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the deploy key",
+     "a deploy-only key, for one project",
+     "if it leaks, it cannot read code or delete projects"
+    ],
+    [
+     "the account",
+     "an account or role dedicated to the automated work",
+     "you can cut access without touching your own account"
+    ],
+    [
+     "the secrets",
+     "in the platform's settings, not in files",
+     "files get copied, settings do not"
+    ],
+    [
+     "the duration",
+     "a key for one task, removed afterwards",
+     "a permanent key gets forgotten somewhere"
+    ]
+   ],
+   "i": 196
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Something that gets forgotten",
+   "html": "The key you give the agent gets written into the conversation log. If that key reaches every project, you have effectively put the house key on the door. Make it a key for one project, remove it after the deploy, and record in a file that it was removed.",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The handoff file: six lines that save the day",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "Every deploy, even when the agent did it, has to come out with a small file beside it. These six lines are the difference between “the work is done” and “the work you know how to go back in”:",
+   "text": "Every deploy, even when the agent did it, has to come out with a small file beside it. These six lines are the difference between “the work is done” and “the work you know how to go back in”:",
+   "i": 199
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# deploy-note.md\nrelease: v2\ndeployed_at: 2026-12-26T01:21Z\nchanged: index.html, style.css\nverify: curl -s http://host/ | grep data-build   # expect v2\nrollback: ln -sfn site/releases/v1 current.new && mv -T current.new current\nowner: deploy-bot",
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "The fifth line is the most important. If there is no written rollback command, the rollback at incident time becomes guesswork, and guesswork at incident time is wrong.",
+   "text": "The fifth line is the most important. If there is no written rollback command, the rollback at incident time becomes guesswork, and guesswork at incident time is wrong.",
+   "i": 201
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 202
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r231",
+     "html": "<b>By hand</b> before you let an agent deploy, run the deploy yourself once on a preview version. Once you have seen the steps with your own hands, you know what can get lost, and you write the handoff file correctly."
+    },
+    {
+     "id": "r232",
+     "html": "<b>With the agent in 2026</b> the agent does the whole deploy, writes the handoff file, and runs the check. That is a very good use, because it is repeated, long, and has no taste in it."
+    },
+    {
+     "id": "r233",
+     "html": "<b>Where it goes wrong, and how you check</b> three mistakes repeat: (1) it deploys an old version because it is working on a branch or folder that is not up to date, (2) it treats the check as passed when the command returned zero, while the real check needs reading the content, (3) it leaves the deploy key in a file or in a log. The check before the client: ask it to write “what the version in the page is” as a readable value, look at the page yourself, and confirm the key was removed from the settings after the deploy."
+    }
+   ],
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "And a sixth line that gets forgotten: no key at all in the handoff file. The file gets passed around in chat and saved in the conversation log, and anyone who sees the conversation sees the key. If the agent needs to deploy, make it a deploy-only key with permission on that one project, and remove it after the work. The file describes the work, and the keys live somewhere else.",
+   "text": "And a sixth line that gets forgotten: no key at all in the handoff file. The file gets passed around in chat and saved in the conversation log, and anyone who sees the conversation sees the key. If the agent needs to deploy, make it a deploy-only key with permission on that one project, and remove it after the work. The file describes the work, and the keys live somewhere else.",
+   "i": 204
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> a real deploy experiment on one machine, 26 December 2026 (the header incident and its fix) · the platforms' documentation on deploy keys and their permissions · the practice of the “deploy handoff file” in operations teams (a runbook).",
+   "i": 205
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 206
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What the CDN does",
+   "id": "h207",
+   "i": 207
+  },
+  {
+   "kind": "p",
+   "html": "A CDN is a network of servers spread across many places, each holding a copy of your files. When someone requests your site, the request goes to the nearest point, and if it holds a valid copy it answers from it straight away. The gain is not that the server is faster, the gain is that the distance is shorter and the request does not cross an ocean.",
+   "text": "A CDN is a network of servers spread across many places, each holding a copy of your files. When someone requests your site, the request goes to the nearest point, and if it holds a valid copy it answers from it straight away. The gain is not that the server is faster, the gain is that the distance is shorter and the request does not cross an ocean.",
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "There is a detail that confuses people: the number in DNS is one, and people in different places reach different places. That is called Anycast: the same address, and the nearest point answers. To know who actually answered you, there are headers that tell you:",
+   "text": "There is a detail that confuses people: the number in DNS is one, and people in different places reach different places. That is called Anycast: the same address, and the nearest point answers. To know who actually answered you, there are headers that tell you:",
+   "i": 209
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI https://example.com/ | grep -iE '^(HTTP|server|cf-|cache-control|age|content-encoding)'\nHTTP/2 200 \nserver: cloudflare\nage: 12142\ncf-cache-status: HIT\ncf-ray: a6fc49357a49f67a-SEA",
+   "i": 210
+  },
+  {
+   "kind": "codecap",
+   "html": "The <code>cf-ray</code> header holds the region code (SEA here), and <code>cf-cache-status</code> says HIT, meaning the answer came from the cache, and <code>age</code> says how many seconds the version has been stored.",
+   "i": 211
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Three caches, not one",
+   "id": "h212",
+   "i": 212
+  },
+  {
+   "kind": "diagram",
+   "label": "A diagram · where an old copy can be",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · The browser</b> a copy on the visitor's machine",
+     "text": "1 · The browser a copy on the visitor's machine"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The CDN</b> a copy on the network edge",
+     "text": "2 · The CDN a copy on the network edge"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The server</b> the original version",
+     "text": "3 · The server the original version"
+    },
+    {
+     "k": "dnote",
+     "html": "If the visitor sees the old one, there is no point redeploying before you know which of those caches is holding the copy.",
+     "text": "If the visitor sees the old one, there is no point redeploying before you know which of those caches is holding the copy."
+    }
+   ],
+   "i": 213
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The cache",
+    "How you check it",
+    "How it gets fixed"
+   ],
+   "rows": [
+    [
+     "the browser",
+     "open in a private window, or from another machine",
+     "a hard refresh, or a new file name"
+    ],
+    [
+     "the CDN",
+     "look at cf-cache-status and age",
+     "purging the cache, or a new name"
+    ],
+    [
+     "the server",
+     "request the server's own address, not the domain",
+     "that is not a cache, that is a deploy that has not happened yet"
+    ]
+   ],
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "The order in this table is the order of diagnosis. If you start by purging the CDN cache while the problem is in the browser, you will waste time and conclude the fix does not work.",
+   "text": "The order in this table is the order of diagnosis. If you start by purging the CDN cache while the problem is in the browser, you will waste time and conclude the fix does not work.",
+   "i": 215
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The headers that control the cache",
+   "id": "h216",
+   "i": 216
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The header or value",
+    "What it means in practice"
+   ],
+   "rows": [
+    [
+     "Cache-Control: max-age=60",
+     "the browser keeps the answer for 60 seconds without asking"
+    ],
+    [
+     "s-maxage=600",
+     "the same thing, but for the intermediaries (such as the CDN) only"
+    ],
+    [
+     "must-revalidate",
+     "once the period is over, it has to ask before using the copy"
+    ],
+    [
+     "no-store",
+     "do not keep it at all. For private things"
+    ],
+    [
+     "immutable",
+     "this file will never change, so do not ask about it"
+    ]
+   ],
+   "i": 217
+  },
+  {
+   "kind": "p",
+   "html": "In the example we published, the server was sending public, max-age=60, must-revalidate, which means: keep the copy for a minute, then ask me. The number is small on purpose, so an update arrives quickly on a small site that does not change much.",
+   "text": "In the example we published, the server was sending public, max-age=60, must-revalidate, which means: keep the copy for a minute, then ask me. The number is small on purpose, so an update arrives quickly on a small site that does not change much.",
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "The thing that confuses people: the age header on a real site said 27,760 seconds, even though the cache policy was max-age=0, must-revalidate. That number means the edge keeps the copy and revalidates against the origin, but it tells you how long it has been holding it. That is why age is useful for diagnosis, and not evidence that the cache is serving without revalidating.",
+   "text": "The thing that confuses people: the age header on a real site said 27,760 seconds, even though the cache policy was max-age=0, must-revalidate. That number means the edge keeps the copy and revalidates against the origin, but it tells you how long it has been holding it. That is why age is useful for diagnosis, and not evidence that the cache is serving without revalidating.",
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "103: the answer that arrives before the answer",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "There is something odd that shows up in the headers of a big site, and it is easy to get lost in:",
+   "text": "There is something odd that shows up in the headers of a big site, and it is easy to get lost in:",
+   "i": 221
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI https://www.cloudflare.com/ | grep -iE '^(HTTP|server|cf-|cache-control|age)'\nHTTP/2 103 \nHTTP/2 200 \ncache-control: no-store\nserver: cloudflare\ncf-ray: a6fc4935abea75ce-SEA\nserver-timing: earlyhints",
+   "i": 222
+  },
+  {
+   "kind": "codecap",
+   "html": "Two HTTP lines, not one: 103 first and 200 after it. The 103 means “early hints”, and there is a server-timing line saying earlyhints.",
+   "i": 223
+  },
+  {
+   "kind": "p",
+   "html": "The 103 Early Hints is an optional message sent before the page, telling the browser: start loading these files now. The gain is that the browser saves time instead of waiting for the whole page to learn which files it needs. If you see it on your site, that is not a problem, it is an improvement. If it is not there, that is not a problem either.",
+   "text": "The 103 Early Hints is an optional message sent before the page, telling the browser: start loading these files now. The gain is that the browser saves time instead of waiting for the whole page to learn which files it needs. If you see it on your site, that is not a problem, it is an improvement. If it is not there, that is not a problem either.",
+   "i": 224
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to break the cache without making yourself miserable",
+   "id": "h225",
+   "i": 225
+  },
+  {
+   "kind": "p",
+   "html": "The best way is not to forbid the cache, it is to make it impossible for it to serve something old. The way: every version of the files gets a new name.",
+   "text": "The best way is not to forbid the cache, it is to make it impossible for it to serve something old. The way: every version of the files gets a new name.",
+   "i": 226
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "When it works"
+   ],
+   "rows": [
+    [
+     "app.3f9a1c.css",
+     "always. The name changes with the content, so the cache finds a new file"
+    ],
+    [
+     "app.css?v=2",
+     "in the browser usually, and on some CDNs no, because they ignore the part after the question mark"
+    ],
+    [
+     "purging the whole cache",
+     "when you get the names wrong. It reloads the whole network from scratch"
+    ],
+    [
+     "dropping the period to zero",
+     "it makes every request reach the origin. Slower and more expensive, and a last resort"
+    ]
+   ],
+   "i": 227
+  },
+  {
+   "kind": "aih",
+   "text": "The three layers · this subject specifically",
+   "i": 228
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r265",
+     "html": "<b>By hand</b> you request the file twice: once normally and once with <code>-H 'Cache-Control: no-cache'</code>, and compare the headers. If the two differ, you have a cache problem. The command takes two seconds, and saves a whole argument with the client."
+    },
+    {
+     "id": "r266",
+     "html": "<b>With the agent in 2026</b> the agent sets the cache policies per file type (short pages, long-lived assets), and adds the changing names at build time. That is precise, useful work, and the agent does it better than most people."
+    },
+    {
+     "id": "r267",
+     "html": "<b>Where it goes wrong, and how you check</b> the most famous mistake: it puts <code>immutable</code> and a one-year <code>max-age</code> on a file with a fixed name (<code>app.css</code> with no fingerprint). The result is that the change does not arrive for months, and the client says “the site is not updating”. The check before the client: open the headers and confirm that every long-lived file has a fingerprint in its name, and that HTML pages have a short cache period. Those two lines are the difference between a useful cache and a cache that lies."
+    }
+   ],
+   "i": 229
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Something I have not confirmed here",
+   "html": "How long a copy lives at a particular provider, and the rules for ignoring the part after the question mark, differ from provider to provider and change. What is in the table above is the prevailing behaviour, and the final reference is the documentation of the provider you work with.",
+   "i": 230
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl -I</code> for three sites, 26 December 2026 · RFC 9111 (HTTP Caching) for the meanings of max-age, s-maxage and must-revalidate · RFC 8297 (103 Early Hints) · Cloudflare's documentation on <code>cf-cache-status</code> and <code>cf-ray</code>.",
+   "i": 231
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The table",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The symptom",
+    "The command",
+    "If that is the cause, what you will see"
+   ],
+   "rows": [
+    [
+     "error 502 or 503",
+     "curl -sS -o /dev/null -w '%{http_code}' https://site/healthz",
+     "a number other than 200, and the program is not running or has fallen over"
+    ],
+    [
+     "the page opens only for you",
+     "dig +short @1.1.1.1 site and dig +short @8.8.8.8 site",
+     "two different answers, meaning the cache is still on the old one"
+    ],
+    [
+     "a certificate warning for some people",
+     "openssl s_client -connect site:443 -servername site",
+     "an expired date, or the name not present in the certificate"
+    ],
+    [
+     "the page spins and does not open",
+     "curl -sSIL https://site | grep -i '^location'",
+     "the same path returning to itself, or http and https redirecting to each other"
+    ],
+    [
+     "404 after the update on an inner page",
+     "curl -sS -o /dev/null -w '%{http_code}' https://site/some/route",
+     "404 on a path that works in the browser, meaning the server does not know the routes"
+    ],
+    [
+     "broken layout after switching to HTTPS",
+     "curl -sS https://site | grep -o 'http://[^\"]*'",
+     "http:// links inside the page, meaning mixed content"
+    ],
+    [
+     "a change was deployed and does not show",
+     "curl -sSI -H 'Cache-Control: no-cache' https://site",
+     "a large age, or cf-cache-status: HIT with old content"
+    ],
+    [
+     "the deploy stops at the build",
+     "the last 30 lines of the build log",
+     "one error line, usually a library or memory or a missing variable"
+    ],
+    [
+     "the site goes slow suddenly and then falls over",
+     "df -h and free -m",
+     "a full disk or exhausted memory"
+    ],
+    [
+     "everything works and the version is wrong",
+     "readlink current and curl -sS site | grep data-build",
+     "the pointer on one version, and the page saying another"
+    ]
+   ],
+   "i": 234
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first five minutes of any deploy fault",
+   "id": "h235",
+   "i": 235
+  },
+  {
+   "kind": "p",
+   "html": "This order saves most of the time, because it walks from the cheapest to the most expensive. Do not start with the code.",
+   "text": "This order saves most of the time, because it walks from the cheapest to the most expensive. Do not start with the code.",
+   "i": 236
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The answer itself</b> — <code>curl -I</code> tells you the status code and the headers. If the answer is 502, the problem is in the server, not in the code you deployed.",
+   "i": 237
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The running version</b> — <code>readlink current</code>, or the version number on the page. If the pointer is on an old version, there is no reason to open any file.",
+   "i": 238
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The log</b> — the last 50 lines. The real error is written there, and the summary loses the line holding the cause.",
+   "i": 239
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The diff</b> — what changed in the last version? <code>git log --oneline -5</code>. Most faults start from the last edit.",
+   "i": 240
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The rollback</b> — if you still do not know the cause, roll back to the previous version first, and then investigate in comfort.",
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Three faults that take more time than they deserve",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1. “It works on my machine”",
+   "id": "h243",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "That is not a fault, it is an environment difference. The repeated causes: an environment variable present on your machine and not on the server, or a different library version, or a local data file, or a cache. The check: run the same command from another machine and from the server, and compare. If the result differs, the problem is in the environment, not the code.",
+   "text": "That is not a fault, it is an environment difference. The repeated causes: an environment variable present on your machine and not on the server, or a different library version, or a local data file, or a cache. The check: run the same command from another machine and from the server, and compare. If the result differs, the problem is in the environment, not the code.",
+   "i": 244
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2. The deploy succeeded and the page did not change",
+   "id": "h245",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "Three possibilities in order: a cache (see 19.8), or a deploy to another place (another project, or another folder), or the version was deployed and the file you are looking at is not the one being loaded. The check that settles it: a value written in the page itself, such as the version number, requested without a cache.",
+   "text": "Three possibilities in order: a cache (see 19.8), or a deploy to another place (another project, or another folder), or the version was deployed and the file you are looking at is not the one being loaded. The check that settles it: a value written in the page itself, such as the version number, requested without a cache.",
+   "i": 246
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3. The certificate renewed and the browser still warns",
+   "id": "h247",
+   "i": 247
+  },
+  {
+   "kind": "p",
+   "html": "Usually the certificate renewed on the main name only, and the visitor is entering on www. Or the renewal succeeded and the browser still remembers the old certificate. The check: the same openssl command on both names, one at a time.",
+   "text": "Usually the certificate renewed on the main name only, and the visitor is entering on www. Or the renewal succeeded and the browser still remembers the old certificate. The check: the same openssl command on both names, one at a time.",
+   "i": 248
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "At fault time",
+   "html": "Roll back first, and investigate afterwards. The decision taken under pressure is the worst decision of the day, and the rollback takes seconds in the shape from 19.4.",
+   "i": 249
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> real faults I ran into while building the example in the chapter (including the header that lied in 19.7) · the HTTP status code documentation in RFC 9110 · the deploy diagnosis guides common in operations teams.",
+   "i": 250
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · Under the lid",
+   "i": 251
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first check: the server before the domain",
+   "id": "h252",
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "The most important check on the list, and the least used. Before you change any record, you can request the site from the server's address while still using the domain name. The command is called --resolve, and it tells curl: treat this name as going to this address, without touching DNS.",
+   "text": "The most important check on the list, and the least used. Before you change any record, you can request the site from the server's address while still using the domain name. The command is called --resolve, and it tells curl: treat this name as going to this address, without touching DNS.",
+   "i": 253
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI --resolve example.com:443:104.20.23.154 https://example.com/ | head -4\nHTTP/2 200 \ndate: Sat, 26 Dec 2026 01:24:27 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare\n$ dig +short example.com A\n104.20.23.154\n172.66.147.243",
+   "i": 254
+  },
+  {
+   "kind": "codecap",
+   "html": "The request by name, and the connection to the address I chose. That means you are testing the server and the certificate before touching the domain.",
+   "i": 255
+  },
+  {
+   "kind": "p",
+   "html": "If this check passes, the server is ready and the certificate covers the name. If it fails, you do not need to touch the domain at all. This check saves a whole incident, because it exposes the mistake while you can still fix it unseen.",
+   "text": "If this check passes, the server is ready and the certificate covers the name. If it fails, you do not need to touch the domain at all. This check saves a whole incident, because it exposes the mistake while you can still fix it unseen.",
+   "i": 256
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The full list",
+   "id": "h257",
+   "i": 257
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "The command",
+    "What success looks like"
+   ],
+   "rows": [
+    [
+     "1",
+     "the server answers on the name",
+     "curl -sSI --resolve site:443:IP https://site/",
+     "200 or 301, and not 500"
+    ],
+    [
+     "2",
+     "the certificate covers both names",
+     "openssl s_client -connect site:443 -servername www.site",
+     "the name is in the certificate, and the date is sound"
+    ],
+    [
+     "3",
+     "http redirects to https",
+     "curl -sSI http://site/",
+     "301 with Location: https://…"
+    ],
+    [
+     "4",
+     "www and the main name both work",
+     "curl -sSI https://www.site/",
+     "200, or 301 to the main name"
+    ],
+    [
+     "5",
+     "the error page is decent",
+     "curl -sS -o /dev/null -w '%{http_code}' https://site/nope",
+     "404, and an understandable page, not a white screen"
+    ],
+    [
+     "6",
+     "the crawl files are there",
+     "curl -sS -o /dev/null -w '%{http_code}' https://site/robots.txt",
+     "200, or 404 if you do not want indexing"
+    ],
+    [
+     "7",
+     "an outside health check",
+     "a checking service hitting /healthz every minute",
+     "the alert actually reached your phone"
+    ],
+    [
+     "8",
+     "the rollback command",
+     "the command written in the handoff file, and tried once",
+     "you actually went back on a preview version"
+    ],
+    [
+     "9",
+     "a lowered TTL",
+     "dig +noall +answer site a day before the change",
+     "the number 300 or less"
+    ],
+    [
+     "10",
+     "the handoff file",
+     "six lines (like the one in 19.7)",
+     "anyone on the team can roll back without you"
+    ]
+   ],
+   "i": 258
+  },
+  {
+   "kind": "p",
+   "html": "And these are the results of the third and fourth checks on a real domain, so you see the right shape:",
+   "text": "And these are the results of the third and fourth checks on a real domain, so you see the right shape:",
+   "i": 259
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI http://github.com/ | head -6\nHTTP/1.1 301 Moved Permanently\nContent-Length: 0\nLocation: https://github.com/",
+   "i": 260
+  },
+  {
+   "kind": "codecap",
+   "html": "A request on http, and the answer 301 with an https address. That is what stops the insecure version from staying alive.",
+   "i": 261
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sSI https://www.example.com/ | head -4\nHTTP/2 200 \ndate: Sat, 26 Dec 2026 01:24:27 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare",
+   "i": 262
+  },
+  {
+   "kind": "codecap",
+   "html": "The name with www answers 200. If it had returned 404, that would mean the name is not connected in the server at all.",
+   "i": 263
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Before you press the button: what has to be in your hand",
+   "id": "h264",
+   "i": 264
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The numbers",
+   "html": "The server's address, the exact records needed, and the current TTL value. If one of those is not in your hand, do not press.",
+   "i": 265
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The plan",
+   "html": "Who watches the first hour, what they count as a failure, and who decides to roll back. A name is not enough, it has to be a specific person.",
+   "i": 266
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The rollback",
+   "html": "The old record is saved and photographed, and you know how to put it back in two commands. No switch without a picture of the old record.",
+   "i": 267
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The alert",
+   "html": "Who will know if the site falls over? If the answer is “I'll feel it”, then there is no alert. An outside check and an alert are the answer.",
+   "i": 268
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first hour after the switch",
+   "id": "h269",
+   "i": 269
+  },
+  {
+   "kind": "p",
+   "html": "The switch is not the end of the work, it is the start of watching. The first hour is what you check, in this order:",
+   "text": "The switch is not the end of the work, it is the start of watching. The first hour is what you check, in this order:",
+   "i": 270
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "After 5 minutes: dig +short @1.1.1.1 site and @8.8.8.8. If both return the new address, the answer has reached the two that matter most.",
+    "After 10 minutes: curl -sSI https://site/. Code 200, the certificate sound, and no strange redirect.",
+    "After 15 minutes: open the site in a browser from another network (a phone). The browser keeps things the commands cannot see.",
+    "Through the hour: watch the log. If the request count is lower than expected, the name has not reached many people yet.",
+    "At the end of the hour: try the alert yourself. Stop the service for a minute, see whether the alert arrived, then bring it back."
+   ],
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "And if the switch turns out wrong, the rollback is not like a rollback in code. You put the old record back, and then you wait for the cache to run out at people's machines, which means the mistake stays visible to particular people for the length of the TTL you had set. That is why the number in 19.2 is not a technical number: it is how long the mistake lasts if one happens. And the check in the list above exists so that nobody needs the rollback at all.",
+   "text": "And if the switch turns out wrong, the rollback is not like a rollback in code. You put the old record back, and then you wait for the cache to run out at people's machines, which means the mistake stays visible to particular people for the length of the TTL you had set. That is why the number in 19.2 is not a technical number: it is how long the mistake lasts if one happens. And the check in the list above exists so that nobody needs the rollback at all.",
+   "i": 272
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The lesson that gets forgotten",
+   "html": "An alert you have not tried is not an alert, it is a hope. The check on the fifth line is the difference between the two, and it takes a minute.",
+   "i": 273
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the output of <code>curl --resolve</code>, <code>curl -I</code> and <code>openssl</code>, 26 December 2026 · the curl documentation for the <code>--resolve</code> option · hosting providers' documentation on verifying the domain before the switch · the practice of pre-launch checklists.",
+   "i": 274
+  },
+  {
+   "kind": "summary",
+   "num": "19",
+   "items": [
+    {
+     "t": "Three things to remember",
+     "body": []
+    }
+   ],
+   "i": 275
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Publishing is four things: a name, a machine, a certificate, and content. The check walks them in order.",
+    "A complete version in a folder + one pointer = a rollback in seconds. Copies on top of each other = a rollback with risk.",
+    "The evidence comes from the page, not the log. Any internal number can lie."
+   ],
+   "i": 276
+  },
+  {
+   "kind": "rich",
+   "cls": "ec-t",
+   "html": "The terms that were introduced",
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "DNS · A · AAAA · CNAME · MX · TXT · NS · TTL · resolver · VPS · CDN · Cache HIT · TLS · SAN · HSTS · health check · rollback · symlink switch · egress",
+   "text": "DNS · A · AAAA · CNAME · MX · TXT · NS · TTL · resolver · VPS · CDN · Cache HIT · TLS · SAN · HSTS · health check · rollback · symlink switch · egress",
+   "i": 278
+  },
+  {
+   "kind": "rich",
+   "cls": "ec-t",
+   "html": "Two quick questions",
+   "i": 279
+  },
+  {
+   "kind": "p",
+   "html": "What is the first command you run when the site falls over after a deploy? curl -I on /healthz, and then the version number. Why do we lower the TTL before changing the domain? So the cache lets go of the old answer quickly, and the change arrives faster.",
+   "text": "What is the first command you run when the site falls over after a deploy? curl -I on /healthz, and then the version number. Why do we lower the TTL before changing the domain? So the cache lets go of the old answer quickly, and the change arrives faster.",
+   "i": 280
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h281",
+   "i": 281
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "What it means in a line"
+   ],
+   "rows": [
+    [
+     "domain",
+     "Domain",
+     "the name you buy and control the records of"
+    ],
+    [
+     "A record",
+     "A record",
+     "ties the name to an IPv4 address"
+    ],
+    [
+     "CNAME record",
+     "CNAME record",
+     "ties the name to another name, not to an address"
+    ],
+    [
+     "the lifetime",
+     "TTL",
+     "how many seconds the cache keeps the answer"
+    ],
+    [
+     "resolver",
+     "Resolver",
+     "the server that translates the name for you"
+    ],
+    [
+     "a full server",
+     "VPS",
+     "a machine you rent, and you are responsible for everything in it"
+    ],
+    [
+     "a distribution network",
+     "CDN",
+     "copies of your files in places near people"
+    ],
+    [
+     "a cache hit",
+     "Cache HIT",
+     "the answer came from a stored copy, not from the origin"
+    ],
+    [
+     "certificate",
+     "TLS certificate",
+     "a file proving this name is yours, and encrypting the connection"
+    ],
+    [
+     "the certificate's names",
+     "SAN",
+     "every name the certificate covers"
+    ],
+    [
+     "forcing HTTPS",
+     "HSTS",
+     "a setting that makes the browser refuse http after the first visit"
+    ],
+    [
+     "health check",
+     "Health check",
+     "a small path that answers 200 if the service is up"
+    ],
+    [
+     "rollback",
+     "Rollback",
+     "returning the running version to a previous one"
+    ],
+    [
+     "the pointer switch",
+     "Symlink switch",
+     "moving one pointer from one version to another"
+    ],
+    [
+     "outgoing data",
+     "Egress",
+     "the data leaving the server for the world, and much of it is billed"
+    ]
+   ],
+   "i": 282
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h283",
+   "i": 283
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Q 1",
+   "html": "Your site returns 503 after a deploy, and you changed no code. What are the first two commands you run? The answer: first curl -sSI https://site/healthz to learn whether the service itself answers, and second readlink current or the version number on the page to learn which version is running. If both are sound, the problem is in the network or the intermediary, and if the check returns 503 then the program has fallen over and needs a rollback or a restart.",
+   "i": 284
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Q 2",
+   "html": "You changed an A record, and an hour later some people still reach the old server. Why, and what should you have done before the change? The answer: because the caches around the world hold the old answer until its period runs out, and the intermediaries do not ask before that. What you should have done: lower the TTL to 300 seconds a day before the change, check from two different servers after the change, and write in the deploy plan that the change is not instant.",
+   "i": 285
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Q 3",
+   "html": "What is the difference between 304 and 200 in the cache context, and why is 304 cheaper? The answer: 200 means “this is the complete version, take it”. 304 means “the version you have is still right, change nothing”. The second is cheaper because no content bytes travel, only one network round. The real measurement in the example was 1,065 bytes against zero.",
+   "i": 286
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Q 4",
+   "html": "A self-signed certificate encrypts the connection. So why does the browser refuse it? The answer: because encryption alone is not enough; you need to know who you are talking to. A self-signed certificate has no known authority that vouched for it, so anyone can make one with the same name, and the browser cannot tell you apart from them.",
+   "i": 287
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Q 5",
+   "html": "An agent deployed a new version and said “done”. What is the least evidence you accept? The answer: a value read from the page itself (such as the version number) with a request without a cache, or a screenshot of the page, together with the names of the files that changed. A number in a log or a “done” is not evidence, because the header itself can lie, as happened in 19.7.",
+   "i": 288
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Worked exercises",
+   "id": "h289",
+   "i": 289
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 1: work out the compression ratio",
+   "id": "h290",
+   "i": 290
+  },
+  {
+   "kind": "p",
+   "html": "The page is 1,065 bytes, and compressed 581 bytes. What percentage was saved, and is it worth it? The answer: the difference is 484 bytes, and the ratio 484 ÷ 1,065 = 0.454, which is 45.4%. On a small page like this the saving is half a kilobyte, and it does not show in the time. On a 300-kilobyte page the same ratio saves about 137 kilobytes, and that makes a difference on a mobile network. The rule: compression wins with size, and having it is almost free.",
+   "text": "The page is 1,065 bytes, and compressed 581 bytes. What percentage was saved, and is it worth it? The answer: the difference is 484 bytes, and the ratio 484 ÷ 1,065 = 0.454, which is 45.4%. On a small page like this the saving is half a kilobyte, and it does not show in the time. On a 300-kilobyte page the same ratio saves about 137 kilobytes, and that makes a difference on a mobile network. The rule: compression wins with size, and having it is almost free.",
+   "i": 291
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 2: how to know the cache is the cause",
+   "id": "h292",
+   "i": 292
+  },
+  {
+   "kind": "p",
+   "html": "The client says the change is not showing. Make three requests and decide. The answer: the first request normally, and look at age and cf-cache-status. The second with -H 'Cache-Control: no-cache', and see whether the content changed. The third straight at the server's address (or with --resolve), and see what the origin holds. If the origin holds the new one and the normal request holds the old one, the problem is a cache. If the origin itself holds the old one, the problem is a deploy that has not happened yet, and the cache is innocent.",
+   "text": "The client says the change is not showing. Make three requests and decide. The answer: the first request normally, and look at age and cf-cache-status. The second with -H 'Cache-Control: no-cache', and see whether the content changed. The third straight at the server's address (or with --resolve), and see what the origin holds. If the origin holds the new one and the normal request holds the old one, the problem is a cache. If the origin itself holds the old one, the problem is a deploy that has not happened yet, and the cache is innocent.",
+   "i": 293
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercise 3: a rollback plan in three lines",
+   "id": "h294",
+   "i": 294
+  },
+  {
+   "kind": "p",
+   "html": "Write a rollback plan for publishing a static site on a server with version folders. The answer: (1) identify the previous version with one command: readlink current before the deploy, and save the output. (2) The rollback command: ln -sfn site/releases/&lt;prev&gt; current.new &amp;&amp; mv -T current.new current. (3) The check: curl -sS https://site/ | grep data-build must return the old version number, together with a /healthz check answering 200. Those three are written into the handoff file before the deploy, not after it.",
+   "text": "Write a rollback plan for publishing a static site on a server with version folders. The answer: (1) identify the previous version with one command: readlink current before the deploy, and save the output. (2) The rollback command: ln -sfn site/releases/&lt;prev&gt; current.new &amp;&amp; mv -T current.new current. (3) The check: curl -sS https://site/ | grep data-build must return the old version number, together with a /healthz check answering 200. Those three are written into the handoff file before the deploy, not after it.",
+   "i": 295
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions",
+   "id": "h296",
+   "i": 296
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What the interviewer is after"
+   ],
+   "rows": [
+    [
+     "what is the difference between a deploy and a release?",
+     "do you separate the code being on the server from it reaching people"
+    ],
+    [
+     "how do you go back to an old version quickly?",
+     "do you have a written, tried plan, or will you improvise at incident time"
+    ],
+    [
+     "when do you put a long cache on a file?",
+     "do you know that has to come with a changing name, or the update will not arrive"
+    ],
+    [
+     "what exactly does the certificate cover?",
+     "do you know what SAN means, and that the name has to be inside it"
+    ],
+    [
+     "how do you confirm the deploy succeeded?",
+     "do you have evidence from four layers, or do you believe a “done”"
+    ],
+    [
+     "what is the most expensive thing in your hosting?",
+     "do you know that outgoing data, backups and counts are billed, not just the machine"
+    ]
+   ],
+   "i": 297
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's sources",
+   "id": "h298",
+   "i": 298
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The source",
+    "What was taken from it"
+   ],
+   "rows": [
+    [
+     "the output of dig and dig +trace",
+     "the real records, the TTLs, and the pyramid"
+    ],
+    [
+     "the output of curl -I, -w and --resolve",
+     "the headers, the times, and checking the server before the domain"
+    ],
+    [
+     "the output of openssl s_client",
+     "the certificates, the issuer, the dates, and the verification"
+    ],
+    [
+     "the output of deploy.sh and restore.sh",
+     "the deploy and rollback times"
+    ],
+    [
+     "vercel.com/docs/plans/hobby",
+     "the free plan's numeric limits"
+    ],
+    [
+     "RFC 1035 · RFC 3596 · RFC 1912",
+     "DNS records and the CNAME rules"
+    ],
+    [
+     "RFC 9110 · RFC 9111 · RFC 9113",
+     "status codes, caching, and HTTP/2"
+    ],
+    [
+     "RFC 8297",
+     "the 103 early response"
+    ],
+    [
+     "RFC 5280",
+     "X.509 certificates"
+    ],
+    [
+     "Cloudflare's documentation (cf-cache-status · cf-ray)",
+     "reading the cache state and the region"
+    ]
+   ],
+   "i": 299
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h300",
+   "i": 300
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Setting up servers from scratch",
+   "html": "Installing a system, configuring a firewall and managing users is a whole subject, and needs its own chapter. Here we started from a running program.",
+   "i": 301
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Containers and horizontal scaling",
+   "html": "Docker and Kubernetes and load balancing when there is more than one server. This chapter is one server and one version.",
+   "i": 302
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Prices in detail",
+   "html": "Prices change and differ by country and currency. The numbers here are taken from official pages on a specific day, and the final reference is the provider's page.",
+   "i": 303
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Hosting where you buy a server and manage it",
+   "html": "Contracts, invoices, taxes and shared hosting. The chapter is about the technical publishing, not about buying.",
+   "i": 304
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Monitoring and incidents after launch",
+   "html": "That is the whole story of the next chapter: the log, the alert, the backup, and the cost.",
+   "i": 305
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Paid certificates and their kinds",
+   "html": "The difference between certificate kinds (DV, OV and EV) and the authorities' policies. What is in the chapter is the baseline 99% of sites need.",
+   "i": 306
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The quick publish checklist · print it and hang it up",
+   "id": "h307",
+   "i": 307
+  },
+  {
+   "kind": "p",
+   "html": "Ten steps in order, each with one command. If you stop at one, do not carry on to the next.",
+   "text": "Ten steps in order, each with one command. If you stop at one, do not carry on to the next.",
+   "i": 308
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The step",
+    "The command or the evidence"
+   ],
+   "rows": [
+    [
+     "1",
+     "the version was prepared in its own folder",
+     "ls site/releases/"
+    ],
+    [
+     "2",
+     "the pointer moved to the new version",
+     "readlink current"
+    ],
+    [
+     "3",
+     "the service answers",
+     "curl -sI site/healthz → 200"
+    ],
+    [
+     "4",
+     "the version on the page is the one you wanted",
+     "curl -s site/ | grep data-build"
+    ],
+    [
+     "5",
+     "the certificate is sound and covers the name",
+     "openssl s_client -connect site:443 -servername site"
+    ],
+    [
+     "6",
+     "http redirects to https",
+     "curl -sI http://site/ → 301"
+    ],
+    [
+     "7",
+     "the page is visible in a real browser",
+     "a screenshot with its date"
+    ],
+    [
+     "8",
+     "the outside check works",
+     "an alert that reached your phone"
+    ],
+    [
+     "9",
+     "the rollback command is written and tried",
+     "ln -sfn … &amp;&amp; mv -T …"
+    ],
+    [
+     "10",
+     "the handoff file is written",
+     "six lines: version, time, files, check, rollback, owner"
+    ]
+   ],
+   "i": 309
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The last line of the chapter",
+   "html": "Publishing is not a moment, it is a chain of checks that closes the door on each possibility. Whoever learns to run these checks stays calm at fault time, because what they know is more than what they are guessing.",
+   "i": 310
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
