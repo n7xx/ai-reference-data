@@ -1,0 +1,314 @@
+{
+ "140": {
+  "items": [
+   {
+    "id": "r145",
+    "html": "<b>By hand</b>a roles table, and one function named <code>can(user, action, resource)</code>, and every route asks it before doing anything. The check in one place so it does not get forgotten."
+   },
+   {
+    "id": "r146",
+    "html": "<b>With an agent in 2026</b>it writes the table and the routes in minutes, and also suggests extra roles and ready settings. It will often do good work on “who sees what”, and be weaker on “who sees whose row”."
+   },
+   {
+    "id": "r147",
+    "html": "<b>Where the agent gets it wrong here</b>it checks the role, and forgets the ownership check. Meaning <code>/orders/123</code> opens to any signed-in user, because the code says “are you signed in? yes” and does not say “is this order yours?”. This mistake is called IDOR, and it is the most famous permissions vulnerability in the world."
+   }
+  ]
+ },
+ "141": {
+  "items": [
+   "Make trial users, and an order for each one. Then open the other's order with your own cookie.",
+   "You must see 404 or 403. If you saw the order's data, there is an IDOR.",
+   "Repeat it on every route holding a number in the link: /orders/:id, /invoices/:id, /users/:id."
+  ]
+ },
+ "142": {
+  "text": "The password and the hash"
+ },
+ "143": {
+  "items": [
+   {
+    "id": "r150",
+    "html": "<b>By hand</b>you choose a slow and memory-expensive algorithm (<code>scrypt</code> or <code>Argon2id</code>), and add a random salt per user, and store the result in one column."
+   },
+   {
+    "id": "r151",
+    "html": "<b>With an agent in 2026</b>if you told it “store the password safely”, it goes to <code>bcrypt</code> with sensible settings, and that is a good choice. The problem starts when it writes the thing from scratch: it falls back to <code>sha256</code> because it is “in the standard library”."
+   },
+   {
+    "id": "r152",
+    "html": "<b>Where the agent gets it wrong here</b><code>sha256</code> computes millions of fingerprints a second on one graphics card, so a short password breaks in minutes. And <code>scrypt</code> with weak settings (a small N) becomes the same problem in a quieter way. And it also forgets the salt, so the same password has the same fingerprint for all the users."
+   }
+  ]
+ },
+ "144": {
+  "items": [
+   "grep -rn \"sha256\\|createHash\\|md5\" . — any result in the sign-in files, that is a red flag.",
+   "grep -rn \"scrypt\\|bcrypt\\|argon\" . and look at the settings. N must be 2 to the 17 at least per OWASP's recommendation (see 15.7).",
+   "Make users with the same password, and look at the two fingerprints in the database: they must differ."
+  ]
+ },
+ "145": {
+  "text": "The token"
+ },
+ "146": {
+  "items": [
+   {
+    "id": "r155",
+    "html": "<b>By hand</b>a signed token (JWT) put in an <code>HttpOnly</code> cookie, and the server checks the signature and the algorithm and the expiry date before anything."
+   },
+   {
+    "id": "r156",
+    "html": "<b>With an agent in 2026</b>it writes the token and the signature and the check in ten minutes, and hooks it to the interface. Fast and working, and most of the templates it comes back with are “store the token in localStorage”."
+   },
+   {
+    "id": "r157",
+    "html": "<b>Where the agent gets it wrong here</b>it opens the token and shows what is inside it without checking the signature, or accepts <code>alg: none</code>, or puts the token in <code>localStorage</code> so any strange JavaScript sentence can read it. And it also ties the permission decision to the token itself, so the user stripped of the admin role still carries the admin role in their old token until it expires."
+   }
+  ]
+ },
+ "147": {
+  "items": [
+   "grep -rn \"localStorage\\|sessionStorage\" . — if the token is there, that is a direct XSS danger.",
+   "Take the token, change one character in the payload, and try it. It must be refused. If it was accepted, the check is not there.",
+   "Send a token with alg: none (you will find how to make it in 15.7). It must be refused.",
+   "Remove a role from a user in the database, and try the same token. It must be affected, not wait for the token to expire."
+  ]
+ },
+ "148": {
+  "text": "15.6 The permissions table you write before the code"
+ },
+ "149": {
+  "html": "Before you write any permissions line, write this table on a paper. Every row = something the user can do, and every column = a role. Once the table is in front of you, the code becomes a translation, not an effort of judgement."
+ },
+ "150": {
+  "head": [
+   "The ability",
+   "visitor",
+   "user",
+   "accountant",
+   "admin",
+   "Where it gets checked"
+  ],
+  "rows": [
+   [
+    "see the products page",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "no check"
+   ],
+   [
+    "see their account",
+    "no",
+    "yes",
+    "yes",
+    "yes",
+    "a session exists"
+   ],
+   [
+    "see their orders",
+    "no",
+    "yes",
+    "yes",
+    "yes",
+    "a session + the row's ownership"
+   ],
+   [
+    "see all the orders",
+    "no",
+    "no",
+    "yes",
+    "yes",
+    "the role"
+   ],
+   [
+    "edit a product's price",
+    "no",
+    "no",
+    "yes",
+    "yes",
+    "the role + a record in the changes log"
+   ],
+   [
+    "add a user",
+    "no",
+    "no",
+    "no",
+    "yes",
+    "the role + confirming with the password again"
+   ],
+   [
+    "restore a backup",
+    "no",
+    "no",
+    "no",
+    "yes",
+    "the role + a second key (MFA)"
+   ]
+  ]
+ },
+ "151": {
+  "title": "One rule that solves half the problems",
+  "html": "“Deny by default”: any new route, and any new page, and any command in the API, opens to no one until you say who is allowed. The opposite way (open to everyone and then close what you do not want) leaves anything forgotten open, and the attacker looks for the forgotten not the closed."
+ },
+ "152": {
+  "text": "The tests that must pass before handoff"
+ },
+ "153": {
+  "head": [
+   "The test",
+   "What it checks",
+   "If it fails it means"
+  ],
+  "rows": [
+   [
+    "sign-in with a right password ← 200 and a turn to the account",
+    "the main path",
+    "something in the check or the hash"
+   ],
+   [
+    "sign-in with a wrong password ← 401 and one message",
+    "not revealing the email exists",
+    "messages that differ between the two cases"
+   ],
+   [
+    "six wrong attempts ← 429 on the sixth",
+    "the attempt limit",
+    "no protection from guessing"
+   ],
+   [
+    "a protected page with no cookie ← 302 to sign-in",
+    "that the protection is not in the interface",
+    "the page is open to everyone"
+   ],
+   [
+    "the admin page with a viewer cookie ← 403",
+    "the role check on the server",
+    "the check in the interface only"
+   ],
+   [
+    "another user's order with your cookie ← 404",
+    "the row's ownership (IDOR)",
+    "a first-class permissions vulnerability"
+   ],
+   [
+    "sign out, and then the same cookie ← 302",
+    "revoking the session on the server",
+    "the session still alive after signing out"
+   ],
+   [
+    "changing a byte in the token ← refused",
+    "checking the signature",
+    "anyone can make a fake token"
+   ]
+  ]
+ },
+ "154": {
+  "html": "In the example we built, the third test passed like this:"
+ },
+ "155": {
+  "text": "$ for i in 1 2 3 4 5 6; do curl -sk -o /dev/null -w \"attempt $i → HTTP %{http_code}\\n\" \\\n    -X POST -d 'email=test@shop.test&password=wrong' https://localhost:3443/login; done\nattempt 1 → HTTP 401\nattempt 2 → HTTP 401\nattempt 3 → HTTP 401\nattempt 4 → HTTP 401\nattempt 5 → HTTP 401\nattempt 6 → HTTP 429"
+ },
+ "156": {
+  "html": "A real output · 26 December 2026 · five attempts allowed, and the sixth gets 429. This limit must be on the server, because any counter in the interface gets cancelled by clearing the cache."
+ },
+ "157": {
+  "text": "Exercises with their answers"
+ },
+ "158": {
+  "title": "Exercise 1 · The accountant role",
+  "html": "Add an accountant role that sees all the orders and edits the prices, and is forbidden from adding users or restoring a backup. The answer: (1) add two rows in the permissions table and a column in the table above. (2) In the can function add the two rules, and make the default “no”. (3) Add the two tests: an accountant on /admin/users must be 403, and an accountant on /admin/orders must be 200. (4) Run the two tests before you say you are done. If one of them passed by mistake, then the check is not on the server."
+ },
+ "159": {
+  "title": "Exercise 2 · The attempt limit",
+  "html": "Make the limit 5 attempts per email and 5 per IP address in 15 minutes, and the message one in both cases. The answer: two counters in memory or in the cache, keyed by the email once and the IP once, and every one returns to zero after 15 minutes. Important: the counter on the IP must be higher than the email's counter, because a whole office shares the same IP. The test: 6 attempts on one email ← 429, and 6 attempts on 6 emails from the same machine ← still 401 on the sixth if the IP's counter is higher."
+ },
+ "160": {
+  "title": "Exercise 3 · Changing the password",
+  "html": "When the user changes the password, all the other sessions get closed and they alone stay signed in. The answer: you have a sessions table holding user_id. After changing the password: delete all the rows of the same user_id except the current session's number, and record the change's time in the users table. The test: open two sessions for the same user, change the password from the first, and request a protected page from the second ← 302. And if there is no current session number (meaning the change is coming from the admin panel), delete all."
+ },
+ "161": {
+  "text": "15.6.1 The ready request you give the agent"
+ },
+ "162": {
+  "html": "The difference between an agent returning a sign-in system that works and an agent returning a system that looks like it works is the request. The request below is written to prevent the four mistakes in the section before it, and every line in it is there for a reason."
+ },
+ "163": {
+  "text": "Make sign-in with an email and a password in app/auth/, for an existing Node.js project.\n\nWhat is needed:\n- a /login page with two fields and a button, and one error message.\n- POST /login checks and generates a session, and turns to /account.\n- /account and /admin are protected. /admin is for the admin only.\n- POST /logout deletes the session from the server and from the browser.\n\nThe constraints (every one is mandatory):\n- the session a random 32-byte number in a cookie: HttpOnly; Secure; SameSite=Lax; Max-Age=1800.\n- storing any token in localStorage or sessionStorage is forbidden.\n- the password gets stored with scrypt at a cost factor of 2^17 and a 16-byte salt per user.\n- the check on the server on every route, and no check in the interface that anything relies on.\n- the error message one for both cases, and no difference between an email that exists and one that does not.\n- the attempt limit: 5 per email in 15 minutes.\n- adding a new library is forbidden. Touching files outside app/auth/ is forbidden.\n\nThe acceptance criteria (you must run it and tell me the real result):\n- test.sh holding 7 tests, all of them PASS.\n- curl -i -X POST /login produces a Set-Cookie line holding the three properties.\n- a user whose role is viewer on /admin returns 403 from the server.\n\nHand me: the files, and the complete test.sh output, and anything you did outside the plan."
+ },
+ "164": {
+  "html": "A request template. Note the last line: “and anything you did outside the plan” — this question reveals the biggest problem in agents' work, which is editing files no one asked for."
+ },
+ "165": {
+  "text": "15.6.2 Reviewing the agent's output in ten minutes"
+ },
+ "166": {
+  "html": "You will not read every line. You will read the things where, if they are wrong, the system looks working while it is broken. This order is built on risk: the first thing loses the account, and the last thing improves the look."
+ },
+ "167": {
+  "head": [
+   "#",
+   "What you look at",
+   "How you verify",
+   "If it is wrong"
+  ],
+  "rows": [
+   [
+    "1",
+    "the check on the server",
+    "curl -b \"sid=viewer\" -i /admin",
+    "anyone opens any page"
+   ],
+   [
+    "2",
+    "the cookie's properties",
+    "curl -i -X POST /login | grep -i set-cookie",
+    "the session gets stolen by a small script"
+   ],
+   [
+    "3",
+    "the password algorithm and its settings",
+    "grep -rn \"scrypt\\|bcrypt\\|argon\" app/",
+    "the database breaks in hours"
+   ],
+   [
+    "4",
+    "where the token is",
+    "grep -rn \"localStorage\" app/",
+    "any XSS takes the account"
+   ],
+   [
+    "5",
+    "generating a new number after sign-in",
+    "compare the cookie before and after",
+    "session fixation"
+   ],
+   [
+    "6",
+    "the error message",
+    "try an email that is not registered",
+    "revealing the accounts"
+   ],
+   [
+    "7",
+    "the attempt limit",
+    "6 attempts in a loop",
+    "guessing with no limit"
+   ],
+   [
+    "8",
+    "the row's ownership",
+    "open a number that is not yours",
+    "an IDOR vulnerability"
+   ]
+  ]
+ },
+ "168": {
+  "text": "The seven tests, as a file you run"
+ },
+ "169": {
+  "html": "This file is the same one we asked the agent for in the acceptance criteria. Seven lines, every line asking the server and comparing the code that came back:"
+ }
+}
