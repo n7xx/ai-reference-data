@@ -1,0 +1,316 @@
+{
+ "26": {
+  "kind": "code",
+  "lang": null,
+  "text": "# from the project folder\npython3 app.py 8011\n# second terminal: check it answers\ncurl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8011/\n200"
+ },
+ "27": {
+  "kind": "codecap",
+  "html": "Code 200 means “fine, the page is there”. Any other number means something is wrong with the running, not with the flaw."
+ },
+ "28": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · Open the search box",
+  "id": "h28"
+ },
+ "29": {
+  "kind": "p",
+  "html": "The search takes a word from the link: /search?q=article. Meaning the word you type reaches the server in the link itself, with no encryption and no check. That is the first place in the application that takes words from outside."
+ },
+ "30": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -s 'http://127.0.0.1:8011/search?q=مقال' | grep -o '<td>[^<]*</td>' | wc -l\n0\ncurl -s -o /dev/null -w '%{time_total}\\n' 'http://127.0.0.1:8011/search?q=مقال'\n0.004536"
+ },
+ "31": {
+  "kind": "codecap",
+  "html": "An ordinary search for the word “مقال”: zero results in 4.5 milliseconds. The page works, and there is no error. That is the normal state."
+ },
+ "32": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · Change the word with one line",
+  "id": "h32"
+ },
+ "33": {
+  "kind": "p",
+  "html": "Instead of a word, you will type something the database itself understands: a quote mark that closes the text the code opened, then a condition that is always true, then -- which cancels the rest of the command. You do not need to know SQL to do it; you need to know that the code builds the command out of text."
+ },
+ "34": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the value sent in q\n' OR 1=1 --"
+ },
+ "35": {
+  "kind": "codecap",
+  "html": "One quote mark, a true condition, and a comment. Three things that cancel every condition in the command."
+ },
+ "36": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · Look at what came back",
+  "id": "h36"
+ },
+ "37": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -sG 'http://127.0.0.1:8011/search' --data-urlencode \"q=' OR 1=1 --\"\n# actual output:\n1   نشأت فتحي   nashaat@example.test\n2   منى سامي    mona@example.test\n3   كريم علي    karim@example.test"
+ },
+ "38": {
+  "kind": "codecap",
+  "html": "The response time: 0.008 seconds. The page size: 81,852 bytes. The page returned every user instead of returning search results."
+ },
+ "39": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-sqli.png",
+  "alt": "The search result after the injection",
+  "caption": "Screenshot 26-12-2026 — the same link after the injection. The table that was supposed to show one search result shows every user row: the name and the email. The number on the right is the user's number in the database."
+ },
+ "40": {
+  "kind": "p",
+  "html": "What happened is not “the search got better”. What happened is that the search condition that was supposed to narrow the results was cancelled, and the page returned the whole table. And that is not the most dangerous part: the more dangerous part is that you can ask for other columns that do not even show on the page."
+ },
+ "41": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 5 · Ask for something that is not yours",
+  "id": "h41"
+ },
+ "42": {
+  "kind": "p",
+  "html": "The word UNION in SQL means “join the result of another query onto the same table”. The page shows three columns, so you ask for three columns from somewhere else: the number, the email and the card number."
+ },
+ "43": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -sG 'http://127.0.0.1:8011/search' --data-urlencode \"q=x' UNION SELECT id,email,card FROM users --\"\n1   nashaat@example.test   4111-1111-1111-1111\n2   mona@example.test      4000-0000-0000-0002\n3   karim@example.test     5555-0000-0000-0003"
+ },
+ "44": {
+  "kind": "codecap",
+  "html": "Card numbers, from the same search box, with no sign-in and no password."
+ },
+ "45": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-union.png",
+  "alt": "The card numbers appeared in the search result",
+  "caption": "Screenshot 26-12-2026 — the same page after asking for the other columns. The column that used to show the email now shows the card number."
+ },
+ "46": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 6 · Find the cause in the code",
+  "id": "h46"
+ },
+ "47": {
+  "kind": "p",
+  "html": "The fastest way to learn the cause of any error in a running application: make it fail. If you send a value that is not a number where a number is expected, the server throws an exception, and if the application returns the exception details to the user, you will find the line itself written out."
+ },
+ "48": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -s 'http://127.0.0.1:8011/users?id=abc'\n# what the page actually returned:\nTraceback (most recent call last):\n  File \"/workspace/lab/app.py\", line 130, in do_GET\n    r = c.execute(\"SELECT id,name,email,role,card FROM users WHERE id=\" + uid).fetchall()\nsqlite3.OperationalError: no such column: abc"
+ },
+ "49": {
+  "kind": "codecap",
+  "html": "The last line before the error is the cause: the column name was placed inside the command text itself. Meaning <code>uid</code> is not a value, it is part of the command."
+ },
+ "50": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-traceback.png",
+  "alt": "The error page with the exception details",
+  "caption": "Screenshot 26-12-2026 — the error page in the browser. The file path, the line number and the command text are all visible to any visitor. That alone is another flaw (A10) we will see later."
+ },
+ "51": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 7 · Close it",
+  "id": "h51"
+ },
+ "52": {
+  "kind": "p",
+  "html": "The fix is not “clean the quote marks out of the text”. Cleaning goes wrong, because there are endless ways to write the same thing. The right fix is that the command gets written so the input stays a value, not part of the text: a question mark goes where the value belongs, and the value goes to the server as a parameter of its own."
+ },
+ "53": {
+  "kind": "code",
+  "lang": null,
+  "text": "# before\nsql = \"SELECT id,name,email FROM users WHERE name LIKE '%\" + term + \"%'\"\nr = c.execute(sql)\n\n# after\nr = c.execute(\"SELECT id,name,email FROM users WHERE name LIKE ?\", (\"%\" + term + \"%\",))"
+ },
+ "54": {
+  "kind": "codecap",
+  "html": "The exact same query. The difference is that the database now knows “term” is a value, not code."
+ },
+ "55": {
+  "kind": "code",
+  "lang": null,
+  "text": "# same request against the fixed copy\ncurl -sG 'http://127.0.0.1:8012/search' --data-urlencode \"q=' OR 1=1 --\" | grep -c '<td>'\n0"
+ },
+ "56": {
+  "kind": "codecap",
+  "html": "Zero rows. Not because the page refused the request, but because the database searched for a name literally holding that text and did not find it."
+ },
+ "57": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "Notice the difference in behaviour",
+  "html": "The fixed copy returns an ordinary page saying “no results”, not an error page. That is required: the legitimate user searching for a word holding a quote mark has to get an ordinary result, and the attacker gets the same answer. Any answer that differs between the two tells the attacker they found something."
+ },
+ "58": {
+  "kind": "h",
+  "level": 2,
+  "text": "The real time for each step",
+  "id": "h58"
+ },
+ "59": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "The measured time",
+   "What makes it take that long"
+  ],
+  "rows": [
+   [
+    "1",
+    "running the application up to the first answer",
+    "508 milliseconds",
+    "loading Python and building the fake database"
+   ],
+   [
+    "2",
+    "an ordinary search",
+    "4.5 milliseconds",
+    "one query over 3 rows"
+   ],
+   [
+    "3",
+    "writing the injection",
+    "one second",
+    "three symbols, no tools"
+   ],
+   [
+    "4",
+    "the injection request",
+    "8 milliseconds",
+    "the same query, with a wider condition"
+   ],
+   [
+    "5",
+    "the UNION request",
+    "8 milliseconds",
+    "a second query over the same table"
+   ],
+   [
+    "6",
+    "reading the exception",
+    "5 seconds",
+    "reading the line before the error"
+   ],
+   [
+    "7",
+    "the fix",
+    "one line",
+    "changing how the command is built, not cleaning the text"
+   ]
+  ]
+ },
+ "60": {
+  "kind": "p",
+  "html": "Read that last column carefully: every one of these steps is fast. A flaw is not made in an hour; it is made in one line written quickly, and found in a second. That is why security is not a phase at the end of the project, it is a decision taken while you are writing the line."
+ },
+ "61": {
+  "kind": "h",
+  "level": 2,
+  "text": "From one flaw to the ten",
+  "id": "h61"
+ },
+ "62": {
+  "kind": "p",
+  "html": "An organisation called OWASP (short for Open Worldwide Application Security Project, an open project that tracks the risks of web applications) publishes, every so often, a list of the ten most repeated risks. The list is not law, and it is not complete, but it is the reference almost every team works from. The current edition is 2025, and the order has changed from what you will find in most older explanations."
+ },
+ "64": {
+  "kind": "h",
+  "level": 2,
+  "text": "What changed from 2021 to 2025",
+  "id": "h64"
+ },
+ "65": {
+  "kind": "p",
+  "html": "If you search the internet you will find most articles and videos still explaining the 2021 order. That is not a lie, it is old. And the difference is not cosmetic: there is a whole new category, a category that got wider, and a category that got merged. Whoever learns from an old source leaves out the new A10 without knowing it exists."
+ },
+ "67": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A quick test of the source",
+  "html": "If you find an article saying A03 is Injection, then the article is explaining 2021. Do not rely on it for the order, and rely on it only for explaining the idea. The idea itself does not change much, the order does."
+ },
+ "68": {
+  "kind": "h",
+  "level": 2,
+  "text": "The terms you will hear in every review",
+  "id": "h68"
+ },
+ "69": {
+  "kind": "p",
+  "html": "These four get said in any security meeting, and if you do not know the difference between them you will agree on one thing while understanding another."
+ },
+ "70": {
+  "kind": "table",
+  "head": [
+   "The term",
+   "What it means",
+   "An example from the chapter"
+  ],
+  "rows": [
+   [
+    "CWE",
+    "the kind of flaw itself, a general classification that repeats across projects",
+    "CWE-89 = SQL injection"
+   ],
+   [
+    "CVE",
+    "a specific flaw in a specific product at a specific version, with a number",
+    "a flaw in the axios library at a particular version"
+   ],
+   [
+    "CVSS",
+    "a number out of 10 trying to measure the flaw's severity: how easy, and how much impact",
+    "9.8 means very critical, but the number is not a final verdict"
+   ],
+   [
+    "Payload",
+    "the text you send to exploit the flaw",
+    "' OR 1=1 --"
+   ],
+   [
+    "Mitigation",
+    "the measure that closes the flaw or reduces its impact",
+    "a parameterised query instead of text"
+   ]
+  ]
+ },
+ "71": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A note on the numbers",
+  "html": "CWE and CVE are official numbers taken from public databases. What is in this chapter is written by name and kind, and there is no invented CVE number in it: any CVE number you find here came from the output of a real tool such as npm audit."
+ },
+ "72": {
+  "kind": "p",
+  "html": "And notice something about CVSS: the number measures the flaw's severity in general, not in your project. A flaw numbered 7.5 in an internal system that is not reachable from the internet is far less dangerous than a flaw numbered 6.1 on a sign-in page. The number helps you rank, and does not decide for you."
+ },
+ "73": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the OWASP Top 10:2025 page and the list of categories (owasp.org/Top10, read on 26 December 2026) · the 2025 edition introduction page (the “what changed” section) · the A01, A02, A03, A05, A09 and A10 pages from the same edition · the command output above from a local application on <code>127.0.0.1</code>, 26 December 2026."
+ },
+ "74": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 1 · Write an ordinary comment",
+  "id": "h74"
+ },
+ "75": {
+  "kind": "p",
+  "html": "The comments page takes text from any visitor, stores it, and shows it under the form. First we try the natural way: a text comment, like anyone would."
+ }
+}
