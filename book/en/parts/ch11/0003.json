@@ -1,0 +1,109 @@
+{
+ "61": {
+  "text": "The idea from zero: a baker baking for each customer"
+ },
+ "62": {
+  "html": "In the previous section there was a shelf holding a printed menu. Here there is no shelf: there is a baker standing there, every customer orders, and he bakes for them on the spot. The advantage is that the bread is fresh and exactly as they ordered it, and the drawback is that every customer consumes flour and time, and if the customers are many the baker will not keep up."
+ },
+ "63": {
+  "html": "That is exactly server-side generation (SSR). The visitor requests a page, and the server gathers the data from where it is, puts it into an HTML template, and sends the complete result. The browser receives HTML holding the content written out, so it draws it straight away without waiting for any JavaScript."
+ },
+ "64": {
+  "text": "The first proof: two requests, two different results"
+ },
+ "65": {
+  "html": "This page holds a line saying the time it was generated at. I requested it twice in a row and compared the hash:"
+ },
+ "67": {
+  "html": "The hash changed, and that is not a fault: it is the proof the page is calculated with every request. And if you were building a static page, a differing hash between two requests would mean something is wrong. The same test, the same command, and a completely opposite meaning, because the kind of execution is different."
+ },
+ "68": {
+  "alt": "A page generated on the server holding a line saying the generation time",
+  "caption": "Screenshot 26 December 2026 — the page generated on the server: the three products are in the HTML itself, and at its end a line saying «اتولدت السيرفر الساعة ٠٠:٥٧:٥٢ يوم ٢٦ ديسمبر ٢٠٢٦». That time is not in any file on disk; it was written at the moment of the request."
+ },
+ "69": {
+  "text": "The second proof: the server tells the browser not to store it"
+ },
+ "71": {
+  "html": "cache-control: no-store means: do not store this copy at your end or at any intermediary. And that is logical, because this copy belongs to the moment it was generated at. And note what is missing: there is no Content-Length, because the server builds the page while it is sending it, so it does not know its final size until the end. That is the mechanical difference between a file on a shelf and a page that gets generated."
+ },
+ "72": {
+  "text": "The third proof: the secret stays on the server"
+ },
+ "73": {
+  "html": "This page reads a key from an environment variable on the server, and uses it in printing on the server's black screen only. I checked what reached the browser:"
+ },
+ "75": {
+  "html": "The result is zero in the HTML, and the key is visible in the server's log. Meaning the key worked in the right place, and did not travel to the wrong place at all. That is the most important gain from SSR: anything needing a secret has its natural place here."
+ },
+ "76": {
+  "title": "The price you pay",
+  "html": "Every visitor costs the server work. If the page takes 200 milliseconds to prepare, and your server holds 50 requests at the same moment, then this page's ceiling is 250 visitors a second before the queue starts. The static page itself costs almost nothing. That is why large sites put a cache in front of the server: the first request gets calculated, and the rest take the calculated copy."
+ },
+ "77": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write a route on the server that gathers the data and puts it into a template, and you define for each route whether it gets stored or not.",
+    "two requests in a row, with a different hash, and the secret not present in the response."
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for an explicit SSR route, and tell it the key comes from an environment variable, and ask it to show you the raw response rather than the page in the browser.",
+    "you look at curl yourself and compare: is the content in the HTML, or does it need JavaScript?"
+   ],
+   [
+    "the agent's mistake here",
+    "it puts the key in a component that gets sent to the browser, or makes the page SSR and puts another visitor's data into it from the shared cache, or forgets no-store on a page holding personal data.",
+    "the check: grep the response for the key, and request the page with two different accounts and compare the content."
+   ]
+  ]
+ },
+ "78": {
+  "items": [
+   "Request the page twice with curl and compare the hash: if the page is supposed to change, it must differ.",
+   "Look at cache-control: a page holding user data must be no-store or private.",
+   "Search the response for any key: grep -c \"sk_\" must produce zero."
+  ]
+ },
+ "79": {
+  "html": "Source: MDN's documentation for the Cache-Control header and the no-store value · Node's documentation for process.env. The commands and their results from an actual run on 26 December 2026 on Node version 22.24.0."
+ },
+ "80": {
+  "text": "The idea from zero: a box holding the ingredients"
+ },
+ "81": {
+  "html": "Instead of the restaurant handing you a ready plate, it hands you a box holding the ingredients and an instruction sheet. You are the one cooking on your table. If the ingredients arrived, the food is ready quickly and fresh. If something from the box got lost on the way, you do not eat."
+ },
+ "82": {
+  "html": "That is rendering in the browser (CSR). The server sends an empty page holding a place for the content, with a JavaScript file along with it. The browser downloads the file, runs it, and the file requests the data from the server, and then it draws the content. Three steps one after another, and each of them takes a full network round trip."
+ },
+ "83": {
+  "text": "The first proof: the content is not in the HTML"
+ },
+ "84": {
+  "html": "The HTML the server sent for this page is complete, at 439 bytes, and it literally says:"
+ },
+ "86": {
+  "html": "Look for the word «حقيبة» in that response: it is not there. Nor the price, nor any product. What is there is <div id=\"root\"> holding the word «بيجهز…» and an app.js file. All the real content gets generated later, inside the browser."
+ },
+ "87": {
+  "alt": "The page with JavaScript stopped: the content's place is empty",
+  "caption": "Screenshot 26 December 2026 · JavaScript stopped — this is what the user sees if the file was late or stopped: a heading, the word «بيجهز…», and a button. No products."
+ },
+ "88": {
+  "alt": "The same page after the JavaScript ran: the products appeared",
+  "caption": "Screenshot 26 December 2026 · after it ran — the same page after app.js ran and fetched the data: the three products appeared. The content came from the network, not from the HTML."
+ },
+ "89": {
+  "text": "The second proof: the extra trip costs time"
+ },
+ "90": {
+  "html": "I measured this page on the same network I measured all the pages with: 400 milliseconds of delay and 1.6 megabits. The first product appeared on screen after 1256 milliseconds, the middle of three measurements. The same content word for word on a page generated on the server appeared after 431 milliseconds. The difference is 825 milliseconds, and it is roughly two full network round trips, and that is exactly what this page pays."
+ }
+}
