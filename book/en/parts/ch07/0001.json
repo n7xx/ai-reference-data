@@ -1,0 +1,264 @@
+{
+ "__opener__": {
+  "kicker": "The three languages",
+  "title": "HTML, CSS and JavaScript",
+  "lead": "Any page in the world, from the cheapest page to the strongest product, is made with three languages only. One puts the words and images in place, one gives them their appearance, and one makes them move and listen to you. This chapter builds one complete page with the three, step by step, and tells you exactly where each language stops, and when an agent writes all three together and produces something that works in appearance and does nothing."
+ },
+ "0": {
+  "text": "What this chapter covers"
+ },
+ "1": {
+  "html": "Ask someone just starting what the difference is between HTML, CSS and JavaScript, and most answers will be “the first puts the words, the second colours them, and the third makes them work”. That is true and not enough. What makes the difference at work is knowing each language's limits: what happens when you try to make appearance with HTML, what happens when you try to add content with CSS, and what happens to the whole page when JavaScript takes time while it runs."
+ },
+ "2": {
+  "html": "Those limits are not academic details. Each one turns into a real fault: a page that breaks on mobile, a button the keyboard cannot reach, a list that appears empty for half the visitors, and text coming from a user turning into code that runs in the browser. Those four happen every day, and their cause is one: someone mixed up the three languages."
+ },
+ "3": {
+  "html": "In this chapter you will build a page called “today's products”: a heading, three product cards, a button for each, and a bar saying what is in the basket. You will build it in five stages, each measured with real numbers from a real run, each with a screenshot. And at the end you will see the same page made the agent's way, and see the difference in the numbers with your own eyes."
+ },
+ "4": {
+  "title": "HTML: the structure",
+  "html": "It says what exists: a heading, a card, a button, a link. Without HTML there is no page, only text thrown on the screen."
+ },
+ "5": {
+  "title": "CSS: the appearance",
+  "html": "It says what these things look like: place, colour, size, spacing. Without CSS the page works and is ugly, but understandable."
+ },
+ "6": {
+  "title": "JavaScript: the behaviour",
+  "html": "It says what the page does when you press. Without JS the page reads and works, but nothing changes without opening a new page."
+ },
+ "7": {
+  "title": "How to read this chapter",
+  "html": "The chapter is split into three layers. The first layer (from zero) holds the work by hand: a page built in five stages, each with a screenshot and numbers. The second layer (at work) shows the same page being made with an agent in 2026, and the check after each step. The third layer (under the hood) shows how the browser understands these three languages from the inside, where the agent gets it wrong at this level, and how to confirm before the work reaches a client. If you are in a hurry, read the third layer only."
+ },
+ "8": {
+  "text": "The chapter map"
+ },
+ "9": {
+  "head": [
+   "Section",
+   "What it is about",
+   "What you can do after it"
+  ],
+  "rows": [
+   [
+    "7.1",
+    "the three that make the page, and what each controls",
+    "name the language responsible for anything you see, and tell content from appearance from behaviour"
+   ],
+   [
+    "7.2",
+    "tag, element and attribute: dissecting a line of HTML",
+    "read any line of HTML and say what it does, and tell the file from the tree"
+   ],
+   [
+    "7.3",
+    "the basic structure and doctype, and the browser mode",
+    "start a page right from the first line, and know what a page running in the wrong mode means"
+   ],
+   [
+    "7.4",
+    "the tags that carry meaning, and who reads them",
+    "pick the right tag, and know who benefits from that choice"
+   ],
+   [
+    "7.5",
+    "recovery: when you make a mistake and the browser does not stop",
+    "predict the final tree when tags are wrong, and find the cause of an invisible fault"
+   ],
+   [
+    "7.6",
+    "CSS: the rule, the value and the order",
+    "know which rule won and why, and calculate specificity by hand"
+   ],
+   [
+    "7.7",
+    "the box: content-box and border-box",
+    "calculate any element's width before seeing it, and know where that number comes from"
+   ],
+   [
+    "7.8",
+    "JavaScript: where it goes and what time it eats",
+    "choose blocking, defer or async, and measure the difference"
+   ]
+  ]
+ },
+ "10": {
+  "title": "The page we will work on",
+  "html": "The “today's products” page: three product cards, each holding a name, a price, a list of two features and a button, and below them a bar saying what is in the basket. In the end it produces 36 elements in the tree, one file of 2740 bytes, 13 CSS rules, and no library at all. Every number in this chapter was measured in Chrome 159 on Linux, on 26 December 2026, and the images are from the same run."
+ },
+ "11": {
+  "html": "First layer · from zero"
+ },
+ "12": {
+  "text": "7.1 The three that make the page"
+ },
+ "13": {
+  "html": "Take this comparison and walk with it: the page is a building. HTML is the plot, the rooms and the doors: it says what exists and where. CSS is the finishing: the colour, the paint, the tiles and the measurements. JavaScript is the electricity: the moment you press a switch the light comes on, and without electricity the building is inhabited and working, but nothing moves on its own."
+ },
+ "14": {
+  "html": "That comparison carries you to one important point: in a building, if the electricity is cut the walls stay standing. The same on the page. If JavaScript falls over, the page is still there and readable, but what was doing something stopped doing it. The problem starts when someone builds the walls out of electricity: a page that is all divs with not one heading, and the button made from a div moved by JS. That page works, and fails at the first check."
+ },
+ "15": {
+  "text": "The table that prevents mixing them up"
+ },
+ "16": {
+  "head": [
+   "The language",
+   "What it controls",
+   "What happens without it",
+   "The first thing you check"
+  ],
+  "rows": [
+   [
+    "HTML",
+    "the content and its meaning: what this is, and who reads it",
+    "raw text on the screen, no headings, no links, no buttons",
+    "the number of headings and semantic tags in the tree"
+   ],
+   [
+    "CSS",
+    "the appearance: place, size, colour, spacing",
+    "a working page with a basic appearance, and readable",
+    "the number of rules, and the computed value of any property"
+   ],
+   [
+    "JavaScript",
+    "the behaviour: reacting to a press, and changing the page",
+    "the page reads, and nothing changes except by following a link",
+    "the page with JS off, and its shape while JS is slow"
+   ]
+  ]
+ },
+ "17": {
+  "html": "<b>HTML</b> is a markup language, not a programming language. It has no variables, no conditions, no loops. It describes: this is a heading, this is a card, this is a button. The browser reads it and builds a tree from it."
+ },
+ "18": {
+  "html": "<b>CSS</b> is a language of rules. Each rule says: the elements shaped like this take this property with this value. It does not execute, it applies. And the browser is what calculates the order between the rules."
+ },
+ "19": {
+  "html": "<b>JavaScript</b> is a full programming language. It has variables, conditions, loops and functions. It is the only one of the three that makes a decision at run time."
+ },
+ "20": {
+  "text": "A guide by numbers: the same words, different elements"
+ },
+ "21": {
+  "html": "I wrote the same page content twice. Once as ordinary text with no tags, and once as HTML holding tags. The words on screen are nearly the same, and the difference is in the tree:"
+ },
+ "22": {
+  "head": [
+   "The measure",
+   "text with no tags",
+   "the same text as HTML"
+  ],
+  "rows": [
+   [
+    "elements on the page",
+    "5",
+    "34"
+   ],
+   [
+    "headings",
+    "0",
+    "5 (one h1, one h2, three h3)"
+   ],
+   [
+    "buttons",
+    "0",
+    "3"
+   ],
+   [
+    "lists and their items",
+    "0",
+    "3 lists and 6 items"
+   ],
+   [
+    "links",
+    "0",
+    "1"
+   ],
+   [
+    "tree depth",
+    "1",
+    "6 levels"
+   ]
+  ]
+ },
+ "23": {
+  "html": "Five elements against 34. The words read are the same, and what can be navigated and understood is not. That number is not a detail: it is the difference between a page a screen reader reads in order, and a page it reads as continuous text with no head and no tail."
+ },
+ "24": {
+  "text": "The tools you will work with"
+ },
+ "25": {
+  "html": "This whole chapter is measured with tools that live in the browser, are free, and need no installation. These five are enough for any HTML, CSS and JS work:"
+ },
+ "26": {
+  "head": [
+   "The tool",
+   "How you open it",
+   "What you ask it"
+  ],
+  "rows": [
+   [
+    "Elements",
+    "Ctrl+Shift+C then press on the element",
+    "what the tree looks like, and what the element is inside"
+   ],
+   [
+    "Styles",
+    "beside Elements, same panel",
+    "which rule won, and which lost"
+   ],
+   [
+    "Console",
+    "Ctrl+Shift+J",
+    "the measurements and values: offsetWidth and getComputedStyle"
+   ],
+   [
+    "Network",
+    "Ctrl+Shift+I then the Network tab",
+    "how many files loaded, each one's size, and its order"
+   ],
+   [
+    "Performance",
+    "the Performance tab then record",
+    "where the time went, and whether there is a long task"
+   ]
+  ]
+ },
+ "27": {
+  "html": "<b>If you do not know where to start</b> open Elements first. Eighty percent of “why does the look go wrong” questions are solved there, before opening any other tab."
+ },
+ "28": {
+  "alt": "Text with no tags",
+  "caption": "Screenshot 1 — 26 December 2026: stage zero: the same page content, written as ordinary text in body with no tags at all. Five elements in the whole page. This appearance is the minimum the browser shows, and nothing in it tells the browser what anything is."
+ },
+ "29": {
+  "html": "And the shape you will write exactly, when the Arabic text sits on its own line inside the tag:"
+ },
+ "31": {
+  "html": "The second line is the text that gets read. The tag around it, the content in the text, and the browser turns them into a heading in the tree. The final appearance is in screenshot 2 below."
+ },
+ "32": {
+  "alt": "The same content with HTML tags",
+  "caption": "Screenshot 2 — 26 December 2026: the same content after it became tags: header, main, section and three articles, headings h1, h2 and h3, ul lists, and button buttons. The appearance is still basic, and the real difference is in the tree: 34 elements, a depth of 6, and one main heading."
+ },
+ "33": {
+  "items": [
+   "Open any page you like, and press Ctrl+U to see the original file. Find the tags saying “this is a heading” and “this is a button”, and the page was built right from the start.",
+   "Open the same page, right-click a button, and choose Inspect. Find a div with onclick instead of a button, and you are looking at a page that will fail the keyboard check.",
+   "Before you write any line, write the content as ordinary text. Then give each part the tag that describes it. The tag goes on the meaning, not the appearance."
+  ]
+ },
+ "34": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · HTML: HyperText Markup Language</span>, <span class=\"ltr\" dir=\"ltr\">MDN · CSS: Cascading Style Sheets</span> and <span class=\"ltr\" dir=\"ltr\">MDN · JavaScript</span> (read 26 December 2026) · the element and heading counts from a local run in Chrome 159, 26 December 2026."
+ },
+ "35": {
+  "text": "7.2 Tag, element and attribute: dissecting a line of HTML"
+ },
+ "36": {
+  "html": "Everything in HTML is built from three words: tag, element and attribute. The difference between them is not language, it is what lets you read someone else's code and know what they meant."
+ }
+}
