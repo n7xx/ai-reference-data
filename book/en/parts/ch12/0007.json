@@ -1,0 +1,303 @@
+{
+ "177": {
+  "head": [
+   "The symptom",
+   "The likely cause",
+   "The check"
+  ],
+  "rows": [
+   [
+    "the server is running and does not answer",
+    "it listens on 127.0.0.1 only, or the port is closed",
+    "curl from the same machine, and then from another machine"
+   ],
+   [
+    "it answers 200 on everything",
+    "a general route catching any request",
+    "request a wrong route and read the status code"
+   ],
+   [
+    "the page stops under crowding",
+    "a synchronous operation inside a route, or a slow query",
+    "measuring a fast route while a slow route runs"
+   ],
+   [
+    "the response holds unreadable Arabic",
+    "the type header without charset=utf-8",
+    "curl -sI and look at content-type"
+   ],
+   [
+    "the server falls over after hours",
+    "a memory leak, or state growing in memory",
+    "RSS after every load, and see whether it settles or rises"
+   ],
+   [
+    "the user gets thrown out of their account",
+    "sessions in the process's memory with more than one process",
+    "run two processes and try signing in"
+   ],
+   [
+    "there is no trace of a failed request",
+    "the log records the errors only, or records nothing at all",
+    "count the lines in the log after 10 requests"
+   ],
+   [
+    "it works on your machine and not on the server",
+    "a relative file path, or a missing environment variable",
+    "run the production version on your machine, and read the server's log"
+   ]
+  ]
+ },
+ "178": {
+  "text": "A check list before deploy"
+ },
+ "179": {
+  "html": "Ten things, each with its command. If one of them is not verified, the deploy is postponed rather than gambled:"
+ },
+ "180": {
+  "head": [
+   "#",
+   "The thing",
+   "The command or the check"
+  ],
+  "rows": [
+   [
+    "1",
+    "the log says the port",
+    "read the first line after start-up"
+   ],
+   [
+    "2",
+    "every route answers with the right code",
+    "curl -s -o /dev/null -w \"%{http_code}\" for every route"
+   ],
+   [
+    "3",
+    "the wrong route is 404",
+    "curl on a route that does not exist"
+   ],
+   [
+    "4",
+    "the type and encoding header",
+    "curl -sI and look at content-type"
+   ],
+   [
+    "5",
+    "the request body limit works",
+    "send a body larger than the limit, it must be 413"
+   ],
+   [
+    "6",
+    "there is no blocking in the routes",
+    "a slow route + a fast route at the same moment"
+   ],
+   [
+    "7",
+    "the memory is stable",
+    "ps -o rss= -p PID after repeated load"
+   ],
+   [
+    "8",
+    "the rate limiting works",
+    "repeated requests quickly, it must be 429"
+   ],
+   [
+    "9",
+    "the secrets are outside the code",
+    "grep -r \"sk_\" . in the repository"
+   ],
+   [
+    "10",
+    "the orderly shutdown",
+    "send the stop signal while running a load, and see whether any requests failed"
+   ]
+  ]
+ },
+ "181": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write the route list before the code, check the six steps yourself, and make the log a line per request.",
+    "every route answers with the right code, and the wrong route is 404, and the log holds a line per request"
+   ],
+   [
+    "with an agent in 2026",
+    "you use the request formula, and ask for the curl outputs in the handoff, and compare them with what you ran.",
+    "the handoff holds real outputs, and you counted them"
+   ],
+   [
+    "the agent's mistake here",
+    "it hands over a server answering on everything, and logging one message at start-up, and leaving the blocking in the main route.",
+    "the check: a wrong route, and the log after 10 requests, and measuring the blocking"
+   ]
+  ]
+ },
+ "182": {
+  "items": [
+   "Write the route list in the project's description before any code, and make it a reference for the agent and for you.",
+   "Make the handoff hold curl outputs for every route, not a screenshot from the browser.",
+   "Check the six steps before handoff, and record the result in one place."
+  ]
+ },
+ "183": {
+  "html": "Source: the HTTP status codes from RFC 9110 · Node's documentation for server.listen and the Content-Type header · these faults from running the experiment on 26 December 2026 and from common mistakes in real projects."
+ },
+ "184": {
+  "html": "Third layer · under the hood"
+ },
+ "185": {
+  "text": "The limits: four numbers that must be known"
+ },
+ "186": {
+  "html": "Every server has natural limits, and not knowing them means you learn them when someone crosses them. The four that matter in the first week:"
+ },
+ "187": {
+  "head": [
+   "The limit",
+   "If it is not defined",
+   "The usual limit in a small project"
+  ],
+  "rows": [
+   [
+    "the request body's size",
+    "one large request eats the process's whole memory",
+    "1 megabyte, and less in JSON routes"
+   ],
+   [
+    "the request's execution time",
+    "a slow request holds resources until it fails",
+    "10 seconds as a maximum, and less in simple routes"
+   ],
+   [
+    "the request count from one source",
+    "one script locks the server for everyone",
+    "60 requests a minute per source, and fewer at sign-in"
+   ],
+   [
+    "the concurrent connection count",
+    "the queue grows and the server slows for everyone",
+    "determined by your own measurement, not by a general number"
+   ]
+  ]
+ },
+ "188": {
+  "html": "And the numbers in the last column are a starting point, not a verdict. What defines them is the measurement: the size of the real requests you have, the response time you accept, and the user count. What is not acceptable is not knowing them at all."
+ },
+ "189": {
+  "text": "The entry points that must be closed"
+ },
+ "190": {
+  "html": "There are things that open with every new server and get forgotten. Not all of them are dangerous, but all of them can be seen from outside:"
+ },
+ "191": {
+  "head": [
+   "The entry point",
+   "The risk",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "detailed error messages",
+    "they reveal the file paths and the library versions",
+    "a general message to the user, and the details in the log only"
+   ],
+   [
+    "an admin route with no password",
+    "anyone does anything",
+    "it gets closed or covered with authentication before any deploy"
+   ],
+   [
+    "the directory listing",
+    "it reveals files that should not be visible",
+    "it gets closed in the server's settings"
+   ],
+   [
+    "the version headers",
+    "they tell the attacker to test a known vulnerability in that version",
+    "they get removed or reduced: server and x-powered-by"
+   ],
+   [
+    "requests from any source (open CORS)",
+    "any other site takes your users' data",
+    "a defined list of sources, not *"
+   ]
+  ]
+ },
+ "192": {
+  "text": "The protection done from the first day"
+ },
+ "193": {
+  "html": "Full security has a chapter of its own, but five things must be there before the first deploy, and all of them are settings rather than complex code:"
+ },
+ "194": {
+  "html": "<b>HTTPS forced.</b> Any request on HTTP gets turned to HTTPS, with a <code>strict-transport-security</code> header."
+ },
+ "195": {
+  "html": "<b>The secrets outside the code.</b> The keys in environment variables on the server, and no key in the repository nor in the log."
+ },
+ "196": {
+  "html": "<b>A limit on requests.</b> A number of requests a minute per source, and a 429 answer when it is crossed."
+ },
+ "197": {
+  "html": "<b>Checking the inputs.</b> Every field coming in gets checked for its type and size before any use, and no user text gets executed or put into a query as it is."
+ },
+ "198": {
+  "html": "<b>A log for the important events.</b> Sign-in, permission change, repeated failure. Those events are what reveal the attempts before they succeed."
+ },
+ "199": {
+  "title": "The server is not a place for trust",
+  "html": "Anything coming from outside the server gets treated as an untrusted input: the request body, and the headers, and the cookies, and the uploaded files, and any response from another service. Trust is not an assumption, it is the result of a check. And the first mistake that repeats: the code trusting a field coming from the browser because “we are the ones who put it there”."
+ },
+ "200": {
+  "text": "The server that does not stop"
+ },
+ "201": {
+  "html": "Graceful shutdown is a thing that gets forgotten and hurts: when you deploy a new version, the old process gets closed while there are requests running. If the close is sudden, those requests fail and the user sees an error. Graceful shutdown means: stop receiving new requests, finish what is running, and then close. What verifies it is simple: send the stop signal while running a load, and see whether any requests failed."
+ },
+ "202": {
+  "text": "Who brings the server back when it falls"
+ },
+ "203": {
+  "html": "The process will fall. It is not a question of “if”, it is a question of “when”. And what brings it back is not your code, it is something watching it: a process manager in the system, or a container platform, or a hosting service. What they do is one: they run the process, and watch its exit, and restart it, and move its log to a place you can read from."
+ },
+ "204": {
+  "head": [
+   "The thing",
+   "If it is not there",
+   "How you confirm it is there"
+  ],
+  "rows": [
+   [
+    "automatic restart",
+    "the server falls and stays down until someone notices",
+    "kill the process yourself: kill PID, and see whether it came back"
+   ],
+   [
+    "a health route",
+    "monitoring cannot tell a working server from a hanging one",
+    "curl -s /health must answer ok quickly"
+   ],
+   [
+    "a central log",
+    "the log is lost with the process that fell",
+    "look at the log after the restart: does it hold the lines from before the fall?"
+   ],
+   [
+    "an orderly restart",
+    "running requests fail with every deploy",
+    "deploy while running a load, and see whether any requests failed"
+   ]
+  ]
+ },
+ "205": {
+  "html": "And the difference between “working” and “hanging” matters: the process may exist and be taking memory, but not answering. That is why the health route must test something real: answer quickly, and say the server can serve, not only that the process is alive. And if the health route itself asks the database, keep it a very light query or none, so it does not become the cause of the fall."
+ },
+ "206": {
+  "text": "Rate limiting in code: five requests a second"
+ }
+}
