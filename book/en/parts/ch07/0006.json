@@ -1,0 +1,292 @@
+{
+ "176": {
+  "html": "<b>The agent's mistake</b> the button ends up a <code>div</code> carrying <code>onclick</code>. The measured result: 0 semantic elements, 0 <code>button</code>, 2 <code>div</code>s that get pressed, and 0 things the keyboard reaches. Tab across the whole page stays on <code>body</code>."
+ },
+ "177": {
+  "items": [
+   "document.querySelectorAll('header,main,section,article,nav,footer,h1,h2,h3,ul,li').length. If it is zero, the work goes back.",
+   "Press Tab from the top of the page to the end. If the focus does not move, there are fake buttons.",
+   "Look for onclick in the file. Every one on a div is a problem."
+  ]
+ },
+ "178": {
+  "text": "The third subject: styling"
+ },
+ "179": {
+  "html": "By hand: one CSS file, classes whose names say what they do, and each rule written once. Then a change happens in one place."
+ },
+ "180": {
+  "html": "With an agent: it writes the styling inside the tags, because that is faster to generate and guarantees the appearance. And it hands over a page where 12 elements carry style, each holding the same colour repeated."
+ },
+ "181": {
+  "html": "<b>The agent's mistake</b> when you ask for a colour change, it edits one place and leaves the rest. The page ends up holding two shades of the same colour, and nobody knows which is right."
+ },
+ "182": {
+  "items": [
+   "document.querySelectorAll('[style]').length. A large number means scattered styling.",
+   "Look at the number of rules in document.styleSheets. A complete page with 4 rules has something wrong.",
+   "Try changing a colour from one place, and see how many elements change."
+  ]
+ },
+ "183": {
+  "text": "The fourth subject: the box and measurements"
+ },
+ "184": {
+  "html": "By hand: you set box-sizing from the first line, and you write measurements on the basis that the width you write is the final width. And you provide an alternative for a fixed measurement on small screens."
+ },
+ "185": {
+  "html": "With an agent: it puts width: 300px on each card, builds a row with flex, and tells you it is done. On a 1280 screen it looks fine, and at 360 it breaks."
+ },
+ "186": {
+  "html": "<b>The agent's mistake</b> the layout goes past the screen. The measurement: at 360, the page width became 827 and the content 407. Meaning the user drags horizontally to see the card."
+ },
+ "187": {
+  "items": [
+   "Open DevTools, set the width to 360, and look at document.documentElement.scrollWidth. It must equal the screen width.",
+   "Select the card and print offsetWidth and getComputedStyle(el).boxSizing.",
+   "If there is a fixed width, ask: what happens below it."
+  ]
+ },
+ "188": {
+  "text": "The fifth subject: behaviour"
+ },
+ "189": {
+  "html": "By hand: one listener on the container, changing text and a property, and the main content in HTML. And any text coming from a user goes in with textContent."
+ },
+ "190": {
+  "html": "With an agent: it writes a script inside the page, assembles HTML from strings, and makes all the content depend on JS. The result works in the test and fails in reality."
+ },
+ "191": {
+  "html": "<b>The agent's mistake</b> user text going into <code>innerHTML</code>. The measurement: an <code>img</code> element was created, and the code in the attribute ran. And if JS falls over, the page comes out empty: 0 cards out of 3."
+ },
+ "192": {
+  "items": [
+   "Turn JavaScript off, and refresh. The main content must still be there.",
+   "Look for innerHTML, and confirm every use is with text you wrote.",
+   "Check whether the script has defer, and measure DOMContentLoaded before and after."
+  ]
+ },
+ "193": {
+  "text": "A complete task from start to finish"
+ },
+ "194": {
+  "html": "This is a real task in the order you work it: a products page, from request to handoff. The table says each step, what you do, and the output that must be in your hand before carrying on."
+ },
+ "195": {
+  "head": [
+   "The minute",
+   "What you do",
+   "The output in your hand",
+   "If it is not there"
+  ],
+  "rows": [
+   [
+    "0",
+    "write the request with acceptance criteria",
+    "text holding the content, the constraints and the required numbers",
+    "do not carry on. A vague request costs more time than starting right"
+   ],
+   [
+    "3",
+    "receive the files",
+    "index.html and one style",
+    "go back to the request, do not edit yourself"
+   ],
+   [
+    "5",
+    "open the tree and read it",
+    "an element count, a depth, and headings in order",
+    "no measurement, so no review"
+   ],
+   [
+    "8",
+    "check the semantics",
+    "the count of article, button and h2",
+    "the work goes back to the agent with a numeric condition"
+   ],
+   [
+    "11",
+    "check the keyboard",
+    "Tab across the whole page, and a visible marker",
+    "fake buttons, and it goes back to button"
+   ],
+   [
+    "14",
+    "check the images and names",
+    "0 images without alt, 0 buttons without a name",
+    "you write the description yourself, you do not leave it"
+   ],
+   [
+    "17",
+    "check the styling",
+    "[style] = 0, and the rules in one place",
+    "ask for the styling to be gathered"
+   ],
+   [
+    "20",
+    "check 360",
+    "scrollWidth = the screen width",
+    "fix the layout before handoff"
+   ],
+   [
+    "23",
+    "turn JS off and refresh",
+    "the main content showing",
+    "the content moves into HTML"
+   ],
+   [
+    "26",
+    "measure performance",
+    "DOMContentLoaded, and the script with defer",
+    "add defer and measure again"
+   ],
+   [
+    "29",
+    "ask for the explanation",
+    "five lines: tree, rules, measurements, behaviour, check",
+    "the work is half understood, and that is not a handoff"
+   ],
+   [
+    "32",
+    "hand over",
+    "the page plus the check table with numbers and a date",
+    "a handoff with no numbers is not a handoff"
+   ]
+  ]
+ },
+ "196": {
+  "text": "Ask for the explanation, not only the code"
+ },
+ "197": {
+  "html": "Once the work passes the check, there is a step that separates someone who grows from someone who stops: make the agent explain what it did in the order of the three languages. The default explanation is a narration of the code, and that is not useful. The request below produces something you can use a month later:"
+ },
+ "198": {
+  "items": [
+   "Explain the page in exactly five lines:",
+   "1. The structure: which tags you used, and why those in particular.",
+   "2. The meaning: which semantic element stands for what, and what happens if you remove it.",
+   "3. The appearance: which rule is most likely to conflict with a future change.",
+   "4. The measurements: where it is most likely to break at 360.",
+   "5. The behaviour: what happens if JavaScript falls over.",
+   "And if you are not sure about one of the five, say “not sure” rather than guessing."
+  ]
+ },
+ "199": {
+  "html": "<b>Why the explanation matters</b> it exposes what the code hides: an agent that wrote 12 <code>style</code>s inside tags can explain “the appearance”, but will dodge the question “what happens if you remove it”. The questions that find no answer are the map of your next piece of work."
+ },
+ "200": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">MDN · HTML elements reference</span>, <span class=\"ltr\" dir=\"ltr\">MDN · CSS box-sizing</span>, <span class=\"ltr\" dir=\"ltr\">MDN · Element.innerHTML</span> and <span class=\"ltr\" dir=\"ltr\">W3C · WCAG 2.2</span> (read 26 December 2026) · the numbers from a local run in Chrome 159, 26 December 2026."
+ },
+ "201": {
+  "text": "7.17 The same page with an agent in 2026"
+ },
+ "202": {
+  "html": "The request written right is a short text holding the content and the acceptance criteria. The request written wrong is “make a nice products page”. The difference is not length, the difference is that the first holds things you can measure."
+ },
+ "203": {
+  "head": [
+   "A bad request",
+   "A good request"
+  ],
+  "rows": [
+   [
+    "“make a nice products page”",
+    "“today's products page, 3 products, each with a name, a price, a list of two features, and an add to basket button”"
+   ],
+   [
+    "no constraints",
+    "“semantic HTML: header, main, article and button. No div that gets pressed”"
+   ],
+   [
+    "no stated appearance",
+    "“CSS in one file inside the page, box-sizing: border-box, and a layout that holds at 360 wide”"
+   ],
+   [
+    "no acceptance criteria",
+    "“0 elements without a name, 0 divs that get pressed, 0 images without alt, and the button reachable with the keyboard”"
+   ],
+   [
+    "nothing forbidden",
+    "“no innerHTML with outside text, and no !important”"
+   ]
+  ]
+ },
+ "204": {
+  "text": "What came back from the bad request"
+ },
+ "205": {
+  "html": "I asked an agent for “a simple, fast products page” with no constraints. What came back looks acceptable in the screenshot, and that is the most dangerous kind:"
+ },
+ "206": {
+  "alt": "The agent's page",
+  "caption": "Screenshot 9 — 26 December 2026: the agent's output. Three things catch the eye: the heading is a light colour on white, the price is an even lighter colour, and there is a purple square at the bottom right whose purpose is unclear (it is an img with no description). The appearance is “acceptable” from a distance, and the check says something completely different."
+ },
+ "207": {
+  "html": "I measured that page with the same tools I measured our page with:"
+ },
+ "208": {
+  "head": [
+   "The measurement",
+   "the agent's page",
+   "our page"
+  ],
+  "rows": [
+   [
+    "elements",
+    "19",
+    "36"
+   ],
+   [
+    "semantic elements",
+    "0",
+    "9"
+   ],
+   [
+    "headings",
+    "0",
+    "5"
+   ],
+   [
+    "real buttons",
+    "0",
+    "3"
+   ],
+   [
+    "divs that get pressed",
+    "2",
+    "0"
+   ],
+   [
+    "things the keyboard reaches",
+    "0",
+    "4"
+   ],
+   [
+    "images without a description",
+    "1",
+    "0"
+   ],
+   [
+    "elements carrying style inside the tag",
+    "12",
+    "0"
+   ],
+   [
+    "the heading's contrast",
+    "3.03 : 1",
+    "7.55 : 1"
+   ],
+   [
+    "the price's contrast",
+    "2.6 : 1",
+    "7.55 : 1"
+   ]
+  ]
+ },
+ "209": {
+  "html": "Read that table carefully. This page has 19 elements, 12 of them carrying styling inside the tag, 0 semantic elements, and 0 things the keyboard reaches. I pressed Tab three times and the focus stayed on body all three. And the contrast is 3.03 and 2.6, against a minimum of 4.5 for ordinary text. Meaning even before the keyboard, there is text unreadable for a large share of people."
+ },
+ "210": {
+  "html": "<b>The big mistake</b> this page works with a mouse. For a user navigating with the keyboard, or a screen reader, or the sun in their eyes, this page does not exist. And there is no error message anywhere, and not one test fails."
+ }
+}
