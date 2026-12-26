@@ -1,0 +1,101 @@
+{
+ "113": {
+  "title": "The most deceptive sentence",
+  "html": "“This data is typed, the compiler agrees”. The agreement means the shape you wrote matches the shape you wrote. Nobody asked the server. If the server changes a field, the compiler will keep agreeing, and the code will fall over."
+ },
+ "114": {
+  "items": [
+   "Any place with fetch or JSON.parse or localStorage.getItem: make it unknown, not any.",
+   "Write one check function per important shape, named isX, returning v is X.",
+   "At the start of the project, try sending wrong data yourself: change the price to text, and see what the page does. If it falls over, the check is missing.",
+   "If the project is large, use a validation library (zod or its like) instead of writing the check by hand."
+  ]
+ },
+ "115": {
+  "text": "8.5.5 Checking JavaScript with no conversion"
+ },
+ "116": {
+  "html": "There is a third path between “no types” and “converting the whole project”: make the compiler check the .js files as they are. The two flags --allowJs and --checkJs, with --strict. I tried it on the same JavaScript file from the start of the chapter:"
+ },
+ "118": {
+  "html": "A real output from <code>tsc</code> 7.0.2, 26 December 2026. The <code>.js</code> file as it is, and 3 errors came out of it."
+ },
+ "119": {
+  "html": "The second error in this file is lovely: the compiler inferred from the data that price may be a number or text, and told you exactly. Meaning the check works on ordinary JavaScript, with not one line converted."
+ },
+ "120": {
+  "html": "And if you add JSDoc comments, you can specify the shape inside a .js file:"
+ },
+ "123": {
+  "html": "A real output, 26 December 2026. The comment declared the shape, and the wrong data was refused."
+ },
+ "124": {
+  "head": [
+   "The path",
+   "The file",
+   "What you get"
+  ],
+  "rows": [
+   [
+    "ordinary JavaScript",
+    ".js",
+    "no check"
+   ],
+   [
+    "checkJs + JSDoc",
+    ".js",
+    "a full check with no conversion, and the shape written in a comment"
+   ],
+   [
+    "TypeScript",
+    ".ts",
+    "a full check, and the shape is part of the language"
+   ]
+  ]
+ },
+ "125": {
+  "html": "<b>When to choose checkJs</b> when the project is large and there is no time for conversion, or when the team is not agreed on TypeScript. The gain is immediate, and the conversion cost is zero. The loss is that the shape is written in a comment, and nothing forces you to update it the way the language does."
+ },
+ "126": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing: type predicates</span>, <span class=\"ltr\" dir=\"ltr\">MDN · JSON.parse</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript · FAQ: why does JSON.parse return any</span> (read 26 December 2026) · the outputs from <code>tsc</code> 7.0.2 and <code>node</code> 22.24, 26 December 2026."
+ },
+ "127": {
+  "text": "8.6 A complete basket function, step by step"
+ },
+ "128": {
+  "html": "This is the example you will walk through. A function that calculates a basket's total, and applies a discount. We start with ordinary JavaScript, and add types in three steps, and after each step we run tsc and record what happened. These steps are the same ones you will do in any old file."
+ },
+ "129": {
+  "text": "Step zero: the code as it is"
+ },
+ "131": {
+  "html": "I ran it as JavaScript: it prints 2090. I ran the compiler on it in strict mode:"
+ },
+ "133": {
+  "html": "A real output, 26 December 2026. One error: the parameter with no type."
+ },
+ "134": {
+  "html": "Notice something important: this code was printing a correct number (2090) even though the second price was text. Why? Because price * qty on numeric text turns it into a number. That coincidence is what lets the mistake live for months: the numbers came out right, so nobody doubted."
+ },
+ "135": {
+  "text": "Step one: a type for the parameter"
+ },
+ "138": {
+  "html": "A real output, 26 December 2026. The error moved from the parameter to the data itself, and that is what we want."
+ },
+ "139": {
+  "html": "This is what happens in every conversion: the moment you put a type in, the error moves from the place you are looking at to the place you wrote the value in. And line 8 is the one holding '320' between quotation marks. The mistake that was hidden is now written."
+ },
+ "140": {
+  "text": "Step two: fix the data, and add the discount"
+ },
+ "143": {
+  "html": "A real output, 26 December 2026. Zero errors, and the result: the total 2090, without a discount 2090, and with a 10% discount 1881."
+ },
+ "144": {
+  "html": "And in these lines two things were added without a word: percent?: number says the argument may be absent, and the check if (percent === undefined) is what deals with that case. Without that check, the strict compiler would have refused total * percent, and for sound reasons."
+ },
+ "145": {
+  "text": "Step three: look at the resulting file"
+ }
+}
