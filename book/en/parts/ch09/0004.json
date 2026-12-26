@@ -1,0 +1,245 @@
+{
+ "99": {
+  "head": [
+   "The kind of data",
+   "The right place",
+   "Why"
+  ],
+  "rows": [
+   [
+    "a filter or the current page",
+    "in the address (query)",
+    "it must survive copying and sharing"
+   ],
+   [
+    "a basket or a draft",
+    "above all the pages, or in storage",
+    "it must survive navigation"
+   ],
+   [
+    "temporary form state",
+    "in the component itself",
+    "it does not matter if it is lost when you leave the page"
+   ],
+   [
+    "data from the server",
+    "a data layer or a cache",
+    "it does not belong to a particular component"
+   ]
+  ]
+ },
+ "100": {
+  "title": "A mistake that reaches production",
+  "html": "Putting all the state in one place “so it stays simple” makes any small change render the whole application. And the opposite: putting every state inside its component makes the data get lost on the first navigation. The rule: the state lives at the nearest component that holds everything needing it, and page data lives in the address."
+ },
+ "101": {
+  "items": [
+   "Open any screen, copy the address, and open it in a new tab. If it is not the same screen, the routing is incomplete.",
+   "Add an element, go to another page, and come back. If it is lost, the state is in the wrong place.",
+   "Press back in the browser. It must return to the same screen with the same state that is in the address."
+  ]
+ },
+ "102": {
+  "text": "9.4.5 The filter in the address, not in the state"
+ },
+ "103": {
+  "html": "Anything the user expects to come back to as they left it belongs in the address. The filter is the nearest example: the user chose “the tasks not yet finished”, and sent the link to a colleague. If the filter is in state, the colleague opens the link and sees all the tasks, and the user says “it does not work”."
+ },
+ "105": {
+  "html": "These lines solve three things at once: the link works for the colleague, going back in the browser returns to the same filter, and a refresh does not lose the choice. And there is no extra state in the component."
+ },
+ "106": {
+  "head": [
+   "The data",
+   "In the state",
+   "In the address"
+  ],
+  "rows": [
+   [
+    "the current page",
+    "a link that does not work",
+    "a link that works, and sharing"
+   ],
+   [
+    "the filter or the order",
+    "lost on refresh",
+    "stays"
+   ],
+   [
+    "the page number in a long list",
+    "back does not work",
+    "back works"
+   ],
+   [
+    "text in a search field",
+    "temporarily acceptable",
+    "stays if the search gets shared"
+   ]
+  ]
+ },
+ "107": {
+  "html": "<b>The dividing line</b> data the user expects to find as they left it = the address. Temporary data that does not matter if lost = state. And the text in a search field sits between the two: keep it in state, and send the request to the address when the user presses search."
+ },
+ "108": {
+  "text": "9.4.6 Shared layout and nested routes"
+ },
+ "109": {
+  "html": "When two pages have the same top and side menu, the layout gets written once in a parent route, and the pages switch inside it:"
+ },
+ "111": {
+  "head": [
+   "The case",
+   "With no parent route",
+   "With a parent route"
+  ],
+  "rows": [
+   [
+    "the top and the menu",
+    "written in every page",
+    "once in the layout"
+   ],
+   [
+    "an edit in the layout",
+    "an edit in every page",
+    "an edit in one place"
+   ],
+   [
+    "the layout's state (an open menu)",
+    "lost on every navigation",
+    "stays because the layout is not removed"
+   ],
+   [
+    "scrolling and focus",
+    "repeated in every page",
+    "done once"
+   ]
+  ]
+ },
+ "112": {
+  "html": "<b>An important difference</b> the layout is not removed on navigation, so its state stays. The page inside it is removed, so its state gets lost (as you saw in 9.4). And that is what decides where you put the state."
+ },
+ "113": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">React Router · Routes and Route</span>, <span class=\"ltr\" dir=\"ltr\">React Router · HashRouter</span> and <span class=\"ltr\" dir=\"ltr\">MDN · History API</span> (read 26 December 2026) · the behaviour from a local run in Chrome 159, 26 December 2026."
+ },
+ "114": {
+  "text": "9.5 The same application in ordinary JavaScript"
+ },
+ "115": {
+  "html": "The same screen exactly: a heading, a form, three tasks, a button on each task. The difference is there is no framework. The render function builds the whole tree from the state every time, with no comparison at all:"
+ },
+ "117": {
+  "html": "This version is about 60 lines, and its whole size is 2144 bytes (HTML + CSS + JS in one file). The framework version is 268689 bytes of minified JavaScript. The difference is 125 times, and that is not a measure on its own: you are paying the difference for things you will see below."
+ },
+ "118": {
+  "text": "The numbers side by side"
+ },
+ "119": {
+  "head": [
+   "The measurement",
+   "with the framework",
+   "ordinary JavaScript",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "the file size",
+    "268689 bytes",
+    "2144 bytes",
+    "the framework 125 times"
+   ],
+   [
+    "the request count",
+    "2",
+    "1",
+    "one extra request"
+   ],
+   [
+    "DOMContentLoaded",
+    "77 ms",
+    "21 ms",
+    "the framework 3.6 times"
+   ],
+   [
+    "load",
+    "77 ms",
+    "24 ms",
+    "the framework 3.2 times"
+   ],
+   [
+    "elements in the tree",
+    "27",
+    "23",
+    "4 extra elements"
+   ],
+   [
+    "changes when adding a task",
+    "1 added, 0 removed",
+    "3 added, 3 removed",
+    "the framework changes one element"
+   ]
+  ]
+ },
+ "120": {
+  "html": "All the numbers from the same machine and the same browser, 26 December 2026. The sizes from the files themselves, and the times from <code>performance</code> in the browser."
+ },
+ "121": {
+  "html": "Read that table properly. The framework was 56 ms slower on the first load, and saved two changes on every update. If the application holds a large list that updates often, the 56 ms is paid once, and the saving repeats. And if the application is a page holding three elements that do not change, you paid 266 kilobytes for a benefit that does not exist."
+ },
+ "122": {
+  "html": "<b>The rule that works</b> the framework wins when there is a lot of state that changes, components sharing data, and a team writing together. And it loses when the page is static or nearly static, and the interaction in it is little. The decision is not taste, it is a calculation: how many changes a minute, how many developers, and how much size is acceptable."
+ },
+ "123": {
+  "items": [
+   "Measure the bundle size that actually reaches the user, not the size of node_modules.",
+   "Measure the first load time on a slow network, not on your machine.",
+   "Count the changes on screen in your most active interaction. If it is little, the framework is not earning its price."
+  ]
+ },
+ "124": {
+  "text": "9.5.5 Why the difference is not always important"
+ },
+ "125": {
+  "html": "The numbers in 9.5 say the framework was 56 ms slower on the first load, and saved two changes on every update. The right question is not “which is better”, it is “how often does each of them happen in your application”."
+ },
+ "126": {
+  "head": [
+   "The kind of application",
+   "Updates a minute",
+   "Who wins"
+  ],
+  "rows": [
+   [
+    "a landing page",
+    "zero",
+    "ordinary JavaScript, by a difference of 266 kilobytes"
+   ],
+   [
+    "a blog",
+    "few",
+    "ordinary JavaScript, or a framework with rendering on the server"
+   ],
+   [
+    "a dashboard holding filters",
+    "dozens",
+    "the framework, because every update saves work"
+   ],
+   [
+    "a chat application",
+    "hundreds",
+    "the framework, and the saving repeats every second"
+   ],
+   [
+    "a small widget in a large page",
+    "few",
+    "ordinary JavaScript, and the widget needs no bundle"
+   ]
+  ]
+ },
+ "127": {
+  "html": "And the calculation is simple: if the application does 100 updates in a session, and the saving is 2 changes per update, you saved 200 changes in the tree against 266 kilobytes. And if it does 3 updates, you paid 266 kilobytes for 6 changes."
+ },
+ "128": {
+  "title": "The number that gets forgotten",
+  "html": "266 kilobytes is not a large number on wifi, and it is a large number on a slow network in a distant province. The decision must be calculated on the user's network, not yours."
+ }
+}
