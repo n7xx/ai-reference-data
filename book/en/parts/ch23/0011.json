@@ -1,0 +1,184 @@
+{
+ "140": {
+  "kind": "h",
+  "level": 2,
+  "text": "Five steps, once a week",
+  "id": "h140"
+ },
+ "142": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 1 · The eight questions",
+  "id": "h142"
+ },
+ "143": {
+  "kind": "p",
+  "html": "Not \"keywords\", but complete questions in the customer's own words, written the way they say them on the phone: \"how many days does a flyer take?\", \"how far do you deliver?\", \"what is the minimum quantity?\", \"is there a discount on a big order?\", \"do you print on gloss paper?\", \"do you take payment on delivery?\", \"do you work on Friday?\", \"what is the difference between A5 and A4?\". Those eight cover what people actually ask, not what you want to sell."
+ },
+ "144": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · Asking and recording",
+  "id": "h144"
+ },
+ "145": {
+  "kind": "p",
+  "html": "You ask every question in an answer engine, open the links under the answer, and write in a table: the question, the date it was asked, the links that were quoted, and the sentence that was quoted. The sentence matters more than the link: the link tells you who, and the sentence tells you why."
+ },
+ "146": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The thing you have to write in the report",
+  "html": "The answer changes. The same question can come back with a different answer a week later, or for another user, or in other words. That is why every row in the table has to hold the date, and any comparison between two weeks has to be between two rows with two dates, not between \"this week\" and someone's memory."
+ },
+ "147": {
+  "kind": "h",
+  "level": 3,
+  "text": "Steps 3 and 4 · The comparison",
+  "id": "h147"
+ },
+ "148": {
+  "kind": "p",
+  "html": "Take the passage that was quoted from the competitor, put your own passage next to it, and fill the five slots: does it hold a number? a duration? a place? a check date? is the sentence complete on its own? Those five are what made the difference in most of the cases I saw in this chapter."
+ },
+ "149": {
+  "kind": "table",
+  "head": [
+   "The slot",
+   "The passage that got quoted",
+   "Your passage"
+  ],
+  "rows": [
+   [
+    "a number",
+    "\"500 flyers for 1,450 pounds\"",
+    "\"our prices are competitive\""
+   ],
+   [
+    "a duration",
+    "\"three working days\"",
+    "none"
+   ],
+   [
+    "a place",
+    "\"inside Cairo and Giza\"",
+    "\"we deliver everywhere\""
+   ],
+   [
+    "a check date",
+    "\"last update: December 2026\"",
+    "none"
+   ],
+   [
+    "a complete sentence",
+    "yes, 61 characters",
+    "no, it needs what came before it"
+   ]
+  ]
+ },
+ "150": {
+  "kind": "codecap",
+  "html": "This table is the report. You do not need to explain why someone else got quoted: the empty slots do the explaining."
+ },
+ "151": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 5 · One change, and a measurement",
+  "id": "h151"
+ },
+ "152": {
+  "kind": "p",
+  "html": "You change one passage only, and record the change in a file with its date. A week later you ask again and compare. If the passage got quoted, you have one piece of evidence that the work helped. And if it did not, that does not mean the change was wrong: it means you need another round, or that this question is not yours to win, and that is possible and allowed to be said."
+ },
+ "153": {
+  "kind": "h",
+  "level": 2,
+  "text": "What you hand the agent: ten things",
+  "id": "h153"
+ },
+ "155": {
+  "kind": "h",
+  "level": 2,
+  "text": "The three commands before handover",
+  "id": "h155"
+ },
+ "156": {
+  "kind": "code",
+  "lang": null,
+  "text": "# 1) is there a complete passage?\npython3 extract.py http://127.0.0.1:8030/after.html price cost turnaround delivery\n# 2) are there numbers with no source?\npython3 claims.py http://127.0.0.1:8030/after.html\n# 3) are the visitors allowed?\npython3 bots.py"
+ },
+ "157": {
+  "kind": "codecap",
+  "html": "Three commands, three answers, and not one of them an opinion. The first shows you there is a sentence worth taking, the second shows you the numbers and their dates, and the third shows you every visitor's decision from the file itself."
+ },
+ "158": {
+  "kind": "h",
+  "level": 2,
+  "text": "Exercises, and their solutions",
+  "id": "h158"
+ },
+ "159": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 1 · All the numbers are in an image",
+  "id": "h159"
+ },
+ "160": {
+  "kind": "p",
+  "html": "A restaurant's page has all its prices in a picture of the menu. The owner says \"the picture is clearer\". What do you do?"
+ },
+ "161": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "An image is not read as information: there is no text in it, and no passage can be taken from it.",
+   "The answer is not a long alt: alt describes the image, it does not put a price table there.",
+   "The answer: a text table under the image with the same numbers, and the image stays for the look.",
+   "You add a line: \"prices updated on [the date]\", and run claims.py to confirm every number has a date."
+  ]
+ },
+ "162": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 2 · The price only, with no duration and no area",
+  "id": "h162"
+ },
+ "163": {
+  "kind": "p",
+  "html": "A page holds \"500 flyers for 1,450 pounds\" and nothing else. The customer asks \"how many days does it take?\" and \"where do you deliver?\". What is missing?"
+ },
+ "164": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Two sub-questions out of the four the engine searches for are missing.",
+   "You add one sentence: \"and it takes 3 working days, with delivery inside Cairo and Giza\".",
+   "You run extract.py with the same words as the two questions, and see where the score moved from 0.55.",
+   "If the score did not move, the problem is the words: use the customer's own words (\"how many days\", \"where do you deliver\")."
+  ]
+ },
+ "165": {
+  "kind": "h",
+  "level": 3,
+  "text": "Exercise 3 · The agent wrote a number with no source",
+  "id": "h165"
+ },
+ "166": {
+  "kind": "p",
+  "html": "An agent came back with a page holding \"prices start at 900 pounds\" and no date and no source. What do you do?"
+ },
+ "167": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Do not tidy the wording and move on. First thing: where did this number come from? If it is not in the official price list, it gets deleted.",
+   "If it is in the list, you add the date: \"checked on [the date]\".",
+   "You run claims.py on the page, and look for the (D) and (S) marks on that line.",
+   "You put an explicit line in the next request: \"any number not in the attached file is forbidden, and if you need a number, say it does not exist\"."
+  ]
+ },
+ "168": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the commands and outputs from the experiment server <code>127.0.0.1:8030</code> on 26 December 2026 · the sub-question framing from Google's official page (26 December 2026)."
+ }
+}
