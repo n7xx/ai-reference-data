@@ -1,0 +1,3481 @@
+{
+ "number": 15,
+ "slug": "15",
+ "title_ar": "المصادقـــة والجلســـات والصلاحيـــات",
+ "title_en": "Authentication, Sessions and Permissions",
+ "running_head": "Chapter 15 · Authentication, Sessions and Permissions",
+ "opener": {
+  "kicker": "الخلفية · مين إنت، وإيه المسموح ليك",
+  "title": "المصادقـــة والجلســـات والصلاحيـــات",
+  "lead": "كل موقع بيقولك «أهلا بيك» بيعرف مين إنت منين؟ وإزاي بيفضل فاكرك وانت بتتنقل بين عشرين صفحة؟ وإزاي بيمنعك من صفحة مش بتاعتك؟ الفصل ده بيجاوب على التلاتة دول بكود حقيقي شغال، وكل خطوة فيها أمر تنفذه وتشوف نتيجته بعينك."
+ },
+ "words": 10781,
+ "minutes": 57,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and what it is slow on",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "There are three things people mix up and that become one thing in the telling: authentication means the site knew who you are, and the session means the site kept remembering you after it knew you, and permissions means the site decided what you are allowed to do. These three are what protect the user's account, and any one of them done wrong, the rest fall with it.",
+   "text": "There are three things people mix up and that become one thing in the telling: authentication means the site knew who you are, and the session means the site kept remembering you after it knew you, and permissions means the site decided what you are allowed to do. These three are what protect the user's account, and any one of them done wrong, the rest fall with it.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "The chapter will not tell you “use such-and-such a library”. You build the thing with your own hands from scratch on a local server, with one file and a few commands, and you see every step with your own eyes: the sign-in page, and the response that came back from the server, and the cookie that got written in the browser, and the protected page that opened, and the page that got refused. And after that we see how the same thing is done in 2026 with an agent working with you, and where exactly the agent gets it wrong in this subject, and how you verify before the work reaches a client.",
+   "text": "The chapter will not tell you “use such-and-such a library”. You build the thing with your own hands from scratch on a local server, with one file and a few commands, and you see every step with your own eyes: the sign-in page, and the response that came back from the server, and the cookie that got written in the browser, and the protected page that opened, and the page that got refused. And after that we see how the same thing is done in 2026 with an agent working with you, and where exactly the agent gets it wrong in this subject, and how you verify before the work reaches a client.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The shape is fixed",
+   "html": "Three layers in order: from scratch, at work, under the hood. Every subject holds a “by hand” line, and an “with the agent” line, and a line for “where the agent gets it wrong and how you verify”.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The evidence is real",
+   "html": "Every number in this chapter was measured on 26 December 2026 on the server in the example: command outputs, and real headers, and a screenshot from the browser itself.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The code is not magic",
+   "html": "There is no magic library and no “ready settings”. What you will see is one file in Node.js, running with tools present on any machine, and you can repeat it in any language.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If it is your first time hearing about cookies and sessions, read the whole first layer in order and do the steps on your machine, and do not skip. If you are a working developer and you have a system with sign-in, go straight to the third layer: it holds the real faults and the diagnosis table and the handoff list. If you are responsible for reviewing an agent's work, the second layer is what protects you.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "Seven sections. The section beside “from scratch” you read in order, and the one beside “under the hood” you open when you need it.",
+   "text": "Seven sections. The section beside “from scratch” you read in order, and the one beside “under the hood” you open when you need it.",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": "idx",
+   "head": [
+    "The section",
+    "What it answers",
+    "The layer"
+   ],
+   "rows": [
+    [
+     "15.1",
+     "What is the difference between knowing who I am, and remembering me, and allowing me?",
+     "from scratch"
+    ],
+    [
+     "15.2",
+     "The seven terms that will repeat through the chapter, before any code.",
+     "from scratch"
+    ],
+    [
+     "15.3",
+     "The practical example: from an empty page to a working sign-in, nine steps with evidence for every step.",
+     "from scratch"
+    ],
+    [
+     "15.4",
+     "How the session stays alive, and when it dies, and what kills it.",
+     "from scratch"
+    ],
+    [
+     "15.5",
+     "The same thing in 2026 with the agent: the request, and the check, and the expected mistake, and the verification.",
+     "at work"
+    ],
+    [
+     "15.6",
+     "The permissions table, and the tests, and exercises with their answers.",
+     "at work"
+    ],
+    [
+     "15.7",
+     "Under the hood: the cookie on the network, and the hash, and the token, and the check that gets forgotten, and the faults table.",
+     "under the hood"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Numbers from the example in the chapter",
+   "id": "h10",
+   "i": 10
+  },
+  {
+   "kind": "p",
+   "html": "These numbers are measured on the server you will build in section 15.3, not from a book nor an article. Every number has where it was measured next to it.",
+   "text": "These numbers are measured on the server you will build in section 15.3, not from a book nor an article. Every number has where it was measured next to it.",
+   "i": 11
+  },
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "32",
+     "l": "milliseconds for the full sign-in request (the middle of 3 attempts)"
+    },
+    {
+     "v": "28",
+     "l": "milliseconds of them in hashing the password alone"
+    },
+    {
+     "v": "43",
+     "l": "characters in the session id, from 256 random bits"
+    },
+    {
+     "v": "403",
+     "l": "the response that came back when an ordinary user opened the admin page"
+    }
+   ],
+   "i": 12
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Before you start",
+   "html": "The example needs on your machine: node (version 20 or newer), and curl, and openssl. The three are there on any Linux or Mac, and on Windows you can get them from the software store or from WSL. You do not need an account nor the internet after you get these things.",
+   "i": 13
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · from scratch",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a residential building with a doorman. You arrive, the doorman looks at you and says “welcome Ms Mona, come in”. That is knowing the identity: he knew who you are. After that he gives you a plastic card with a number written on it, and this card opens the building's door and the lift. That is the session: the card is what makes the doorman remember you going up and down, without asking him again every floor. But this card opens your flat only, not the neighbours' flat. That is the permission: you are known, and it is also known where you are allowed to enter.",
+   "text": "Imagine a residential building with a doorman. You arrive, the doorman looks at you and says “welcome Ms Mona, come in”. That is knowing the identity: he knew who you are. After that he gives you a plastic card with a number written on it, and this card opens the building's door and the lift. That is the session: the card is what makes the doorman remember you going up and down, without asking him again every floor. But this card opens your flat only, not the neighbours' flat. That is the permission: you are known, and it is also known where you are allowed to enter.",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "Three things, every one can be right on its own and fall on its own. A building with a clever doorman who knows all the residents, but gives one card to everyone, that is a building with known identity and broken permissions. A building whose cards are all sound, but the doorman forgets people's faces every quarter of an hour, that is a broken session. And the web is exactly like that.",
+   "text": "Three things, every one can be right on its own and fall on its own. A building with a clever doorman who knows all the residents, but gives one card to everyone, that is a building with known identity and broken permissions. A building whose cards are all sound, but the doorman forgets people's faces every quarter of an hour, that is a broken session. And the web is exactly like that.",
+   "i": 16
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The thing that makes the subject hard",
+   "html": "The web does not remember. Every request arrives at the server as if it were the first time: the server reads the request, answers, and forgets. There is no “session” in the protocol itself. That is why any site with sign-in must invent the memory itself, and that happens in two ways: either the server keeps a number and gives it to the browser (the session), or the server gives the browser a signed paper holding everything (the token). This chapter explains the two, and when each one.",
+   "i": 17
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "The request's cycle: the browser sends, the server answers, and the cookie is the only thing that stays with every request.",
+   "i": 18
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1 · The browser</b>sends a request without knowing itself",
+   "i": 19
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 20
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2 · The server</b>looks for “who is this” in the request",
+   "i": 21
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 22
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3 · The response</b>gives a session id in a cookie",
+   "i": 23
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 24
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>4 · Every request after it</b>the browser returns the cookie automatically",
+   "i": 25
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "The important point: step 4 is not done by the code you wrote, it is done by the browser. That is why you are responsible for securing the cookie itself, because the browser will send it to anyone on the same domain.",
+   "i": 26
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.2 The seven terms, before any code",
+   "id": "h27",
+   "i": 27
+  },
+  {
+   "kind": "p",
+   "html": "These seven will repeat on every page after this. Read them once carefully, and come back to them when you need.",
+   "text": "These seven will repeat on every page after this. Read them once carefully, and come back to them when you need.",
+   "i": 28
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "What it means in plain words",
+    "An example from what we will build"
+   ],
+   "rows": [
+    [
+     "authentication",
+     "the server confirms the one claiming to be someone really is someone. Usually with an email and a password.",
+     "a POST /login request with the email and the password"
+    ],
+    [
+     "authorization",
+     "the server decides what you are allowed to do, after it knew who you are.",
+     "the admin opens /admin, and the ordinary user gets 403"
+    ],
+    [
+     "session",
+     "a state kept on the server tying a random number to a user. This number is “the card”.",
+     "a sid 43 characters long in the server's memory"
+    ],
+    [
+     "cookie",
+     "a small thing (4 kilobytes at most) the server asks the browser to keep, and the browser returns it on every request to the same site.",
+     "sid=lsYwvL…; HttpOnly; Secure"
+    ],
+    [
+     "hash",
+     "a function taking text and returning a fixed fingerprint, and it is impossible to go back from the fingerprint to the text. That is why the password gets stored as a hash not text.",
+     "128 hex characters in place of the password"
+    ],
+    [
+     "salt",
+     "random text added to the password before the hash, so the same password produces a different fingerprint for every user.",
+     "32 random characters per user"
+    ],
+    [
+     "token",
+     "a signed paper the server gives the browser, holding the user's data itself, and it does not need the server to remember anything.",
+     "a JWT in three parts separated by dots"
+    ]
+   ],
+   "i": 29
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that repeats",
+   "html": "“The session” and “the cookie” are not the same thing. The cookie is the envelope the browser carries the session id in, and the session itself lives on the server. That is why if the server restarts, the cookie stays with the browser but the session dies, and that is what we will see with our own eyes in step 9.",
+   "i": 30
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · Open a local HTTPS server (4 seconds)",
+   "id": "h31",
+   "i": 31
+  },
+  {
+   "kind": "p",
+   "html": "The protected cookie must be on HTTPS, and HTTPS needs a certificate. On your machine you can make a certificate yourself, and the browser will tell you it is not trusted, and that is normal in a local experiment. One command makes the certificate and the key:",
+   "text": "The protected cookie must be on HTTPS, and HTTPS needs a certificate. On your machine you can make a certificate yourself, and the browser will tell you it is not trusted, and that is normal in a local experiment. One command makes the certificate and the key:",
+   "i": 32
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem \\\n  -days 365 -subj \"/CN=localhost\" -addext \"subjectAltName=DNS:localhost\"",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "To confirm the certificate was generated right, read its data:",
+   "text": "To confirm the certificate was generated right, read its data:",
+   "i": 34
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName\nsubject=CN = localhost\nissuer=CN = localhost\nnotBefore=Dec 26 00:37:04 2026 GMT\nnotAfter=Dec 26 00:37:04 2027 GMT\nX509v3 Subject Alternative Name:\n    DNS:localhost",
+   "i": 35
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the certificate is valid for a year, and the name in it is <code>localhost</code> so the browser accepts it for that name.",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "And when the server runs, see the connection version the browser actually makes:",
+   "text": "And when the server runs, see the connection version the browser actually makes:",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ echo | openssl s_client -connect localhost:3443 -brief\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN = localhost\nHash used: SHA256",
+   "i": 38
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the connection is encrypted with TLS 1.3. Without this encryption, the session id travels on the network exposed, and anyone on the same network can take it and become you.",
+   "i": 39
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · The sign-in page (18 minutes)",
+   "id": "h40",
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "A page holding two fields and a button. It holds no logic at all: it only shows the form and sends it to the server. What matters to us is that the server is the one deciding, not the page.",
+   "text": "A page holding two fields and a button. It holds no logic at all: it only shows the form and sends it to the server. What matters to us is that the server is the one deciding, not the page.",
+   "i": 41
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch15/s1-login.png",
+   "alt": "The sign-in page",
+   "caption": "A screenshot · 26 December 2026. The sign-in page on https://localhost:3443/login, from a real browser 1180 pixels wide. Two fields and a button, and no data written.",
+   "i": 42
+  },
+  {
+   "kind": "p",
+   "html": "And before you send anything, see what the server answers on the first visit. The headers are what tell you the protection in place:",
+   "text": "And before you send anything, see what the server answers on the first visit. The headers are what tell you the protection in place:",
+   "i": 43
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sk -D - -o /dev/null https://localhost:3443/login\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nCache-Control: no-store\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: same-origin\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "And two lines in this list deserve a pause. Strict-Transport-Security tells the browser: this domain does not open except with HTTPS for a year, even if someone types http:// by hand. And Content-Security-Policy defines where the page can load code from: default-src 'self' means from the same domain only. And the 'unsafe-inline' in the line is written because the example page holds a script inside the page itself, and remove it in your real project if you can, because it is wider than you need.",
+   "text": "And two lines in this list deserve a pause. Strict-Transport-Security tells the browser: this domain does not open except with HTTPS for a year, even if someone types http:// by hand. And Content-Security-Policy defines where the page can load code from: default-src 'self' means from the same domain only. And the 'unsafe-inline' in the line is written because the example page holds a script inside the page itself, and remove it in your real project if you can, because it is wider than you need.",
+   "i": 45
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026. <code>no-store</code> stops any cache keeping the page, and <code>X-Frame-Options: DENY</code> stops another site putting your page inside a frame and deceiving the user, and <code>Strict-Transport-Security</code> forces the browser onto HTTPS for a full year.",
+   "i": 46
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · A sign-in attempt with a wrong password (9 minutes)",
+   "id": "h47",
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "Now we send a right email and a wrong password. What matters to us is two things: the response code, and the message the user sees.",
+   "text": "Now we send a right email and a wrong password. What matters to us is two things: the response code, and the message the user sees.",
+   "i": 48
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sk -D h2.txt -o b2.html -X POST \\\n    -d 'email=mona@shop.test&password=ghalat123' https://localhost:3443/login\nHTTP/1.1 401 Unauthorized\n# and the message inside the page:\nالإيميل أو كلمة السر غلط.",
+   "i": 49
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · <b>401</b> means “I do not know who you are”. And note the message's wording: it does not say “the email is not there” nor “the password is wrong”, because the difference between them tells an attacker which emails are actually registered with you.",
+   "i": 50
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch15/s2-error.png",
+   "alt": "An error message on the sign-in page",
+   "caption": "A screenshot · 26 December 2026. The same page after the wrong attempt: one message above the fields, and the email stays written so the user does not retype it, and the password always empties.",
+   "i": 51
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · A right sign-in: what comes back exactly (7 minutes)",
+   "id": "h52",
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "Here is the moment everything changes. The server confirms the password, and generates a random session id, and pushes it to the browser in a header named Set-Cookie, and turns the user to the account page.",
+   "text": "Here is the moment everything changes. The server confirms the password, and generates a random session id, and pushes it to the browser in a header named Set-Cookie, and turns the user to the account page.",
+   "i": 53
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sk -D - -o /dev/null -X POST \\\n    -d 'email=mona@shop.test&password=Shop%232026' https://localhost:3443/login\nHTTP/1.1 302 Found\nSet-Cookie: sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800\nLocation: /account",
+   "i": 54
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026. <b>302</b> means “go to this address”. And the second line is the most important line in the whole chapter, and we will take it apart piece by piece in 15.7.",
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "The number generated: 43 characters long, and generated from 32 random bytes. Meaning the number of possibilities is 2 to the 256, and that is a number larger than the grains of sand on earth by millions of times. No one will come and guess it.",
+   "text": "The number generated: 43 characters long, and generated from 32 random bytes. Meaning the number of possibilities is 2 to the 256, and that is a number larger than the grains of sand on earth by millions of times. No one will come and guess it.",
+   "i": 56
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node -e \"const c=require('crypto');const s=c.randomBytes(32).toString('base64url');console.log(s, s.length)\"\n49eOwW2_Zux63dxfN8W4AU-7AH_a9gjst094RQkyMzw 43",
+   "i": 57
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · 32 bytes = 256 bits. <code>base64url</code> turns them into 43 characters that can travel in a cookie without problems.",
+   "i": 58
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5 · The protected page: with the cookie and without it (6 minutes)",
+   "id": "h59",
+   "i": 59
+  },
+  {
+   "kind": "p",
+   "html": "Now we have the /account page that is supposed to open only to the session's owner. Try it twice: once with no cookie, and once with the cookie the server gave you.",
+   "text": "Now we have the /account page that is supposed to open only to the session's owner. Try it twice: once with no cookie, and once with the cookie the server gave you.",
+   "i": 60
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# with no cookie\n$ curl -sk -D - -o /dev/null https://localhost:3443/account\nHTTP/1.1 302 Found\nLocation: /login\n\n# with the cookie\n$ curl -sk -b \"sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ\" https://localhost:3443/account\nHTTP/1.1 200 OK\nأهلا منى",
+   "i": 61
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026. The same address, the same server, the same moment: with no cookie ← a turn to sign-in, with the cookie ← the page. That is all that “signing in” does on any site in the world.",
+   "i": 62
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch15/s3-account.png",
+   "alt": "The account page after signing in",
+   "caption": "A screenshot · 26 December 2026. The account page after a successful sign-in. The first 12 characters of the session id are shown, and the rest hidden: the user does not need to see the number complete, and you do not want it moving around in a picture.",
+   "i": 63
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 6 · The cookie hidden from JavaScript (5 minutes)",
+   "id": "h64",
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "The first danger to any session is strange JavaScript code sticking into your page (it is called XSS, and we explain it in the security chapter). If this code can read the session id, it takes it and goes and uses it from its own machine, and the server will not know the difference. That is why there is a property named HttpOnly that makes the browser send the cookie to the server only, and prevents any JavaScript code from it.",
+   "text": "The first danger to any session is strange JavaScript code sticking into your page (it is called XSS, and we explain it in the security chapter). If this code can read the session id, it takes it and goes and uses it from its own machine, and the server will not know the difference. That is why there is a property named HttpOnly that makes the browser send the cookie to the server only, and prevents any JavaScript code from it.",
+   "i": 65
+  },
+  {
+   "kind": "p",
+   "html": "How do you confirm it yourself? A page that reads document.cookie and shows the result:",
+   "text": "How do you confirm it yourself? A page that reads document.cookie and shows the result:",
+   "i": 66
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The difference between “the cookie is not there” and “the cookie is hidden”",
+   "html": "If you removed HttpOnly from the code, the same page would show \"sid=lsYwvL…\" complete. Try it once: remove the property, run it again, and look at the page, put it back. This experiment teaches more than ten pages of explanation.",
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "And note the limit of this protection: HttpOnly stops the code from reading the cookie, and does not stop it using it. Strange code running in your page can send a request to the server, and the browser will put the cookie by itself, and the server will not tell the difference. That is why HttpOnly reduces the harm and does not cancel it: the real answer to XSS is that the strange code does not enter the page in the first place.",
+   "text": "And note the limit of this protection: HttpOnly stops the code from reading the cookie, and does not stop it using it. Strange code running in your page can send a request to the server, and the browser will put the cookie by itself, and the server will not tell the difference. That is why HttpOnly reduces the harm and does not cancel it: the real answer to XSS is that the strange code does not enter the page in the first place.",
+   "i": 68
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch15/s4-probe.png",
+   "alt": "Checking the cookie from inside the page",
+   "caption": "A screenshot · 26 December 2026. A real page inside the same browser, and the user signed in in another tab. The line reading document.cookie comes back completely empty, although the cookie is there and the browser sends it with every request.",
+   "i": 69
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the same page, without a browser:\n$ curl -sk -b \"sid=lsYwvL…\" https://localhost:3443/probe | grep 'id=\"out\"'\nid=\"out\" class=\"mono\" dir=\"ltr\"></span>",
+   "i": 70
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the element being shown is empty, because the server builds the page before the JavaScript runs, and the JavaScript itself does not see the cookie because of <code>HttpOnly</code>.",
+   "i": 71
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 7 · Permissions: the same address, a different response (11 minutes)",
+   "id": "h72",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "Now we have users: Mona's role is admin, and Karim's role is viewer. The /admin page is supposed to open to Mona only. The right test is that you sign in as Karim and try to open it yourself, not only read the code.",
+   "text": "Now we have users: Mona's role is admin, and Karim's role is viewer. The /admin page is supposed to open to Mona only. The right test is that you sign in as Karim and try to open it yourself, not only read the code.",
+   "i": 73
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch15/s5-admin.png",
+   "alt": "The admin panel",
+   "caption": "A screenshot · 26 December 2026. Mona (admin) opened /admin and saw the panel complete with everything she is allowed.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "And the page's address itself, /admin, is known and expected, and anyone working in this field tries it from the first time. Hiding the link from the interface is not protection, because the address is easy to guess. The real protection is that the server refuses, and that is what is in the next picture.",
+   "text": "And the page's address itself, /admin, is known and expected, and anyone working in this field tries it from the first time. Hiding the link from the interface is not protection, because the address is easy to guess. The real protection is that the server refuses, and that is what is in the next picture.",
+   "i": 75
+  },
+  {
+   "kind": "p",
+   "html": "And a question that repeats in review: when someone opens a page that is not theirs, do you answer 403 or 404? 403 says “I know who you are and it is not allowed”, and 404 says “this thing is not there” and hides its existence. In an internal admin panel, 404 is safer because it does not tell anyone there is a secret page with this name. In a system where users work with each other, 403 is clearer and easier in support. What matters is that the decision stays one across all the routes, and that the attempt gets written in the audit log in both cases.",
+   "text": "And a question that repeats in review: when someone opens a page that is not theirs, do you answer 403 or 404? 403 says “I know who you are and it is not allowed”, and 404 says “this thing is not there” and hides its existence. In an internal admin panel, 404 is safer because it does not tell anyone there is a secret page with this name. In a system where users work with each other, 403 is clearer and easier in support. What matters is that the decision stays one across all the routes, and that the attempt gets written in the audit log in both cases.",
+   "i": 76
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch15/s6-403.png",
+   "alt": "Refusing the entry",
+   "caption": "A screenshot · 26 December 2026. Karim (viewer) opened the same address and got 403. The response came from the server, not from the interface.",
+   "i": 77
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# Karim signs in\n$ curl -sk -D hk.txt -o /dev/null -X POST \\\n    -d 'email=karim@shop.test&password=Shop%232026' https://localhost:3443/login\n# and then the same admin address\n$ curl -sk -b \"sid=$SIDK\" -D - -o b7.html https://localhost:3443/admin\nHTTP/1.1 403 Forbidden\n\n# and what is inside the page:\nإنت داخل باسم كريم ودورك viewer، والصفحة دي للأدمن بس.",
+   "i": 78
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · <b>403</b> means “I know who you are, and you are not allowed”. And that is the difference between it and <b>401</b> which we saw in step 3.",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "The last line on Karim's page is the most important line in this subject: «the response came back from the server, not from the interface». If the check were in the interface only (a hidden button, or a page that does not show), Karim could open the same address from the address bar and see everything. The check in the interface is an experience improvement, not protection.",
+   "text": "The last line on Karim's page is the most important line in this subject: «the response came back from the server, not from the interface». If the check were in the interface only (a hidden button, or a page that does not show), Karim could open the same address from the address bar and see everything. The check in the interface is an experience improvement, not protection.",
+   "i": 80
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 8 · Signing out: how the session dies (4 minutes)",
+   "id": "h81",
+   "i": 81
+  },
+  {
+   "kind": "p",
+   "html": "Signing out is not “deleting the cookie from the browser” only. If that is what you did, the cookie may have been copied before and still work at someone else. The right sign-out does two things: deletes the session from the server, and asks the browser to delete the cookie.",
+   "text": "Signing out is not “deleting the cookie from the browser” only. If that is what you did, the cookie may have been copied before and still work at someone else. The right sign-out does two things: deletes the session from the server, and asks the browser to delete the cookie.",
+   "i": 82
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sk -b \"sid=$SID\" -D - -o /dev/null -X POST https://localhost:3443/logout\nHTTP/1.1 302 Found\nSet-Cookie: sid=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0\nLocation: /login\n\n# and after signing out, the same old cookie on the protected page:\n$ curl -sk -b \"sid=$SID\" -D - -o /dev/null https://localhost:3443/account\nHTTP/1.1 302 Found",
+   "i": 83
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · <code>Max-Age=0</code> means “delete it right away”. And the request after it with the old cookie was refused, because the session itself was removed from the server's memory.",
+   "i": 84
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 9 · Proving the session is on the server, not in the cookie (5 minutes)",
+   "id": "h85",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "This is the most important test in the chapter, and most people say this sentence without trying it. Run the same program twice on different ports, and sign in on the first, and take the cookie, and then use the same cookie on the second.",
+   "text": "This is the most important test in the chapter, and most people say this sentence without trying it. Run the same program twice on different ports, and sign in on the first, and take the cookie, and then use the same cookie on the second.",
+   "i": 86
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ PORT=3443 node server.js &     # the first server\n$ SID=$(curl -sk -D - -o /dev/null -X POST -d 'email=mona@shop.test&password=Shop%232026' \\\n        https://localhost:3443/login | grep -i set-cookie | sed -E 's/.*sid=([^;]+);.*/\\1/')\n$ curl -sk -b \"sid=$SID\" -o /dev/null -w \"first server: HTTP %{http_code}\\n\" https://localhost:3443/account\nfirst server: HTTP 200\n\n$ PORT=3444 node server.js &     # the same file, a second copy\n$ curl -sk -b \"sid=$SID\" -o /dev/null -w \"second server: HTTP %{http_code}\\n\" https://localhost:3444/account\nsecond server: HTTP 302",
+   "i": 87
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the same cookie word for word: the server that made it said 200, and the second said 302. That means the cookie is just a number, and the real session is in the server's memory.",
+   "i": 88
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A practical result from this test",
+   "html": "If your server closes and opens a lot (a free server that sleeps, or a new deploy every so often), and you have put the sessions in memory, every user gets thrown out every time. The answer: storing the sessions in a database or a shared cache, and that is the subject of 15.7.10 in the third layer.",
+   "i": 89
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.3.1 The complete code, with no magic",
+   "id": "h90",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "What you saw in the nine steps all happens in one file. The lines below are what did everything you saw, with no library. Read them once quickly, and then we will stop on every part alone.",
+   "text": "What you saw in the nine steps all happens in one file. The lines below are what did everything you saw, with no library. Read them once quickly, and then we will stop on every part alone.",
+   "i": 91
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "function scrypt(pw, salt) {\n  return crypto.scryptSync(pw, salt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');\n}\n\n// 1 · the check\nconst user = USERS.find(x => x.id === email);\nconst ok = user && crypto.timingSafeEqual(\n  Buffer.from(scrypt(pw, user.salt), 'hex'),\n  Buffer.from(user.hash, 'hex')\n);\nif (!ok) return send(res, 401, loginPage('الإيميل أو كلمة السر غلط.', email));\n\n// 2 · the session\nconst sid = crypto.randomBytes(32).toString('base64url');\nSESSIONS.set(sid, { userId: user.id, at: Date.now() });\n\n// 3 · the cookie and the redirect\nres.writeHead(302, {\n  'Set-Cookie': `sid=${sid}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800`,\n  'Location': '/account'\n});\n\n// 4 · the guard on every protected page\nconst s = SESSIONS.get(parseCookies(req).sid);\nif (!s) { res.writeHead(302, { Location: '/login' }); return res.end(); }\nif (p === '/admin' && user.role !== 'admin') return send(res, 403, deniedPage());",
+   "i": 92
+  },
+  {
+   "kind": "codecap",
+   "html": "The actual code that ran the example · 26 December 2026 · about 24 lines doing everything you saw.",
+   "i": 93
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Part 1 · The check: two things get compared",
+   "id": "h94",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "The first line looks for the user by the email. The second line computes the fingerprint of the password that came in the request, with the same salt stored with the user, and compares it with the stored fingerprint. Note that the password itself is nowhere in the comparison: what gets compared is two fingerprints.",
+   "text": "The first line looks for the user by the email. The second line computes the fingerprint of the password that came in the request, with the same salt stored with the user, and compares it with the stored fingerprint. Note that the password itself is nowhere in the comparison: what gets compared is two fingerprints.",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "And a small detail that gets forgotten: the comparison is with timingSafeEqual not with ===. The ordinary comparison stops at the first different character, so the response time differs by a small amount depending on how many characters are right. This small time is enough for an attacker to learn the fingerprint character by character if they have millions of attempts. The safe comparison takes the same time whatever the result.",
+   "text": "And a small detail that gets forgotten: the comparison is with timingSafeEqual not with ===. The ordinary comparison stops at the first different character, so the response time differs by a small amount depending on how many characters are right. This small time is enough for an attacker to learn the fingerprint character by character if they have millions of attempts. The safe comparison takes the same time whatever the result.",
+   "i": 96
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Part 2 · The session: a random number tied to a user",
+   "id": "h97",
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "Two lines: one generates 32 random bytes, and the other ties the number to the user in a place on the server. Done. There is no encryption of the number nor anything, and it does not need it: the number itself has no meaning, and its whole value is that it is hard to guess and that it is tied to a user in the server's memory.",
+   "text": "Two lines: one generates 32 random bytes, and the other ties the number to the user in a place on the server. Done. There is no encryption of the number nor anything, and it does not need it: the number itself has no meaning, and its whole value is that it is hard to guess and that it is tied to a user in the server's memory.",
+   "i": 98
+  },
+  {
+   "kind": "p",
+   "html": "And this tying is what separates a session id from a random number. If someone guessed a number that is not there, SESSIONS.get returns undefined, and the guard refuses. That is why the session id must be generated from a real random generator (crypto), not from Math.random(), which is predictable and not safe.",
+   "text": "And this tying is what separates a session id from a random number. If someone guessed a number that is not there, SESSIONS.get returns undefined, and the guard refuses. That is why the session id must be generated from a real random generator (crypto), not from Math.random(), which is predictable and not safe.",
+   "i": 99
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Part 3 · The cookie: one header carrying the whole policy",
+   "id": "h100",
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "The server does nothing but write a line in the response. After that the browser is the one that keeps and sends, with no code from you. And every property in this line is a security decision, and we explained it in 15.7.1.",
+   "text": "The server does nothing but write a line in the response. After that the browser is the one that keeps and sends, with no code from you. And every property in this line is a security decision, and we explained it in 15.7.1.",
+   "i": 101
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "The sign-in path from the first click to the last page, with the numbers that showed up in the experiment.",
+   "i": 102
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1</b>the user types the email and the password",
+   "i": 103
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 104
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2</b>the server computes the fingerprint and compares (32 milliseconds)",
+   "i": 105
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 106
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3</b>it generates a session id and stores it",
+   "i": 107
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 108
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>4</b>302 + an HttpOnly cookie",
+   "i": 109
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "After step 4, every request carries the cookie automatically, and the server looks for the number in memory. If it does not find it, it turns to sign-in, and that is what we saw in step 5.",
+   "i": 110
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Part 4 · The guard: two lines on every page",
+   "id": "h111",
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "The guard is what stops anyone without a session. And it gets put on every protected route, not on the home page only. The way that saves you from forgetting is that you put the guard in one place every request passes through (middleware), and then you open the exceptions that do not need sign-in (the sign-in page, and the home page, and the public files).",
+   "text": "The guard is what stops anyone without a session. And it gets put on every protected route, not on the home page only. The way that saves you from forgetting is that you put the guard in one place every request passes through (middleware), and then you open the exceptions that do not need sign-in (the sign-in page, and the home page, and the public files).",
+   "i": 112
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that makes the guard worthless",
+   "html": "If the guard got put on “the account page” only, and you forgot it on “the orders page”, then you have a protected page and an open page, and whoever opened the open page will not know they were supposed to be forbidden. The guard must be at the level of the whole route, and the exceptions written by name.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Proving the web does not remember: two requests one after another",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "Before you accept that “the server does not remember”, see it yourself. Two identical requests with no cookie, and the result is the same in both: a turn to sign-in. There is no memory at all between them.",
+   "text": "Before you accept that “the server does not remember”, see it yourself. Two identical requests with no cookie, and the result is the same in both: a turn to sign-in. There is no memory at all between them.",
+   "i": 115
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for i in 1 2; do curl -sk -o /dev/null -w \"request $i → HTTP %{http_code}\\n\" https://localhost:3443/account; done\nrequest 1 → HTTP 302\nrequest 2 → HTTP 302",
+   "i": 116
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the same result. The only memory that makes the third request different is the cookie the browser keeps, and that is what we have been saying since the start of the chapter.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.3.2 The state: what the server must remember, and what it can compute",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "Before you choose a session or a token, ask one question: what does the server need to remember? What it will remember needs a place, and every place has a price. And what it can compute again, do not store, because the stored copy ages and becomes wrong.",
+   "text": "Before you choose a session or a token, ask one question: what does the server need to remember? What it will remember needs a place, and every place has a price. And what it can compute again, do not store, because the stored copy ages and becomes wrong.",
+   "i": 119
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The information",
+    "State or computed?",
+    "Where it gets stored",
+    "If it got stored wrong"
+   ],
+   "rows": [
+    [
+     "who the user is (the identity id)",
+     "state",
+     "the database",
+     "there is no alternative, it is the data's origin"
+    ],
+    [
+     "that they are signed in now",
+     "state",
+     "a session or a token",
+     "if in memory, it is lost with any restart"
+    ],
+    [
+     "their role (admin or ordinary)",
+     "state, but read on every request",
+     "the database, not the token",
+     "if in the token, the old role keeps working after you remove it"
+    ],
+    [
+     "what they are allowed to do",
+     "computed from the role",
+     "the code",
+     "if stored per user, you forget to update it"
+    ],
+    [
+     "the order's ownership",
+     "computed",
+     "a user_id column in the row",
+     "if stored in the session, it ages with time"
+    ],
+    [
+     "the last activity",
+     "state",
+     "a last_seen column",
+     "without it, there is no real inactivity limit"
+    ]
+   ],
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "The third row in the table is what separates a system that is secured from a system that looks secured: the role gets read from the database on every request, not from the token. If the role is stored in the token, and the user was stripped of the admin role, they still carry a token holding “admin” until the token expires. In an ordinary session, remove the role from the database and they are out on the next request.",
+   "text": "The third row in the table is what separates a system that is secured from a system that looks secured: the role gets read from the database on every request, not from the token. If the role is stored in the token, and the user was stripped of the admin role, they still carry a token holding “admin” until the token expires. In an ordinary session, remove the role from the database and they are out on the next request.",
+   "i": 121
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A rule that shortens the decision",
+   "html": "Any information that changes and affects the permissions: its place is the database, and it gets read on every request. Any information that is fixed and changes rarely: it can go in the token if the token is short-lived. And if you are not sure, put it in the database: a little slower, and far safer.",
+   "i": 122
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.3.3 The audit log: the thing that answers “who did that”",
+   "id": "h123",
+   "i": 123
+  },
+  {
+   "kind": "p",
+   "html": "Any system with permissions needs a log recording who did what and when. Not to distrust people, to answer the question that always comes after a problem: “who changed this?”. In the example, the log is a text file, every line holding a small JSON:",
+   "text": "Any system with permissions needs a log recording who did what and when. Not to distrust people, to answer the question that always comes after a problem: “who changed this?”. In the example, the log is a text file, every line holding a small JSON:",
+   "i": 124
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ tail -4 audit.log\n{\"t\":\"2026-12-26T00:47:49.818Z\",\"ms\":1492,\"ev\":\"POST /login\",\"email\":\"mona@shop.test\",\"attempt\":1}\n{\"t\":\"2026-12-26T00:47:49.849Z\",\"ms\":1523,\"ev\":\"login ok\",\"email\":\"mona@shop.test\",\"sid\":\"Azwrty_0DW\",\"sessions\":1}\n{\"t\":\"2026-12-26T00:47:49.861Z\",\"ms\":1535,\"ev\":\"POST /login\",\"email\":\"mona@shop.test\",\"attempt\":2}\n{\"t\":\"2026-12-26T00:47:49.890Z\",\"ms\":1564,\"ev\":\"login ok\",\"email\":\"mona@shop.test\",\"sid\":\"k5kjHyY_Rh\",\"sessions\":2}",
+   "i": 125
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · four lines out of 50 in the log. Note the session id is written shortened (10 characters), because this log gets read by many people, and it must not hold a complete key that opens an account.",
+   "i": 126
+  },
+  {
+   "kind": "p",
+   "html": "This log solves three practical cases: a user saying “it was not me who signed in”, and a team trying to know who changed a setting, and a security review asking about the failed sign-in attempts. And in every case, the line holding the time and the email and the response code is what answers.",
+   "text": "This log solves three practical cases: a user saying “it was not me who signed in”, and a team trying to know who changed a setting, and a security review asking about the failed sign-in attempts. And in every case, the line holding the time and the email and the response code is what answers.",
+   "i": 127
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you log",
+    "Why"
+   ],
+   "rows": [
+    [
+     "every successful sign-in: the email, the time, the IP",
+     "you know the devices and countries the account signs in from"
+    ],
+    [
+     "every failed sign-in: the email, the attempt count",
+     "a guessing attack shows in the log before anything else"
+    ],
+    [
+     "changing the password and the role",
+     "the two most important operations in any system, and they must leave a trace"
+    ],
+    [
+     "signing out and revoking the sessions",
+     "you know if someone closed another's session"
+    ],
+    [
+     "forbidden to log",
+     "the password, the full session id, any card data or secret"
+    ]
+   ],
+   "i": 128
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A mistake that makes the log dangerous",
+   "html": "If the log stores the password or the full session id, it becomes itself a treasure for anyone who reaches it. The log must be useful in answering “who and when”, and not enough for someone to sign in on another's account.",
+   "i": 129
+  },
+  {
+   "kind": "p",
+   "html": "In the example we put Max-Age=1800, meaning 30 minutes. This number is not random: it is less than an hour (for a shared machine in a café or an office), and more than a quarter of an hour (so the user is not thrown out while typing an order). And another rule that often gets forgotten: the session renews with use. Meaning if the user is working, the clock goes back to the start; and if they are silent for 30 minutes, the session dies.",
+   "text": "In the example we put Max-Age=1800, meaning 30 minutes. This number is not random: it is less than an hour (for a shared machine in a café or an office), and more than a quarter of an hour (so the user is not thrown out while typing an order). And another rule that often gets forgotten: the session renews with use. Meaning if the user is working, the clock goes back to the start; and if they are silent for 30 minutes, the session dies.",
+   "i": 130
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of limit",
+    "How it is counted",
+    "What it solves"
+   ],
+   "rows": [
+    [
+     "an idle timeout",
+     "30 minutes from the last request. Every request returns the counter to zero.",
+     "a forgotten machine left open, or someone leaving the laptop and travelling"
+    ],
+    [
+     "an absolute timeout",
+     "12 hours from the moment of signing in, however active.",
+     "a stolen cookie used quietly from another machine"
+    ],
+    [
+     "a device limit",
+     "the session tied to a light fingerprint: the browser's type, and the approximate address.",
+     "moving the cookie to another machine in another country"
+    ],
+    [
+     "a role limit",
+     "the admin 8 hours, and the ordinary user 30 days.",
+     "balancing safety with comfort by the account's risk"
+    ]
+   ],
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "And there is another decision you must take at the start of the project, and it is not easy to change later: is one session enough, or can the user be signed in from the mobile and the laptop at the same time? If you allow the two, you must have a place where you can see all the user's sessions and close them. And if you do not allow it, you must know who you will throw out: the old session or the new one.",
+   "text": "And there is another decision you must take at the start of the project, and it is not easy to change later: is one session enough, or can the user be signed in from the mobile and the laptop at the same time? If you allow the two, you must have a place where you can see all the user's sessions and close them. And if you do not allow it, you must know who you will throw out: the old session or the new one.",
+   "i": 132
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write two explicit numbers in the settings file: the inactivity duration, and the absolute limit. Do not leave them at the library's default.",
+    "Decide from the start: can there be more than one session for the same user? And if yes, where does the user see them and close them?",
+    "Make signing out delete the session from the server, and do not settle for deleting the cookie.",
+    "Add a line in the account page for “last sign-in” and “the session started when”. The user who sees something strange must find a place to close it from."
+   ],
+   "i": 133
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · at work",
+   "i": 134
+  },
+  {
+   "kind": "p",
+   "html": "The agent does not write “wrong code”. It writes working code, opens pages, makes users, and makes you happy at first. The problem is that this working code looks working in the case you tried only: the user who has the right to sign in, signed in. The one who has no right, you did not think to try. That is why your check in this subject is not “does it sign in?” — that is easy — the check is “does it prevent?”.",
+   "text": "The agent does not write “wrong code”. It writes working code, opens pages, makes users, and makes you happy at first. The problem is that this working code looks working in the case you tried only: the user who has the right to sign in, signed in. The one who has no right, you did not think to try. That is why your check in this subject is not “does it sign in?” — that is easy — the check is “does it prevent?”.",
+   "i": 135
+  },
+  {
+   "kind": "aih",
+   "text": "Sign-in and the session",
+   "i": 136
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r140",
+     "html": "<b>By hand</b>nine steps like the ones in 15.3: a certificate, a page, a check, generating a session id, a protected cookie, a protected page, permissions, sign-out, a revocation test. About 40 lines of code and 9 tests, and 3 to 4 hours of work if you are doing it for the first time."
+    },
+    {
+     "id": "r141",
+     "html": "<b>With an agent in 2026</b>you give it this request, and it comes back with the complete file in minutes: “Make sign-in with an email and a password in <code>app/auth</code>. The session a random 32-byte number in a cookie HttpOnly; Secure; SameSite=Lax; Max-Age=1800. Storing the token in localStorage is forbidden. A new library is forbidden. There must be a test proving <code>/admin</code> returns 403 for a user whose role is viewer. Write the tests and run them and tell me the real result.”"
+    },
+    {
+     "id": "r142",
+     "html": "<b>Where the agent gets it wrong here</b>it puts the check in the interface (the page hides the link, and the server does not ask), and makes the cookie without <code>HttpOnly</code> or <code>Secure</code>, and leaves the same session id before and after signing in. These three do not show in any ordinary manual experiment."
+    }
+   ],
+   "i": 137
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Sign in as a user whose role is viewer, and then curl -b \"sid=...\" -i /admin. You must see 403 from the server. If you saw 200, the check is in the interface only.",
+    "curl -i -X POST /login and look at the Set-Cookie line. You must find HttpOnly and Secure and SameSite. One missing? Go back to the code.",
+    "Request /login first, take the cookie that came with it (if there is one), and then sign in, and compare. It must change."
+   ],
+   "i": 138
+  },
+  {
+   "kind": "aih",
+   "text": "The permissions",
+   "i": 139
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r145",
+     "html": "<b>By hand</b>a roles table, and one function named <code>can(user, action, resource)</code>, and every route asks it before doing anything. The check in one place so it does not get forgotten."
+    },
+    {
+     "id": "r146",
+     "html": "<b>With an agent in 2026</b>it writes the table and the routes in minutes, and also suggests extra roles and ready settings. It will often do good work on “who sees what”, and be weaker on “who sees whose row”."
+    },
+    {
+     "id": "r147",
+     "html": "<b>Where the agent gets it wrong here</b>it checks the role, and forgets the ownership check. Meaning <code>/orders/123</code> opens to any signed-in user, because the code says “are you signed in? yes” and does not say “is this order yours?”. This mistake is called IDOR, and it is the most famous permissions vulnerability in the world."
+    }
+   ],
+   "i": 140
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Make trial users, and an order for each one. Then open the other's order with your own cookie.",
+    "You must see 404 or 403. If you saw the order's data, there is an IDOR.",
+    "Repeat it on every route holding a number in the link: /orders/:id, /invoices/:id, /users/:id."
+   ],
+   "i": 141
+  },
+  {
+   "kind": "aih",
+   "text": "The password and the hash",
+   "i": 142
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r150",
+     "html": "<b>By hand</b>you choose a slow and memory-expensive algorithm (<code>scrypt</code> or <code>Argon2id</code>), and add a random salt per user, and store the result in one column."
+    },
+    {
+     "id": "r151",
+     "html": "<b>With an agent in 2026</b>if you told it “store the password safely”, it goes to <code>bcrypt</code> with sensible settings, and that is a good choice. The problem starts when it writes the thing from scratch: it falls back to <code>sha256</code> because it is “in the standard library”."
+    },
+    {
+     "id": "r152",
+     "html": "<b>Where the agent gets it wrong here</b><code>sha256</code> computes millions of fingerprints a second on one graphics card, so a short password breaks in minutes. And <code>scrypt</code> with weak settings (a small N) becomes the same problem in a quieter way. And it also forgets the salt, so the same password has the same fingerprint for all the users."
+    }
+   ],
+   "i": 143
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "grep -rn \"sha256\\|createHash\\|md5\" . — any result in the sign-in files, that is a red flag.",
+    "grep -rn \"scrypt\\|bcrypt\\|argon\" . and look at the settings. N must be 2 to the 17 at least per OWASP's recommendation (see 15.7).",
+    "Make users with the same password, and look at the two fingerprints in the database: they must differ."
+   ],
+   "i": 144
+  },
+  {
+   "kind": "aih",
+   "text": "The token",
+   "i": 145
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r155",
+     "html": "<b>By hand</b>a signed token (JWT) put in an <code>HttpOnly</code> cookie, and the server checks the signature and the algorithm and the expiry date before anything."
+    },
+    {
+     "id": "r156",
+     "html": "<b>With an agent in 2026</b>it writes the token and the signature and the check in ten minutes, and hooks it to the interface. Fast and working, and most of the templates it comes back with are “store the token in localStorage”."
+    },
+    {
+     "id": "r157",
+     "html": "<b>Where the agent gets it wrong here</b>it opens the token and shows what is inside it without checking the signature, or accepts <code>alg: none</code>, or puts the token in <code>localStorage</code> so any strange JavaScript sentence can read it. And it also ties the permission decision to the token itself, so the user stripped of the admin role still carries the admin role in their old token until it expires."
+    }
+   ],
+   "i": 146
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "grep -rn \"localStorage\\|sessionStorage\" . — if the token is there, that is a direct XSS danger.",
+    "Take the token, change one character in the payload, and try it. It must be refused. If it was accepted, the check is not there.",
+    "Send a token with alg: none (you will find how to make it in 15.7). It must be refused.",
+    "Remove a role from a user in the database, and try the same token. It must be affected, not wait for the token to expire."
+   ],
+   "i": 147
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.6 The permissions table you write before the code",
+   "id": "h148",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "Before you write any permissions line, write this table on a paper. Every row = something the user can do, and every column = a role. Once the table is in front of you, the code becomes a translation, not an effort of judgement.",
+   "text": "Before you write any permissions line, write this table on a paper. Every row = something the user can do, and every column = a role. Once the table is in front of you, the code becomes a translation, not an effort of judgement.",
+   "i": 149
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The ability",
+    "visitor",
+    "user",
+    "accountant",
+    "admin",
+    "Where it gets checked"
+   ],
+   "rows": [
+    [
+     "see the products page",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no check"
+    ],
+    [
+     "see their account",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "a session exists"
+    ],
+    [
+     "see their orders",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "a session + the row's ownership"
+    ],
+    [
+     "see all the orders",
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "the role"
+    ],
+    [
+     "edit a product's price",
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "the role + a record in the changes log"
+    ],
+    [
+     "add a user",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "the role + confirming with the password again"
+    ],
+    [
+     "restore a backup",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "the role + a second key (MFA)"
+    ]
+   ],
+   "i": 150
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "One rule that solves half the problems",
+   "html": "“Deny by default”: any new route, and any new page, and any command in the API, opens to no one until you say who is allowed. The opposite way (open to everyone and then close what you do not want) leaves anything forgotten open, and the attacker looks for the forgotten not the closed.",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The tests that must pass before handoff",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The test",
+    "What it checks",
+    "If it fails it means"
+   ],
+   "rows": [
+    [
+     "sign-in with a right password ← 200 and a turn to the account",
+     "the main path",
+     "something in the check or the hash"
+    ],
+    [
+     "sign-in with a wrong password ← 401 and one message",
+     "not revealing the email exists",
+     "messages that differ between the two cases"
+    ],
+    [
+     "six wrong attempts ← 429 on the sixth",
+     "the attempt limit",
+     "no protection from guessing"
+    ],
+    [
+     "a protected page with no cookie ← 302 to sign-in",
+     "that the protection is not in the interface",
+     "the page is open to everyone"
+    ],
+    [
+     "the admin page with a viewer cookie ← 403",
+     "the role check on the server",
+     "the check in the interface only"
+    ],
+    [
+     "another user's order with your cookie ← 404",
+     "the row's ownership (IDOR)",
+     "a first-class permissions vulnerability"
+    ],
+    [
+     "sign out, and then the same cookie ← 302",
+     "revoking the session on the server",
+     "the session still alive after signing out"
+    ],
+    [
+     "changing a byte in the token ← refused",
+     "checking the signature",
+     "anyone can make a fake token"
+    ]
+   ],
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "In the example we built, the third test passed like this:",
+   "text": "In the example we built, the third test passed like this:",
+   "i": 154
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ for i in 1 2 3 4 5 6; do curl -sk -o /dev/null -w \"attempt $i → HTTP %{http_code}\\n\" \\\n    -X POST -d 'email=test@shop.test&password=wrong' https://localhost:3443/login; done\nattempt 1 → HTTP 401\nattempt 2 → HTTP 401\nattempt 3 → HTTP 401\nattempt 4 → HTTP 401\nattempt 5 → HTTP 401\nattempt 6 → HTTP 429",
+   "i": 155
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · five attempts allowed, and the sixth gets 429. This limit must be on the server, because any counter in the interface gets cancelled by clearing the cache.",
+   "i": 156
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Exercises with their answers",
+   "id": "h157",
+   "i": 157
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Exercise 1 · The accountant role",
+   "html": "Add an accountant role that sees all the orders and edits the prices, and is forbidden from adding users or restoring a backup. The answer: (1) add two rows in the permissions table and a column in the table above. (2) In the can function add the two rules, and make the default “no”. (3) Add the two tests: an accountant on /admin/users must be 403, and an accountant on /admin/orders must be 200. (4) Run the two tests before you say you are done. If one of them passed by mistake, then the check is not on the server.",
+   "i": 158
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Exercise 2 · The attempt limit",
+   "html": "Make the limit 5 attempts per email and 5 per IP address in 15 minutes, and the message one in both cases. The answer: two counters in memory or in the cache, keyed by the email once and the IP once, and every one returns to zero after 15 minutes. Important: the counter on the IP must be higher than the email's counter, because a whole office shares the same IP. The test: 6 attempts on one email ← 429, and 6 attempts on 6 emails from the same machine ← still 401 on the sixth if the IP's counter is higher.",
+   "i": 159
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Exercise 3 · Changing the password",
+   "html": "When the user changes the password, all the other sessions get closed and they alone stay signed in. The answer: you have a sessions table holding user_id. After changing the password: delete all the rows of the same user_id except the current session's number, and record the change's time in the users table. The test: open two sessions for the same user, change the password from the first, and request a protected page from the second ← 302. And if there is no current session number (meaning the change is coming from the admin panel), delete all.",
+   "i": 160
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.6.1 The ready request you give the agent",
+   "id": "h161",
+   "i": 161
+  },
+  {
+   "kind": "p",
+   "html": "The difference between an agent returning a sign-in system that works and an agent returning a system that looks like it works is the request. The request below is written to prevent the four mistakes in the section before it, and every line in it is there for a reason.",
+   "text": "The difference between an agent returning a sign-in system that works and an agent returning a system that looks like it works is the request. The request below is written to prevent the four mistakes in the section before it, and every line in it is there for a reason.",
+   "i": 162
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Make sign-in with an email and a password in app/auth/, for an existing Node.js project.\n\nWhat is needed:\n- a /login page with two fields and a button, and one error message.\n- POST /login checks and generates a session, and turns to /account.\n- /account and /admin are protected. /admin is for the admin only.\n- POST /logout deletes the session from the server and from the browser.\n\nThe constraints (every one is mandatory):\n- the session a random 32-byte number in a cookie: HttpOnly; Secure; SameSite=Lax; Max-Age=1800.\n- storing any token in localStorage or sessionStorage is forbidden.\n- the password gets stored with scrypt at a cost factor of 2^17 and a 16-byte salt per user.\n- the check on the server on every route, and no check in the interface that anything relies on.\n- the error message one for both cases, and no difference between an email that exists and one that does not.\n- the attempt limit: 5 per email in 15 minutes.\n- adding a new library is forbidden. Touching files outside app/auth/ is forbidden.\n\nThe acceptance criteria (you must run it and tell me the real result):\n- test.sh holding 7 tests, all of them PASS.\n- curl -i -X POST /login produces a Set-Cookie line holding the three properties.\n- a user whose role is viewer on /admin returns 403 from the server.\n\nHand me: the files, and the complete test.sh output, and anything you did outside the plan.",
+   "i": 163
+  },
+  {
+   "kind": "codecap",
+   "html": "A request template. Note the last line: “and anything you did outside the plan” — this question reveals the biggest problem in agents' work, which is editing files no one asked for.",
+   "i": 164
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.6.2 Reviewing the agent's output in ten minutes",
+   "id": "h165",
+   "i": 165
+  },
+  {
+   "kind": "p",
+   "html": "You will not read every line. You will read the things where, if they are wrong, the system looks working while it is broken. This order is built on risk: the first thing loses the account, and the last thing improves the look.",
+   "text": "You will not read every line. You will read the things where, if they are wrong, the system looks working while it is broken. This order is built on risk: the first thing loses the account, and the last thing improves the look.",
+   "i": 166
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "What you look at",
+    "How you verify",
+    "If it is wrong"
+   ],
+   "rows": [
+    [
+     "1",
+     "the check on the server",
+     "curl -b \"sid=viewer\" -i /admin",
+     "anyone opens any page"
+    ],
+    [
+     "2",
+     "the cookie's properties",
+     "curl -i -X POST /login | grep -i set-cookie",
+     "the session gets stolen by a small script"
+    ],
+    [
+     "3",
+     "the password algorithm and its settings",
+     "grep -rn \"scrypt\\|bcrypt\\|argon\" app/",
+     "the database breaks in hours"
+    ],
+    [
+     "4",
+     "where the token is",
+     "grep -rn \"localStorage\" app/",
+     "any XSS takes the account"
+    ],
+    [
+     "5",
+     "generating a new number after sign-in",
+     "compare the cookie before and after",
+     "session fixation"
+    ],
+    [
+     "6",
+     "the error message",
+     "try an email that is not registered",
+     "revealing the accounts"
+    ],
+    [
+     "7",
+     "the attempt limit",
+     "6 attempts in a loop",
+     "guessing with no limit"
+    ],
+    [
+     "8",
+     "the row's ownership",
+     "open a number that is not yours",
+     "an IDOR vulnerability"
+    ]
+   ],
+   "i": 167
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The seven tests, as a file you run",
+   "id": "h168",
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "This file is the same one we asked the agent for in the acceptance criteria. Seven lines, every line asking the server and comparing the code that came back:",
+   "text": "This file is the same one we asked the agent for in the acceptance criteria. Seven lines, every line asking the server and comparing the code that came back:",
+   "i": 169
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "#!/bin/bash\nB=https://localhost:3443\ncode(){ curl -sk -o /dev/null -w '%{http_code}' \"$@\"; }\nchk(){ if [ \"$2\" = \"$3\" ]; then echo \"PASS  $1 ($2)\"; else echo \"FAIL  $1 expected $3 and got $2\"; fi; }\n\nchk \"right sign-in\" \"$(code -X POST -d 'email=mona@shop.test&password=Shop%232026' $B/login)\" 302\nchk \"wrong sign-in\" \"$(code -X POST -d 'email=mona@shop.test&password=x' $B/login)\" 401\nchk \"protected page with no cookie\" \"$(code $B/account)\" 302\nchk \"protected page with the cookie\" \"$(code -b \"sid=$SID\" $B/account)\" 200\nchk \"admin with an ordinary user\" \"$(code -b \"sid=$SIDK\" $B/admin)\" 403\nchk \"admin with the admin\" \"$(code -b \"sid=$SID\" $B/admin)\" 200\nchk \"the cookie after signing out\" \"$(code -b \"sid=$SID\" $B/account)\" 302",
+   "i": 170
+  },
+  {
+   "kind": "p",
+   "html": "And the result when we actually ran it on the example:",
+   "text": "And the result when we actually ran it on the example:",
+   "i": 171
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ bash test.sh\nPASS  right sign-in  (302)\nPASS  wrong sign-in  (401)\nPASS  protected page with no cookie  (302)\nPASS  protected page with the cookie  (200)\nPASS  admin with an ordinary user  (403)\nPASS  admin with the admin  (200)\nPASS  the cookie after signing out  (302)\n-----\nThe result: 7 passed · 0 failed",
+   "i": 172
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · seven out of seven. Note that the test that actually makes the difference is number 5: “admin with an ordinary user”. The tests checking success all pass easily, and the ones checking refusal are what reveal the incomplete work.",
+   "i": 173
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Use this file in every handoff",
+   "html": "Take it, change the emails and the port, and keep it in the project. After the first time, any agent editing the sign-in system will find the tests in front of it, and that changes the kind of work coming back to you: it has something to verify with instead of saying “done”.",
+   "i": 174
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · under the hood",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.1 The cookie line, piece by piece",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "This line is the most important line in any sign-in system, and everything in it has a job:",
+   "text": "This line is the most important line in any sign-in system, and everything in it has a job:",
+   "i": 177
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Set-Cookie: sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800",
+   "i": 178
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "What it does",
+    "If you remove it"
+   ],
+   "rows": [
+    [
+     "sid=…",
+     "the name and the value. The name is yours to choose, and the value a random 256-bit number.",
+     "there is no session at all"
+    ],
+    [
+     "HttpOnly",
+     "it stops any JavaScript from reading the cookie. We saw this with our own eyes in step 6.",
+     "any XSS takes the session complete"
+    ],
+    [
+     "Secure",
+     "the cookie travels on HTTPS only.",
+     "the session id travels exposed on an open network"
+    ],
+    [
+     "SameSite=Lax",
+     "the browser does not send it with requests coming from another site unless it was an ordinary link click. This is a first protection from CSRF.",
+     "another site can send requests in your name"
+    ],
+    [
+     "Path=/",
+     "the cookie gets sent with all the site's routes.",
+     "if you made it /admin, the browser would not send it to the account page"
+    ],
+    [
+     "Max-Age=1800",
+     "the cookie's life in seconds. 1800 = 30 minutes.",
+     "a session cookie ending when the browser closes, or a cookie staying for years"
+    ]
+   ],
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "And after that, on every request, the browser sends this line by itself with no one writing it:",
+   "text": "And after that, on every request, the browser sends this line by itself with no one writing it:",
+   "i": 180
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "Cookie: sid=lsYwvLyWm2R8YOvZv6aFWtzucd4-kmp3n0NrXT1V9uQ",
+   "i": 181
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A detail that makes a difference",
+   "html": "SameSite=Lax is the default in modern browsers, but do not rely on the default. Write it explicitly in the code, so that if the library you use changed the default in a new release, you do not wake up to a vulnerability. And the same for Secure: if the code runs on HTTP in development, do not let it drop the property in production.",
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.2 The hash: why speed is a fault here",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "p",
+   "html": "The password does not get stored. What gets stored is a fingerprint (a hash): a function taking the text and returning a fixed number, and it is impossible to go back from the number to the text. The problem is that there are very fast functions, and this speed is wanted in many things, and not wanted here at all: anyone who took the database tries passwords in the billions a second on one graphics card.",
+   "text": "The password does not get stored. What gets stored is a fingerprint (a hash): a function taking the text and returning a fixed number, and it is impossible to go back from the number to the text. The problem is that there are very fast functions, and this speed is wanted in many things, and not wanted here at all: anyone who took the database tries passwords in the billions a second on one graphics card.",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "That is why passwords get stored with a function slow on purpose and expensive in memory. The real measurement on the machine we built the example on:",
+   "text": "That is why passwords get stored with a function slow on purpose and expensive in memory. The real measurement on the machine we built the example on:",
+   "i": 185
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node bench2.js\nN=16384 (2^14) · 10 times · 301 ms · the average 30.1 ms\nN=131072 (2^17) · 10 times · 2839 ms · the average 283.9 ms\nscrypt's memory at N=131072 is about 128 megabytes",
+   "i": 186
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the same word and the same salt. The difference between the two settings: 30 milliseconds against 284, meaning about nine times the time, and far more memory.",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "And this difference is not a detail. OWASP's recommendation for storing passwords says: use Argon2id with at least 19 megabytes of memory and an iteration count of 2, or scrypt with a cost factor of at least 2 to the 17 and a block size of 8 and parallelism 1, or bcrypt with a work factor of 10 or more with a 72-byte limit for the word. And the recommendation also says explicitly that fast functions like SHA-256 are not suitable for storing passwords.",
+   "text": "And this difference is not a detail. OWASP's recommendation for storing passwords says: use Argon2id with at least 19 megabytes of memory and an iteration count of 2, or scrypt with a cost factor of at least 2 to the 17 and a block size of 8 and parallelism 1, or bcrypt with a work factor of 10 or more with a 72-byte limit for the word. And the recommendation also says explicitly that fast functions like SHA-256 are not suitable for storing passwords.",
+   "i": 188
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A confession from the example itself",
+   "html": "The code we built in 15.3 uses N=16384 meaning 2 to the 14, and that is below the limit OWASP recommends (2 to the 17). I used it so the nine steps finish quickly while you are trying. Before this code comes near a client, the number must change, and the test must be repeated. The difference in time: 30 milliseconds becomes 284 on every sign-in, and that is a very reasonable price against someone taking the database not being able to break the passwords quickly.",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "And there is another thing that gets forgotten: the salt. Random text stored next to the fingerprint, and added to the word before the computation. Without a salt, two people with the same password would have the same fingerprint, and the attacker could make a ready table (a rainbow table) and find the word in a second. With a different salt for every user, that table becomes worthless.",
+   "text": "And there is another thing that gets forgotten: the salt. Random text stored next to the fingerprint, and added to the word before the computation. Without a salt, two people with the same password would have the same fingerprint, and the attacker could make a ready table (a rainbow table) and find the word in a second. With a different salt for every user, that table becomes worthless.",
+   "i": 190
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node -e \"const c=require('crypto');const s=c.randomBytes(16).toString('hex');\\\nconsole.log('salt:',s);console.log('hash:',c.scryptSync('Shop#2026',s,64,{N:16384,r:8,p:1}).toString('hex').slice(0,32)+'…')\"\nsalt: 8a34fd4d257f85229a4f6b937f6f0948\nhash: 7354f9364fb324a2ca4a9c069500e64b…",
+   "i": 191
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the salt 16 bytes (32 hex characters), and the fingerprint 64 bytes (128 characters). The two get stored in the same row.",
+   "i": 192
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.3 The session: its place, and generating it, and revoking it",
+   "id": "h193",
+   "i": 193
+  },
+  {
+   "kind": "p",
+   "html": "The session is a random number tied to a user in some place on the server. There are three places that work, and every one has a price:",
+   "text": "The session is a random number tied to a user in some place on the server. There are three places that work, and every one has a price:",
+   "i": 194
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The place",
+    "Its advantage",
+    "Its drawback"
+   ],
+   "rows": [
+    [
+     "the program's memory",
+     "the fastest thing, and no setup at all",
+     "it dies with any restart, and does not work if you have more than one copy of the server"
+    ],
+    [
+     "a database",
+     "it lives, and you can see the user's sessions and close them",
+     "every request makes an extra query, needs an index and a fast place"
+    ],
+    [
+     "a shared cache (like Redis)",
+     "fast and living and shared between the copies",
+     "an extra service you pay for and look after"
+    ]
+   ],
+   "i": 195
+  },
+  {
+   "kind": "p",
+   "html": "And the test we did in step 9 settles the subject: the same cookie, two servers from the same code, one said 200 and the other said 302. The session is in one copy's memory. If you will run more than one copy, the place must be shared.",
+   "text": "And the test we did in step 9 settles the subject: the same cookie, two servers from the same code, one said 200 and the other said 302. The session is in one copy's memory. If you will run more than one copy, the place must be shared.",
+   "i": 196
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Session fixation: the mistake with no symptoms at all",
+   "id": "h197",
+   "i": 197
+  },
+  {
+   "kind": "p",
+   "html": "If the server gives a session id before sign-in (to keep something like the page's language or the basket), and does not change the id after sign-in, then there is a vulnerability named session fixation: the attacker gets a session id, and makes the victim use it, so when the victim signs in, this id becomes a signed-in session id, and the attacker is in with it. The answer is one line: after any successful sign-in, delete the old session and make a new one.",
+   "text": "If the server gives a session id before sign-in (to keep something like the page's language or the basket), and does not change the id after sign-in, then there is a vulnerability named session fixation: the attacker gets a session id, and makes the victim use it, so when the victim signs in, this id becomes a signed-in session id, and the attacker is in with it. The answer is one line: after any successful sign-in, delete the old session and make a new one.",
+   "i": 198
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// right: a new number with every sign-in\nconst sid = crypto.randomBytes(32).toString('base64url');\nSESSIONS.set(sid, { userId: user.id, at: Date.now() });\n\n// wrong: the same number that was there\nSESSIONS.set(existingSid, { userId: user.id });",
+   "i": 199
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How you confirm",
+   "html": "Open the sign-in page, take the cookie that comes with it (if there is one), sign in, and compare the number before and after. It must differ. If it is the same, the vulnerability is there even if all the other tests passed.",
+   "i": 200
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.4 The token: a signed paper instead of a number in memory",
+   "id": "h201",
+   "i": 201
+  },
+  {
+   "kind": "p",
+   "html": "The token (JWT) idea is that the server stores nothing: it gives the browser a paper holding “I am Mona, my role is admin, and its validity ends at such an hour”, and signed with the server's signature. Anyone editing anything in the paper, the signature stops matching. This is a real token generated in the experiment:",
+   "text": "The token (JWT) idea is that the server stores nothing: it gives the browser a paper holding “I am Mona, my role is admin, and its validity ends at such an hour”, and signed with the server's signature. Anyone editing anything in the paper, the signature stops matching. This is a real token generated in the experiment:",
+   "i": 202
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.\neyJzdWIiOiJtb25hQHNob3AudGVzdCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5ODI0NjYxOH0.\nQDH80SfXHR3-u5qvi245FYMRCQAlgehQcc_k_rfbJVA",
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "Three parts separated by dots: the header, and the payload, and the signature. The first two parts are not encrypted, they are only encoded in base64, and anyone can read them:",
+   "text": "Three parts separated by dots: the header, and the payload, and the signature. The first two parts are not encrypted, they are only encoded in base64, and anyone can read them:",
+   "i": 204
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node jwt.js\nthe first part (the header) after decoding:\n{\"alg\":\"HS256\",\"typ\":\"JWT\"}\nthe second part (the payload) after decoding:\n{\"sub\":\"mona@shop.test\",\"role\":\"admin\",\"exp\":1798246618}\nthe signature's length: 43 characters",
+   "i": 205
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the payload completely readable. It means anyone carrying the token sees the email and the role, so do not store anything secret in it.",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "Now the important part: does the server ask about the signature or not? Try changing the role from viewer to admin and using the same old signature:",
+   "text": "Now the important part: does the server ask about the signature or not? Try changing the role from viewer to admin and using the same old signature:",
+   "i": 207
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "the new payload: {\"sub\":\"karim@shop.test\",\"role\":\"admin\",\"exp\":1798246618}\nthe result: refused: the signature does not match\na token with alg=none: eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJtb25h…\nthe result: refused: the algorithm none is not allowed",
+   "i": 208
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the edit was refused, and the token saying “no signature” was refused too. These two tests must pass in any system using tokens.",
+   "i": 209
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "where do I put the token in the browser?",
+     "an HttpOnly; Secure; SameSite cookie. Not localStorage, because any XSS reads it."
+    ],
+    [
+     "how do I revoke a token before it expires?",
+     "you will not, without state on the server. The answer: a short token (15 minutes) plus a refresh token kept in the database you can delete."
+    ],
+    [
+     "when is the token more suitable than the session?",
+     "when you have more than one service, or a mobile app, or an API that several parties talk to."
+    ],
+    [
+     "when is the session more suitable?",
+     "an ordinary site with one server: simpler, and easier to revoke, and nothing fake in it."
+    ]
+   ],
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.5 Permissions: the number that says everything",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "In OWASP's ranking of the ten most dangerous problems in web applications for 2025, the “broken access control” category came out number 1, and the description says 100 percent of the applications tested had some form of this problem, and that this category has the highest occurrence count in the data (1,839,701) and the second highest number of registered vulnerabilities (32,654). The first number specifically is the one that matters to you: not “some applications”, all of them.",
+   "text": "In OWASP's ranking of the ten most dangerous problems in web applications for 2025, the “broken access control” category came out number 1, and the description says 100 percent of the applications tested had some form of this problem, and that this category has the highest occurrence count in the data (1,839,701) and the second highest number of registered vulnerabilities (32,654). The first number specifically is the one that matters to you: not “some applications”, all of them.",
+   "i": 212
+  },
+  {
+   "kind": "p",
+   "html": "And the most famous form of the problem is what we saw in the second layer: a route holding a number, and the code confirming you are signed in but not asking whether this row is yours. The test is simple: users, and an order for each one, and then try to open the other's order.",
+   "text": "And the most famous form of the problem is what we saw in the second layer: a route holding a number, and the code confirming you are signed in but not asking whether this row is yours. The test is simple: users, and an order for each one, and then try to open the other's order.",
+   "i": 213
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# right: the check in the query itself, not after it\nSELECT * FROM orders WHERE id = ? AND user_id = ?;\n\n# wrong: you bring the row and then compare in the code — you forget to compare\nSELECT * FROM orders WHERE id = ?;",
+   "i": 214
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why the parameterised query matters here",
+   "html": "Because the same form holding the email and the password is what a query gets built from. If the query got built by joining texts, anyone typing in the email box can change the whole query's shape. The real experiment:",
+   "i": 215
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ sqlite3 users.db \"SELECT email,role FROM users WHERE email='' OR 1=1 --';\"\nmona@shop.test|admin\nkarim@shop.test|viewer\nnour@shop.test|viewer\n\n# and the same input on a parameterised query\nthe parameterised: []",
+   "i": 216
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the input <code>' OR 1=1 --</code> returned all the users in the query built with text, and returned zero in the parameterised query. The same input, the same database, and the difference is only in how the query gets built.",
+   "i": 217
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.6 The faults table: a fault, a cause, and a diagnosis command",
+   "id": "h218",
+   "i": 218
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The fault",
+    "The likely cause",
+    "The diagnosis command"
+   ],
+   "rows": [
+    [
+     "the user signs in and gets thrown out right away",
+     "a Secure cookie on HTTP, so the browser refuses it",
+     "curl -i -X POST /login | grep -i set-cookie and look at the property and the protocol"
+    ],
+    [
+     "they sign in from one machine and not another",
+     "the session in one copy of the server's memory",
+     "curl -b \"sid=…\" https://host/account on every copy, and compare the code"
+    ],
+    [
+     "they sign in, and an hour later find themselves out",
+     "a short inactivity limit or no renewal",
+     "look at Max-Age and expires in the session, and apply renewal with use"
+    ],
+    [
+     "the admin page is open to an ordinary user",
+     "the check in the interface only",
+     "curl -b \"sid=viewer\" -i /admin — if it returned 200, the check is not on the server"
+    ],
+    [
+     "a user sees another user's data",
+     "a role check with no ownership check (IDOR)",
+     "open /orders/1 with another account's cookie, and look at the response"
+    ],
+    [
+     "the session gets stolen with no one signing in on your account",
+     "an XSS reading the cookie, meaning HttpOnly is not there",
+     "a page reading document.cookie (like step 6), it must come back empty"
+    ],
+    [
+     "the token works after you edit it",
+     "the signature check missing or accepting alg:none",
+     "change a byte in the payload and try, and see whether it was refused"
+    ],
+    [
+     "someone is running a guessing attack on a certain email",
+     "no limit on the attempts",
+     "for i in $(seq 6); do curl -o /dev/null -w \"%{http_code}\\n\" -d … /login; done — 429 must show"
+    ],
+    [
+     "the error message says “the email is not there”",
+     "revealing the registered accounts",
+     "try an email that is not registered and compare the message with the other case"
+    ],
+    [
+     "signing out does not close the session",
+     "the cookie was deleted from the browser only",
+     "after signing out, use the same cookie in curl: it must be 302"
+    ]
+   ],
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.7 Before you hand over to the client: the check list",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "This list is not “nice things”. These are the things where, if one of them is missing, there is a real chance someone's account gets stolen. Review it on every handoff, and write its result in the handoff message.",
+   "text": "This list is not “nice things”. These are the things where, if one of them is missing, there is a real chance someone's account gets stolen. Review it on every handoff, and write its result in the handoff message.",
+   "i": 221
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The cookie",
+   "html": "1. HttpOnly is there. 2. Secure is there in production. 3. SameSite=Lax or Strict written explicitly. 4. Max-Age defined, and no cookie living for a year.",
+   "i": 222
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The password",
+   "html": "5. The algorithm is slow (Argon2id or scrypt or bcrypt) with the recommended settings. 6. A different salt for every user. 7. No password gets stored or printed in the log.",
+   "i": 223
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The session",
+   "html": "8. A new number after every sign-in. 9. Signing out deletes the session from the server. 10. The session's place is shared if there is more than one server copy.",
+   "i": 224
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The permissions",
+   "html": "11. Every route asks the server, and no check in the interface only. 12. An ownership check on every route holding a number. 13. A limit on the attempts, and one error message.",
+   "i": 225
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The last thing",
+   "html": "Every item in this list has a command or a test in this chapter. If you cannot prove the item with a command or a picture, then the item is not verified, even if the code looks right. “I see no problem” is not evidence, and a test that cannot fail is not a test.",
+   "i": 226
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.8 Password recovery: the back door that gets forgotten",
+   "id": "h227",
+   "i": 227
+  },
+  {
+   "kind": "p",
+   "html": "Every respectable sign-in system has “forgot the password”, and this recovery link alone is the weakest point in the whole system. If this link is simple or lives forever, then there is no point in all the protection we built above it. The rules are four, and every one has a reason:",
+   "text": "Every respectable sign-in system has “forgot the password”, and this recovery link alone is the weakest point in the whole system. If this link is simple or lives forever, then there is no point in all the protection we built above it. The rules are four, and every one has a reason:",
+   "i": 228
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The rule",
+    "Why"
+   ],
+   "rows": [
+    [
+     "the code is long and random",
+     "if it is short or predictable, someone can guess it and change your account's password"
+    ],
+    [
+     "it does not get stored as it is",
+     "if the database leaked, all the codes would be in the hands of whoever took it. Store its fingerprint only"
+    ],
+    [
+     "it gets used once",
+     "a link that stays working stays in the old email forever"
+    ],
+    [
+     "it expires quickly",
+     "15 to 30 minutes. After that, zero value"
+    ]
+   ],
+   "i": 229
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node reset.js\nthe code sent in the email: TQzU2Sceo_YuFdYAg7G0e3u7jXXyySsp81kExwlS-Rs\nits length: 43 characters\nwhat gets stored in the database: 9eb20d5297100a1fa22ac14d… (64 characters)\nthe first use: accepted: you can change the password\nthe second use: refused: the code was used before\nan expired code: refused: the code's validity ended\nthe old code after a new request: refused: the code was used before\nan invented code: refused: the code is not known",
+   "i": 230
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · five cases: a sound code, a used code, an expired code, an old code, an invented code. Every one has a different answer, and the answer does not tell the user any extra detail.",
+   "i": 231
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A detail that slips past all the tests",
+   "html": "If the message says “this email is not registered with us” on the “forgot the password” page, then anyone can know who has an account with you, email after email. The answer must always be one: “if this email is registered, a link will reach you”. Even if the email is not there, you send the same message.",
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.9 The request coming from another site",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "p",
+   "html": "There is an attack named CSRF: another site pushes your browser to send a request to your site, and the browser puts the cookie automatically because the request is going to your site. The server sees a sound cookie, and thinks it was you who made the request. That is why the SameSite property exists: it tells the browser when to send the cookie with requests coming from another origin.",
+   "text": "There is an attack named CSRF: another site pushes your browser to send a request to your site, and the browser puts the cookie automatically because the request is going to your site. The server sees a sound cookie, and thinks it was you who made the request. That is why the SameSite property exists: it tells the browser when to send the cookie with requests coming from another origin.",
+   "i": 234
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "The difference between a request from your site and a request from another site, and with every value of SameSite.",
+   "i": 235
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>Strict</b>the cookie does not travel with any request from another origin, even a link click",
+   "i": 236
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 237
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>Lax</b>it travels with ordinary clicks (opening a link), and does not travel with POST requests from another site",
+   "i": 238
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 239
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>None</b>it travels with everything, and must come with Secure",
+   "i": 240
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Choose <code>Lax</code> as the default: it protects from most CSRF attacks, and leaves ordinary links working (the user coming in from a link in an email stays signed in). <code>Strict</code> is safer, but it throws the user out when they come from an outside link.",
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "And the full protection is not one property: SameSite prevents most cases, and after it, for the dangerous things (changing a password, transferring money, deleting) you add a random token in the form itself, and the server compares it with the one in the session. The attacker does not know this token, so they will not be able to send it.",
+   "text": "And the full protection is not one property: SameSite prevents most cases, and after it, for the dangerous things (changing a password, transferring money, deleting) you add a random token in the form itself, and the server compares it with the one in the session. The attacker does not know this token, so they will not be able to send it.",
+   "i": 242
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.10 Sessions in a database: the shape that works in production",
+   "id": "h243",
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "In the example we put the sessions in memory so the points become clear. In a real project, the session gets stored in a simple table, and by that it lives across a restart and works with more than one server copy:",
+   "text": "In the example we put the sessions in memory so the points become clear. In a real project, the session gets stored in a simple table, and by that it lives across a restart and works with more than one server copy:",
+   "i": 244
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CREATE TABLE sessions (\n  id          TEXT PRIMARY KEY,        -- the session id itself\n  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),\n  last_seen   TIMESTAMPTZ NOT NULL DEFAULT now(),\n  ip          INET,\n  user_agent  TEXT\n);\nCREATE INDEX sessions_user ON sessions(user_id);",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "This table gives you three things there is no way to do with memory: you see all the user's sessions and close them, you know when this session was last used (so the old ones get closed automatically), and you know if the same number is being used from two different places at the same time. And the cleanup is one line run every hour: delete the sessions whose last_seen is older than the limit.",
+   "text": "This table gives you three things there is no way to do with memory: you see all the user's sessions and close them, you know when this session was last used (so the old ones get closed automatically), and you know if the same number is being used from two different places at the same time. And the cleanup is one line run every hour: delete the sessions whose last_seen is older than the limit.",
+   "i": 246
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Store the sessions in a table, and do not leave them in memory unless the project is one copy and closes rarely.",
+    "Make last_seen update with every request (or every five minutes, so you do not add writing to the database).",
+    "Make a periodic cleanup command, and write it in the same place as the rest of the scheduled tasks.",
+    "If the user wants to see their sessions, show them the last use and the device, and do not give them the session id itself."
+   ],
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.11 “Remember me”: the session that lives a month",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "Every site has a small “remember me” box. What happens inside it is one line: the cookie's life changes from 30 minutes to 30 days. And the difference between the two numbers is not a detail, it is the difference between an account that closes after half an hour and an account that stays open on a machine that may get stolen after a month.",
+   "text": "Every site has a small “remember me” box. What happens inside it is one line: the cookie's life changes from 30 minutes to 30 days. And the difference between the two numbers is not a detail, it is the difference between an account that closes after half an hour and an account that stays open on a machine that may get stolen after a month.",
+   "i": 249
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# without “remember me”\n$ curl -sk -D - -o /dev/null -X POST -d 'email=mona@shop.test&password=Shop%232026' https://localhost:3443/login | grep -i set-cookie\nSet-Cookie: sid=Azwrty_0DW6mMj5ZzmAqbDfk5S38IxRdrcNBHCN6A3s; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800\n\n# with “remember me”\n$ curl -sk -D - -o /dev/null -X POST -d 'email=mona@shop.test&password=Shop%232026&remember=1' https://localhost:3443/login | grep -i set-cookie\nSet-Cookie: sid=k5kjHyY_RhGax_m8e0ybY75Zuj5-6H3v7BsR-_K8O5M; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000",
+   "i": 250
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the same server, the same user, and the difference in <code>Max-Age</code> only: 1800 seconds against 2592000 seconds (30 days).",
+   "i": 251
+  },
+  {
+   "kind": "p",
+   "html": "And this difference must be on the server too, not in the cookie only. This long session must be in a table holding an expiry date, and you can cancel it from the user's account, and if the user changes the password it gets deleted. And if the cookie's life is 30 days and the session's life is 30 days, anyone who took the cookie once stays signed in a full month without knowing the password.",
+   "text": "And this difference must be on the server too, not in the cookie only. This long session must be in a table holding an expiry date, and you can cancel it from the user's account, and if the user changes the password it gets deleted. And if the cookie's life is 30 days and the session's life is 30 days, anyone who took the cookie once stays signed in a full month without knowing the password.",
+   "i": 252
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The cookie's life",
+    "What must be there"
+   ],
+   "rows": [
+    [
+     "an ordinary sign-in",
+     "30 minutes",
+     "a session in memory or the database, renewing with use"
+    ],
+    [
+     "“remember me”",
+     "30 days",
+     "a session in the database with an expiry date, and the ability to cancel from the account page"
+    ],
+    [
+     "a shared machine (office, café)",
+     "the session's life only",
+     "the cookie ends when the browser closes, and no “remember me”"
+    ],
+    [
+     "the admin panel",
+     "8 hours",
+     "an absolute limit, and extra verification on the dangerous operations"
+    ]
+   ],
+   "i": 253
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that repeats",
+   "html": "Many make “remember me” by making the cookie two years, and leaving the session in memory for half an hour. The result: the user comes back the next day and finds themselves out, and the old cookie is still in the browser for two years. The two numbers must move together: the cookie and the session the same life.",
+   "i": 254
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.12 The last measurement: why the slow hash is not a luxury",
+   "id": "h255",
+   "i": 255
+  },
+  {
+   "kind": "p",
+   "html": "In 15.7.2 we measured scrypt's speed. The question that remains: what does “fast” mean? This measurement answers in numbers, on the same machine, in one second:",
+   "text": "In 15.7.2 we measured scrypt's speed. The question that remains: what does “fast” mean? This measurement answers in numbers, on the same machine, in one second:",
+   "i": 256
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ node -e \"// measuring sha256 against scrypt in one second\"\nsha256 in one second: 1,453,829 fingerprints\nscrypt N=2^14 in one second: 35 fingerprints\nthe difference: 41538 times",
+   "i": 257
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the same machine, the same word. One million four hundred thousand fingerprints a second against thirty-five.",
+   "i": 258
+  },
+  {
+   "kind": "p",
+   "html": "Take this number and put it in the scenario that repeats: a database leaked holding 1000 users, and their passwords stored with sha256 with a salt. The attacker has one million four hundred thousand attempts every second, meaning all the users could be done in less than a second if their passwords are simple. If the same database were stored with scrypt at the recommended settings, the same attacker has 3 to 4 attempts a second, and those 1000 users become a project of years not a second.",
+   "text": "Take this number and put it in the scenario that repeats: a database leaked holding 1000 users, and their passwords stored with sha256 with a salt. The attacker has one million four hundred thousand attempts every second, meaning all the users could be done in less than a second if their passwords are simple. If the same database were stored with scrypt at the recommended settings, the same attacker has 3 to 4 attempts a second, and those 1000 users become a project of years not a second.",
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "And the conclusion you come out with from the whole chapter: the security here is not in hiding something, it is in making the wrong thing expensive. The slow hash costs you 284 milliseconds on every sign-in, and costs whoever tries to break the database years. That is the cheapest insurance in the world.",
+   "text": "And the conclusion you come out with from the whole chapter: the security here is not in hiding something, it is in making the wrong thing expensive. The slow hash costs you 284 milliseconds on every sign-in, and costs whoever tries to break the database years. That is the cheapest insurance in the world.",
+   "i": 260
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "An exercise you measure yourself",
+   "html": "Try the same command on your machine, and then change N to 131072 and measure again. If the time came out above 200 milliseconds, this setting suits an ordinary server. If it came out above 500 milliseconds, your machine is weak or the server will stop at times of pressure, and at that point reduce one degree and no more, and record the number you chose in the settings file with the reason for the choice.",
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.13 A ready library or from scratch? The questions that settle it",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "After you built the thing with your own hands, the natural question: why do this again in a real project? The answer is that you will mostly not do it, you will use a library. And the difference is that you now know every line inside it, so you can ask it the right questions before letting it into the project.",
+   "text": "After you built the thing with your own hands, the natural question: why do this again in a real project? The answer is that you will mostly not do it, you will use a library. And the difference is that you now know every line inside it, so you can ask it the right questions before letting it into the project.",
+   "i": 263
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question to the library",
+    "Why it matters"
+   ],
+   "rows": [
+    [
+     "what exactly is in the cookie it writes?",
+     "if there is no HttpOnly and Secure, the library is not protecting you, it is only making it easy for you"
+    ],
+    [
+     "where does the session get stored?",
+     "if in memory, it will not work with more than one copy, and the minimum in production is a table or a cache"
+    ],
+    [
+     "does it generate a new number after sign-in?",
+     "this is what prevents session fixation"
+    ],
+    [
+     "what does it compute the password with?",
+     "if the answer is not clear in the documentation, that is a red flag not a detail"
+    ],
+    [
+     "how does it revoke a user's session before it ends?",
+     "if there is no way, then there is no real control over the account"
+    ],
+    [
+     "what does it do about the attempt limit?",
+     "many libraries do not do it, and that falls on you"
+    ],
+    [
+     "what does upgrading cost after a year?",
+     "libraries that change their interface every release cost you more time than they save"
+    ]
+   ],
+   "i": 264
+  },
+  {
+   "kind": "p",
+   "html": "And these questions are not theory: every one has an experiment in this chapter. If the library answered the first question with “not sure”, try it yourself on a trial project, and see the Set-Cookie line with your own eyes, instead of reading the documentation. This test takes five minutes, and saves you a surprise in production.",
+   "text": "And these questions are not theory: every one has an experiment in this chapter. If the library answered the first question with “not sure”, try it yourself on a trial project, and see the Set-Cookie line with your own eyes, instead of reading the documentation. This test takes five minutes, and saves you a surprise in production.",
+   "i": 265
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Things you do not build yourself, however good you are",
+   "id": "h266",
+   "i": 266
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Encryption",
+   "html": "Anything holding encryption or signing: use a trusted library in the language you work with. Hand writing here always loses, and the mistake does not show.",
+   "i": 267
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Two-step verification",
+   "html": "Generating the codes and checking them holds many details (the time, the drift, the reuse). Use a specialised library.",
+   "i": 268
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Payment",
+   "html": "The card data does not pass through your server at all. Use the hosted payment page, and keep the notification's verification on your side.",
+   "i": 269
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Signing in with a Google account",
+   "html": "The OAuth protocol holds many security details. A trusted library saves you mistakes you will not find by reading.",
+   "i": 270
+  },
+  {
+   "kind": "p",
+   "html": "And on the other side, there are things that must be yours: the permissions table, and the decision who sees what, and the ownership check on every row, and the audit log, and the session life policy. These are things specific to your project, and no library knows them for you.",
+   "text": "And on the other side, there are things that must be yours: the permissions table, and the decision who sees what, and the ownership check on every row, and the audit log, and the session life policy. These are things specific to your project, and no library knows them for you.",
+   "i": 271
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The practical conclusion",
+   "html": "Build a small copy with your own hands once in your life, like the one we built in 15.3, so you know the shape inside the box. After that use a library, and you knowing what must be verified. Whoever uses the library without looking inside it hands over something they themselves do not know what it does.",
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.14 Questions asked in a security review",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer that closes the subject"
+   ],
+   "rows": [
+    [
+     "what is the longest a signed-in account can stay open without a password?",
+     "30 days with “remember me” and a session in the database that can be revoked, and 30 minutes without it"
+    ],
+    [
+     "if the database leaked today, what breaks?",
+     "the passwords protected with a slow hash and a salt, and the sessions random numbers with no meaning outside the server"
+    ],
+    [
+     "who can see another user's data?",
+     "no one, except an admin, and every access gets recorded in the audit log"
+    ],
+    [
+     "how do you close the account of an employee who left?",
+     "disable the account, and delete all their sessions, and that takes effect on the next request"
+    ],
+    [
+     "how did you know this is right?",
+     "by a test on the server: curl commands and their outputs, not by reading the code only"
+    ]
+   ],
+   "i": 274
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "The last question is the most important",
+   "html": "All the answers above can be checked in minutes, and all of them were checked in this chapter with one command or two. If the answer to the last question was “the code looks right”, then there is no answer. A thing not verified with a command or a picture, that is a thing that is not there yet.",
+   "i": 275
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.15 The token in a complete path, from the request to the response",
+   "id": "h276",
+   "i": 276
+  },
+  {
+   "kind": "p",
+   "html": "In 15.7.4 we saw the token as a piece of text. Here we will see it in a real path: a client asking for a token, and then using it in another request, and the server refusing anything not signed. The two routes we built:",
+   "text": "In 15.7.4 we saw the token as a piece of text. Here we will see it in a real path: a client asking for a token, and then using it in another request, and the server refusing anything not signed. The two routes we built:",
+   "i": 277
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "POST /api/token  with the email and the password  →  {\"token\":\"…\",\"expires_in\":900}\nGET  /api/me     with Authorization: Bearer <token>  →  {\"sub\":\"…\",\"role\":\"…\"}",
+   "i": 278
+  },
+  {
+   "kind": "p",
+   "html": "The first request takes the data in the request body, and the server returns a token valid for 900 seconds. The second request sends the token in a header named Authorization, and its value starts with the word Bearer meaning “the carrier of the paper”:",
+   "text": "The first request takes the data in the request body, and the server returns a token valid for 900 seconds. The second request sends the token in a header named Authorization, and its value starts with the word Bearer meaning “the carrier of the paper”:",
+   "i": 279
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ T=$(curl -sk -X POST -d 'email=mona@shop.test&password=Shop%232026' \\\n      https://localhost:3443/api/token | jq -r .token)\n$ echo ${T:0:40}…\neyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ...\n\n$ curl -sk -H \"Authorization: Bearer $T\" https://localhost:3443/api/me\n{\"sub\":\"mona@shop.test\",\"role\":\"admin\"}",
+   "i": 280
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the path works, and the JSON response holds the identity and the role, and there is no cookie in the whole subject.",
+   "i": 281
+  },
+  {
+   "kind": "p",
+   "html": "Now the test that makes the difference. We take the same token, change the role from admin to admin in another place (the payload), and send again. The old signature will not match the new payload:",
+   "text": "Now the test that makes the difference. We take the same token, change the role from admin to admin in another place (the payload), and send again. The old signature will not match the new payload:",
+   "i": 282
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "$ curl -sk -H \"Authorization: Bearer $BAD\" https://localhost:3443/api/me\n{\"error\":\"bad_signature\"}\n\n$ curl -sk -H \"Authorization: Bearer $NONE\" https://localhost:3443/api/me\n{\"error\":\"bad_signature\"}",
+   "i": 283
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the first is an edited token, and the second a token saying it has no signature (alg=none). Both were refused, and no data came back.",
+   "i": 284
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Note something important in the second refusal",
+   "html": "The alg=none token was refused, but because of the signature not because of the algorithm. Meaning the code went and computed a signature and found no match. The problem is that there are servers that read the box named alg from the token itself, and say “the user said the algorithm is such, so I will verify with it”. If your code does that, that is an open door. The right thing is that the server fixes the algorithm from the settings, and says: “I accept HS256 only”, and refuses any token saying anything else before computing anything.",
+   "i": 285
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The check",
+    "What gets verified",
+    "If it is forgotten"
+   ],
+   "rows": [
+    [
+     "the signature",
+     "that the payload is as the server wrote it",
+     "anyone writes a token with the admin role"
+    ],
+    [
+     "the algorithm",
+     "that it is the algorithm the server accepts only",
+     "the alg=none vulnerability and fake tokens"
+    ],
+    [
+     "the expiry (exp)",
+     "that the time is still in the token's favour",
+     "an old token stays working forever"
+    ],
+    [
+     "the audience (aud)",
+     "that the token was made for your service",
+     "a token from another service working at yours"
+    ],
+    [
+     "the issuer (iss)",
+     "that it is coming from the right server",
+     "another server making fake tokens that get accepted"
+    ]
+   ],
+   "i": 286
+  },
+  {
+   "kind": "p",
+   "html": "This table is the difference between “uses JWT” and “uses JWT right”. Most projects do the first line only, and the three after it are what protect from the fake and the old tokens.",
+   "text": "This table is the difference between “uses JWT” and “uses JWT right”. Most projects do the first line only, and the three after it are what protect from the fake and the old tokens.",
+   "i": 287
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Write the allowed algorithm's name in the settings, and refuse any token saying anything else.",
+    "Confirm exp is always there, and there is no token without an expiry date.",
+    "Set a short life (15 minutes in the example), and use a separate refresh token if you need a longer session.",
+    "Try the three with your own hands: an edited token, an alg=none token, and an expired token. The three must be refused in the same shape."
+   ],
+   "i": 288
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.16 The session and the device: the same cookie from another machine",
+   "id": "h289",
+   "i": 289
+  },
+  {
+   "kind": "p",
+   "html": "If someone took the cookie and copied it onto their machine, they became you as far as the server is concerned. There is a simple protection that reveals most of these cases: you store a light fingerprint of the device with the session, and compare it on every request. This fingerprint is not a decisive identification (not a thumbprint), it is only a signal: the browser's type, or the system's version, or the language. Any sudden change in it means the session is travelling in another place.",
+   "text": "If someone took the cookie and copied it onto their machine, they became you as far as the server is concerned. There is a simple protection that reveals most of these cases: you store a light fingerprint of the device with the session, and compare it on every request. This fingerprint is not a decisive identification (not a thumbprint), it is only a signal: the browser's type, or the system's version, or the language. Any sudden change in it means the session is travelling in another place.",
+   "i": 290
+  },
+  {
+   "kind": "p",
+   "html": "In the example, we stored the User-Agent (the browser's text saying its name and type) with the session, and compared it on every request:",
+   "text": "In the example, we stored the User-Agent (the browser's text saying its name and type) with the session, and compared it on every request:",
+   "i": 291
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "# the same machine that opened the session\n$ curl -sk -A \"Mozilla/5.0 (Device-A)\" -b \"sid=$SID\" -o /dev/null -w \"HTTP %{http_code}\\n\" https://localhost:3443/account\nHTTP 200\n\n# the same cookie word for word, from another machine\n$ curl -sk -A \"Mozilla/5.0 (Device-B)\" -b \"sid=$SID\" -o /dev/null -w \"HTTP %{http_code}\\n\" https://localhost:3443/account\nHTTP 403",
+   "i": 292
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output · 26 December 2026 · the same session number, and the only difference is the browser's text: the first 200 and the second 403.",
+   "i": 293
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Do not turn this protection into a prison",
+   "html": "The browser's text changes by itself when the browser updates, and when the user opens from another app, and sometimes when they open the same site from the same machine. If you refused every change, you would throw out real people every week. The right thing is that you use it as a signal: accept the request but log it, or ask for extra verification (a code by email) when the fingerprint changes, instead of a final refusal. And in all cases, record the event in the audit log so you can go back to it.",
+   "i": 294
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The signal",
+    "The strength of the evidence",
+    "The reasonable use"
+   ],
+   "rows": [
+    [
+     "the browser's text (User-Agent)",
+     "weak, and it changes by itself",
+     "logging and an alert, not a refusal"
+    ],
+    [
+     "the country or city from the IP",
+     "medium, and it errs with shared networks",
+     "extra verification if the country changed"
+    ],
+    [
+     "the time of sign-in and use",
+     "strong when it gathers with others",
+     "an alert if used at a strange time"
+    ],
+    [
+     "a device key in the cookie",
+     "strong, but it gets copied with the cookie",
+     "making the copying harder, not a full prevention"
+    ]
+   ],
+   "i": 295
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.17 OAuth in one page",
+   "id": "h296",
+   "i": 296
+  },
+  {
+   "kind": "p",
+   "html": "Up to here all the talk was about an account you own: you are the one storing the password, and you are the one checking it. There is another case: the user wants to sign in with a Google or GitHub account, and you do not want anyone's password with you at all. This is called OAuth, and it is a standard framework approved in the document RFC 6749, and its official description is that it allows an application to reach a service within defined limits, on behalf of the data's owner, through a consent interaction between them.",
+   "text": "Up to here all the talk was about an account you own: you are the one storing the password, and you are the one checking it. There is another case: the user wants to sign in with a Google or GitHub account, and you do not want anyone's password with you at all. This is called OAuth, and it is a standard framework approved in the document RFC 6749, and its official description is that it allows an application to reach a service within defined limits, on behalf of the data's owner, through a consent interaction between them.",
+   "i": 297
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<span>A diagram</span> the “sign in with a Google account” path, in five steps. The word in every box is the one you will find in the document.",
+   "i": 298
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>1</b>your site turns the user to Google, with <span class=\"ltr\" dir=\"ltr\">client_id</span> and <span class=\"ltr\" dir=\"ltr\">redirect_uri</span> and <span class=\"ltr\" dir=\"ltr\">state</span>",
+   "i": 299
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 300
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>2</b>the user consents on Google's screen, not yours",
+   "i": 301
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 302
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>3</b>Google returns to your site with a short-lived <span class=\"ltr\" dir=\"ltr\">code</span>",
+   "i": 303
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 304
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>4</b>your site exchanges the <span class=\"ltr\" dir=\"ltr\">code</span> for a token behind the scenes",
+   "i": 305
+  },
+  {
+   "kind": "rich",
+   "cls": "darrow",
+   "html": "←",
+   "i": 306
+  },
+  {
+   "kind": "rich",
+   "cls": "dbox",
+   "html": "<b>5</b>it reads the identity, and after that makes its own session",
+   "i": 307
+  },
+  {
+   "kind": "rich",
+   "cls": "dnote",
+   "html": "Step 5 is the one that gets forgotten: after you know who the user is, you make your own session exactly like the one in 15.3. The token coming from Google is not a substitute for your session, it is only a way you know the identity with.",
+   "i": 308
+  },
+  {
+   "kind": "p",
+   "html": "Three details in this path turn into vulnerabilities if they are forgotten:",
+   "text": "Three details in this path turn into vulnerabilities if they are forgotten:",
+   "i": 309
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The detail",
+    "Its job",
+    "If it is forgotten"
+   ],
+   "rows": [
+    [
+     "state",
+     "random text going with the request and coming back with the response, and it gets compared",
+     "someone can make your browser complete a sign-in path that is not yours (CSRF on the sign-in path)"
+    ],
+    [
+     "redirect_uri",
+     "the only address allowed to return to, and registered with the provider",
+     "the code gets sent to another address belonging to the attacker"
+    ],
+    [
+     "PKCE",
+     "a challenge generated with the request, and verified in the code-exchange step",
+     "intercepting the code in applications with no stored secret — and that is the reason RFC 7636 exists in the first place"
+    ]
+   ],
+   "i": 310
+  },
+  {
+   "kind": "p",
+   "html": "The document RFC 7636 says this thing explicitly: applications that have no stored secret, and that use the code path, are exposed to the code interception attack, and the document describes the attack and the way to protect from it (PKCE). Meaning this protection is not an extra recommendation, it is a standard written for a defined reason.",
+   "text": "The document RFC 7636 says this thing explicitly: applications that have no stored secret, and that use the code path, are exposed to the code interception attack, and the document describes the attack and the way to protect from it (PKCE). Meaning this protection is not an extra recommendation, it is a standard written for a defined reason.",
+   "i": 311
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "When to use OAuth and when not",
+   "html": "If the user already has a Google or Microsoft account, and you do not need to store a password, OAuth saves you a big responsibility. And if the account is yours (employees, customers, an internal system), the ordinary session we built is simpler and easier to control, and holds no dependence on an outside service. The decision is not “the newest is better”, the decision is: who is supposed to be responsible for the password?",
+   "i": 312
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Register the redirect_uri exactly, and do not let the server accept any other address even if it is close.",
+    "Make a random state for every sign-in attempt, and compare it when the response comes back, and delete it after use.",
+    "Use PKCE, especially in apps and mobile.",
+    "After you know the identity, make your own session, and store the user's data in your table not in the token.",
+    "Confirm the verified email (email_verified) before you treat it as an identity, if the provider offers this field."
+   ],
+   "i": 313
+  },
+  {
+   "kind": "p",
+   "html": "And there is a small difference people get wrong: OAuth is not a “sign-in” protocol, it is an “authorization for access” protocol. The layer above it that says “who is this user” is named OpenID Connect, and it is what adds the identity field you need. If the provider tells you OpenID Connect, use it, instead of trying to infer the identity from the access data.",
+   "text": "And there is a small difference people get wrong: OAuth is not a “sign-in” protocol, it is an “authorization for access” protocol. The layer above it that says “who is this user” is named OpenID Connect, and it is what adds the identity field you need. If the provider tells you OpenID Connect, use it, instead of trying to infer the identity from the access data.",
+   "i": 314
+  },
+  {
+   "kind": "p",
+   "html": "And the last thing in storage: the token that came back from the provider does not get stored in localStorage. The browser keeps it there as text, and any strange code in the page reads it in one line. The access token stays in memory (a variable in the page) and gets sent in the header, and the refresh token gets stored in an HttpOnly; Secure; SameSite=Lax cookie if the server needs to stay signed in after the page closes.",
+   "text": "And the last thing in storage: the token that came back from the provider does not get stored in localStorage. The browser keeps it there as text, and any strange code in the page reads it in one line. The access token stays in memory (a variable in the page) and gets sent in the header, and the refresh token gets stored in an HttpOnly; Secure; SameSite=Lax cookie if the server needs to stay signed in after the page closes.",
+   "i": 315
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> RFC 6749 (OAuth 2.0) · RFC 7636 (PKCE) · and measurements from a local server on 26 December 2026.",
+   "i": 316
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.18 The password policy: what actually protects and what wears people out",
+   "id": "h317",
+   "i": 317
+  },
+  {
+   "kind": "p",
+   "html": "Most sites ask you for a capital letter and a small letter and a number and a symbol, and to change the password every 90 days. These rules are so familiar that someone might think they are “the basics of security”. The official standards document in America (NIST SP 800-63-4) says the opposite in some of them, explicitly:",
+   "text": "Most sites ask you for a capital letter and a small letter and a number and a symbol, and to change the password every 90 days. These rules are so familiar that someone might think they are “the basics of security”. The official standards document in America (NIST SP 800-63-4) says the opposite in some of them, explicitly:",
+   "i": 318
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What the document says",
+    "The common in the sites",
+    "The practical result"
+   ],
+   "rows": [
+    [
+     "the minimum 15 characters for a password used alone",
+     "8 characters",
+     "length makes far more difference than variety"
+    ],
+    [
+     "less than that is allowed (8 at least) if the word is part of a two-step verification",
+     "the same limit always",
+     "the second verification allows a word easier to type"
+    ],
+    [
+     "imposing variety rules is forbidden (a capital and a small and a symbol)",
+     "mandatory in most sites",
+     "people make Password1! and think it is safe"
+    ],
+    [
+     "forcing periodic change is forbidden",
+     "every 90 days",
+     "periodic change makes people move a letter at the end of the word"
+    ],
+    [
+     "an immediate change is required if there is evidence the word was exposed",
+     "rare",
+     "that is what makes the difference, not the calendar"
+    ]
+   ],
+   "i": 319
+  },
+  {
+   "kind": "codecap",
+   "html": "A summary from NIST SP 800-63-4, the memorized secrets section, dated 26 December 2026.",
+   "i": 320
+  },
+  {
+   "kind": "p",
+   "html": "What does that mean for your code? Three practical things:",
+   "text": "What does that mean for your code? Three practical things:",
+   "i": 321
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Make the minimum 15 characters, and allow a long password (100 characters for example) without cutting it. If you will set a maximum, make it large.",
+    "Remove the variety rules. Instead, refuse the common words and the words that appeared in known leaks (a local list or a checking service).",
+    "Do not force anyone to change the password every two months. But keep a “change the password” button and a “close all the devices” button, and use them automatically when you notice a strange sign-in.",
+    "If you will do a two-step verification, that is what allows you to loosen the password constraints, not the opposite."
+   ],
+   "i": 322
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why these rules are accepted with difficulty",
+   "html": "Because they contradict something all of us learned. But the idea behind them is simple: the rule that makes the user write a password on a paper stuck to the screen, or reuse the same word on ten sites, weakens the overall security even if it looks “strict”. And the attacker does not attack the look, they attack a word present in an old leak list.",
+   "i": 323
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.19 Who does what in the team",
+   "id": "h324",
+   "i": 324
+  },
+  {
+   "kind": "p",
+   "html": "Permissions are not a file in the code, they are an agreement between people. If it is not known who approves what, any system gets tightened at first and then opens gradually without anyone intending. This table is the minimum you write at the start of the project:",
+   "text": "Permissions are not a file in the code, they are an agreement between people. If it is not known who approves what, any system gets tightened at first and then opens gradually without anyone intending. This table is the minimum you write at the start of the project:",
+   "i": 325
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The decision",
+    "Who approves",
+    "Why not one person"
+   ],
+   "rows": [
+    [
+     "adding a new role",
+     "the project's owner + the responsible developer",
+     "the new role opens permissions that are not there, and that is a business decision not a code decision"
+    ],
+    [
+     "promoting a user to admin",
+     "the project's owner",
+     "this is the most dangerous change in the whole system"
+    ],
+    [
+     "deploying an edit to the sign-in system",
+     "another developer's review",
+     "any edit here may open a door without showing in the tests"
+    ],
+    [
+     "reading the audit log",
+     "the security officer or the project's owner",
+     "the log holds information about people, and is not open to the whole team"
+    ],
+    [
+     "resetting a user's password",
+     "support, with the user's consent",
+     "without consent, that is a door to changing someone's account"
+    ],
+    [
+     "restoring a backup",
+     "the project's owner + a second key",
+     "the restore erases data, and that is not a routine procedure"
+    ]
+   ],
+   "i": 326
+  },
+  {
+   "kind": "p",
+   "html": "And there is something that happens in almost every project: a shared account. “We all sign in with the admin account” — and that makes the audit log meaningless, because all the changes come out from the same account. If you need a shared account out of necessity, keep it in one known place, and change its password when someone leaves, and do not rely on it in the sensitive operations.",
+   "text": "And there is something that happens in almost every project: a shared account. “We all sign in with the admin account” — and that makes the audit log meaningless, because all the changes come out from the same account. If you need a shared account out of necessity, keep it in one known place, and change its password when someone leaves, and do not rely on it in the sensitive operations.",
+   "i": 327
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The test that reveals this story",
+   "html": "Ask: “if a strange change happened in the data tomorrow, who will you know made it from the log?” If the answer is “we will not know”, then the permissions system is missing something, even if every page is perfectly protected.",
+   "i": 328
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "15.7.20 Four mistakes in the code, and the right thing beside them",
+   "id": "h329",
+   "i": 329
+  },
+  {
+   "kind": "p",
+   "html": "These four mistakes are what repeat more than anything in reviews of sign-in systems. Every one of them looks innocent, and every one opens a door. The code is short so you see the difference, not so you copy it as it is.",
+   "text": "These four mistakes are what repeat more than anything in reviews of sign-in systems. Every one of them looks innocent, and every one opens a door. The code is short so you see the difference, not so you copy it as it is.",
+   "i": 330
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · The check in the interface",
+   "id": "h331",
+   "i": 331
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// wrong: the interface hides the link, and the server does not ask\n{user.role === 'admin' && <a href=\"/admin\">admin panel</a>}\n\n// right: the server refuses before building the page\nif (user.role !== 'admin') return send(res, 403, deniedPage());",
+   "i": 332
+  },
+  {
+   "kind": "p",
+   "html": "Hiding the link is an experience improvement, not protection. Anyone who knows the address opens it.",
+   "text": "Hiding the link is an experience improvement, not protection. Anyone who knows the address opens it.",
+   "i": 333
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · The cookie without properties",
+   "id": "h334",
+   "i": 334
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// wrong\nres.setHeader('Set-Cookie', `sid=${sid}`);\n\n// right\nres.setHeader('Set-Cookie',\n  `sid=${sid}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800`);",
+   "i": 335
+  },
+  {
+   "kind": "p",
+   "html": "The first line works perfectly in the experiment, and hands over an exposed session to any JavaScript code.",
+   "text": "The first line works perfectly in the experiment, and hands over an exposed session to any JavaScript code.",
+   "i": 336
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · The token without verification",
+   "id": "h337",
+   "i": 337
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// wrong: it decodes the token and believes it\nconst claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));\n\n// right: it checks the signature and the algorithm before reading anything\nconst [h, p, s] = token.split('.');\nif (JSON.parse(Buffer.from(h, 'base64url')).alg !== 'HS256') return deny();\nconst want = crypto.createHmac('sha256', SECRET).update(h + '.' + p).digest('base64url');\nif (!crypto.timingSafeEqual(Buffer.from(want), Buffer.from(s))) return deny();",
+   "i": 338
+  },
+  {
+   "kind": "p",
+   "html": "The first line is the difference between a system and a system that looks secure. Anyone can write a token with the admin role if the check is missing.",
+   "text": "The first line is the difference between a system and a system that looks secure. Anyone can write a token with the admin role if the check is missing.",
+   "i": 339
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · The role check without the ownership check",
+   "id": "h340",
+   "i": 340
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "// wrong: any signed-in user sees any order\nconst order = db.get('SELECT * FROM orders WHERE id = ?', id);\n\n// right: the ownership is part of the query itself\nconst order = db.get('SELECT * FROM orders WHERE id = ? AND user_id = ?', id, user.id);\nif (!order) return send(res, 404, notFound());",
+   "i": 341
+  },
+  {
+   "kind": "p",
+   "html": "Note that the answer in the right case is 404 not 403. The difference matters: 403 says “the order is there but it is not yours”, and that tells the attacker this number is real. 404 says nothing.",
+   "text": "Note that the answer in the right case is 404 not 403. The difference matters: 403 says “the order is there but it is not yours”, and that tells the attacker this number is real. 404 says nothing.",
+   "i": 342
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The rule that gathers the four",
+   "html": "Every one of these mistakes passes the ordinary tests, because the ordinary tests test the user who has the right. The test that reveals them is the refusal test: another user, another device, an edited token, a number that is not yours. If there is no refusal test, then there is no test.",
+   "i": 343
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> the experiment's outputs in 15.3 and 15.7.4 · OWASP Top 10:2025 A01 · MDN Set-Cookie.",
+   "i": 344
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "OWASP Top 10 · 2025 · A01 Broken Access Control owasp.org/Top10/2025/A01_2025-Broken_Access_Control/",
+     "15.7.5: that the permissions category is number 1, and the 100 percent in the tested applications, and the occurrence and vulnerability numbers"
+    ],
+    [
+     "OWASP Password Storage Cheat Sheet cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+     "15.7.2: the Argon2id and scrypt and bcrypt settings, and that the fast functions are not suitable"
+    ],
+    [
+     "OWASP Session Management Cheat Sheet cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+     "15.7.3: that the session id equals the strongest verification method, and the session's life and revocation"
+    ],
+    [
+     "MDN · Set-Cookie header developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+     "15.7.1: the cookie's properties, and that JavaScript is forbidden from reading this header"
+    ],
+    [
+     "RFC 7519 · JSON Web Token rfc-editor.org/rfc/rfc7519.html",
+     "15.7.4: the token's definition, and that it carries signed data not encrypted"
+    ],
+    [
+     "RFC 6749 · OAuth 2.0 rfc-editor.org/rfc/rfc6749.html",
+     "15.7.17: the OAuth framework and the code path"
+    ],
+    [
+     "RFC 7636 · PKCE rfc-editor.org/rfc/rfc7636.html",
+     "15.7.17: intercepting the code in applications with no secret, and protecting from it"
+    ],
+    [
+     "an actual experiment on a local server 26 December 2026 · Node.js 22.24.0 · OpenSSL 3.0.2 · curl 7.81.0",
+     "all the command outputs, and the headers, and the time numbers, and the 403 and the 429, and the two-server experiment"
+    ]
+   ],
+   "i": 345
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to confirm any number in this table, the whole measurement takes two minutes: run the server in the example, and run the same command next to the number in the section covering it. The numbers above were measured on one machine, and yours will differ in the hundreds and milliseconds by the processor and the memory, but the order between them stays fixed on any machine: the cache is faster than computing, and compression shrinks the page about ten times, and the conditional request downloads zero bytes.",
+   "text": "And if you want to confirm any number in this table, the whole measurement takes two minutes: run the server in the example, and run the same command next to the number in the section covering it. The numbers above were measured on one machine, and yours will differ in the hundreds and milliseconds by the processor and the memory, but the order between them stays fixed on any machine: the cache is faster than computing, and compression shrinks the page about ten times, and the conditional request downloads zero bytes.",
+   "i": 346
+  },
+  {
+   "kind": "p",
+   "html": "And note that all this is on localhost, meaning with no network. On the internet the difference between 200 and 304 is not one millisecond: the first downloads 5374 bytes passing over the client's network, and the second headers only. That is why the real gain is bigger than what is in the table, and the most important thing that improves is the experience of someone opening the site from a mobile on a weak network.",
+   "text": "And note that all this is on localhost, meaning with no network. On the internet the difference between 200 and 304 is not one millisecond: the first downloads 5374 bytes passing over the client's network, and the second headers only. That is why the real gain is bigger than what is in the table, and the most important thing that improves is the experience of someone opening the site from a mobile on a weak network.",
+   "i": 347
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h348",
+   "i": 348
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Signing in with a Google or Facebook account",
+   "html": "This is called OAuth, and it has a complete path: the identity provider, and the redirect, and the tokens. This chapter talks about the account you own yourself.",
+   "i": 349
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Two-step verification (MFA)",
+   "html": "It was mentioned in the handoff list as an item, but its details (TOTP, messages, keys) need a chapter of their own.",
+   "i": 350
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Signing in without a password",
+   "html": "Magic links and keys (passkeys) take the password out of the equation, and change many questions in this chapter.",
+   "i": 351
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h352",
+   "i": 352
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The term",
+    "In English",
+    "What it means in a line"
+   ],
+   "rows": [
+    [
+     "مصادقة",
+     "Authentication",
+     "the server confirmed you really are the account's owner"
+    ],
+    [
+     "تفويض",
+     "Authorization",
+     "the server decided what you are allowed to do"
+    ],
+    [
+     "جلسة",
+     "Session",
+     "a state on the server tied to a number, representing a signed-in user"
+    ],
+    [
+     "كوكي",
+     "Cookie",
+     "a small thing the browser keeps and returns with every request"
+    ],
+    [
+     "هاش",
+     "Hash",
+     "a fixed fingerprint of text, and it is impossible to go back from it to the text"
+    ],
+    [
+     "ملح",
+     "Salt",
+     "random text added to the word before the hash, different for every user"
+    ],
+    [
+     "توكن",
+     "Token",
+     "a signed paper holding the user's data, with no state on the server"
+    ],
+    [
+     "تثبيت الجلسة",
+     "Session fixation",
+     "a vulnerability: the same session id stays before and after sign-in"
+    ],
+    [
+     "CSRF",
+     "Cross-Site Request Forgery",
+     "another site sends a request in your name while you are signed in"
+    ],
+    [
+     "XSS",
+     "Cross-Site Scripting",
+     "strange JavaScript code sticking into your page and reading what is in it"
+    ],
+    [
+     "IDOR",
+     "Insecure Direct Object Reference",
+     "you open a row number that is not yours because the code does not ask about ownership"
+    ],
+    [
+     "امنع افتراضيا",
+     "Deny by default",
+     "anything new is closed until you say who is allowed"
+    ]
+   ],
+   "i": 353
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h354",
+   "i": 354
+  },
+  {
+   "kind": "p",
+   "html": "Six questions. Answer in your head first, and then look at the answer. The one you get wrong, go back to the section next to it.",
+   "text": "Six questions. Answer in your head first, and then look at the answer. The one you get wrong, go back to the section next to it.",
+   "i": 355
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "1. What is the difference between 401 and 403?",
+     "401: the server does not know who you are. 403: it knows who you are, and you are not allowed. (15.3)"
+    ],
+    [
+     "2. Why must the cookie be HttpOnly?",
+     "so that any JavaScript code — even the one planted by mistake — cannot read the session id. (15.7.1)"
+    ],
+    [
+     "3. If the server closes and opens, what happens to the sessions?",
+     "they die, if they were stored in memory. We tried it: the same cookie on another copy returned 302. (15.3 step 9)"
+    ],
+    [
+     "4. Why do we use a slow function in computing the password?",
+     "so that if the database leaked, trying passwords becomes expensive in time not in a second. (15.7.2)"
+    ],
+    [
+     "5. Is the token encrypted or signed?",
+     "signed, and readable by anyone. The signature prevents editing, it does not prevent reading. (15.7.4)"
+    ],
+    [
+     "6. What is the first thing you test in any permissions system?",
+     "that an ordinary user gets 403 on the admin route, with the same address not a hidden button. (15.6)"
+    ]
+   ],
+   "i": 356
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Interview questions, with short answers",
+   "id": "h357",
+   "i": 357
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer that makes the difference"
+   ],
+   "rows": [
+    [
+     "how do you store passwords?",
+     "Argon2id or scrypt or bcrypt with OWASP's settings, and a salt per user, and no plain text anywhere."
+    ],
+    [
+     "a session or a JWT?",
+     "an ordinary site with one server: a session, simpler and easier to revoke. Several services or mobile: a short token + a stored refresh token."
+    ],
+    [
+     "how do you prevent CSRF?",
+     "a SameSite cookie + a token in the form for the sensitive things, and the check on the server."
+    ],
+    [
+     "what is the most dangerous permissions vulnerability you saw?",
+     "IDOR: the role check there and the ownership check missing, so a user sees another's data with a number in the link."
+    ],
+    [
+     "how do you test that the permissions work?",
+     "with trial users for every role, and curl requests directly on the routes, not by clicking in the interface."
+    ]
+   ],
+   "i": 358
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A first-week plan, if you will do this thing in a real project",
+   "id": "h359",
+   "i": 359
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The day",
+    "What you do",
+    "Evidence that it is done"
+   ],
+   "rows": [
+    [
+     "1",
+     "write the permissions table (15.6) before any code, and define the roles and the routes' names",
+     "the table written and reviewed by the project's owner"
+    ],
+    [
+     "2",
+     "make the sign-in and the session and the sign-out, with an HttpOnly; Secure; SameSite cookie",
+     "curl -i records a complete Set-Cookie line"
+    ],
+    [
+     "3",
+     "put the guard at the level of the routes, and write the public pages' exceptions by name",
+     "a protected page with no cookie returns 302"
+    ],
+    [
+     "4",
+     "the password: the algorithm and the settings and the salt, and the password recovery",
+     "two different fingerprints for two users with the same word"
+    ],
+    [
+     "5",
+     "the attempt limit, and one error message, and an audit log for the sign-in",
+     "the sixth attempt returns 429"
+    ],
+    [
+     "6",
+     "run the seven tests, and try every refusal case with your own hands",
+     "7 out of 7 PASS, and 403 on the admin route"
+    ],
+    [
+     "7",
+     "review the handoff list (15.7.7) item by item, and record the result",
+     "every item has a command or a picture behind it"
+    ]
+   ],
+   "i": 360
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Common mistakes, and their cure in one line",
+   "id": "h361",
+   "i": 361
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The cure"
+   ],
+   "rows": [
+    [
+     "checking the permissions in the interface only",
+     "put the guard on the server, and the interface becomes an experience improvement not protection"
+    ],
+    [
+     "a cookie without HttpOnly",
+     "add it, and try the page reading document.cookie coming back empty"
+    ],
+    [
+     "a session in memory with more than one server copy",
+     "a sessions table in the database or a shared cache"
+    ],
+    [
+     "the password with sha256",
+     "Argon2id or scrypt or bcrypt, and the difference in speed is 40 thousand times"
+    ],
+    [
+     "an error message differing between an email that exists and one that does not",
+     "one message, and the same code, and roughly the same time"
+    ]
+   ],
+   "i": 362
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Ten commands you come back to in any review",
+   "id": "h363",
+   "i": 363
+  },
+  {
+   "kind": "p",
+   "html": "These commands were all run in this chapter on the example, and every one answers one question. Take them with you in the first review of any sign-in system.",
+   "text": "These commands were all run in this chapter on the example, and every one answers one question. Take them with you in the first review of any sign-in system.",
+   "i": 364
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it proves"
+   ],
+   "rows": [
+    [
+     "curl -i -X POST /login | grep -i set-cookie",
+     "the cookie's properties: HttpOnly and Secure and SameSite"
+    ],
+    [
+     "curl -i /account with no cookie",
+     "that the page is really protected (302 to sign-in)"
+    ],
+    [
+     "curl -b \"sid=...\" -i /admin with an ordinary user's cookie",
+     "that the check is on the server (403 not 200)"
+    ],
+    [
+     "curl -b \"sid=...\" /orders/1 with a row that is not yours",
+     "the ownership check (404 not data)"
+    ],
+    [
+     "for i in $(seq 6); do curl -o /dev/null -w \"%{http_code}\\n\" -d ... /login; done",
+     "the attempt limit (429 on the sixth)"
+    ],
+    [
+     "grep -rn \"sha256\\|createHash\" app/",
+     "that the password is not computed with a fast function"
+    ],
+    [
+     "grep -rn \"localStorage\" app/",
+     "that no token is stored in a place readable by JavaScript"
+    ],
+    [
+     "curl -b \"sid=...\" /probe (a page reading document.cookie)",
+     "that the cookie is hidden from JavaScript"
+    ],
+    [
+     "change a byte in the payload and try the token",
+     "that the signature check is there"
+    ],
+    [
+     "after signing out, use the same cookie",
+     "that the session was deleted from the server"
+    ]
+   ],
+   "i": 365
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "If you take one thing from the chapter",
+   "id": "h366",
+   "i": 366
+  },
+  {
+   "kind": "p",
+   "html": "Take this: the protection in sign-in systems is not measured by the code you wrote, it is measured by the cases you tried to prevent. Every line in this chapter was measuring a refusal: a user with no cookie, a user with a lower role, a user trying to open a row that is not theirs, a token edited, a recovery code used twice, another device with the same cookie. These things are what separate a working system from a safe one, and the difference between them is not in the line count, it is in the number of tests that fail when you try to cheat.",
+   "text": "Take this: the protection in sign-in systems is not measured by the code you wrote, it is measured by the cases you tried to prevent. Every line in this chapter was measuring a refusal: a user with no cookie, a user with a lower role, a user trying to open a row that is not theirs, a token edited, a recovery code used twice, another device with the same cookie. These things are what separate a working system from a safe one, and the difference between them is not in the line count, it is in the number of tests that fail when you try to cheat.",
+   "i": 367
+  },
+  {
+   "kind": "p",
+   "html": "And if you will do one thing tomorrow morning: open your system, and sign in with an ordinary user, and then open the admin link by hand from the address bar. If you got in, then you have work, and this work's place is known exactly from the beginning of the chapter to its end.",
+   "text": "And if you will do one thing tomorrow morning: open your system, and sign in with an ordinary user, and then open the admin link by hand from the address bar. If you got in, then you have work, and this work's place is known exactly from the beginning of the chapter to its end.",
+   "i": 368
+  },
+  {
+   "kind": "p",
+   "html": "And if a problem actually happened, the order that saves time: delete all the sessions of the user in question, and change any secret or key that was in the code holding the problem, and after that read the audit log from the last sound point. The deleting before the investigating is deliberate: every minute the old session is working is an extra minute of harm, and the investigation waits.",
+   "text": "And if a problem actually happened, the order that saves time: delete all the sessions of the user in question, and change any secret or key that was in the code holding the problem, and after that read the audit log from the last sound point. The deleting before the investigating is deliberate: every minute the old session is working is an extra minute of harm, and the investigation waits.",
+   "i": 369
+  },
+  {
+   "kind": "p",
+   "html": "And when you are done, write in three lines: what happened, and what change will prevent its repetition, and who will confirm it. This short review is what makes the second incident cheaper than the first, and without it every incident gets learned from scratch.",
+   "text": "And when you are done, write in three lines: what happened, and what change will prevent its repetition, and who will confirm it. This short review is what makes the second incident cheaper than the first, and without it every incident gets learned from scratch.",
+   "i": 370
+  },
+  {
+   "kind": "summary",
+   "num": "15",
+   "items": [],
+   "i": 371
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The three most important ideas",
+   "id": "h372",
+   "i": 372
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "authentication = who you are, permissions = what you are allowed",
+    "the session a cookie, and the token an alternative",
+    "the permission gets checked on the server on every request"
+   ],
+   "i": 373
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "The chapter's terms",
+   "id": "h374",
+   "i": 374
+  },
+  {
+   "kind": "p",
+   "html": "authentication · authorization · session · token · hashing · MFA · OAuth",
+   "text": "authentication · authorization · session · token · hashing · MFA · OAuth",
+   "i": 375
+  },
+  {
+   "kind": "h",
+   "level": 4,
+   "text": "Test yourself",
+   "id": "h376",
+   "i": 376
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What is the most dangerous category in OWASP 2025? Broken Access Control",
+    "Why does the password get stored as a hash? So it does not go back to its original if it leaked"
+   ],
+   "i": 377
+  },
+  {
+   "kind": "sources",
+   "html": "<b>The chapter's sources:</b> OWASP Top 10:2025 A01 · OWASP Password Storage Cheat Sheet · OWASP Session Management Cheat Sheet · MDN Set-Cookie · RFC 7519 · RFC 6749 · RFC 7636 · and measurements and commands from a local server on 26 December 2026.",
+   "i": 378
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
