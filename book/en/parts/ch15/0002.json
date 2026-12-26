@@ -1,0 +1,120 @@
+{
+ "25": {
+  "html": "<b>4 · Every request after it</b>the browser returns the cookie automatically"
+ },
+ "26": {
+  "html": "The important point: step 4 is not done by the code you wrote, it is done by the browser. That is why you are responsible for securing the cookie itself, because the browser will send it to anyone on the same domain."
+ },
+ "27": {
+  "text": "15.2 The seven terms, before any code"
+ },
+ "28": {
+  "html": "These seven will repeat on every page after this. Read them once carefully, and come back to them when you need."
+ },
+ "29": {
+  "head": [
+   "The term",
+   "What it means in plain words",
+   "An example from what we will build"
+  ],
+  "rows": [
+   [
+    "authentication",
+    "the server confirms the one claiming to be someone really is someone. Usually with an email and a password.",
+    "a POST /login request with the email and the password"
+   ],
+   [
+    "authorization",
+    "the server decides what you are allowed to do, after it knew who you are.",
+    "the admin opens /admin, and the ordinary user gets 403"
+   ],
+   [
+    "session",
+    "a state kept on the server tying a random number to a user. This number is “the card”.",
+    "a sid 43 characters long in the server's memory"
+   ],
+   [
+    "cookie",
+    "a small thing (4 kilobytes at most) the server asks the browser to keep, and the browser returns it on every request to the same site.",
+    "sid=lsYwvL…; HttpOnly; Secure"
+   ],
+   [
+    "hash",
+    "a function taking text and returning a fixed fingerprint, and it is impossible to go back from the fingerprint to the text. That is why the password gets stored as a hash not text.",
+    "128 hex characters in place of the password"
+   ],
+   [
+    "salt",
+    "random text added to the password before the hash, so the same password produces a different fingerprint for every user.",
+    "32 random characters per user"
+   ],
+   [
+    "token",
+    "a signed paper the server gives the browser, holding the user's data itself, and it does not need the server to remember anything.",
+    "a JWT in three parts separated by dots"
+   ]
+  ]
+ },
+ "30": {
+  "title": "The mistake that repeats",
+  "html": "“The session” and “the cookie” are not the same thing. The cookie is the envelope the browser carries the session id in, and the session itself lives on the server. That is why if the server restarts, the cookie stays with the browser but the session dies, and that is what we will see with our own eyes in step 9."
+ },
+ "31": {
+  "text": "Step 1 · Open a local HTTPS server (4 seconds)"
+ },
+ "32": {
+  "html": "The protected cookie must be on HTTPS, and HTTPS needs a certificate. On your machine you can make a certificate yourself, and the browser will tell you it is not trusted, and that is normal in a local experiment. One command makes the certificate and the key:"
+ },
+ "33": {
+  "text": "openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem \\\n  -days 365 -subj \"/CN=localhost\" -addext \"subjectAltName=DNS:localhost\""
+ },
+ "34": {
+  "html": "To confirm the certificate was generated right, read its data:"
+ },
+ "35": {
+  "text": "$ openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName\nsubject=CN = localhost\nissuer=CN = localhost\nnotBefore=Dec 26 00:37:04 2026 GMT\nnotAfter=Dec 26 00:37:04 2027 GMT\nX509v3 Subject Alternative Name:\n    DNS:localhost"
+ },
+ "36": {
+  "html": "A real output · 26 December 2026 · the certificate is valid for a year, and the name in it is <code>localhost</code> so the browser accepts it for that name."
+ },
+ "37": {
+  "html": "And when the server runs, see the connection version the browser actually makes:"
+ },
+ "38": {
+  "text": "$ echo | openssl s_client -connect localhost:3443 -brief\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN = localhost\nHash used: SHA256"
+ },
+ "39": {
+  "html": "A real output · 26 December 2026 · the connection is encrypted with TLS 1.3. Without this encryption, the session id travels on the network exposed, and anyone on the same network can take it and become you."
+ },
+ "40": {
+  "text": "Step 2 · The sign-in page (18 minutes)"
+ },
+ "41": {
+  "html": "A page holding two fields and a button. It holds no logic at all: it only shows the form and sends it to the server. What matters to us is that the server is the one deciding, not the page."
+ },
+ "42": {
+  "alt": "The sign-in page",
+  "caption": "A screenshot · 26 December 2026. The sign-in page on https://localhost:3443/login, from a real browser 1180 pixels wide. Two fields and a button, and no data written."
+ },
+ "43": {
+  "html": "And before you send anything, see what the server answers on the first visit. The headers are what tell you the protection in place:"
+ },
+ "44": {
+  "text": "$ curl -sk -D - -o /dev/null https://localhost:3443/login\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nCache-Control: no-store\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: same-origin\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+ },
+ "45": {
+  "html": "And two lines in this list deserve a pause. Strict-Transport-Security tells the browser: this domain does not open except with HTTPS for a year, even if someone types http:// by hand. And Content-Security-Policy defines where the page can load code from: default-src 'self' means from the same domain only. And the 'unsafe-inline' in the line is written because the example page holds a script inside the page itself, and remove it in your real project if you can, because it is wider than you need."
+ },
+ "46": {
+  "html": "A real output · 26 December 2026. <code>no-store</code> stops any cache keeping the page, and <code>X-Frame-Options: DENY</code> stops another site putting your page inside a frame and deceiving the user, and <code>Strict-Transport-Security</code> forces the browser onto HTTPS for a full year."
+ },
+ "47": {
+  "text": "Step 3 · A sign-in attempt with a wrong password (9 minutes)"
+ },
+ "48": {
+  "html": "Now we send a right email and a wrong password. What matters to us is two things: the response code, and the message the user sees."
+ },
+ "49": {
+  "text": "$ curl -sk -D h2.txt -o b2.html -X POST \\\n    -d 'email=mona@shop.test&password=ghalat123' https://localhost:3443/login\nHTTP/1.1 401 Unauthorized\n# and the message inside the page:\nالإيميل أو كلمة السر غلط."
+ }
+}
