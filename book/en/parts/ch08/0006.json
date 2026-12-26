@@ -1,0 +1,283 @@
+{
+ "181": {
+  "html": "<b>The agent's mistake</b> a whole file holding 7 <code>any</code>, and 0 errors from the compiler, and a crash at runtime on the first value that is not a number. The number 7 here is the count of places where the check is switched off."
+ },
+ "182": {
+  "items": [
+   "grep -c \": any\" in the files the agent wrote. The number must be zero in the inputs.",
+   "Try entering a wrong value yourself (text where a number goes), and see what the code does.",
+   "Ask the agent to turn every any into unknown and tell you what the compiler asked for."
+  ]
+ },
+ "183": {
+  "text": "The fourth subject: the boundaries"
+ },
+ "184": {
+  "html": "By hand: every incoming piece of data is turned from unknown into a known shape by a check function, and no as on data that has not been checked."
+ },
+ "185": {
+  "html": "With an agent: const data = await res.json() as Product[] and then ordinary work. The shape looks sound, and the promise is not a check."
+ },
+ "186": {
+  "html": "<b>The agent's mistake</b> <code>as</code> after <code>JSON.parse</code>. The measurement: the compiler 0 errors, and the run <code>TypeError: raw.price.toFixed is not a function</code>. The correct check (an <code>isProduct</code> function) produces a message instead of falling over."
+ },
+ "187": {
+  "items": [
+   "grep -n \"as [A-Z]\" in the files. Every one on outside data is a problem.",
+   "Change a field in the expected response, and see whether the page falls over or gives a message.",
+   "Ask for at least one check function per shape coming from the network."
+  ]
+ },
+ "188": {
+  "text": "The fifth subject: migration"
+ },
+ "189": {
+  "html": "By hand: file by file. Every time someone touches a file, it is converted, and added to the strict list. The result after a month: half the project converted, and no rollback."
+ },
+ "190": {
+  "html": "With an agent: it converts the whole project in one session, and does 40 files in a single edit. The review becomes impossible, and the first error in production sends the whole project back to JavaScript."
+ },
+ "191": {
+  "html": "<b>The agent's mistake</b> a large edit with no review. The rule: any conversion touching more than five files at once gets split. A review that cannot be done does not get done."
+ },
+ "192": {
+  "items": [
+   "Ask for the list of converted files, and their count. If the number jumped at once, the work was split wrong.",
+   "Run the tests after every batch. A conversion that breaks a test is not a conversion, it is a change in behaviour.",
+   "Record the number every week, and compare."
+  ]
+ },
+ "193": {
+  "text": "A complete task from start to finish"
+ },
+ "194": {
+  "html": "A real task: converting a basket function from JavaScript to types, in a project that is running. This order repeats every time, and the output in the third column is what makes the work reviewable."
+ },
+ "195": {
+  "head": [
+   "The minute",
+   "What you do",
+   "The output in your hand",
+   "If it is not there"
+  ],
+  "rows": [
+   [
+    "0",
+    "write the request with the shape and the check",
+    "text holding the required types and the command that must pass",
+    "do not carry on. “Add types” is not a request"
+   ],
+   [
+    "3",
+    "run the compiler on the file as it is",
+    "the current error count",
+    "no starting line, and no measuring progress"
+   ],
+   [
+    "6",
+    "put a type on the parameter only",
+    "a new error where the data is",
+    "the mistake stays hidden"
+   ],
+   [
+    "10",
+    "fix the data",
+    "zero errors in the file",
+    "do not turn the error off with as"
+   ],
+   [
+    "13",
+    "run the file and compare the result",
+    "the same value it had before the conversion",
+    "the conversion changed the behaviour"
+   ],
+   [
+    "16",
+    "open the resulting file",
+    "confirmation the types disappeared",
+    "a type is still there, wrong settings"
+   ],
+   [
+    "19",
+    "count any",
+    "the number, and it must be 0 in the inputs",
+    "zero errors is not proof"
+   ],
+   [
+    "22",
+    "try a wrong value",
+    "a message, not a crash",
+    "the check is missing"
+   ],
+   [
+    "25",
+    "add the file to the strict list",
+    "the file in tsconfig",
+    "the work goes back to JavaScript a week later"
+   ],
+   [
+    "28",
+    "hand over",
+    "the file + the tsc output + the run output",
+    "a handoff with no numbers is not a handoff"
+   ]
+  ]
+ },
+ "196": {
+  "text": "Ask for the explanation, not only the code"
+ },
+ "197": {
+  "html": "Once the work passes, there is a step that separates someone who grows from someone who stops: make the agent explain the types it wrote, and the reason behind each one. The default explanation is a narration of the types. The request below produces something you can use a month later:"
+ },
+ "198": {
+  "items": [
+   "Explain the main shape: which fields, why each field has that type, and which field is optional and why.",
+   "Where exactly the data enters from outside, and what check was done on it.",
+   "Where you used any or as, and why.",
+   "Which case, if it happened, types would not catch.",
+   "If you are not sure about one of the four, say “not sure” rather than guessing."
+  ]
+ },
+ "199": {
+  "html": "<b>Why the fourth question is the most important</b> an agent that knows the limits of its work hands over work that lasts. And an agent that says “types protect everything” hands you misplaced confidence, and you are the one who pays for it."
+ },
+ "200": {
+  "text": "A thirty-day plan for a team"
+ },
+ "201": {
+  "html": "This plan is not theory, it is an order that works when there is a running project and no time to stop. Every week has one number that gets measured."
+ },
+ "202": {
+  "head": [
+   "The week",
+   "The work",
+   "The number measured",
+   "The risk"
+  ],
+  "rows": [
+   [
+    "the first",
+    "checkJs on the files that touch data",
+    "the count of errors found",
+    "too many errors at once, and the team getting scared"
+   ],
+   [
+    "the first",
+    "agreement on the banned list: any in inputs, as on outside data",
+    "the count of violations in review",
+    "an agreement with no enforcement"
+   ],
+   [
+    "the second",
+    "converting 5 complete files to .ts in strict mode",
+    "the count of strict files",
+    "converting a huge file at once"
+   ],
+   [
+    "the second",
+    "one check function per shape coming from the network",
+    "the count of shapes with no check",
+    "the check getting written and used in one place"
+   ],
+   [
+    "the third",
+    "the rest of the files that touch data, file by file",
+    "the count of files remaining",
+    "falling back to JavaScript under the first pressure"
+   ],
+   [
+    "the fourth",
+    "tests on behaviour, not on types",
+    "the count of checks covering the calculations",
+    "checks measuring the shape rather than the result"
+   ]
+  ]
+ },
+ "203": {
+  "title": "The week the project falls over",
+  "html": "The second week, when the conversion starts and the pressure rises. The answer is not to go faster, the answer is to make the converted files a declared list: what is outside the list is still JavaScript, and nobody treats it as converted."
+ },
+ "204": {
+  "html": "<b>Sources for this section:</b> <span class=\"ltr\" dir=\"ltr\">TypeScript · Migrating from JavaScript</span>, <span class=\"ltr\" dir=\"ltr\">TypeScript · tsconfig strict</span> and <span class=\"ltr\" dir=\"ltr\">TypeScript Handbook · Narrowing</span> (read 26 December 2026) · the numbers from <code>tsc</code> 7.0.2, 26 December 2026."
+ },
+ "205": {
+  "text": "8.7 The same work with an agent in 2026"
+ },
+ "206": {
+  "html": "The request written right gives the agent a clear contract: the shape, the boundaries, and the check. The request written wrong says “add types” and nothing more. The difference in the output is large, and both pass the compiler."
+ },
+ "207": {
+  "head": [
+   "A bad request",
+   "A good request"
+  ],
+  "rows": [
+   [
+    "“add types to the file”",
+    "“put a type Line holding price: number and qty: number, and use it everywhere”"
+   ],
+   [
+    "no strictness",
+    "“strict required, and the file must pass tsc --strict --noEmit with zero errors”"
+   ],
+   [
+    "nothing forbidden",
+    "“no any in function inputs. If you need an unknown type, use unknown and check it”"
+   ],
+   [
+    "no handling of the boundaries",
+    "“any data from JSON.parse stays unknown, and is turned with an isX function, and as is banned”"
+   ],
+   [
+    "no output",
+    "“print me: the any count, the error count, and the node output for the file after it runs”"
+   ]
+  ]
+ },
+ "208": {
+  "text": "What came back from the bad request"
+ },
+ "209": {
+  "html": "I asked “add types so the code becomes safe”. What came back is a file holding plenty of types, looking respectable, and passing the compiler:"
+ },
+ "211": {
+  "html": "The compiler on this file:"
+ },
+ "213": {
+  "html": "A real output, 26 December 2026. Zero errors from the compiler, and a crash on the first run."
+ },
+ "214": {
+  "head": [
+   "The measurement",
+   "the agent's file",
+   "the file written right"
+  ],
+  "rows": [
+   [
+    "tsc errors in strict mode",
+    "0",
+    "0"
+   ],
+   [
+    "the any count",
+    "7",
+    "0"
+   ],
+   [
+    "the crash at runtime",
+    "yes",
+    "no"
+   ],
+   [
+    "checking the incoming data",
+    "none",
+    "an isProduct function"
+   ],
+   [
+    "if the server changes a field",
+    "a crash in production",
+    "a message, and the page keeps working"
+   ]
+  ]
+ }
+}
