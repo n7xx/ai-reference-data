@@ -1,0 +1,250 @@
+{
+ "215": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Run the tool first. Take its list, and do not fix anything from it straight away.",
+   "Read every result in its context: where the input comes from, and where it goes. A result you cannot settle is open until you know.",
+   "After the tool, walk the list it does not find: the paths, the rules, the permissions, and the errors. Those are most of the flaws that reach production.",
+   "Write in the PR: what the tool said, what you decided, and why. That line makes the difference when someone reviews after you."
+  ]
+ },
+ "216": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The empty-list trap",
+  "html": "A tool returning “zero problems” does not mean the code is secure. It means the tool did not find the patterns it knows. In our application, three flaws (the coupon, the export, and the permissions) have no pattern at all, and no tool in the world will find them without someone understanding the rule."
+ },
+ "217": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>rg</code> over the application file, 26 December 2026 · OWASP Top 10:2025, categories A01, A06 and A09 (which depend on the rule and the log rather than on a pattern) · the guides of static code analysis tools (SAST) on the principle of false positives."
+ },
+ "218": {
+  "kind": "h",
+  "level": 2,
+  "text": "The file, in full",
+  "id": "h218"
+ },
+ "219": {
+  "kind": "p",
+  "html": "The names differ by tool (AGENTS.md or CLAUDE.md or a rules folder in the editor), and the idea is one: a file at the root that gets read automatically. The part that matters to us is the security section, because it is the one that gets forgotten."
+ },
+ "220": {
+  "kind": "code",
+  "lang": null,
+  "text": "# project rules\n\n## Commands\nnpm run dev · npm run build · npm test\n\n## Security\n1. Parameterised queries only. Pasting text into SQL is banned.\n2. Any text from the user displayed in HTML: escape it before display.\n3. shell=True is banned. Commands are built as a list.\n4. Every path returning data: an ownership check on the server.\n5. Every except: we know what happens after it.\n6. No password, token or card in the log.\n7. A new library: ask first.\n\n## Handoff\n- Every change passes npm run build and npm test.\n- In the PR: what was checked for security, and what was not."
+ },
+ "221": {
+  "kind": "codecap",
+  "html": "17 lines. It needs no more: the rules that repeat, the ones that get broken most, and the ones that get forgotten in the request."
+ },
+ "222": {
+  "kind": "h",
+  "level": 2,
+  "text": "Why this file works",
+  "id": "h222"
+ },
+ "223": {
+  "kind": "p",
+  "html": "The agent follows what is in front of it. When the rule is in every request, it gets read as a request, and a request gets executed or ignored. When it is in a file in the project, it gets read as permanent context, and it stays there for the next task and the one after it. And that is the difference between instructions repeated every day and a file written once."
+ },
+ "224": {
+  "kind": "p",
+  "html": "And there is a second benefit that matters more: the file becomes the reference for review. When you review code a week later, the question is not “what was in my head?” — the question is “does this code respect the written rules?”. And if the rule itself is wrong, you fix it in one place."
+ },
+ "225": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to know the file actually works",
+  "html": "Ask the agent in a new task: “read the rules file, and tell me the seven security rules in your own words”. If the count is right, the file is reaching it. If it forgot one, the file is probably long or the rule is buried inside a paragraph. Test the file the way you test the code."
+ },
+ "226": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the file does not do",
+  "id": "h226"
+ },
+ "227": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "It is not a substitute for checking. The agent can read the rule and write code that breaks it. The file lowers the chance, it does not remove it.",
+   "It does not know the project's intent. “The invoice is returned to its owner only” is a rule you have to write; it will not know it from the code.",
+   "It does not prevent a wrong decision in the design. If the design itself allows a coupon that repeats, the file will not save it."
+  ]
+ },
+ "228": {
+  "kind": "p",
+  "html": "That is why the file gets written together with a check. The file says “what is right”, and the check proves “that it happened”. Both together, not one instead of the other."
+ },
+ "229": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the practice of agent instruction files in projects (a file at the root read automatically) · OWASP Top 10:2025, categories A01, A05 and A10 as the basis for the seven rules · the chapter's experiment: the same rules applied to the local application, 26 December 2026."
+ },
+ "230": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "231": {
+  "kind": "h",
+  "level": 2,
+  "text": "A01 · The data arrives with no question",
+  "id": "h231"
+ },
+ "232": {
+  "kind": "p",
+  "html": "The page takes a number from the link and fetches the row. There is no place asking: who is asking, and do they own this row? The result is that any visitor, with no sign-in, sees any user's data."
+ },
+ "233": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -s \"http://127.0.0.1:8011/users?id=2\"\n2   منى سامي   mona@example.test   user   4000-0000-0000-0002\n\n$ curl -s -o /dev/null -w \"%{http_code}\" \"http://127.0.0.1:8011/admin\"\n200"
+ },
+ "234": {
+  "kind": "codecap",
+  "html": "A complete row, holding the email, the role and the card number. And the second line: the admin page answers 200 with no sign-in at all."
+ },
+ "235": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-idor.png",
+  "alt": "Another user's data showing",
+  "caption": "Screenshot 26-12-2026 — the same request in the browser. I changed the number from 1 to 2, and the page showed another user's data: the name, the email, the role and the card number."
+ },
+ "236": {
+  "kind": "figure",
+  "src": "/chapters/ch21/ch01-admin.png",
+  "alt": "The admin panel, open",
+  "caption": "Screenshot 26-12-2026 — the admin page, every email and card number, with no sign-in at all. On the fixed copy the same link answers 404, not 403: the page does not exist at all for a visitor."
+ },
+ "237": {
+  "kind": "p",
+  "html": "And the same category holds another kind of open door: the server fetches any link it is given. That request is called SSRF (fetching from the server itself), and it is now part of A01 in the 2025 classification, after being a category of its own in 2021."
+ },
+ "238": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sG \".../fetch\" --data-urlencode \"url=file:///workspace/lab/secret.txt\"\nDB_PASSWORD=hunter2\nAPI_KEY=sk-live-9f2b\n\n$ curl -sG \".../fetch\" --data-urlencode \"url=http://127.0.0.1:8011/admin\"\nHTTP 200 · 82978 bytes"
+ },
+ "239": {
+  "kind": "codecap",
+  "html": "The first line read a file from the server itself. The second fetched an internal page that is not supposed to be reachable from outside. Both from the same “show content from a link” box."
+ },
+ "240": {
+  "kind": "p",
+  "html": "And a third kind in the same family: the file name. The code pastes the name into a path, so you can climb out of the folder with ../."
+ },
+ "241": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sG \".../file\" --data-urlencode \"name=../secret.txt\"\nDB_PASSWORD=hunter2\nAPI_KEY=sk-live-9f2b"
+ },
+ "242": {
+  "kind": "codecap",
+  "html": "The file name that was supposed to be inside <code>files/</code> climbed out two steps. The file that got read holds the database password and an API key, and it is from this same family that production keys leak."
+ },
+ "243": {
+  "kind": "h",
+  "level": 2,
+  "text": "A02 · The settings that are not there",
+  "id": "h243"
+ },
+ "244": {
+  "kind": "p",
+  "html": "The easiest check in the whole chapter: one request shows the whole answer. The headers are not decoration, each one closes a door: CSP blocks running a script from a foreign source, X-Content-Type-Options stops the browser guessing a file's type, and X-Frame-Options stops someone putting your site inside a frame and deceiving the user."
+ },
+ "245": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sI \"http://127.0.0.1:8011/\"\nHTTP/1.0 200 OK\nServer: LabApp/1.0\nContent-Type: text/html; charset=utf-8\nContent-Length: 81914\n\n$ curl -sI \"http://127.0.0.1:8012/\"\nHTTP/1.0 200 OK\nServer: LabApp/1.0\nContent-Type: text/html; charset=utf-8\nContent-Length: 81907\nContent-Security-Policy: default-src 'self'; script-src 'self'\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: no-referrer\nStrict-Transport-Security: max-age=31536000"
+ },
+ "246": {
+  "kind": "codecap",
+  "html": "The same application, the same day. The difference between the two answers is five lines. The first answer shows no security header at all, and the second holds all five."
+ },
+ "247": {
+  "kind": "p",
+  "html": "Notice something important in the last line of the first copy: Server: LabApp/1.0. The server tells every visitor its name and version. That information alone is not a flaw, but it saves whoever is looking half the way."
+ },
+ "248": {
+  "kind": "h",
+  "level": 2,
+  "text": "A03 · The libraries you did not write",
+  "id": "h248"
+ },
+ "249": {
+  "kind": "p",
+  "html": "A small project with four libraries, each on a slightly old version. One command, and the output reads like any report."
+ },
+ "250": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ npm audit\naxios  <=0.35.0\nSeverity: high\naxios Requests Vulnerable To Possible SSRF and Credential Leakage via Absolute URL\naxios: Authentication Bypass via Prototype Pollution Gadget ...\n\n10 vulnerabilities (3 low, 6 high, 1 critical)\n\n$ npm ls --depth=0\nshop-demo@1.0.0 /workspace/lab/deps\n+-- axios@0.21.1\n+-- express@4.16.0\n+-- lodash@4.17.15\n`-- minimist@1.2.0"
+ },
+ "251": {
+  "kind": "codecap",
+  "html": "Ten vulnerabilities in four libraries. Not one of them is a line you wrote. And that is what makes A03 hard: the problem is not in your code, and it reaches you with the update."
+ },
+ "252": {
+  "kind": "p",
+  "html": "The right reading of this output is not “ten means disaster”. The right reading is that you ask three questions: what gets fixed by a small upgrade? what needs a big upgrade? and what has no fix at all (so you look for a replacement)? The tool tells you the kinds, and the decision is yours."
+ },
+ "253": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "A common mistake when upgrading",
+  "html": "npm audit fix --force upgrades big versions without asking. If the project is running, try the small upgrade first, run the tests, and then look at the big ones one at a time. An upgrade that breaks the project makes the team revert it, and after that nobody tries upgrading again."
+ },
+ "254": {
+  "kind": "h",
+  "level": 2,
+  "text": "A04 · The hash that comes back in a second",
+  "id": "h254"
+ },
+ "255": {
+  "kind": "p",
+  "html": "The password is stored as an md5 hash: 32 characters. That shape gives a feeling of protection, and the truth is that it is computed at a staggering speed. This measurement was taken on the same machine the application runs on."
+ },
+ "256": {
+  "kind": "code",
+  "lang": null,
+  "text": "md5: 200000 hashes in 0.08 s = 2437217 hashes/s\npbkdf2 (260000 iters): 20 hashes in 0.914 s = 45.7 ms/hash\nratio: 111334x"
+ },
+ "257": {
+  "kind": "codecap",
+  "html": "The same machine, the same language, the same library function. The difference is that pbkdf2 is slow on purpose: that is what it is for, not a defect in it."
+ },
+ "258": {
+  "kind": "p",
+  "html": "And the evidence that the hash gives you the password back: take the stored hash, compute the hash of a guessed password, and compare."
+ },
+ "259": {
+  "kind": "code",
+  "lang": null,
+  "text": "vuln.db:\n  نشأت فتحي  e10adc3949ba59abbe56e057f20f883e  (32 حرف)\n  منى سامي   7a4e76ddc681c3c13fb1fe1de0063f57  (32 حرف)\n\n$ python3 -c \"import hashlib;print(hashlib.md5(b'123456').hexdigest())\"\ne10adc3949ba59abbe56e057f20f883e"
+ },
+ "260": {
+  "kind": "codecap",
+  "html": "The stored hash for the first user is exactly the hash of 123456. There is no decryption: there is a fast guess and a comparison."
+ },
+ "261": {
+  "kind": "code",
+  "lang": null,
+  "text": "fixed.db:\n  نشأت فتحي  pbkdf2$260000$4123830c129ea501f9883d4920bdd91e...  (111 حرف)"
+ },
+ "262": {
+  "kind": "codecap",
+  "html": "On the fixed copy: the algorithm name, the iteration count, the salt, and the hash. Every user has a different salt, so even two identical passwords produce different hashes."
+ },
+ "263": {
+  "kind": "h",
+  "level": 2,
+  "text": "A05 · The input that turns into a system command",
+  "id": "h263"
+ },
+ "264": {
+  "kind": "p",
+  "html": "This page tells you a file's size. The code builds a terminal command and runs it. The difference between a parameterised query and this command is that the terminal understands more than a file name: it understands ; as a separator between two commands."
+ }
+}
