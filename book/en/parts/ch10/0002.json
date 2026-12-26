@@ -1,0 +1,139 @@
+{
+ "27": {
+  "html": "The second problem in the image is not visual, it is a problem of meaning. The three links were written in the HTML like this:"
+ },
+ "29": {
+  "html": "The browser does not know these are three separate things, because they are on the same line with no space and no element separating them. The result is “HomeProductsContact”: a screen reader reads it as one word, and someone using the keyboard sees it as one thing. The answer is not an empty space in the code, the answer is that they belong in a list or in a container with a calculated space, and that is what happens in the next step."
+ },
+ "30": {
+  "text": "The card in code, as it is"
+ },
+ "31": {
+  "html": "One card on the page is written like this. Note that it is not a div and nothing more: the title is an h2, the button is a button, and the image has a text description. That is not a cosmetic detail, it is what makes the card read correctly with the keyboard and the screen reader:"
+ },
+ "33": {
+  "html": "Ten lines. If you remove all the styling, the page stays understandable: a title, a description, and a button."
+ },
+ "34": {
+  "text": "The spacing scale: a few numbers instead of random ones"
+ },
+ "35": {
+  "html": "The first thing that ruins any design is every element taking a spacing out of its own head: 7 pixels here, 13 there, 11 in the third. The result is that the appearance looks unaligned and you do not know why. The answer is a small scale of six steps, and every spacing on the page is one of them:"
+ },
+ "36": {
+  "head": [
+   "The token",
+   "The value",
+   "Where it is used on the page"
+  ],
+  "rows": [
+   [
+    "--space-1",
+    "8 pixels",
+    "the space between the icon and the button"
+   ],
+   [
+    "--space-2",
+    "12 pixels",
+    "the card's inner padding, and the space between the cards"
+   ],
+   [
+    "--space-3",
+    "16 pixels",
+    "the page's padding at the sides, and the space before the grid"
+   ],
+   [
+    "--space-4",
+    "24 pixels",
+    "the space between the heading and the paragraph under it"
+   ],
+   [
+    "--space-5",
+    "32 pixels",
+    "the space between one section and another"
+   ],
+   [
+    "--space-6",
+    "48 pixels",
+    "the header's padding on large screens"
+   ]
+  ]
+ },
+ "37": {
+  "html": "Six numbers cover the whole page. And any other number written in the code must have a written reason, otherwise it is a number out of your head. The benefit is not only tidiness: when the spacings come from a scale, the agent follows it, and the review gets faster because you are comparing against known numbers."
+ },
+ "38": {
+  "text": "Step 2: the box and the spacing"
+ },
+ "39": {
+  "html": "Here we add the first layer: the padding, the borders and the space between the cards. The card now has a thin border, 12 pixels of inner padding, and rounded corners. The thing that makes the difference here is that the space between the cards is made with gap in the grid, not with a margin on each card. The difference is not cosmetic: gap counts the space once, and margin repeats at the edges so it adds empty space at the end of the row."
+ },
+ "41": {
+  "html": "The padding 12, the border 1, and the space 12. Three numbers only, and from them every width on the page is calculated."
+ },
+ "42": {
+  "html": "And so that the calculation is measured rather than predicted, the command I ran on the page returns the first card's dimensions and the column count:"
+ },
+ "44": {
+  "html": "This measurement took 3 milliseconds, and running it at three widths gives this table:"
+ },
+ "45": {
+  "head": [
+   "The window width",
+   "The column count",
+   "The measured card width",
+   "The theoretical calculation"
+  ],
+  "rows": [
+   [
+    "390 pixels",
+    "1",
+    "358",
+    "390 − 32 (the page's padding) = 358"
+   ],
+   [
+    "768 pixels",
+    "2",
+    "362",
+    "(736 − 12) ÷ 2 = 362"
+   ],
+   [
+    "1280 pixels",
+    "3",
+    "348",
+    "(1068 − 24) ÷ 3 = 348"
+   ]
+  ]
+ },
+ "46": {
+  "html": "The last column is the real benefit of measuring: the measured numbers matched the calculation exactly. When the numbers match the calculation, you know the CSS is doing what you think it is. When they differ, something extra is being counted that you are not seeing, and that is the first place to look."
+ },
+ "47": {
+  "text": "Step 3: the grid that responds on its own"
+ },
+ "48": {
+  "html": "There are two ways to distribute the cards. The first: you tell the grid “3 columns” and change the number in a media query for every size. The second: you tell it “make columns at least 280 pixels wide, as many as fit”. The second is shorter and works at sizes you did not plan for:"
+ },
+ "50": {
+  "html": "One line doing what used to need three media queries. Try it at 540 pixels: you will find one column, and at 600: you will find two."
+ },
+ "51": {
+  "alt": "The products page at 1280 wide with three columns",
+  "caption": "Screenshot 26 December 2026 — the same page at 1280 pixels: three columns, each card 348 pixels, and the space between them 12. The page's maximum width is 1100 pixels so the line does not get long on a large screen."
+ },
+ "52": {
+  "title": "The first grid trap",
+  "html": "If you put grid-template-columns:33% 33% 33% with a gap, the total becomes 100% + the spaces, so the row overflows from the left and makes a horizontal scroll. Use fr rather than a percentage when there is a gap."
+ },
+ "53": {
+  "items": [
+   "Write the HTML alone, and open it in the browser before any CSS. If it is not readable, fix the structure, not the appearance.",
+   "Put box-sizing:border-box at the top of the CSS file. Do not forget it.",
+   "Distribute the cards with grid and gap, not float and not a margin on each card.",
+   "Measure the width after every step with one command, and compare with the calculation. If it does not match, something extra is being counted."
+  ]
+ },
+ "54": {
+  "html": "<b>Sources for this section:</b> MDN's documentation for the element box, <code>box-sizing</code> and <code>grid</code> (read 26 December 2026) · the W3C CSS Grid Layout Level 1 specification · the measurements from the experiment page attached in the chapter, browser Chrome 159.0.8154.58."
+ }
+}
