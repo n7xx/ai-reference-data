@@ -1,0 +1,458 @@
+{
+ "165": {
+  "kind": "p",
+  "html": "Two things get confused all the time. Deploying is the files being on the server. Releasing is users now seeing this version. In companies the two are separated on purpose, so you can deploy ten times and release once, when you feel sure."
+ },
+ "166": {
+  "kind": "table",
+  "head": [
+   "The stage",
+   "What happens in it",
+   "Who decides"
+  ],
+  "rows": [
+   [
+    "build",
+    "the code is turned into files ready to run",
+    "automatic, it fails on its own if something is wrong"
+   ],
+   [
+    "check",
+    "tests, code shape, and package checks",
+    "automatic, and any failure stops the chain"
+   ],
+   [
+    "a preview version",
+    "a temporary link for the new version",
+    "automatic, with human review"
+   ],
+   [
+    "the release",
+    "the version becomes the one people see",
+    "a person, or an agreed schedule"
+   ],
+   [
+    "the rollback",
+    "returning the release to the previous version",
+    "a person, with one command"
+   ]
+  ]
+ },
+ "167": {
+  "kind": "p",
+  "html": "The last line is what separates a team from a group of individuals. A team with a written, tried rollback deploys with confidence, because it knows a mistake costs a minute. A team without one either moves slowly, or deploys and hopes."
+ },
+ "168": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the platform does for you",
+  "id": "h168"
+ },
+ "169": {
+  "kind": "p",
+  "html": "Managed platforms take four things off you: the certificate, distributing the files to places near people, coming back up after the machine restarts, and rolling back to an old version. The real check is that these things work, not that the platform is famous. And these are the headers of a real site hosted on a platform, so you see the marks:"
+ },
+ "170": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI https://vercel.com/ | grep -iE '^(HTTP|server|cache-control|age|x-vercel-cache|content-encoding|strict-transport-security|alt-svc)'\nHTTP/2 200 \nage: 27760\ncache-control: public, max-age=0, must-revalidate\nserver: Vercel\nstrict-transport-security: max-age=31536000; includeSubDomains; preload\nx-vercel-cache: HIT"
+ },
+ "171": {
+  "kind": "codecap",
+  "html": "The headers that tell you who serves the site, whether the answer comes from a cache, and how many seconds have passed on this version."
+ },
+ "172": {
+  "kind": "p",
+  "html": "The line x-vercel-cache: HIT means the answer came from the cache at the platform, not from the server. And age: 27760 means this version has been stored for about 7 hours 40 minutes. Both are useful and frightening at the same time: useful because they are speed, and frightening because if you deploy a new version, people may see the old one if the cache is not set right."
+ },
+ "173": {
+  "kind": "p",
+  "html": "And the same story on a site standing behind a distribution network:"
+ },
+ "174": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI https://example.com/ | grep -iE '^(HTTP|server|cf-|cache-control|age|content-encoding)'\nHTTP/2 200 \nserver: cloudflare\nage: 12142\ncf-cache-status: HIT\ncf-ray: a6fc49357a49f67a-SEA"
+ },
+ "175": {
+  "kind": "codecap",
+  "html": "The example.com lines: <code>server: cloudflare</code> and <code>cf-cache-status: HIT</code> and <code>cf-ray</code> holding the region code. Meaning the answer came from a nearby edge, and no origin server ran at all."
+ },
+ "176": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "A note on the number",
+  "html": "age is not the age of the site, it is the age of the version stored in the cache. If the number is large and the page's content is old, that does not mean the deploy failed, it means the cache is still holding the old version."
+ },
+ "177": {
+  "kind": "h",
+  "level": 2,
+  "text": "The patterns that repeat in companies",
+  "id": "h177"
+ },
+ "178": {
+  "kind": "table",
+  "head": [
+   "The pattern",
+   "How it works",
+   "When to use it"
+  ],
+  "rows": [
+   [
+    "blue/green deployment",
+    "two versions running, and the switch between them in an instant",
+    "when the rollback has to be instant"
+   ],
+   [
+    "a gradual rollout (canary)",
+    "a small share of visitors see the new one first",
+    "when the change is risky and needs measuring"
+   ],
+   [
+    "feature flags",
+    "the code is there, and turning it on is controlled by a setting",
+    "when you need to separate the release from the deploy"
+   ],
+   [
+    "a preview version per request",
+    "a temporary link for every change before the merge",
+    "when there is human review before every merge"
+   ]
+  ]
+ },
+ "179": {
+  "kind": "p",
+  "html": "You do not have to start with all of this. A small team needs only two things at first: a preview version before the merge, and a written rollback command. The rest comes when the thing starts to hurt."
+ },
+ "180": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "181": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r201",
+    "html": "<b>By hand</b> you read the pipeline file (the platform's settings file) and understand from it: when it builds, when it deploys, and who can deploy. Most of the surprises live in that file, not in the code."
+   },
+   {
+    "id": "r202",
+    "html": "<b>With the agent in 2026</b> the agent prepares the pipeline file, adds the check step, and sets up the preview version. And it reads the build log and tells you the line that failed. This is one of its best uses, because it is long, specific textual work."
+   },
+   {
+    "id": "r203",
+    "html": "<b>Where it goes wrong, and how you check</b> the agent automates the full deploy “for speed”, and that means someone can change production without review. And it leaves the check step “for when we have time”. The check before the client: open the pipeline file yourself and confirm the production deploy needs an approval, that the check is a mandatory step and not optional, and that there is a written rollback step. These read in a minute, and prevent a whole incident."
+   }
+  ]
+ },
+ "182": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Plan limits stop real work",
+  "html": "Vercel's free plan allows 100 deployments a day, and the page says that when the limits are exceeded the answer is usually to wait 30 days. That means one bad day in the pipeline can stop the work for a whole day. The answer is not to upgrade straight away, it is to deploy less: gather the changes, try locally, and deploy once."
+ },
+ "183": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the output of <code>curl -I</code> for two real sites, 26 December 2026 · the Hobby plan documentation (vercel.com/docs/plans/hobby) for the numeric limits · Cloudflare's documentation on <code>cf-cache-status</code> and <code>cf-ray</code> · the descriptions of the blue/green and canary patterns in deployment engineering literature."
+ },
+ "184": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · At work"
+ },
+ "185": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the agent does well",
+  "id": "h185"
+ },
+ "186": {
+  "kind": "table",
+  "head": [
+   "The task",
+   "How the agent does it",
+   "How you check"
+  ],
+  "rows": [
+   [
+    "building the project",
+    "runs the build command and reads the errors",
+    "the full build output, not “done”"
+   ],
+   [
+    "deploying a version",
+    "runs the deploy command or pushes a branch",
+    "the version number or the ID from the platform"
+   ],
+   [
+    "preparing the settings",
+    "writes the pipeline and environment files",
+    "you read the file yourself before paying"
+   ],
+   [
+    "checking after the deploy",
+    "requests the page and reads the headers",
+    "you open the page yourself in a browser"
+   ],
+   [
+    "preparing the rollback",
+    "writes the rollback command and tries it",
+    "you try it on a preview version"
+   ]
+  ]
+ },
+ "187": {
+  "kind": "p",
+  "html": "Note the third column. Every line in it is a human check, not because the agent lies, but because most deploy mistakes are not execution mistakes, they are “did something else” mistakes. Deployed a different project, or a different branch, or the old version that happened to be open in the session."
+ },
+ "188": {
+  "kind": "h",
+  "level": 2,
+  "text": "A small real incident: the header lied",
+  "id": "h188"
+ },
+ "189": {
+  "kind": "p",
+  "html": "In the example in 19.4, something happened worth writing down. After I deployed the second version, the page said version 2, and the X-Release header still said version 1. The cause: the server was reading the version name once at start-up, not with every request. So the files changed, the answer changed, and the header stayed as it was."
+ },
+ "190": {
+  "kind": "diagram",
+  "label": "A diagram · why the header lied",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Start-up</b> the server read the version name: v1",
+    "text": "1 · Start-up the server read the version name: v1"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Deploy</b> the pointer moved to v2",
+    "text": "2 · Deploy the pointer moved to v2"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Answer</b> the page is v2 and the header is still v1",
+    "text": "3 · Answer the page is v2 and the header is still v1"
+   },
+   {
+    "k": "dnote",
+    "html": "The header is not evidence of the version. The evidence is the content the user sees, or a value written in the page itself.",
+    "text": "The header is not evidence of the version. The evidence is the content the user sees, or a value written in the page itself."
+   }
+  ]
+ },
+ "191": {
+  "kind": "p",
+  "html": "And the fix was one line: reading the pointer with every request. After the fix, both matched:"
+ },
+ "192": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sS http://127.0.0.1:8123/ | grep -o 'data-build=\"v[0-9]\"'\ndata-build=\"v2\"\n$ curl -sSI http://127.0.0.1:8123/ | grep -i x-release\nX-Release: v2"
+ },
+ "193": {
+  "kind": "codecap",
+  "html": "After the fix: the data-build value on the page is v2, and the X-Release header is v2 as well. The check is now from both together, not from one alone."
+ },
+ "194": {
+  "kind": "p",
+  "html": "The lesson is not about the header. The lesson is that any number generated from the program's internal state has to be checked against the thing the user sees. If the agent says “I deployed the new version” and the only evidence is a number in a log, that is not enough. Have it tell you: what the version in the page is, what file changed, and the picture it saw."
+ },
+ "195": {
+  "kind": "h",
+  "level": 2,
+  "text": "Permissions: what you give the agent",
+  "id": "h195"
+ },
+ "196": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The safe way",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the deploy key",
+    "a deploy-only key, for one project",
+    "if it leaks, it cannot read code or delete projects"
+   ],
+   [
+    "the account",
+    "an account or role dedicated to the automated work",
+    "you can cut access without touching your own account"
+   ],
+   [
+    "the secrets",
+    "in the platform's settings, not in files",
+    "files get copied, settings do not"
+   ],
+   [
+    "the duration",
+    "a key for one task, removed afterwards",
+    "a permanent key gets forgotten somewhere"
+   ]
+  ]
+ },
+ "197": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Something that gets forgotten",
+  "html": "The key you give the agent gets written into the conversation log. If that key reaches every project, you have effectively put the house key on the door. Make it a key for one project, remove it after the deploy, and record in a file that it was removed."
+ },
+ "198": {
+  "kind": "h",
+  "level": 2,
+  "text": "The handoff file: six lines that save the day",
+  "id": "h198"
+ },
+ "199": {
+  "kind": "p",
+  "html": "Every deploy, even when the agent did it, has to come out with a small file beside it. These six lines are the difference between “the work is done” and “the work you know how to go back in”:"
+ },
+ "200": {
+  "kind": "code",
+  "lang": null,
+  "text": "# deploy-note.md\nrelease: v2\ndeployed_at: 2026-12-26T01:21Z\nchanged: index.html, style.css\nverify: curl -s http://host/ | grep data-build   # expect v2\nrollback: ln -sfn site/releases/v1 current.new && mv -T current.new current\nowner: deploy-bot"
+ },
+ "201": {
+  "kind": "p",
+  "html": "The fifth line is the most important. If there is no written rollback command, the rollback at incident time becomes guesswork, and guesswork at incident time is wrong."
+ },
+ "202": {
+  "kind": "aih",
+  "text": "The three layers · this subject specifically"
+ },
+ "203": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r231",
+    "html": "<b>By hand</b> before you let an agent deploy, run the deploy yourself once on a preview version. Once you have seen the steps with your own hands, you know what can get lost, and you write the handoff file correctly."
+   },
+   {
+    "id": "r232",
+    "html": "<b>With the agent in 2026</b> the agent does the whole deploy, writes the handoff file, and runs the check. That is a very good use, because it is repeated, long, and has no taste in it."
+   },
+   {
+    "id": "r233",
+    "html": "<b>Where it goes wrong, and how you check</b> three mistakes repeat: (1) it deploys an old version because it is working on a branch or folder that is not up to date, (2) it treats the check as passed when the command returned zero, while the real check needs reading the content, (3) it leaves the deploy key in a file or in a log. The check before the client: ask it to write “what the version in the page is” as a readable value, look at the page yourself, and confirm the key was removed from the settings after the deploy."
+   }
+  ]
+ },
+ "204": {
+  "kind": "p",
+  "html": "And a sixth line that gets forgotten: no key at all in the handoff file. The file gets passed around in chat and saved in the conversation log, and anyone who sees the conversation sees the key. If the agent needs to deploy, make it a deploy-only key with permission on that one project, and remove it after the work. The file describes the work, and the keys live somewhere else."
+ },
+ "205": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> a real deploy experiment on one machine, 26 December 2026 (the header incident and its fix) · the platforms' documentation on deploy keys and their permissions · the practice of the “deploy handoff file” in operations teams (a runbook)."
+ },
+ "206": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · Under the lid"
+ },
+ "207": {
+  "kind": "h",
+  "level": 2,
+  "text": "What the CDN does",
+  "id": "h207"
+ },
+ "208": {
+  "kind": "p",
+  "html": "A CDN is a network of servers spread across many places, each holding a copy of your files. When someone requests your site, the request goes to the nearest point, and if it holds a valid copy it answers from it straight away. The gain is not that the server is faster, the gain is that the distance is shorter and the request does not cross an ocean."
+ },
+ "209": {
+  "kind": "p",
+  "html": "There is a detail that confuses people: the number in DNS is one, and people in different places reach different places. That is called Anycast: the same address, and the nearest point answers. To know who actually answered you, there are headers that tell you:"
+ },
+ "210": {
+  "kind": "code",
+  "lang": null,
+  "text": "$ curl -sSI https://example.com/ | grep -iE '^(HTTP|server|cf-|cache-control|age|content-encoding)'\nHTTP/2 200 \nserver: cloudflare\nage: 12142\ncf-cache-status: HIT\ncf-ray: a6fc49357a49f67a-SEA"
+ },
+ "211": {
+  "kind": "codecap",
+  "html": "The <code>cf-ray</code> header holds the region code (SEA here), and <code>cf-cache-status</code> says HIT, meaning the answer came from the cache, and <code>age</code> says how many seconds the version has been stored."
+ },
+ "212": {
+  "kind": "h",
+  "level": 2,
+  "text": "Three caches, not one",
+  "id": "h212"
+ },
+ "213": {
+  "kind": "diagram",
+  "label": "A diagram · where an old copy can be",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · The browser</b> a copy on the visitor's machine",
+    "text": "1 · The browser a copy on the visitor's machine"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · The CDN</b> a copy on the network edge",
+    "text": "2 · The CDN a copy on the network edge"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · The server</b> the original version",
+    "text": "3 · The server the original version"
+   },
+   {
+    "k": "dnote",
+    "html": "If the visitor sees the old one, there is no point redeploying before you know which of those caches is holding the copy.",
+    "text": "If the visitor sees the old one, there is no point redeploying before you know which of those caches is holding the copy."
+   }
+  ]
+ },
+ "214": {
+  "kind": "table",
+  "head": [
+   "The cache",
+   "How you check it",
+   "How it gets fixed"
+  ],
+  "rows": [
+   [
+    "the browser",
+    "open in a private window, or from another machine",
+    "a hard refresh, or a new file name"
+   ],
+   [
+    "the CDN",
+    "look at cf-cache-status and age",
+    "purging the cache, or a new name"
+   ],
+   [
+    "the server",
+    "request the server's own address, not the domain",
+    "that is not a cache, that is a deploy that has not happened yet"
+   ]
+  ]
+ }
+}
