@@ -1,0 +1,254 @@
+{
+ "37": {
+  "label": "Diagram 1 · dissecting one line"
+ },
+ "38": {
+  "items": [
+   {
+    "n": "1",
+    "html": "<span><b>The tag</b> the name between angle brackets: <code>article</code>. It opens and ends with a closing tag <code>&lt;/article&gt;</code></span>"
+   },
+   {
+    "n": "2",
+    "html": "<span><b>The attribute</b> information inside the opening tag: <code>class=\"card\"</code>. It has a name and a value</span>"
+   },
+   {
+    "n": "3",
+    "html": "<span><b>The element</b> the opening tag plus the content plus the closing tag. This is what counts in the tree</span>"
+   }
+  ]
+ },
+ "39": {
+  "html": "The same line, three different names, and each name points at something else. What matters at work: the element is what gets measured, not the tag."
+ },
+ "40": {
+  "html": "The tag is the name between angle brackets: article. The attribute is information inside the opening tag: class=\"card\". The element is the opening tag plus the content plus the closing tag. When someone says “this element has the class card”, they mean the whole element, not the tag."
+ },
+ "41": {
+  "html": "Why does the difference matter? Because half of beginners' mistakes come from that confusion. “I forgot to close the tag” means the element is still open. “The element is not there” means the tree holds something other than you expect. And “the attribute does not work” usually means it is on a different element from the one you are looking at."
+ },
+ "42": {
+  "text": "The difference between the file and the tree"
+ },
+ "43": {
+  "html": "The file you write is text. The tree in the browser is the result of reading that text. The two are not the same thing, and that is not a philosophical detail: there are cases where the browser adds elements not in your file, cases where it closes things you left open, and cases where it throws things somewhere you did not write."
+ },
+ "44": {
+  "html": "A real example: in our page's file there is no tbody written even once. And in the tree there is one. The browser adds it itself in any table. And there is no html, head or body in the first case (text with no tags), and the browser makes those too. Which is why we say: you write a file, and the browser builds a tree."
+ },
+ "45": {
+  "text": "7.3 The basic structure: the first 6 lines decide something big"
+ },
+ "46": {
+  "html": "Any sound page starts like this. There is not one extra line, and every line in it does something:"
+ },
+ "48": {
+  "html": "The words inside the code are written in English (headphones, charger) rather than Arabic, because Arabic inside a code block gets broken up when printed. The real page holds the Arabic exactly as in the screenshot."
+ },
+ "49": {
+  "head": [
+   "The line",
+   "What it does, and what happens if you forget it"
+  ],
+  "rows": [
+   [
+    "&lt;!doctype html&gt;",
+    "tells the browser to run in the standard mode. Forget it and the browser runs in an old mode called quirks, which has different rules for measurements"
+   ],
+   [
+    "lang=\"ar\"",
+    "states the content's language. A screen reader picks Arabic pronunciation, the browser fixes word breaking, and translation works properly"
+   ],
+   [
+    "dir=\"rtl\"",
+    "sets the page's direction. Without it an Arabic page reads from the left, and lists and spacing look flipped"
+   ],
+   [
+    "meta charset",
+    "states the character encoding. Forget it and Arabic letters can come out as question marks in old browsers or in CSV files"
+   ],
+   [
+    "meta viewport",
+    "makes the phone display at the real screen width. Without it the page comes out shrunk as if on a computer screen"
+   ],
+   [
+    "title",
+    "the tab's name, and the link's name when someone shares the page. Without it the file's path shows"
+   ]
+  ]
+ },
+ "50": {
+  "text": "A real experiment: the old mode"
+ },
+ "51": {
+  "html": "I made two identical pages, one with a doctype and one without, measured which mode the browser was running in, and measured a box 300 wide with 16 padding and 1 border:"
+ },
+ "52": {
+  "head": [
+   "The measurement",
+   "with doctype",
+   "without doctype"
+  ],
+  "rows": [
+   [
+    "document.compatMode",
+    "CSS1Compat",
+    "BackCompat"
+   ],
+   [
+    "the box width (offsetWidth)",
+    "334",
+    "334"
+   ],
+   [
+    "the inner width (clientWidth)",
+    "332",
+    "332"
+   ],
+   [
+    "the computed width value",
+    "300",
+    "300"
+   ]
+  ]
+ },
+ "53": {
+  "html": "The mode really changed, and the measurement in this case did not. I have to say that plainly: Chrome 159 does not apply the old box difference to an ordinary div like this one. So “without a doctype the box is calculated wrong” is not a precise sentence in 2026 for every case. What stays true: BackCompat is a mode holding old rules that still exist, and they show in certain cases like some table and font measurements, with causes you do not expect. And the rule that never fails: write the doctype, and that is that."
+ },
+ "54": {
+  "title": "What you will not find in this chapter",
+  "html": "There is no explanation here of tags like canvas, svg or advanced form. Those are chapters of their own. What is here is the limit a complete page is built on: structure, meaning, styling, and behaviour."
+ },
+ "55": {
+  "text": "7.4 The tags that carry meaning, and who reads them"
+ },
+ "56": {
+  "html": "There are two tags that produce the same shape on screen: div and article. The difference is not in the appearance, it is in who understands them. div means “a box, and that is it”. article means “this is complete content that travels on its own”. The browser draws both the same, and a screen reader reads the first as a box and announces the second as a content region."
+ },
+ "57": {
+  "html": "Which is why semantic tags are not a luxury. They are the cheapest answer for access, and they work for you with no extra line of code. This table is what I used in the “today's products” page, and the last column is the real count from the tree:"
+ },
+ "58": {
+  "head": [
+   "The tag",
+   "What it means",
+   "The count",
+   "The wrong alternative"
+  ],
+  "rows": [
+   [
+    "header",
+    "the page's or section's head: the heading and the introduction",
+    "1",
+    "div class=\"header\""
+   ],
+   [
+    "main",
+    "the main content, one only per page",
+    "1",
+    "div id=\"content\""
+   ],
+   [
+    "section",
+    "a group of content holding a heading",
+    "1",
+    "div class=\"row\""
+   ],
+   [
+    "article",
+    "a complete content unit that travels on its own (a product card)",
+    "3",
+    "div class=\"card\""
+   ],
+   [
+    "h1, h2 and h3",
+    "the heading order, giving the page's map",
+    "1, 1 and 3",
+    "div style=\"font-size:26px\""
+   ],
+   [
+    "ul and li",
+    "a list and its items",
+    "3 and 6",
+    "text holding dashes"
+   ],
+   [
+    "button",
+    "something that gets done, and that the keyboard reaches",
+    "3",
+    "div onclick"
+   ],
+   [
+    "a",
+    "a link taking you somewhere else",
+    "1",
+    "div onclick"
+   ],
+   [
+    "footer",
+    "the page's tail: links and rights",
+    "1",
+    "div class=\"foot\""
+   ]
+  ]
+ },
+ "59": {
+  "html": "<b>The choosing rule</b> if the thing has a meaning in the content (a heading, a list, a button, a link, a card, a table), it has a tag. If the thing is a box for styling only, it is a <code>div</code> or a <code>span</code>. The tag describes the meaning, and the class describes the appearance."
+ },
+ "60": {
+  "text": "7.5 Recovery: when you make a mistake and the browser does not stop"
+ },
+ "61": {
+  "html": "Write a page with tags opened and closed wrongly and the browser will not apologise or stop. It will build a tree, repair the mistake its own way, and display something. And the problem is that the something is usually not what you intended, and no error message tells you."
+ },
+ "62": {
+  "html": "I wrote a file with four deliberate mistakes, and read the resulting tree:"
+ },
+ "64": {
+  "html": "The words inside the code are written in English (headphones, charger) rather than Arabic, because Arabic inside a code block gets broken up when printed. The real page holds the Arabic exactly as in the screenshot."
+ },
+ "65": {
+  "html": "And the tree that came out of reading that file:"
+ },
+ "67": {
+  "html": "Read that tree carefully, four things happened without you writing them:"
+ },
+ "68": {
+  "head": [
+   "The mistake in the file",
+   "What the browser did"
+  ],
+  "rows": [
+   [
+    "an li opened and never closed",
+    "it closed it itself at the start of the next one. The result: two items in the list, 2 of them"
+   ],
+   [
+    "a p inside a p",
+    "it closed the first and started the second. The result: two paragraphs, 2 of them, not one inside the other"
+   ],
+   [
+    "a table with no tbody",
+    "it added tbody itself. The result: 1 tbody not written in the file"
+   ],
+   [
+    "a div opened and never closed",
+    "it closed it at the end of the page, so the button went inside it. The result: the button inside the div, and the div holding everything after it"
+   ]
+  ]
+ },
+ "69": {
+  "html": "The last mistake is the most costly. The button that should have been outside the box ended up inside it, so it is affected by all the box's styling, may disappear if the box is hidden, and may get clipped if the box has a fixed height. And there is no error message. Which is why when you find an element in a strange place, the first question is: where is it in the file, and the second: where is it in the tree."
+ },
+ "70": {
+  "items": [
+   "Open the file, and look at the number of tags opened and closed. Unequal, and you have an element that will close somewhere you did not intend.",
+   "Open the tree in the browser, and read it top to bottom once. Find an element not inside its expected parent, and the problem is in the file, not the styling.",
+   "If an element is invisible, look at its parent in the tree. Usually the parent is hidden or has overflow:hidden.",
+   "If something appears twice, check that no closing tag closed two elements at once."
+  ]
+ },
+ "71": {
+  "html": "And this is the shape you will write exactly, when the Arabic text sits on its own line between the two tags:"
+ }
+}
