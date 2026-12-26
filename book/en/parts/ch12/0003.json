@@ -1,0 +1,185 @@
+{
+ "57": {
+  "html": "Before you write another route, look at the request itself. The command curl -v prints what was sent and what arrived, and the difference between them is the whole story. The lines starting with &gt; are what the browser sent, and the ones starting with &lt; are what the server answered with:"
+ },
+ "59": {
+  "html": "Five things in the response worth pausing on. HTTP/1.1 200 OK is the first line: the version, the status code, and a description. And content-type is what tells the browser this is JSON in UTF-8 encoding, and if it is missing, the browser guesses and gets it wrong. And Date is the response's date in Greenwich time. And Connection: keep-alive means the connection stays open for other requests, and that is what saves time. And the last one is the most important here: Transfer-Encoding: chunked means there is no content-length, because the server sent the response in parts while it did not know the final size in advance."
+ },
+ "60": {
+  "title": "Why this matters",
+  "html": "If the response is built while it is being sent (like a large report or streamed data), the server cannot state its size in advance, so it uses the chunked encoding. And if the response is ready in memory, the server sends content-length and the browser knows exactly when it finishes. That difference is the same difference between streaming and a complete response from the previous chapter, but at the level of the header."
+ },
+ "61": {
+  "text": "Reading the request body and its limits"
+ },
+ "62": {
+  "html": "Any route taking data (sign-up, purchase, comment) must read the request body, and the first thing before reading is the limit. The request body is not innocent text: it is space reserved in the process's memory, and one large request with no limit can bring the process down. This code reads the body with a 1 kilobyte limit, and answers 413 if the limit is exceeded:"
+ },
+ "64": {
+  "html": "And the test itself shows you two things: the small body passes, and the large one is refused with the right code:"
+ },
+ "66": {
+  "html": "And in the first line a small lesson: the text «name=حقيبة» is 11 characters, and the server said 15 bytes. The difference is that Arabic in UTF-8 takes two bytes per character, so the limit must be counted in bytes, not characters. And if you counted the limit in characters, you would allow a body larger than what you counted."
+ },
+ "67": {
+  "text": "Static files: the same server serves files"
+ },
+ "68": {
+  "html": "Any real server serves files: images, styling, download files. And the idea is simple: take the path, read the file from a defined folder, send its content with its type. And the part that trips people is verifying the requested path is inside the folder, not outside it:"
+ },
+ "70": {
+  "html": "That check is what prevents the most famous attack on any server serving files: escaping the folder. I tested it on this server with a request holding .. going to a system file, and the answer was:"
+ },
+ "72": {
+  "html": "The legitimate request returned 200 with a correct type and a one minute cache, and the request trying to escape returned 403. And if you removed the check line, the second request would return the system file's content. And the --path-as-is flag is important in the test: without it curl cleans the path before sending it, so you are testing something completely different."
+ },
+ "73": {
+  "title": "Do not write a file server by hand in production",
+  "html": "This code is for understanding and testing. In production, serving files is left to a specialised server or a CDN, because it covers many things: the file types, the compression, the cache, the range for video, preventing escaping the folder, and protection from executable files. What you do is understand the risks and verify that the solution you put in place actually protects."
+ },
+ "74": {
+  "head": [
+   "The thing",
+   "Node",
+   "Python"
+  ],
+  "rows": [
+   [
+    "the library",
+    "http inside the language",
+    "http.server inside the language"
+   ],
+   [
+    "the port from the environment",
+    "process.env.PORT",
+    "os.environ[\"PORT\"]"
+   ],
+   [
+    "the handler's shape",
+    "a function taking a request and answering",
+    "a class holding a function per method (GET and POST)"
+   ],
+   [
+    "answering with data",
+    "JSON.stringify + the type header",
+    "json.dumps + the type header"
+   ],
+   [
+    "the measured start-up time",
+    "1 millisecond",
+    "1 millisecond"
+   ]
+  ]
+ },
+ "75": {
+  "title": "This code is for experimenting, not for production",
+  "html": "These two servers explain the idea, and are not ready to receive people. They are missing: reading the request body safely, a limit on its size, compressing the response, structured logs, error handling, an orderly shutdown, and protection from too many requests. What goes into production is a framework or a library providing these, or carefully written code covering these things. This chapter builds the idea, and section 12.7 says exactly what is missing."
+ },
+ "76": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you write a route for each function, set the response's type, add a health route, and run curl before opening the browser.",
+    "every route answers with the right code, and the wrong route answers 404"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the server with defined routes, and ask it to show you the curl outputs for each route, not a description.",
+    "you run the commands yourself, and compare the responses with what is in the handoff"
+   ],
+   [
+    "the agent's mistake here",
+    "it writes a server answering 200 on everything, or puts the database logic inside the route's function, or forgets the type header so the browser shows JSON as text.",
+    "the check: request a wrong route, and look at content-type in curl -sI"
+   ]
+  ]
+ },
+ "77": {
+  "items": [
+   "Copy the code, run it, and request the three routes with curl: / and /json and /nope.",
+   "Try another port from an environment variable: PORT=9000 node server.js, and confirm it listened on 9000.",
+   "Add a /health route answering ok, and make it the first thing any monitoring asks."
+  ]
+ },
+ "78": {
+  "html": "Source: Node's documentation for http and process.env · Python's documentation for the http.server and ThreadingHTTPServer libraries. The code and the outputs from an actual run on 26 December 2026 on Node 22.24.0 and Python 3.10.12."
+ },
+ "79": {
+  "text": "Before the table: what this comparison actually measures"
+ },
+ "80": {
+  "html": "I must be honest about one thing before any number: I am not comparing “JavaScript” with “Python”. I am comparing a server built on Node's http library with a server built on ThreadingHTTPServer in Python's standard library. If you put FastAPI or Django beside Express or Fastify, the numbers will change, and if you put Go or .NET they will change again. What is measured here is the shape of handling each library imposes, not the language as an idea."
+ },
+ "81": {
+  "html": "And the load is one in both cases: 500 requests on a route answering 200 JSON elements, at 20 concurrent connections, and all the numbers from the same tool I wrote for measuring. The machine is one, and the network is local."
+ },
+ "82": {
+  "head": [
+   "The measurement",
+   "Node 22.24.0",
+   "Python 3.10.12",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "requests a second (20 concurrent)",
+    "3497",
+    "389",
+    "9 times"
+   ],
+   [
+    "the median response time",
+    "4 ms",
+    "44 ms",
+    "11 times"
+   ],
+   [
+    "the response time at 95%",
+    "15 ms",
+    "46 ms",
+    "3 times"
+   ],
+   [
+    "100 requests on a route sleeping 100 ms, 50 concurrent",
+    "441 a second",
+    "22 a second",
+    "20 times"
+   ],
+   [
+    "the slowest request in that load",
+    "120 ms",
+    "4449 ms",
+    "37 times"
+   ],
+   [
+    "the memory (RSS)",
+    "56 megabytes",
+    "18 megabytes",
+    "Python less by three times"
+   ],
+   [
+    "the start-up time",
+    "1 ms",
+    "1 ms",
+    "equal"
+   ]
+  ]
+ },
+ "83": {
+  "text": "How to read this table without being deceived"
+ },
+ "84": {
+  "html": "The big difference in the fourth row is the key. That route sleeps 100 milliseconds (as happens with any database query or call to another service). Node serves 50 requests at the same time because it waits without blocking anything, so it finishes the load in 120 milliseconds. Python in this setup opens a thread per connection, and the median came out 145 milliseconds, but the slowest request came out 4449 milliseconds, meaning 4.4 seconds for one request."
+ },
+ "85": {
+  "html": "That last number is what the user feels. If your page holds one slow call, and 50 visitors arrive at the same moment, there is a visitor who will wait 4 seconds staring at an empty screen. The difference is not that Python is “slow”: the difference is that the default setup consumes a thread per connection, and threads have a ceiling and a different behaviour under crowding."
+ },
+ "86": {
+  "html": "And on the other side, Python won one row clearly: the memory. 18 megabytes against 56. If you run many processes on a small machine, that is a number that makes a difference in the bill. And that proves the comparison is not “which is better”, it is “which is more suitable for a particular thing”."
+ }
+}
