@@ -1,0 +1,229 @@
+{
+ "85": {
+  "html": "Source: SQLite's documentation for LIMIT/OFFSET and JOIN · the numbers from an actual run on 26 December 2026 on a database holding 200 thousand orders and 20 thousand customers, the middle of 3 attempts."
+ },
+ "86": {
+  "text": "What the transaction is"
+ },
+ "87": {
+  "html": "The transaction is a group of operations counted as one operation: either all of them succeed, or all of them go back as they were. The example everyone gives is the bank transfer: deduct from an account and add to the other. If the deduction succeeded and the addition failed, money vanished."
+ },
+ "88": {
+  "html": "In the database, the transaction has four properties known by the abbreviation ACID, and their explanation in plain terms:"
+ },
+ "89": {
+  "head": [
+   "The property",
+   "Its meaning",
+   "An example showing it"
+  ],
+  "rows": [
+   [
+    "Atomicity · الذرية",
+    "all or nothing",
+    "an order and its items: if the item failed, the order does not get stored"
+   ],
+   [
+    "Consistency · الاتساق",
+    "the rules get checked before and after",
+    "an order for a customer that is not there is not allowed"
+   ],
+   [
+    "Isolation · العزل",
+    "two transactions do not see half of each other's work",
+    "stock counted twice at the same moment"
+   ],
+   [
+    "Durability · الثبات",
+    "what was written stays written",
+    "after the response came back, the data will not get lost"
+   ]
+  ]
+ },
+ "90": {
+  "text": "The measurement: row by row against one transaction"
+ },
+ "91": {
+  "html": "I stored 200 rows in a table. Once every row on its own (each one a commit), and once all of them inside one transaction:"
+ },
+ "92": {
+  "head": [
+   "The way",
+   "The commit count",
+   "The time",
+   "Why"
+  ],
+  "rows": [
+   [
+    "a commit per row",
+    "200",
+    "136.46 ms",
+    "every commit writes to the disk and waits"
+   ],
+   [
+    "one transaction",
+    "1",
+    "0.96 ms",
+    "one write at the end"
+   ]
+  ]
+ },
+ "93": {
+  "text": "-- wrong: 200 transactions\nfor row in rows:\n    db.execute(\"INSERT INTO customers(name) VALUES(?)\", (row,))\n    db.commit()\n\n-- right: one transaction\nwith db:                       # it starts a transaction and saves it at the end\n    for row in rows:\n        db.execute(\"INSERT INTO customers(name) VALUES(?)\", (row,))"
+ },
+ "94": {
+  "html": "142 times on 200 rows. The reason is not that the transaction is “smarter”, the reason is that the commit is an expensive operation: the database confirms the data actually reached the disk, and that is a system call that costs. When you do it 200 times, you pay the cost 200 times."
+ },
+ "95": {
+  "text": "The constraint: the database protects itself"
+ },
+ "96": {
+  "html": "The constraint is a rule enforced by the database itself, not by the code. If the code has a mistake, the database refuses the write. The idea is that the code changes and gets written in more than one place, but the constraint is one and fixed."
+ },
+ "97": {
+  "html": "I ran three wrong inserts on the same database, and these are the errors that came back word for word:"
+ },
+ "98": {
+  "text": "sqlite3.IntegrityError: FOREIGN KEY constraint failed\nsqlite3.IntegrityError: UNIQUE constraint failed: customers.name\nsqlite3.IntegrityError: NOT NULL constraint failed: customers.name"
+ },
+ "99": {
+  "head": [
+   "The constraint",
+   "What it prevents",
+   "The error that came back"
+  ],
+  "rows": [
+   [
+    "PRIMARY KEY",
+    "two rows with the same id",
+    "UNIQUE on the key"
+   ],
+   [
+    "UNIQUE",
+    "two repeated values in a column",
+    "UNIQUE constraint failed"
+   ],
+   [
+    "NOT NULL",
+    "an empty value in a required column",
+    "NOT NULL constraint failed"
+   ],
+   [
+    "FOREIGN KEY",
+    "a reference to a row that is not there",
+    "FOREIGN KEY constraint failed"
+   ],
+   [
+    "CHECK",
+    "a value outside the allowed range",
+    "CHECK constraint failed"
+   ]
+  ]
+ },
+ "100": {
+  "html": "And there is something important in SQLite specifically: the foreign key is not enabled by default. You must run PRAGMA foreign_keys=ON on every connection. If you forget, the database will accept references to rows that are not there, and that is more dangerous than refusing."
+ },
+ "101": {
+  "text": "The state the code leaves behind"
+ },
+ "102": {
+  "html": "There is a common mistake in transactions: the response to the user returns before the commit. If the operation failed after that, the user saw “done” and the data is not there. The right order: write, commit, and then answer."
+ },
+ "103": {
+  "html": "And the reverse too: if you returned an error after the commit succeeded, the user will try again, so you store twice. That is what we talked about in chapter 13 about idempotency keys."
+ },
+ "104": {
+  "head": [
+   "The layer",
+   "How it is done",
+   "What gets verified before handoff"
+  ],
+  "rows": [
+   [
+    "by hand",
+    "you wrap the related operations in one transaction, and enable the constraints explicitly.",
+    "you tried a wrong insert and saw the database refuse it"
+   ],
+   [
+    "with an agent in 2026",
+    "you ask it for the commit and the constraints as an explicit line in the code, not “try to be safe”.",
+    "you read the code and see with db: or BEGIN and COMMIT"
+   ],
+   [
+    "the agent's mistake here",
+    "it leaves every execute saving on its own, and forgets PRAGMA foreign_keys=ON.",
+    "the check: try a reference that is not there and see whether the database accepts it or not"
+   ]
+  ]
+ },
+ "105": {
+  "items": [
+   "Look at any operation writing to more than one table, and wrap it in one transaction.",
+   "Enable the constraints explicitly, and test them with a deliberate wrong insert.",
+   "Confirm the commit is before the response, and that the response does not return “done” before the data gets written."
+  ]
+ },
+ "106": {
+  "html": "Source: SQLite's documentation for the transactions and the constraints and PRAGMA foreign_keys · the numbers and errors from an actual run on 26 December 2026, the middle of 3 attempts."
+ },
+ "107": {
+  "text": "From the request to the table: decisions that get counted later"
+ },
+ "108": {
+  "html": "You have a feature: you want to store orders, and every order holds items. The first decision: one table or two. The second decision: what gets stored as a column and what gets stored as a table of its own. The third decision: what gets computed and what gets stored."
+ },
+ "109": {
+  "html": "Every one of these decisions has a cost. If you stored the items as JSON text in one column, the read became easy and the write became easier, but searching for “all the orders holding a certain product” became hard and expensive. If you separated the items into a table, the search became easy, and the code became a little longer."
+ },
+ "110": {
+  "text": "The types: the things that hurt later"
+ },
+ "111": {
+  "head": [
+   "The decision",
+   "The prevailing choice",
+   "Why"
+  ],
+  "rows": [
+   [
+    "the money",
+    "a whole number in piastres (total_cents)",
+    "decimal numbers gather rounding errors"
+   ],
+   [
+    "the time",
+    "UTC in a unified time, and the conversion at display",
+    "one local time breaks when the clock changes"
+   ],
+   [
+    "the status",
+    "text limited by a CHECK constraint",
+    "numeric statuses become a puzzle after a month"
+   ],
+   [
+    "the id",
+    "an increasing whole number or a ULID",
+    "the increasing is faster, and the random prevents guessing"
+   ],
+   [
+    "the delete",
+    "a deleted_at column instead of an actual delete",
+    "the actual delete breaks the reports and the references"
+   ],
+   [
+    "the email",
+    "text with UNIQUE on a case-normalised copy",
+    "so Ali@x.com and ali@x.com are not two customers"
+   ]
+  ]
+ },
+ "112": {
+  "html": "This is not theory talk: every row in this table represents a mistake I saw get fixed later with pain. Money in decimals shows a piastre difference in the reports, and the local time breaks a whole hour twice a year, and the actual delete leaves incomplete reports."
+ },
+ "113": {
+  "text": "The tables: from the order to the items"
+ },
+ "114": {
+  "text": "CREATE TABLE customers(\n  id           INTEGER PRIMARY KEY,\n  name         TEXT NOT NULL,\n  email        TEXT NOT NULL UNIQUE,\n  created_at   TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE orders(\n  id           INTEGER PRIMARY KEY,\n  customer_id  INTEGER NOT NULL REFERENCES customers(id),\n  status       TEXT NOT NULL DEFAULT 'new'\n               CHECK (status IN ('new','paid','shipped','canceled')),\n  total_cents  INTEGER NOT NULL CHECK (total_cents >= 0),\n  created_at   TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE order_items(\n  id        INTEGER PRIMARY KEY,\n  order_id  INTEGER NOT NULL REFERENCES orders(id),\n  sku       TEXT NOT NULL,\n  qty       INTEGER NOT NULL CHECK (qty > 0),\n  price_cents INTEGER NOT NULL CHECK (price_cents >= 0)\n);"
+ }
+}
