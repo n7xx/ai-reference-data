@@ -1,0 +1,176 @@
+{
+ "40": {
+  "kind": "table",
+  "head": [
+   "The parameter",
+   "The value we saw",
+   "What it means"
+  ],
+  "rows": [
+   [
+    "tid",
+    "G-DEMO12345",
+    "the site's identifier at the tool"
+   ],
+   [
+    "cid",
+    "1528011327.1798245563",
+    "the visitor's identifier, saved on the machine and staying with it"
+   ],
+   [
+    "sr",
+    "800x600",
+    "the screen size"
+   ],
+   [
+    "ul",
+    "en-us",
+    "the browser's language"
+   ],
+   [
+    "dl · dt",
+    "http://127.0.0.1/ga2.html",
+    "the page's address, and once in encoded text"
+   ],
+   [
+    "en",
+    "page_view",
+    "the name of the event that happened"
+   ],
+   [
+    "uap · uaa · uab",
+    "Linux · x86 · 64",
+    "the operating system and the processor type"
+   ],
+   [
+    "gcd",
+    "13l3l3l3l1l1",
+    "the state of consent the tag sees"
+   ]
+  ]
+ },
+ "41": {
+  "kind": "p",
+  "html": "Read the request again slowly. It holds an identifier that stays with the machine, the screen size, the browser's language, the operating system, and the address of the page it was on. There is no name and no email, and that is true, but this is still personal data under the law because it ties an activity to one machine and can be identified by it. That is why consent became a question, and not a paragraph at the bottom of the page."
+ },
+ "42": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "What I could not confirm",
+  "html": "I tried to send a custom purchase event from the same page (gtag('event','purchase',...)) 1.8 seconds after loading, and caught the requests for a full 4 seconds. The request that arrived was en=page_view only, and the custom event did not go out in the three trials. Meaning either the experimental identifier is not linked to a real account so the tool rejects the event, or the event is delayed longer than that. I will not tell it to you as a result: what the experiment confirmed is that the page event arrives, and that the custom event needs confirming yourself on your own account."
+ },
+ "43": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · Consent",
+  "id": "h43"
+ },
+ "44": {
+  "kind": "figure",
+  "src": "/chapters/ch26/demo-after.png",
+  "alt": "The same page after consent, with the bar gone",
+  "caption": "Screenshot · 26 December 2026 · the same page after consent: the bar disappeared, and the script loaded in the background."
+ },
+ "45": {
+  "kind": "p",
+  "html": "On the same page, the script does not load until the visitor presses \"accept\". I tried the three cases: no press, accept, and refuse. The result changed as expected, and the difference is measured in bytes:"
+ },
+ "46": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "Requests out",
+   "Transferred size",
+   "What happened"
+  ],
+  "rows": [
+   [
+    "no interaction with the bar",
+    "0",
+    "2144 bytes",
+    "the page loaded, and the script waited"
+   ],
+   [
+    "pressing \"accept\"",
+    "1",
+    "4516 bytes",
+    "the script loaded and worked"
+   ],
+   [
+    "pressing \"refuse\"",
+    "0",
+    "1675 bytes",
+    "the bar was removed, and the script never happened"
+   ]
+  ]
+ },
+ "47": {
+  "kind": "p",
+  "html": "Notice that \"refuse\" came out lighter than \"no interaction\". That does not mean refusing saves more, it means the bar itself takes size, and when it is removed the size drops. The difference between the two cases is not evidence of anything, and it is a good example of a number read wrong when nobody saw the cause."
+ },
+ "48": {
+  "kind": "h",
+  "level": 3,
+  "text": "The funnel: where people stop",
+  "id": "h48"
+ },
+ "49": {
+  "kind": "p",
+  "html": "Once you have events, the first thing you do with them is the funnel: the chain of steps from the first visit to the purchase. I computed a funnel on hypothetical numbers for a site selling a book, and the percentages came out like this:"
+ },
+ "50": {
+  "kind": "table",
+  "head": [
+   "The step",
+   "The count",
+   "From the one before",
+   "From the start of the funnel"
+  ],
+  "rows": [
+   [
+    "visit",
+    "10000",
+    "—",
+    "100%"
+   ],
+   [
+    "product view",
+    "3200",
+    "32%",
+    "32%"
+   ],
+   [
+    "add to cart",
+    "640",
+    "20%",
+    "6.4%"
+   ],
+   [
+    "open the checkout page",
+    "210",
+    "32.8%",
+    "2.1%"
+   ],
+   [
+    "purchase",
+    "95",
+    "45.2%",
+    "0.95%"
+   ]
+  ]
+ },
+ "51": {
+  "kind": "codecap",
+  "html": "Numbers computed with a script on my machine, so that you see the shape of the funnel. The percentages in the third column are the ones that tell you where the problem sits."
+ },
+ "52": {
+  "kind": "p",
+  "html": "Read the third column, not the first. The biggest loss is not in the last step: 640 people added to the cart, and only 210 opened the checkout, meaning 67% of them stopped at one single moment. That is the place of the work, not \"improving the whole site\". On the other side, 45% of those who opened the checkout carried on, and that is a good rate holding no problem worth the time."
+ },
+ "53": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The rule",
+  "html": "The funnel is read from the ratio between two steps, not from the total count. The step losing the biggest share is the one that deserves the first week of your work."
+ }
+}

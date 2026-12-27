@@ -1,0 +1,111 @@
+{
+ "26": {
+  "kind": "codecap",
+  "html": "The full tag: a request for the script, then the definition of the function, then a configuration command. The number at the end is the site's identifier at the tool."
+ },
+ "27": {
+  "kind": "p",
+  "html": "After the tag was in, I opened the page three times with an automated browser and counted the requests that went out of the page. The result is in this table, and every number in it was recorded on the same day:"
+ },
+ "28": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "All the requests",
+   "Requests to an outside server",
+   "What actually went out"
+  ],
+  "rows": [
+   [
+    "a page with no tag",
+    "2",
+    "0",
+    "the page and the icon only"
+   ],
+   [
+    "a page with a GA4 tag",
+    "3",
+    "2",
+    "the tag's script, and a /g/collect request carrying the visit's data"
+   ],
+   [
+    "a page with a tag and a blocking browser",
+    "2",
+    "1",
+    "the tag's script was requested and blocked, and the data request never went out at all"
+   ]
+  ]
+ },
+ "29": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "What the table says",
+  "html": "Two lines of code added a request to an outside server on every visit, and carried data with them. And when the browser blocked, that data disappeared with no signal at all: the report stays working, but it will count fewer people, and you will not know who or how many."
+ },
+ "30": {
+  "kind": "h",
+  "level": 3,
+  "text": "What does the tag cost in speed?",
+  "id": "h30"
+ },
+ "31": {
+  "kind": "p",
+  "html": "A question asked in every project before any tag goes in: how much will it delay the page? I measured the duration on the same page, seven times for each case, and took the median and not the average so that one odd number does not skew it:"
+ },
+ "32": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "Content readiness",
+   "The load event",
+   "The difference from the first case"
+  ],
+  "rows": [
+   [
+    "a page with no tag",
+    "16 ms",
+    "16 ms",
+    "—"
+   ],
+   [
+    "a page with a GA4 tag",
+    "21 ms",
+    "70 ms",
+    "+5 ms · +54 ms"
+   ]
+  ]
+ },
+ "33": {
+  "kind": "codecap",
+  "html": "Seven runs for each case on 26 December 2026, on the same machine and the same network. The numbers are in milliseconds."
+ },
+ "34": {
+  "kind": "p",
+  "html": "The difference in the load event is 54 milliseconds, and the reason is that the script loads in the background and leaves the load event waiting. This number is on my machine and a fast network, and the script's size is 452 kilobytes: on a slow mobile network, the same file takes much longer, and the delay grows with it."
+ },
+ "35": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "This number is not a judgement on the tool",
+  "html": "It is a cost, and every cost has something on the other side. If the data you take is worth 54 milliseconds on every visit, pay it. If you do not know what you will use that data for, you are paying speed for a number you will never open."
+ },
+ "36": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · What actually gets sent",
+  "id": "h36"
+ },
+ "37": {
+  "kind": "p",
+  "html": "The most important step in the whole section: you see the request that goes out of your page. Not imagine it, see it. This is part of the request recorded in the experiment, shortened so that it shows:"
+ },
+ "38": {
+  "kind": "code",
+  "lang": null,
+  "text": "POST https://www.google-analytics.com/g/collect?v=2\n  &tid=G-DEMO12345\n  &cid=1528011327.1798245563\n  &sr=800x600\n  &ul=en-us\n  &dl=http://127.0.0.1/ga2.html\n  &dt=%D8%AD%D8%AF%D8%AB%20%D8%B4%D8%B1%D8%A7%D8%A1\n  &en=page_view\n  &uap=Linux&uaa=x86&uab=64\n  &gcd=13l3l3l3l1l1"
+ },
+ "39": {
+  "kind": "codecap",
+  "html": "A real request that went out of a page on my machine on 26 December 2026. The part after the &amp; sign is called a parameter, and every one of them says something about the visit. Their meanings are in the table after it."
+ }
+}
