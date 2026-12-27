@@ -1,0 +1,3401 @@
+{
+ "number": 27,
+ "slug": "27",
+ "title_ar": "الاختبـــار وإدارة المشـــروع",
+ "title_en": "Testing and Project Management",
+ "running_head": "Chapter 27 · Testing and Project Management",
+ "opener": {
+  "kicker": "Quality and managing the work",
+  "title": "Testing and Project Management",
+  "lead": "The hardest question at work is not \"what does the code do\", it is \"how did you know it works\". This chapter is about the thing that gives the word \"done\" a meaning: a test that actually runs, a file written before the work, a board that tells the truth, and a handover holding evidence. And everything in it was done on a machine, with real outputs written with the date."
+ },
+ "words": 8739,
+ "minutes": 46,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it is slow",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "There are two things said as if they were one, and they are different: testing, and managing the work. The first answers \"does the code do what is required?\", and the second answers \"are we doing the right thing at the right time, and who is responsible for each part?\". A project without the first hands over errors, and a project without the second hands over things nobody asked for.",
+   "text": "There are two things said as if they were one, and they are different: testing, and managing the work. The first answers \"does the code do what is required?\", and the second answers \"are we doing the right thing at the right time, and who is responsible for each part?\". A project without the first hands over errors, and a project without the second hands over things nobody asked for.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "The chapter starts from the smallest thing: a file holding one function, and one test that runs by command. Then it widens: what kinds of tests there are, how to organise a team's work, how to read a failing output and know the cause, and what things make the tests green while the bug is still there. The numbers in this chapter are real outputs from a run on my machine on 26 December 2026, with the time written in milliseconds alongside them.",
+   "text": "The chapter starts from the smallest thing: a file holding one function, and one test that runs by command. Then it widens: what kinds of tests there are, how to organise a team's work, how to read a failing output and know the cause, and what things make the tests green while the bug is still there. The numbers in this chapter are real outputs from a run on my machine on 26 December 2026, with the time written in milliseconds alongside them.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "A test is evidence, not a feeling",
+   "html": "\"I tried it and it works\" is not evidence. The evidence is an output: a command that ran, its result written, and you could repeat it. This chapter builds that habit from the first line.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Managing the work is not meetings",
+   "html": "It is four things: who does what, and when, and what \"done\" means, and what happens if it is late. The rest are details organising those four.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The number is not always real",
+   "html": "100% coverage means every line ran, not that every case was tried. The difference between them is where the bug lives.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If it is your first time writing a test, read 27.1 only, and do the steps by hand. If you work in a team, 27.3 and 27.4 are what will make the difference. And if you have green tests and a bug in production, start from 27.5.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "Every topic is learned three times: by hand from scratch, with an agent at work, and then under the lid: where it breaks and how to check it.",
+   "text": "Every topic is learned three times: by hand from scratch, with an agent at work, and then under the lid: where it breaks and how to check it.",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The topic",
+    "The first layer · from scratch",
+    "The second layer · at work",
+    "The third layer · under the lid"
+   ],
+   "rows": [
+    [
+     "Testing: what proves it works",
+     "27.1: the first test, a real output, and coverage",
+     "27.3: the kinds of tests, CI, names, review",
+     "27.5: tests that approve the wrong thing, and phantom coverage"
+    ],
+    [
+     "Managing the work: who does what and when",
+     "27.2: the ticket, the acceptance criteria, the state",
+     "27.4: estimating, risks, the PR, merging",
+     "27.5: conflicts, debt, a handover with no evidence"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "One rule that governs the whole chapter",
+   "html": "Anything that says \"working\" without an output is called an opinion. The command you go back to and read, and the result you can repeat, are the difference between an engineer and someone trying until they get bored.",
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From scratch",
+   "i": 11
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h12",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a restaurant. The dish comes out of the kitchen when the cook finishes, but before it reaches the table there is a step: someone looks at it. Not because the cook is not good, but because things get missed when you are looking at your own work from the inside. A test in programming is that look, but written, and repeated automatically every time, with nobody squeezed for time.",
+   "text": "Imagine a restaurant. The dish comes out of the kitchen when the cook finishes, but before it reaches the table there is a step: someone looks at it. Not because the cook is not good, but because things get missed when you are looking at your own work from the inside. A test in programming is that look, but written, and repeated automatically every time, with nobody squeezed for time.",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "A \"test\" is a line or more that says: if you do such and such, such and such has to happen. And if something else happens, the program tells you. Its importance is not that it prevents every mistake, its importance is that it stops the mistake coming back, and it lets you change the code confident that what was working is still working.",
+   "text": "A \"test\" is a line or more that says: if you do such and such, such and such has to happen. And if something else happens, the program tells you. Its importance is not that it prevents every mistake, its importance is that it stops the mistake coming back, and it lets you change the code confident that what was working is still working.",
+   "i": 14
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "What it means in your words"
+   ],
+   "rows": [
+    [
+     "اختبار",
+     "test",
+     "a written case: a known input, and an expected result"
+    ],
+    [
+     "تأكيد",
+     "assertion",
+     "the line that compares the result with the expected and decides pass or fail"
+    ],
+    [
+     "مجموعة اختبارات",
+     "test suite",
+     "all the project's tests, run with one command"
+    ],
+    [
+     "تغطية",
+     "coverage",
+     "the share of lines that ran during the run, not the share that is right"
+    ],
+    [
+     "حالة حدية",
+     "edge case",
+     "the odd case: empty, zero, negative, a long string, a big number"
+    ],
+    [
+     "اختبار فاشل",
+     "failing test",
+     "a case that ran and came out unexpected, and that is useful news, not a problem"
+    ]
+   ],
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The version in your hands: six steps",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "These six steps were actually done on my machine. The file is small on purpose: a function computing a cart's total, and a function computing a discount. The goal is not to build a shop, the goal is to see the whole testing cycle in minutes.",
+   "text": "These six steps were actually done on my machine. The file is small on purpose: a function computing a cart's total, and a function computing a discount. The goal is not to build a shop, the goal is to see the whole testing cycle in minutes.",
+   "i": 17
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · The code you will test",
+   "id": "h18",
+   "i": 18
+  },
+  {
+   "kind": "p",
+   "html": "A file holding two functions: one computing the total with tax, and one applying a discount code. Written in plain JavaScript, and with no library at all. These lines are everything we will work on:",
+   "text": "A file holding two functions: one computing the total with tax, and one applying a discount code. Written in plain JavaScript, and with no library at all. These lines are everything we will work on:",
+   "i": 19
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "export function total(items, taxRate = 0) {\n  if (!Array.isArray(items)) throw new TypeError('items must be an array');\n  const sub = items.reduce((s, it) => s + it.price * it.qty, 0);\n  return Math.round(sub * (1 + taxRate) * 100) / 100;\n}\nexport function discount(sub, code) {\n  if (code === 'SAVE10') return Math.round(sub * 0.9 * 100) / 100;\n  if (code === 'SAVE20') return Math.round(sub * 0.8 * 100) / 100;\n  return sub;\n}",
+   "i": 20
+  },
+  {
+   "kind": "codecap",
+   "html": "Only two functions. Notice there is one check at the start, and that the rounding happens at the end. Those are the things that will get tested.",
+   "i": 21
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · The first run",
+   "id": "h22",
+   "i": 22
+  },
+  {
+   "kind": "p",
+   "html": "I wrote six cases in another file: two lines in the cart, an empty cart, tax, a wrong input, a known discount code, and an unknown code. The run is one command with no library at all, because Node has a test runner built in:",
+   "text": "I wrote six cases in another file: two lines in the cart, an empty cart, tax, a wrong input, a known discount code, and an unknown code. The run is one command with no library at all, because Node has a test runner built in:",
+   "i": 23
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "node --test\n\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 65.760089",
+   "i": 24
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. Six cases, all of them passed, in 65.7 milliseconds. That number is the most important number in the section: fast tests are the ones that actually get run.",
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "Read the output well: it holds the number of cases, the number that passed, the number that failed, and the time. These numbers are what later becomes a gate in the handover: if fail is above zero, there is no handover.",
+   "text": "Read the output well: it holds the number of cases, the number that passed, the number that failed, and the time. These numbers are what later becomes a gate in the handover: if fail is above zero, there is no handover.",
+   "i": 26
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · Coverage: the lines that ran",
+   "id": "h27",
+   "i": 27
+  },
+  {
+   "kind": "p",
+   "html": "Coverage tells you what share of the code ran while you were testing. I ran the same tests with the coverage option, and this is the output:",
+   "text": "Coverage tells you what share of the code ran while you were testing. I ran the same tests with the coverage option, and this is the output:",
+   "i": 28
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "node --test --experimental-test-coverage\n\n# file         | line % | branch % | funcs % | uncovered lines\n# -------------------------------------------------------------\n# cart.js      | 100.00 |    88.89 |  100.00 |\n# cart.test.js | 100.00 |   100.00 |  100.00 |\n# -------------------------------------------------------------\n# all files    | 100.00 |    94.12 |  100.00 |",
+   "i": 29
+  },
+  {
+   "kind": "codecap",
+   "html": "The same run, with a coverage report, in 81.6 milliseconds. Every line ran, but one branch out of nine was not tried.",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "Lines 100% and branches 88.89%. Meaning every line ran, but there is a possibility in the code that was not tried. If you look at the code you will find it: the SAVE20 discount code is there, and no test tries it. Coverage did not tell me there is a bug, it told me \"there is a spot you did not enter\". And that is the difference between a number that helps and a number that reassures for no reason.",
+   "text": "Lines 100% and branches 88.89%. Meaning every line ran, but there is a possibility in the code that was not tried. If you look at the code you will find it: the SAVE20 discount code is there, and no test tries it. Coverage did not tell me there is a bug, it told me \"there is a spot you did not enter\". And that is the difference between a number that helps and a number that reassures for no reason.",
+   "i": 31
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · A test that fails, and that is good news",
+   "id": "h32",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "I wrote a new case: a cart holding a negative quantity has to be refused. I ran it, and this is what came out:",
+   "text": "I wrote a new case: a cart holding a negative quantity has to be refused. I ran it, and this is what came out:",
+   "i": 33
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "node --test fail.test.js\n\nnot ok 1 - total: rejects negative quantity\n  ---\n  duration_ms: 0.790447\n  location: '/workspace/book/lab/tests/fail.test.js:4:1'\n  failureType: 'testCodeFailure'\n  error: 'Missing expected exception (RangeError).'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  stack: |-\n    TestContext.<anonymous> (file:///.../fail.test.js:5:10)\n  ...\n# tests 1\n# pass 0\n# fail 1",
+   "i": 34
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output. The case failed because the code accepted the negative quantity and came out with a negative total instead of throwing an error.",
+   "i": 35
+  },
+  {
+   "kind": "p",
+   "html": "Pay attention to four things in the output, and every one of them tells you something different:",
+   "text": "Pay attention to four things in the output, and every one of them tells you something different:",
+   "i": 36
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The case's name: total: rejects negative quantity. The name says the requirement, not the details.",
+    "The kind of failure: testCodeFailure. Meaning the code ran, and the result is not what was expected. Not an error in the test itself.",
+    "The message: Missing expected exception. The code was supposed to throw an error, and did not throw.",
+    "The place: the line number in the test file. That is what saves you the search."
+   ],
+   "i": 37
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "What actually happened",
+   "html": "This is a real bug in the code, not in the test: the total function adds any quantity, even a negative one, so a cart with an item at 100 and a quantity of 1 comes to 100, and a quantity of −1 comes to −100. The test caught it in a second, and if it had reached a client it would have turned into an accounting problem.",
+   "i": 38
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5 · Fix and re-run",
+   "id": "h39",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "The fix is one line: checking the quantity before adding. After the fix you run the same command, and see the number in the pass column went up, and fail became zero. No verbal confirmation, there is a number.",
+   "text": "The fix is one line: checking the quantity before adding. After the fix you run the same command, and see the number in the pass column went up, and fail became zero. No verbal confirmation, there is a number.",
+   "i": 40
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "if (!Array.isArray(items)) throw new TypeError('items must be an array');\nfor (const it of items) {\n  if (!Number.isFinite(it.qty) || it.qty < 0) throw new RangeError('bad qty');\n}",
+   "i": 41
+  },
+  {
+   "kind": "codecap",
+   "html": "The two lines that confirm the quantity is a positive number. Notice the check is done on the input, not on the result.",
+   "i": 42
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 6 · Time: why that number matters",
+   "id": "h43",
+   "i": 43
+  },
+  {
+   "kind": "p",
+   "html": "Six tests in 65 milliseconds, and with coverage 81 milliseconds. Meaning running the suite is faster than reading the lines above. That time is what decides whether the tests get run or get left. A suite taking ten minutes nobody runs before every change, and a suite taking a second runs automatically every time.",
+   "text": "Six tests in 65 milliseconds, and with coverage 81 milliseconds. Meaning running the suite is faster than reading the lines above. That time is what decides whether the tests get run or get left. A suite taking ten minutes nobody runs before every change, and a suite taking a second runs automatically every time.",
+   "i": 44
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of suite",
+    "The measured time",
+    "When it runs"
+   ],
+   "rows": [
+    [
+     "six tests for a small function",
+     "65.8 ms",
+     "with every change, without thinking"
+    ],
+    [
+     "the same suite with coverage",
+     "81.6 ms",
+     "before merging, and in continuous integration"
+    ]
+   ],
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 7 · A slow test eats the suite",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "I added one case that waits 200 milliseconds (simulating a network call), and ran the suite again. The real result:",
+   "text": "I added one case that waits 200 milliseconds (simulating a network call), and ran the suite again. The real result:",
+   "i": 47
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The time",
+    "The difference"
+   ],
+   "rows": [
+    [
+     "seven fast cases",
+     "65.8 ms",
+     "—"
+    ],
+    [
+     "the same + one case waiting 200 ms",
+     "344.5 ms",
+     "× 5 roughly"
+    ]
+   ],
+   "i": 48
+  },
+  {
+   "kind": "codecap",
+   "html": "One slow case multiplied the time five times. A suite holding twenty cases like that takes seconds, and nobody runs it before every change.",
+   "i": 49
+  },
+  {
+   "kind": "p",
+   "html": "The lesson is not \"do not write slow cases\", the lesson is that you separate: the fast suite runs with every change, and the slow suite runs before merging or in continuous integration. This chapter keeps the test's value, because a test run once a week is no longer a gate.",
+   "text": "The lesson is not \"do not write slow cases\", the lesson is that you separate: the fast suite runs with every change, and the slow suite runs before merging or in continuous integration. This chapter keeps the test's value, because a test run once a week is no longer a gate.",
+   "i": 50
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "A second function: the discount",
+   "id": "h51",
+   "i": 51
+  },
+  {
+   "kind": "p",
+   "html": "The same way repeats with the discount function. The cases worth writing are not many, but every one has a reason:",
+   "text": "The same way repeats with the discount function. The cases worth writing are not many, but every one has a reason:",
+   "i": 52
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The expected",
+    "Why this case"
+   ],
+   "rows": [
+    [
+     "a known code (SAVE10)",
+     "a 10% discount",
+     "the ordinary path"
+    ],
+    [
+     "another code (SAVE20)",
+     "a 20% discount",
+     "the second branch, and this is the one coverage said was not tried"
+    ],
+    [
+     "an unknown code",
+     "the same total",
+     "the customer types anything, and the code must not throw an error"
+    ],
+    [
+     "a code in lowercase (save10)",
+     "a decision: accept or refuse",
+     "the case that reveals an unwritten design decision"
+    ]
+   ],
+   "i": 53
+  },
+  {
+   "kind": "p",
+   "html": "The last case is the most important of them, because it is not about the code, it is about the decision: is the discount accepted in lowercase? If the product has not decided, this case will be a guess. And the moment you decide, the case becomes documentation of the decision, not just a test.",
+   "text": "The last case is the most important of them, because it is not about the code, it is about the decision: is the discount accepted in lowercase? If the product has not decided, this case will be a guess. And the moment you decide, the case becomes documentation of the decision, not just a test.",
+   "i": 54
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How many cases do I write?",
+   "id": "h55",
+   "i": 55
+  },
+  {
+   "kind": "p",
+   "html": "The question that repeats: does everything need a test? No. The cases worth the time are the ones holding a chance of error, or the ones that hurt if wrong. This table helps you decide:",
+   "text": "The question that repeats: does everything need a test? No. The cases worth the time are the ones holding a chance of error, or the ones that hurt if wrong. This table helps you decide:",
+   "i": 56
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of thing",
+    "Test?",
+    "Why"
+   ],
+   "rows": [
+    [
+     "money arithmetic, tax, discount",
+     "yes, and more than one case",
+     "an error in it turns into a problem with a customer"
+    ],
+    [
+     "permissions and who is allowed",
+     "yes, and starting from the locked door",
+     "the error does not show, and turns into a hole"
+    ],
+    [
+     "transforming data from one shape to another",
+     "yes",
+     "missing and odd fields break fast"
+    ],
+    [
+     "text, colour, or the order of an element",
+     "no, your eye is faster",
+     "the error is visible and comes back in a second"
+    ],
+    [
+     "a function calling a ready library",
+     "mostly no",
+     "you are testing someone else, and they have their own tests"
+    ],
+    [
+     "a whole path: a purchase or a signup",
+     "one whole case",
+     "it proves the parts talk to each other"
+    ]
+   ],
+   "i": 57
+  },
+  {
+   "kind": "p",
+   "html": "And the rule that saves time: start with the thing whose error will stay hidden longest. A wrong calculation shows after a month, and a wrong colour shows in a second.",
+   "text": "And the rule that saves time: start with the thing whose error will stay hidden longest. A wrong calculation shows after a month, and a wrong colour shows in a second.",
+   "i": 58
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "First-test mistakes",
+   "id": "h59",
+   "i": 59
+  },
+  {
+   "kind": "p",
+   "html": "Five mistakes that repeat with everyone starting, and every one of them has a sign that reveals it:",
+   "text": "Five mistakes that repeat with everyone starting, and every one of them has a sign that reveals it:",
+   "i": 60
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "The sign",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "an assertion on something that does not matter",
+     "the case is green and there is no benefit in it",
+     "assert on the resulting number, not on its existence"
+    ],
+    [
+     "one assertion in a big case",
+     "the case passes while doing ten things",
+     "one case per behaviour"
+    ],
+    [
+     "the case depends on today's date",
+     "a sudden failure at the start of the month",
+     "pass the date as an input, do not read it from the system"
+    ],
+    [
+     "the case waits a fixed time",
+     "a failure on a slower machine",
+     "wait for the condition, not the duration"
+    ],
+    [
+     "the case changes shared data",
+     "it passes alone and fails with the suite",
+     "every case sets up its own data and clears it"
+    ]
+   ],
+   "i": 61
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Edge cases: the list that gets forgotten",
+   "id": "h62",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "An edge case is the case that happens once in a thousand times, and it is the one that breaks in production. This list works for anything holding input from the user:",
+   "text": "An edge case is the case that happens once in a thousand times, and it is the one that breaks in production. This list works for anything holding input from the user:",
+   "i": 63
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "An example in a shop",
+    "What happens if it is not tried"
+   ],
+   "rows": [
+    [
+     "an empty input",
+     "a cart with no item",
+     "a division by zero or a white screen"
+    ],
+    [
+     "zero",
+     "a quantity of 0",
+     "an order worth zero, or an invoice that means nothing"
+    ],
+    [
+     "negative",
+     "a quantity of −1 (the experiment's bug)",
+     "a negative total, and an accounting problem"
+    ],
+    [
+     "text where a number goes",
+     "\"two\" instead of 2",
+     "a wrong calculation or an unclear error"
+    ],
+    [
+     "Arabic text",
+     "an Arabic product name in the invoice",
+     "cut or reversed letters"
+    ],
+    [
+     "a very long text",
+     "a note of five thousand characters",
+     "a broken layout, and a database refusing it"
+    ],
+    [
+     "duplication",
+     "pressing \"pay\" twice",
+     "charging twice or two orders"
+    ],
+    [
+     "a network cut",
+     "the net cutting in the middle of a payment",
+     "a pending order and no message to the user"
+    ],
+    [
+     "time boundaries",
+     "the last day of the month, a time change",
+     "wrong dates in the reports"
+    ],
+    [
+     "a big size",
+     "a cart holding 1000 items",
+     "the page stalls, and the server refuses the request"
+    ]
+   ],
+   "i": 64
+  },
+  {
+   "kind": "p",
+   "html": "Not all these cases get written for every function. What gets written is what can really happen in your work. But the list works as a question: \"what happens if this field comes in empty?\" The question is cheaper than the bug.",
+   "text": "Not all these cases get written for every function. What gets written is what can really happen in your work. But the list works as a question: \"what happens if this field comes in empty?\" The question is cheaper than the bug.",
+   "i": 65
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The test that catches a real bug",
+   "id": "h66",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "The case I wrote in the fourth step (a negative quantity) caught a real bug. And now pay attention to something important: this bug is not strange or rare, it is the result of a design decision that was never written. The code adds anything, and nobody said that a negative quantity is forbidden. The moment the case was written, the decision became written and checkable on every change after it.",
+   "text": "The case I wrote in the fourth step (a negative quantity) caught a real bug. And now pay attention to something important: this bug is not strange or rare, it is the result of a design decision that was never written. The code adds anything, and nobody said that a negative quantity is forbidden. The moment the case was written, the decision became written and checkable on every change after it.",
+   "i": 67
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The difference between a test and a decision",
+   "html": "A test does not prevent the bug, it proves the decision. If the team does not agree that a negative quantity gets refused, the test will be one person's opinion. That is why a good case starts with a question for the product, not with a line of code.",
+   "i": 68
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "When to write a test, and when to leave it",
+   "id": "h69",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "Not every line needs a test. The question is not \"what is the coverage percentage?\" The question is \"what hurts if this breaks?\". The rule that works in real work:",
+   "text": "Not every line needs a test. The question is not \"what is the coverage percentage?\" The question is \"what hurts if this breaks?\". The rule that works in real work:",
+   "i": 70
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "Do you write a test?"
+   ],
+   "rows": [
+    [
+     "money arithmetic, tax, discount",
+     "you must. An error here gets paid twice: once by the customer and once by the reputation"
+    ],
+    [
+     "permission: who sees what",
+     "you must. An error here is a leak, and the test stops it before publishing"
+    ],
+    [
+     "a state change: an order from \"pending\" to \"paid\"",
+     "you must. Any uncovered state becomes a lost order"
+    ],
+    [
+     "a simple display function",
+     "not necessarily. If it breaks it shows in a second"
+    ],
+    [
+     "a one-time setup",
+     "not a test, but it needs a check after the run"
+    ]
+   ],
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "This table reduces the number of tests and raises their value. Ten tests on the arithmetic and the permission are more useful than a hundred on the look, and faster to run, and easier to maintain.",
+   "text": "This table reduces the number of tests and raises their value. Ten tests on the arithmetic and the permission are more useful than a hundred on the look, and faster to run, and easier to maintain.",
+   "i": 72
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Pick the smallest thing in your project that holds logic, and write three cases for it: ordinary, empty, and wrong.",
+    "Run the tests with one command, and read the four numbers: the number of cases, the ones that passed, the ones that failed, and the time.",
+    "Run the coverage once, look at the branch that was not tried, and write a case for it.",
+    "Write a case that fails on purpose, and look at the shape of the output. If you cannot read the output, you will not know how to fix it.",
+    "Keep the run faster than a minute. If it is longer, split the suite: the fast one with every change, and the slow one before merging."
+   ],
+   "i": 73
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> a real run of node --test and --experimental-test-coverage on my machine, 26 December 2026 (a cart.js file and six cases) · the Node.js test runner documentation (nodejs.org/api/test.html) · the failure output carried as it appeared.",
+   "i": 74
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From scratch",
+   "i": 75
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The kinds of tests: what gets tried",
+   "id": "h76",
+   "i": 76
+  },
+  {
+   "kind": "p",
+   "html": "Not everything gets tried the same way. There are four layers, and the difference between them is in size, speed and the cost of maintenance:",
+   "text": "Not everything gets tried the same way. There are four layers, and the difference between them is in size, speed and the cost of maintenance:",
+   "i": 77
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind",
+    "What it tries",
+    "The speed",
+    "The cost of maintenance",
+    "What it catches"
+   ],
+   "rows": [
+    [
+     "a unit test",
+     "one function in isolation from the rest",
+     "fractions of a second",
+     "low",
+     "wrong logic, arithmetic, edge cases"
+    ],
+    [
+     "an integration test",
+     "two functions or more with a database or an API",
+     "seconds",
+     "medium",
+     "contracts between parts, queries, ordering"
+    ],
+    [
+     "a UI test",
+     "a whole path in a browser: pressing, typing, navigating",
+     "seconds per case",
+     "high",
+     "the page working from its start to its end"
+    ],
+    [
+     "a trial by hand",
+     "what machines actually do",
+     "minutes",
+     "your time",
+     "what automation does not see: feel, speed, look"
+    ]
+   ],
+   "i": 78
+  },
+  {
+   "kind": "p",
+   "html": "The practical rule: the further down you go, the slower and the more expensive the test, but it catches bigger things. That is why the usual shape is many unit tests, fewer integration, fewer UI, and you last. This pyramid is not a sacred rule, but it says one true thing: if all your tests are UI, they will slow down within weeks and you will leave them.",
+   "text": "The practical rule: the further down you go, the slower and the more expensive the test, but it catches bigger things. That is why the usual shape is many unit tests, fewer integration, fewer UI, and you last. This pyramid is not a sacred rule, but it says one true thing: if all your tests are UI, they will slow down within weeks and you will leave them.",
+   "i": 79
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The common mistake",
+   "html": "You start with UI tests because they \"simulate the user\". The truth is that they are the slowest and the thing that breaks most when the look changes, and they need a browser and a running server. Start from the unit, and climb to the UI when the whole path is what matters.",
+   "i": 80
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Managing the work: four things only",
+   "id": "h81",
+   "i": 81
+  },
+  {
+   "kind": "p",
+   "html": "Project management is not tools, it is four answers written before the work: who does what, and when, and what \"done\" means, and what happens if it is late. Any tool adding to those four adds paper, not clarity.",
+   "text": "Project management is not tools, it is four answers written before the work: who does what, and when, and what \"done\" means, and what happens if it is late. Any tool adding to those four adds paper, not clarity.",
+   "i": 82
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · The ticket",
+   "id": "h83",
+   "i": 83
+  },
+  {
+   "kind": "p",
+   "html": "The ticket is the unit the work moves by. A good ticket holds five things, and if one is missing the work comes back with a question:",
+   "text": "The ticket is the unit the work moves by. A good ticket holds five things, and if one is missing the work comes back with a question:",
+   "i": 84
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The item",
+    "What gets written"
+   ],
+   "rows": [
+    [
+     "the title",
+     "one sentence in the form of a result: \"the user can reset their password from the email\""
+    ],
+    [
+     "why",
+     "the real problem, or the number that will improve"
+    ],
+    [
+     "the acceptance criteria",
+     "three lines: what will work, how we will confirm it, and what is outside the ticket"
+    ],
+    [
+     "the limits",
+     "the files or systems that will not be touched"
+    ],
+    [
+     "the evidence required",
+     "a command output, a passing test, or a screenshot"
+    ]
+   ],
+   "i": 85
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · The state, and a board with four columns",
+   "id": "h86",
+   "i": 86
+  },
+  {
+   "kind": "p",
+   "html": "Every ticket is in one state only: to do, in progress, in review, done. And the \"in progress\" column has a limit: if one person works on one thing at a time, the work finishes faster. That limit is called the WIP limit, and it is the cheapest improvement in any team: you stop five things from being half-done.",
+   "text": "Every ticket is in one state only: to do, in progress, in review, done. And the \"in progress\" column has a limit: if one person works on one thing at a time, the work finishes faster. That limit is called the WIP limit, and it is the cheapest improvement in any team: you stop five things from being half-done.",
+   "i": 87
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>To do</b>written, with acceptance criteria",
+     "text": "To dowritten, with acceptance criteria"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>In progress</b>one only at a time",
+     "text": "In progressone only at a time"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>In review</b>someone else looks and runs it",
+     "text": "In reviewsomeone else looks and runs it"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>Done</b>with evidence",
+     "text": "Donewith evidence"
+    },
+    {
+     "k": "dnote",
+     "html": "The last column is the one that makes the difference: \"done\" means there is evidence, not \"the one who did it said so\".",
+     "text": "The last column is the one that makes the difference: \"done\" means there is evidence, not \"the one who did it said so\"."
+    }
+   ],
+   "i": 88
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · The review",
+   "id": "h89",
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "The review is not spell-checking, it is four questions in order: does it do what is required? does it do something extra? did anything break? is there anything that will hurt after a month? And these questions get asked about the change, not about the whole file. If the change is too big, the right request is that it gets split, not that you read a thousand lines with tired eyes.",
+   "text": "The review is not spell-checking, it is four questions in order: does it do what is required? does it do something extra? did anything break? is there anything that will hurt after a month? And these questions get asked about the change, not about the whole file. If the change is too big, the right request is that it gets split, not that you read a thousand lines with tired eyes.",
+   "i": 90
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · The handover",
+   "id": "h91",
+   "i": 91
+  },
+  {
+   "kind": "p",
+   "html": "The handover is the moment the work leaves your hands. For it to be an ordinary moment and not a moment of dread, it has a short list: the commands that ran with their outputs, the files that changed, and the one thing you are not sure about. That list is what lets the one receiving know exactly what they are receiving.",
+   "text": "The handover is the moment the work leaves your hands. For it to be an ordinary moment and not a moment of dread, it has a short list: the commands that ran with their outputs, the files that changed, and the one thing you are not sure about. That list is what lets the one receiving know exactly what they are receiving.",
+   "i": 92
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The ticket's size: the number that makes the review possible",
+   "id": "h93",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "A big ticket does not finish faster, it finishes late and vague. The practical rule: a ticket you can review in half an hour. If it is bigger than that, it gets split, not for appearance, but so that someone can really read it.",
+   "text": "A big ticket does not finish faster, it finishes late and vague. The practical rule: a ticket you can review in half an hour. If it is bigger than that, it gets split, not for appearance, but so that someone can really read it.",
+   "i": 94
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The size",
+    "What it looks like",
+    "The result"
+   ],
+   "rows": [
+    [
+     "small",
+     "a text change, a colour, a link",
+     "a review in minutes, and a risk close to zero"
+    ],
+    [
+     "medium",
+     "a small feature: a new field, a filter, a button",
+     "the right size for most work"
+    ],
+    [
+     "large",
+     "a whole screen or a new payment cycle",
+     "gets split into 3 or 4 tickets in a clear order"
+    ],
+    [
+     "huge",
+     "\"we will build the accounting system\"",
+     "not a ticket, this is a project. It needs a plan and a split"
+    ]
+   ],
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "And there is a sign the ticket is big: if you cannot write the acceptance criteria in three lines, it still needs splitting. Vague acceptance criteria make the handover an argument, and the argument takes longer than the work itself.",
+   "text": "And there is a sign the ticket is big: if you cannot write the acceptance criteria in three lines, it still needs splitting. Vague acceptance criteria make the handover an argument, and the argument takes longer than the work itself.",
+   "i": 96
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The kinds of tickets, and the ticket's size",
+   "id": "h97",
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "Not every ticket is like the other. These three kinds differ in the acceptance criteria, and mixing them is what makes the estimate wrong:",
+   "text": "Not every ticket is like the other. These three kinds differ in the acceptance criteria, and mixing them is what makes the estimate wrong:",
+   "i": 98
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind",
+    "How the acceptance criteria get written",
+    "An example"
+   ],
+   "rows": [
+    [
+     "a new feature",
+     "a new behaviour seen, and visual evidence",
+     "the user can save a second address"
+    ],
+    [
+     "a fault",
+     "a step that reproduces the fault, and the expected behaviour after the fix",
+     "the payment fails if the coupon holds a space"
+    ],
+    [
+     "maintenance work",
+     "no behaviour changes, and evidence that what was working is still working",
+     "upgrading a library, and all the tests passing"
+    ]
+   ],
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "And there is another important dimension: the ticket's size. A ticket that finishes in half a day gets clear criteria written for it, and gets reviewed fast, and if it holds a mistake it shows early. A ticket taking a week gets opened and closed and nobody sees half of it. The practical rule: if you cannot write acceptance criteria for it in three lines, split it.",
+   "text": "And there is another important dimension: the ticket's size. A ticket that finishes in half a day gets clear criteria written for it, and gets reviewed fast, and if it holds a mistake it shows early. A ticket taking a week gets opened and closed and nobody sees half of it. The practical rule: if you cannot write acceptance criteria for it in three lines, split it.",
+   "i": 100
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Acceptance criteria: before and after",
+   "id": "h101",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "The difference between a criterion that helps and a formal one is that the first gets confirmed by something seen:",
+   "text": "The difference between a criterion that helps and a formal one is that the first gets confirmed by something seen:",
+   "i": 102
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A useless criterion",
+    "A useful criterion"
+   ],
+   "rows": [
+    [
+     "\"the sign-in page should be better\"",
+     "\"an empty field shows a message under the field, and the button is disabled while you are sending\""
+    ],
+    [
+     "\"the notifications should be sorted\"",
+     "\"the welcome email arrives in less than a minute, and shows in the inbox and not in spam\""
+    ],
+    [
+     "\"the performance should improve\"",
+     "\"the first paint of the page is under 2.5 seconds on a mid-range phone, measured before and after\""
+    ]
+   ],
+   "i": 103
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The handover: six steps that make the moment ordinary",
+   "id": "h104",
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "The handover is not one moment, it is six steps done in the same order every time. The benefit is not in the ritual, the benefit is that every step prevents a different kind of surprise:",
+   "text": "The handover is not one moment, it is six steps done in the same order every time. The benefit is not in the ritual, the benefit is that every step prevents a different kind of surprise:",
+   "i": 105
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Read the ticket again.</b> Compare what you did with the acceptance criteria line by line. Most incomplete handovers are missing something that was written and you forgot.",
+   "i": 106
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Run the check yourself.</b> The same command as in continuous integration, on the same copy.",
+   "i": 107
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Look at the whole diff.</b> Are all the changed files within the ticket's scope? Was a config file touched? Was a library added?",
+   "i": 108
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Try the odd case by hand.</b> The empty field, the Arabic text, the double press, the cut network.",
+   "i": 109
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write the evidence.</b> The output, the list of files, and the one thing you are not sure about.",
+   "i": 110
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Mark the ticket \"done\".</b> That state means there is evidence, not that the work was liked.",
+   "i": 111
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The step that gets forgotten",
+   "html": "The fifth. The evidence is what lets someone else review without asking you. Without it, the handover is a promise, and the review is trust.",
+   "i": 112
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The fault report: what gets written in two minutes and saves two days",
+   "id": "h113",
+   "i": 113
+  },
+  {
+   "kind": "p",
+   "html": "When you find a fault, your report is not the message \"the site is down\". The report that finishes in two minutes saves the team two days. Five things only:",
+   "text": "When you find a fault, your report is not the message \"the site is down\". The report that finishes in two minutes saves the team two days. Five things only:",
+   "i": 114
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The part",
+    "A weak example",
+    "An example that works"
+   ],
+   "rows": [
+    [
+     "what happened",
+     "\"the payment does not work\"",
+     "\"pressing pay gives an empty screen after two seconds\""
+    ],
+    [
+     "how to reproduce it",
+     "\"I tried it a lot\"",
+     "\"a cart holding two items, from a phone, Safari\""
+    ],
+    [
+     "the expected",
+     "\"it was supposed to work\"",
+     "\"it was supposed to open the payment page\""
+    ],
+    [
+     "the evidence",
+     "\"it does not work at all\"",
+     "\"a screenshot + the error text in the console\""
+    ],
+    [
+     "the severity",
+     "\"very important\"",
+     "\"every new customer fails before payment\""
+    ]
+   ],
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "The difference between the two columns is not style, the difference is that the right column lets someone else reach the fault without asking you. A report needing a question costs a day. A report holding evidence costs half an hour.",
+   "text": "The difference between the two columns is not style, the difference is that the right column lets someone else reach the fault without asking you. A report needing a question costs a day. A report holding evidence costs half an hour.",
+   "i": 116
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A fault that does not repeat?",
+   "html": "If the fault appeared once and you cannot reproduce it, write the time, the account number, and any order identifier. Those numbers reach the error log, and the log tells the truth the screen does not.",
+   "i": 117
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "How to review someone else's code",
+   "id": "h118",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "The review is not reading from top to bottom. If you read the hundred lines in order, you will get tired and skip the important thing. The order that works is four steps:",
+   "text": "The review is not reading from top to bottom. If you read the hundred lines in order, you will get tired and skip the important thing. The order that works is four steps:",
+   "i": 119
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "Where you look",
+    "The question"
+   ],
+   "rows": [
+    [
+     "1 · The shape",
+     "the request's title, its description and the acceptance criteria",
+     "what exactly does the description say, and where is its evidence?"
+    ],
+    [
+     "2 · The size",
+     "the list of changed files",
+     "is there a file with nothing to do with the ticket? is there a config file?"
+    ],
+    [
+     "3 · The substance",
+     "one function at a time, not line by line",
+     "does every function do one thing? is the odd case covered?"
+    ],
+    [
+     "4 · The effect",
+     "the tests, the log and the reports",
+     "if this is wrong, how will we know? who will be affected?"
+    ]
+   ],
+   "i": 120
+  },
+  {
+   "kind": "p",
+   "html": "And in the review, a good note sits on the line with its reason written into it. \"This is not appropriate\" becomes an argument. \"This line reads the key from the code, and that will stop it being changed after a leak\" becomes a note something can be done with.",
+   "text": "And in the review, a good note sits on the line with its reason written into it. \"This is not appropriate\" becomes an argument. \"This line reads the key from the code, and that will stop it being changed after a leak\" becomes a note something can be done with.",
+   "i": 121
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before you start anything, write the ticket with its five items. If you cannot write the acceptance criteria, the work is not ready to start.",
+    "Set a ceiling for work in progress: one thing \"in progress\" per person, or a small number for the team. Write it on the board.",
+    "Make every ticket end with evidence. A ticket with no evidence goes back to the column before it.",
+    "In the review, ask the four questions in order, and write a note on each one."
+   ],
+   "i": 122
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the testing practice known in software engineering (the layers of testing and their cost) · the documentation of the browser testing tool (Playwright) for UI tests · the practice of managing work in product teams (the WIP limit, acceptance criteria).",
+   "i": 123
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · At work",
+   "i": 124
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The pyramid in a real feature",
+   "id": "h125",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "Take one feature: the customer adds a book to the cart, and pays. This feature touches arithmetic, a UI, a database, and a payment provider. If you ask \"what gets tried\", the answer is spread across the layers:",
+   "text": "Take one feature: the customer adds a book to the cart, and pays. This feature touches arithmetic, a UI, a database, and a payment provider. If you ask \"what gets tried\", the answer is spread across the layers:",
+   "i": 126
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "What gets tried in this feature",
+    "The usual number of cases"
+   ],
+   "rows": [
+    [
+     "unit",
+     "the total calculation, the discount, the rounding, the tax",
+     "from 5 to 15"
+    ],
+    [
+     "integration",
+     "saving the order, reading it, changing its state, the database transaction",
+     "from 3 to 8"
+    ],
+    [
+     "UI",
+     "add to cart, pay, back, error message",
+     "from 2 to 5"
+    ],
+    [
+     "by hand",
+     "the look, the page speed, whether the error message is clear",
+     "one case or two"
+    ]
+   ],
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "Notice most cases sit in the first layer. The reason is not that it is the most important, the reason is that it is the cheapest and the fastest, and it covers the biggest number of possibilities in the least time. And notice something else: there are cases with no test at all, like \"the error message is clear\". That case gets tried with your eyes, and gets written into the handover list as a step, not as a test.",
+   "text": "Notice most cases sit in the first layer. The reason is not that it is the most important, the reason is that it is the cheapest and the fastest, and it covers the biggest number of possibilities in the least time. And notice something else: there are cases with no test at all, like \"the error message is clear\". That case gets tried with your eyes, and gets written into the handover list as a step, not as a test.",
+   "i": 128
+  },
+  {
+   "kind": "aih",
+   "text": "Writing a test: by hand, with the agent, and where it goes wrong",
+   "i": 129
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r138",
+     "html": "<b>By hand</b>you read the function, and write the cases you think of: ordinary, empty, edge, wrong. You run, and read the output, and confirm the case fails if the code changes."
+    },
+    {
+     "id": "r139",
+     "html": "<b>With the agent in 2026</b>you describe the behaviour and let it write the cases, and ask it for a case that fails on the current code if there is a bug. This work suits the agent very well because it is pattern-like, and it saves a lot of time on the repeated cases."
+    },
+    {
+     "id": "r140",
+     "html": "<b>Where it goes wrong, and how to check</b>it writes a test that approves the code it wrote: it takes the current result and puts it down as the expected, so the test is green even if the result is wrong. Or it changes the original code so the test passes. The check: break a line in the code on purpose, and run the test. If it stays green, the test is not testing anything."
+    }
+   ],
+   "i": 130
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The name says the behaviour",
+   "id": "h131",
+   "i": 131
+  },
+  {
+   "kind": "p",
+   "html": "The test's name is the only documentation someone will read while you are not there. A good name says what is supposed to happen, not what the code does. This comparison saves time in reading:",
+   "text": "The test's name is the only documentation someone will read while you are not there. A good name says what is supposed to happen, not what the code does. This comparison saves time in reading:",
+   "i": 132
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "A useless name",
+    "A useful name"
+   ],
+   "rows": [
+    [
+     "test1",
+     "total: empty cart is zero"
+    ],
+    [
+     "works",
+     "total: applies 14% tax then rounds"
+    ],
+    [
+     "discountTest",
+     "discount: unknown code returns same total"
+    ],
+    [
+     "bugfix",
+     "total: rejects negative quantity"
+    ]
+   ],
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "And in the names in this example there is something important: all of them start with the name of the part (total or discount), and then the behaviour. When someone sees a failure, the name alone tells them the story without opening the file.",
+   "text": "And in the names in this example there is something important: all of them start with the name of the part (total or discount), and then the behaviour. When someone sees a failure, the name alone tells them the story without opening the file.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Running automatically: from the command to the gate",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "A test run by hand runs when you remember, and one running automatically runs every time. The step between them is two lines in the continuous integration (CI) settings: a command that runs on every change, and its result that stops the merge if it fails.",
+   "text": "A test run by hand runs when you remember, and one running automatically runs every time. The step between them is two lines in the continuous integration (CI) settings: a command that runs on every change, and its result that stops the merge if it fails.",
+   "i": 136
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "name: test\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: '22' }\n      - run: node --test",
+   "i": 137
+  },
+  {
+   "kind": "codecap",
+   "html": "A settings file with four parts: the name, when it runs, the environment, and the commands. The last command is the same command I ran by hand above.",
+   "i": 138
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch27/gh-actions.png",
+   "alt": "The GitHub Actions documentation page",
+   "caption": "Screenshot · 26 December 2026 · the getting-started page in the GitHub Actions documentation, holding the shape of the settings file above.",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "And the most important thing about this gate is that it runs on a clean copy, not on your machine. Most \"it works on my machine\" shows up here: a library installed on your machine and not in the project, or an environment variable present on your machine and not in the repo. The gate catches it before the client does.",
+   "text": "And the most important thing about this gate is that it runs on a clean copy, not on your machine. Most \"it works on my machine\" shows up here: a library installed on your machine and not in the project, or an environment variable present on your machine and not in the repo. The gate catches it before the client does.",
+   "i": 140
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch27/node-test.png",
+   "alt": "The Node.js test runner documentation page",
+   "caption": "Screenshot · 26 December 2026 · the documentation of the built-in test runner in Node.js. The command I used in 27.1 is the same command written here.",
+   "i": 141
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The output reader: understanding a failure in ten seconds",
+   "id": "h142",
+   "i": 142
+  },
+  {
+   "kind": "p",
+   "html": "There are two outputs for the same command: a short one and a detailed one. The short one says pass or not, and the detailed one says exactly where the problem is. This is a detailed output for a failing case, carried as it came out:",
+   "text": "There are two outputs for the same command: a short one and a detailed one. The short one says pass or not, and the detailed one says exactly where the problem is. This is a detailed output for a failing case, carried as it came out:",
+   "i": 143
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "node --test --test-reporter=spec\n\n✖ total: rejects negative quantity\n  AssertionError [ERR_ASSERTION]: Missing expected exception (RangeError).\n      at TestContext.<anonymous> (fail.test.js:5:10)\n  {\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    operator: 'throws',\n    diff: 'simple'\n  }",
+   "i": 144
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. The two most important lines in it: the message, and the place.",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "Read these four in order: the case's name, the message, the line number, and the operator. The operator says the kind of comparison that failed: throws means an error was expected and was not thrown, equal means the two values differ, and deepEqual means the two shapes differ. That kind is what points you to the cause in a second.",
+   "text": "Read these four in order: the case's name, the message, the line number, and the operator. The operator says the kind of comparison that failed: throws means an error was expected and was not thrown, equal means the two values differ, and deepEqual means the two shapes differ. That kind is what points you to the cause in a second.",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test data: the factory",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "Most cases need data: a user, a cart, an order. If every case writes its data by hand, the moment the data's shape changes it gets fixed in twenty places. The answer is that you prepare one function that produces valid data, and every case takes from it what it needs:",
+   "text": "Most cases need data: a user, a cart, an order. If every case writes its data by hand, the moment the data's shape changes it gets fixed in twenty places. The answer is that you prepare one function that produces valid data, and every case takes from it what it needs:",
+   "i": 148
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "const makeItem = (over = {}) => ({ price: 100, qty: 1, ...over });\n\n// in the case\nconst items = [makeItem(), makeItem({ qty: 2 })];",
+   "i": 149
+  },
+  {
+   "kind": "codecap",
+   "html": "One function, default values, and an override only as much as needed. This shape makes the case read only what matters to it.",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "And there is an important rule in the data: every case sets up its own data, and does not depend on data left behind by another case. A case depending on another passes when run alone, and fails when the order changes, and most of the time wasted in projects goes on this kind.",
+   "text": "And there is an important rule in the data: every case sets up its own data, and does not depend on data left behind by another case. A case depending on another passes when run alone, and fails when the order changes, and most of the time wasted in projects goes on this kind.",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The UI test: steps, not magic",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "p",
+   "html": "A UI test runs with a real browser, and is done in four steps in every case: open, act, assert, clean. Any tool works in this same order, and the command you need in a Node project is:",
+   "text": "A UI test runs with a real browser, and is done in four steps in every case: open, act, assert, clean. Any tool works in this same order, and the command you need in a Node project is:",
+   "i": 153
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "npx playwright test",
+   "i": 154
+  },
+  {
+   "kind": "codecap",
+   "html": "One command that runs all the cases in a browser. The first time it needs the browser installed once, and the documentation explains that step.",
+   "i": 155
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch27/playwright.png",
+   "alt": "The Playwright documentation page",
+   "caption": "Screenshot · 26 December 2026 · the Playwright documentation, holding the steps of the first case in the browser.",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "And in a UI test three rules prevent most of the pain: use text visible to the user instead of internal selectors, wait for the condition and not the time (waitFor instead of sleep), and make every case start from a clean state. The case that waits a second \"to be safe\" is the first thing that will fail on a faster machine.",
+   "text": "And in a UI test three rules prevent most of the pain: use text visible to the user instead of internal selectors, wait for the condition and not the time (waitFor instead of sleep), and make every case start from a clean state. The case that waits a second \"to be safe\" is the first thing that will fail on a faster machine.",
+   "i": 157
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Coverage as a gate: how to set it without harm",
+   "id": "h158",
+   "i": 158
+  },
+  {
+   "kind": "p",
+   "html": "Coverage is an easy number to make a target, and when it becomes a target it corrupts. The way that helps is that you set it as a floor and not a ceiling:",
+   "text": "Coverage is an easy number to make a target, and when it becomes a target it corrupts. The way that helps is that you set it as a floor and not a ceiling:",
+   "i": 159
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "What it does",
+    "Its danger"
+   ],
+   "rows": [
+    [
+     "a minimum for the whole project",
+     "it prevents the big regression",
+     "it can be bypassed with one file holding trivial cases"
+    ],
+    [
+     "a minimum for the changed files",
+     "it makes the new change covered",
+     "it needs more setup, and it is annoying on small changes"
+    ],
+    [
+     "reviewing the number in the review",
+     "it makes people see it with no gate",
+     "it gets forgotten after two weeks"
+    ]
+   ],
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "The practical recommendation: a low minimum for the whole project, and a human review of the diff in the sensitive files (money, permissions, data). The number protects against regression, and the eye protects against phantom coverage.",
+   "text": "The practical recommendation: a low minimum for the whole project, and a human review of the diff in the sensitive files (money, permissions, data). The number protects against regression, and the eye protects against phantom coverage.",
+   "i": 161
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Who writes the test, and who approves",
+   "id": "h162",
+   "i": 162
+  },
+  {
+   "kind": "p",
+   "html": "In teams that work well, the test gets written with the code, and gets reviewed by someone else. And the roles are clear so nobody assumes someone else will do it:",
+   "text": "In teams that work well, the test gets written with the code, and gets reviewed by someone else. And the roles are clear so nobody assumes someone else will do it:",
+   "i": 163
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The role",
+    "What they are responsible for"
+   ],
+   "rows": [
+    [
+     "the one writing the code",
+     "the cases, the local run, and the evidence of the run in the request"
+    ],
+    [
+     "the reviewer",
+     "that the cases test the behaviour, and that they fail if the code changes"
+    ],
+    [
+     "the one maintaining the gate",
+     "that the check runs at the right time, and does not get removed for speed"
+    ],
+    [
+     "the product owner",
+     "the acceptance criteria, and the priority when the cases reveal a problem"
+    ]
+   ],
+   "i": 164
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The role vacuum",
+   "html": "When nobody is responsible for the gate, the first crisis makes someone remove the slow cases \"temporarily\". Two months later the gate runs and passes everything, and nobody remembers when it started.",
+   "i": 165
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The test that lies: flakiness",
+   "id": "h166",
+   "i": 166
+  },
+  {
+   "kind": "p",
+   "html": "A flaky test is one that passes once and fails once on the same code. That is the most dangerous kind at work, because it teaches the team to ignore red. When someone sees an unclear failure, they re-run. And when a green pass becomes a matter of luck, the gate loses its meaning.",
+   "text": "A flaky test is one that passes once and fails once on the same code. That is the most dangerous kind at work, because it teaches the team to ignore red. When someone sees an unclear failure, they re-run. And when a green pass becomes a matter of luck, the gate loses its meaning.",
+   "i": 167
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The cause",
+    "What it looks like in the code",
+    "The cure"
+   ],
+   "rows": [
+    [
+     "a fixed wait",
+     "wait a second and then loop on the button",
+     "wait for the condition itself, not the time"
+    ],
+    [
+     "the order of the tests",
+     "a test depending on data left by another test",
+     "every test makes its own data"
+    ],
+    [
+     "time and date",
+     "a test that fails at the end of the month or after midnight",
+     "make the date a fixed input"
+    ],
+    [
+     "the network",
+     "a test calling a real site on the internet",
+     "a fixed fake response instead of the call"
+    ],
+    [
+     "randomness",
+     "a random name or number breaking the expectation",
+     "randomness with a fixed seed"
+    ]
+   ],
+   "i": 168
+  },
+  {
+   "kind": "p",
+   "html": "The shared cure is one line: the test has to be deterministic. The same input, the same environment, the same result, at any time and on any machine. A test needing \"re-run it\" is not a test, it is a sign that there is something in the code not under control.",
+   "text": "The shared cure is one line: the test has to be deterministic. The same input, the same environment, the same result, at any time and on any machine. A test needing \"re-run it\" is not a test, it is a sign that there is something in the code not under control.",
+   "i": 169
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "Worse than the bug",
+   "html": "A team used to repeated red walks past a real red without looking. Repeated failure is more expensive than the bug itself, because it breaks the habit that catches bugs.",
+   "i": 170
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Tests in an Arabic project: cases that get forgotten",
+   "id": "h171",
+   "i": 171
+  },
+  {
+   "kind": "p",
+   "html": "In any project that speaks Arabic, there are cases that show up in production in the first week. These are not theory, they are differences you see with your eyes:",
+   "text": "In any project that speaks Arabic, there are cases that show up in production in the first week. These are not theory, they are differences you see with your eyes:",
+   "i": 172
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "Arabic and Hindi numerals: the user types ١٢٣ or 123. If the code reads only one kind, the order comes back empty.",
+    "Mixed text: a product name holding an English word (iPhone 15) inside an Arabic sentence. The shape flips, and the number stops in the wrong place.",
+    "Hidden spaces: text pasted with a space at the start or the end. The comparison fails and the cause does not show.",
+    "The length of the text: a long Arabic name breaks a button on mobile. The width gets measured with the real text, not with an English sample.",
+    "The date: ١٢/٣/٢٠٢٧ is not 2027-03-12. The test has to fix the format that gets sent to the server."
+   ],
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "These things get written as tests like anything else, and go into the same gate. The Arabic case is not \"an improvement later\", it is an input like any input.",
+   "text": "These things get written as tests like anything else, and go into the same gate. The Arabic case is not \"an improvement later\", it is an input like any input.",
+   "i": 174
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "After you write a test: run it, and confirm it passes. No test gets handed over without a run.",
+    "After you name it: read the name on its own. If it does not say the behaviour, change it.",
+    "After you put it in CI: make a small change and push it, and see the gate actually ran. A setup that never ran once is not a setup.",
+    "After the first failure in CI: read the output from the top. Most first failures are in the setup, not in the code.",
+    "Before merging: confirm the command in CI is the same command you run by hand. If they differ, you are looking at one thing and measuring another."
+   ],
+   "i": 175
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the GitHub Actions documentation (the shape of the settings file) · the Node.js test runner documentation · the Playwright documentation for UI tests · a real run on my machine on 26 December 2026.",
+   "i": 176
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · At work",
+   "i": 177
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Merging: the part that reveals everything",
+   "id": "h178",
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "When two people edit the same file, git makes a thing called a conflict: it leaves the file with both versions, and stops until someone decides. I actually did this experiment: two branches, an edit on the same line, and then a merge. This is what came out:",
+   "text": "When two people edit the same file, git makes a thing called a conflict: it leaves the file with both versions, and stops until someone decides. I actually did this experiment: two branches, an edit on the same line, and then a merge. This is what came out:",
+   "i": 179
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "git merge feature/cart\n\nAuto-merging app.txt\nCONFLICT (content): Merge conflict in app.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n\ngit status --short\nUU app.txt",
+   "i": 180
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output, 26 December 2026. The two letters UU mean: modified on both sides and needing a decision.",
+   "i": 181
+  },
+  {
+   "kind": "p",
+   "html": "And if you open the file in that state, you will find these markers:",
+   "text": "And if you open the file in that state, you will find these markers:",
+   "i": 182
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<<<<<<< HEAD\nv3\n=======\nv2\n>>>>>>> feature/cart",
+   "i": 183
+  },
+  {
+   "kind": "codecap",
+   "html": "The part above the markers is the current branch's version, and the one below is the version of the branch you are trying to merge. The file in that state is not working code.",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "The conflict itself is not a problem, it is information: two people touched the same place. The problem is in the wrong resolution: someone deletes the markers and picks one version without reading the other, and work gets lost. The right resolution is three steps: read both versions, decide what is right (and it can be both together), and run the tests after resolving before carrying on.",
+   "text": "The conflict itself is not a problem, it is information: two people touched the same place. The problem is in the wrong resolution: someone deletes the markers and picks one version without reading the other, and work gets lost. The right resolution is three steps: read both versions, decide what is right (and it can be both together), and run the tests after resolving before carrying on.",
+   "i": 185
+  },
+  {
+   "kind": "aih",
+   "text": "Merging: by hand, with the agent, and where it goes wrong",
+   "i": 186
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r197",
+     "html": "<b>By hand</b>you open the file, read both versions, write the right version, remove the markers, run the tests, and then carry the merge on with a commit."
+    },
+    {
+     "id": "r198",
+     "html": "<b>With the agent in 2026</b>you let it read the conflict and propose a resolution, and explain every choice. That is useful work, on condition you review the decision, because the agent leans towards choosing the newer or the longer version, not the right one."
+    },
+    {
+     "id": "r199",
+     "html": "<b>Where it goes wrong, and how to check</b>it resolves the conflict by removing the markers and choosing one version, so the other person's change gets lost. Or it carries the merge on without running the tests. The check: after the resolution, run the tests, look at the whole file diff, and confirm every change from both branches is present or removed for a written reason."
+    }
+   ],
+   "i": 187
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Estimating: how to state a number that is not a lie",
+   "id": "h188",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "\"It will be done tomorrow\" is the cheapest sentence and the most expensive. An estimate is not a prediction of the future, it is a calculation built on things that happened. Three practical methods:",
+   "text": "\"It will be done tomorrow\" is the cheapest sentence and the most expensive. An estimate is not a prediction of the future, it is a calculation built on things that happened. Three practical methods:",
+   "i": 189
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The method",
+    "How it is done",
+    "When it works"
+   ],
+   "rows": [
+    [
+     "relative to something you did",
+     "\"this is like the sign-in page, and it took two days, and it holds an extra thing so it is three\"",
+     "when you have history in the same project"
+    ],
+    [
+     "by splitting",
+     "you split it into five steps, estimate each step alone, and add them up",
+     "when the thing is big and unknown"
+    ],
+    [
+     "by the unknown",
+     "\"this holds something I do not know, so the estimate is from 3 to 8\"",
+     "when it is the first time you do it"
+    ]
+   ],
+   "i": 190
+  },
+  {
+   "kind": "p",
+   "html": "And the rule that saves trouble: the estimate gets stated as a range, not as one number. \"From two days to three\" is truer than \"two days\", and it lets the one receiving know there is a chance. And if the number comes out wrong, you report early and not after the time runs out.",
+   "text": "And the rule that saves trouble: the estimate gets stated as a range, not as one number. \"From two days to three\" is truer than \"two days\", and it lets the one receiving know there is a chance. And if the number comes out wrong, you report early and not after the time runs out.",
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The wrong estimate: how to come back from it",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "The estimate will be wrong in one project out of three, and the difference between a clean team and a tired team is what happens after the error becomes clear. Three steps:",
+   "text": "The estimate will be wrong in one project out of three, and the difference between a clean team and a tired team is what happens after the error becomes clear. Three steps:",
+   "i": 193
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Say the new number with its reason.</b> \"Four days left instead of two, because the cycle I counted on does not exist in the old system\" is more useful than \"the work is bigger than expected\".",
+   "i": 194
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Say what will be delayed.</b> Time does not grow by itself. If the delivery date is fixed, something else has to come down from the scope, and that decision belongs to the product owner.",
+   "i": 195
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Record the difference.</b> The original estimate, the new estimate, and the reason. Two months later that number is what makes the next estimate more accurate.",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "And in the new estimate, ask the question that prevents the repeat: \"what was the thing I did not know?\" If the answer is \"something in the old system\", then the next step is that any estimate starts with inspecting the system, not with reading the request.",
+   "text": "And in the new estimate, ask the question that prevents the repeat: \"what was the thing I did not know?\" If the answer is \"something in the old system\", then the next step is that any estimate starts with inspecting the system, not with reading the request.",
+   "i": 197
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Risks: the things that stop the project",
+   "id": "h198",
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "A risk is something that can happen and disrupt the work. The difference between it and a problem is that the problem has happened, and the risk has not yet. This table gets written at the start of the project, and reviewed every week:",
+   "text": "A risk is something that can happen and disrupt the work. The difference between it and a problem is that the problem has happened, and the risk has not yet. This table gets written at the start of the project, and reviewed every week:",
+   "i": 199
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The risk",
+    "The chance",
+    "The effect",
+    "The move"
+   ],
+   "rows": [
+    [
+     "an API key delayed from the client",
+     "high",
+     "it stops the whole test",
+     "a test environment with phantom keys from day one"
+    ],
+    [
+     "a change in the payment requirements",
+     "medium",
+     "rework",
+     "separating the payment logic into its own unit"
+    ],
+    [
+     "a main library with no maintenance",
+     "medium",
+     "holes and compatibility problems",
+     "a ready alternative, and a review every two months"
+    ],
+    [
+     "one person only understands that part",
+     "high",
+     "a stop if they are away",
+     "a short document, and a review by someone else"
+    ]
+   ],
+   "i": 200
+  },
+  {
+   "kind": "p",
+   "html": "These risks are not scaremongering, they are what decides what gets done first. Any risk whose chance is high and whose effect is big turns into a task on the board, not a line in a document.",
+   "text": "These risks are not scaremongering, they are what decides what gets done first. Any risk whose chance is high and whose effect is big turns into a task on the board, not a line in a document.",
+   "i": 201
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The pull request: the document that turns into a review",
+   "id": "h202",
+   "i": 202
+  },
+  {
+   "kind": "p",
+   "html": "The pull request is the place where the work turns into something reviewable. For it to be useful, it has to hold four things, and every one of them has a reason:",
+   "text": "The pull request is the place where the work turns into something reviewable. For it to be useful, it has to hold four things, and every one of them has a reason:",
+   "i": 203
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch27/pr.png",
+   "alt": "The GitHub pull request documentation page",
+   "caption": "Screenshot · 26 December 2026 · the GitHub documentation for pull requests: the branch, the description, the review, and the merge.",
+   "i": 204
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The title and the description: what changed and why, in two lines. \"Updates\" is not a description.",
+    "The evidence: the tests' output, and a screenshot if the change is visual.",
+    "The scope: the list of files expected, and any file outside it gets removed or explained.",
+    "The risks: what could break, and what was done to prevent it."
+   ],
+   "i": 205
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The weekly meeting: three questions",
+   "id": "h206",
+   "i": 206
+  },
+  {
+   "kind": "p",
+   "html": "The meeting that runs long is the meeting with no specific questions. These three are enough, and they take a quarter of an hour:",
+   "text": "The meeting that runs long is the meeting with no specific questions. These three are enough, and they take a quarter of an hour:",
+   "i": 207
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "What finished this week, and what is the evidence? Not \"we are working on it\", but \"it is done and it has an output\".",
+    "What is stopped, and who does it need to move? Everything stopped has one named person responsible for unblocking it.",
+    "What changed in the plan, and why? Allowed change; it is the hidden one that makes surprises."
+   ],
+   "i": 208
+  },
+  {
+   "kind": "p",
+   "html": "And if something is not inside the three, it is a detail written in the ticket, not talked about in the meeting. That rule protects the team's time more than any organising tool.",
+   "text": "And if something is not inside the three, it is a detail written in the ticket, not talked about in the meeting. That rule protects the team's time more than any organising tool.",
+   "i": 209
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A board in one file",
+   "id": "h210",
+   "i": 210
+  },
+  {
+   "kind": "p",
+   "html": "You do not need a paid tool to start. A text file in the repo does the job, and it stays readable and saved with the code:",
+   "text": "You do not need a paid tool to start. A text file in the repo does the job, and it stays readable and saved with the code:",
+   "i": 211
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "## in progress (max 1)\n- [ ] #42 password reset       →  sara\n\n## in review\n- [ ] #38 coupon fix           →  waiting: omar\n\n## done\n- [x] #37 pricing page         →  evidence: PR #51",
+   "i": 212
+  },
+  {
+   "kind": "codecap",
+   "html": "A simple board in a file. What matters in it is not the formatting, what matters is that every line holds an owner and a state.",
+   "i": 213
+  },
+  {
+   "kind": "p",
+   "html": "And this file stays after the tool changes. When you grow and need a tool, you move the same four columns, and you do not start from scratch.",
+   "text": "And this file stays after the tool changes. When you grow and need a tool, you move the same four columns, and you do not start from scratch.",
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the plan changes mid-month",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "The change is not the problem, the hidden change is the problem. When something new arrives, there are only three decisions: it comes in now and something else goes out, it comes in later and gets written in the list, or it gets refused with the reason written with it. The fourth decision nobody says out loud is \"we will add it as well\" — and that is what makes everything late together.",
+   "text": "The change is not the problem, the hidden change is the problem. When something new arrives, there are only three decisions: it comes in now and something else goes out, it comes in later and gets written in the list, or it gets refused with the reason written with it. The fourth decision nobody says out loud is \"we will add it as well\" — and that is what makes everything late together.",
+   "i": 216
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "A sentence that saves a week",
+   "html": "\"It can come in, but what goes out in its place?\" That question turns the request from a clash of wills into arithmetic. Most of the time the one asking for something urgent withdraws it when they see the price.",
+   "i": 217
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Handing over to the product owner",
+   "id": "h218",
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "At work, the job is not finished when the code is fine, it is finished when someone else can run it and change it without you. That means four things handed over with the code, and they are not optional:",
+   "text": "At work, the job is not finished when the code is fine, it is finished when someone else can run it and change it without you. That means four things handed over with the code, and they are not optional:",
+   "i": 219
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What it looks like",
+    "If it is missing"
+   ],
+   "rows": [
+    [
+     "the way to run it",
+     "a README holding one command to run and one command to test",
+     "every new person spends two days asking"
+    ],
+    [
+     "the setup",
+     "a sample file for the variables, with no real key",
+     "a secret gets sent in chat, or gets lost"
+    ],
+    [
+     "the check",
+     "one command that runs the tests, and the same one in continuous integration",
+     "everyone runs something different"
+    ],
+    [
+     "the decisions",
+     "a line per temporary decision: what it is, and when it comes back",
+     "the decision becomes law after a month"
+    ]
+   ],
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "The fourth thing is the one most forgotten. If you made a quick solution to hand over today, write it somewhere people read. A written quick solution is a known debt. An unwritten quick solution is a surprise six months later.",
+   "text": "The fourth thing is the one most forgotten. If you made a quick solution to hand over today, write it somewhere people read. A written quick solution is a known debt. An unwritten quick solution is a surprise six months later.",
+   "i": 221
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Technical debt: a decision, not an insult",
+   "id": "h222",
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "Technical debt is every decision taken for speed that has a price later. Not every debt is wrong: a project that reaches the market before the competitor with a small debt is better than a clean project arriving a year later. What is wrong is the debt nobody knows about.",
+   "text": "Technical debt is every decision taken for speed that has a price later. Not every debt is wrong: a project that reaches the market before the competitor with a small debt is better than a clean project arriving a year later. What is wrong is the debt nobody knows about.",
+   "i": 223
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The debt",
+    "Its price after 6 months",
+    "How it gets recorded"
+   ],
+   "rows": [
+    [
+     "copying the code in two places instead of a function",
+     "every change is made twice, and one gets forgotten",
+     "a ticket \"unify the two functions\" with a date"
+    ],
+    [
+     "a key written in the code",
+     "a leak, and changing the key stops everything",
+     "it moves to an environment variable the same week"
+    ],
+    [
+     "a table with no indexes",
+     "the page slows with the first 10 thousand rows",
+     "measuring the response time before and after"
+    ],
+    [
+     "a quick fix in the interface",
+     "every new version breaks it",
+     "a line in the decisions file"
+    ],
+    [
+     "no tests for a critical spot",
+     "every change there is a bet",
+     "one test before any new change"
+    ]
+   ],
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "The rule that works: recorded debt gets planned for, and hidden debt surprises someone. And the decision goes back to the product owner, not to the programmer alone, because the price gets paid in delivery time and in the team's budget.",
+   "text": "The rule that works: recorded debt gets planned for, and hidden debt surprises someone. And the decision goes back to the product owner, not to the programmer alone, because the price gets paid in delivery time and in the team's budget.",
+   "i": 225
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before any merge: run the tests on the branch, and look at the result. A merge without a run is a blind decision.",
+    "If a conflict happens: read both versions, write the decision in the request's description, and run the tests after resolving.",
+    "Estimate as a range, and write the range in the ticket. If the range gets exceeded, report the same day.",
+    "Open a risks table at the start of the project, and turn every big risk into a task.",
+    "In the pull request, write the evidence. A request with no evidence is not ready for review."
+   ],
+   "i": 226
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Solved exercises",
+   "id": "h227",
+   "i": 227
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "A team of 4 developers, and every one of them is working on three tickets at the same time. What is the first change you make?",
+   "i": 228
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "A ticket was estimated at two days, and on the fourth day it is still not finished. What was missing in the ticket?",
+   "i": 229
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Solution to exercise 1",
+   "html": "You set a ceiling for work in progress: one ticket \"in progress\" per person. The reason is that every open ticket needs a context switch, and every switch takes time and raises the chance of error. The usual result is that the number of things finishing in a week goes up, not down.",
+   "i": 230
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Solution to exercise 2",
+   "html": "Most likely the estimate was one number and not a range, and the unknown was not stated. The ticket needed a line saying \"there is a part I do not know, and the range is from two days to five\", and a condition that any overrun gets reported the same day. An estimate is not a promise, it is information that gets updated.",
+   "i": 231
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 3",
+   "html": "A pull request holding 32 files, and 8 of them are outside the ticket's scope. What do you write?",
+   "i": 232
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Solution to exercise 3",
+   "html": "You ask for it to be split into two: what is inside the ticket's scope, and what is outside it in another ticket. A big review becomes an approval without reading, and the team knows that and exploits it without meaning to.",
+   "i": 233
+  },
+  {
+   "kind": "p",
+   "html": "And the difference between the three exercises is that they measure one thing: can you turn the work into a written comparison, or do you leave it in your head? Whoever can write can review, and whoever can review can hand over.",
+   "text": "And the difference between the three exercises is that they measure one thing: can you turn the work into a written comparison, or do you leave it in your head? Whoever can write can review, and whoever can review can hand over.",
+   "i": 234
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> real git outputs from a merge conflict on my machine, 26 December 2026 · the GitHub documentation for pull requests and review · the practice of estimating and managing risk in product teams.",
+   "i": 235
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · Under the lid",
+   "i": 236
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Seven ways the tests lie",
+   "id": "h237",
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · The test approves the wrong code",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "The most common case, and the one most common with agents: someone runs the function, takes the result, and puts it down as the expected. If the result was wrong, the test locks the wrong in instead of revealing it. The sign: every case green from the first time, and not one case failed while you were writing it.",
+   "text": "The most common case, and the one most common with agents: someone runs the function, takes the result, and puts it down as the expected. If the result was wrong, the test locks the wrong in instead of revealing it. The sign: every case green from the first time, and not one case failed while you were writing it.",
+   "i": 239
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · High coverage with no verification",
+   "id": "h240",
+   "i": 240
+  },
+  {
+   "kind": "p",
+   "html": "Coverage says the line ran, not that the result was checked. A line computing something and throwing it away without an assertion raises coverage and leaves the bug. The sign: 100% coverage and few cases, and every case holding one assertion on something trivial.",
+   "text": "Coverage says the line ran, not that the result was checked. A line computing something and throwing it away without an assertion raises coverage and leaves the bug. The sign: 100% coverage and few cases, and every case holding one assertion on something trivial.",
+   "i": 241
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · The test tries the phantom instead of the truth",
+   "id": "h242",
+   "i": 242
+  },
+  {
+   "kind": "p",
+   "html": "When the function is measured against a fake copy of the database or the API, the test tries the fake copy. If the real query holds an error, the test will not see it. The sign: the tests are green, and the first run against a real database fails.",
+   "text": "When the function is measured against a fake copy of the database or the API, the test tries the fake copy. If the real query holds an error, the test will not see it. The sign: the tests are green, and the first run against a real database fails.",
+   "i": 243
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · The test ties to time",
+   "id": "h244",
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "A case assuming today's date is something specific, or that the run takes less than a second. The moment the date changes or the machine slows, the test fails with no change in the code. The sign: a failure that appears and disappears, and depends on the day or on a specific machine.",
+   "text": "A case assuming today's date is something specific, or that the run takes less than a second. The moment the date changes or the machine slows, the test fails with no change in the code. The sign: a failure that appears and disappears, and depends on the day or on a specific machine.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "5 · The test that skips itself",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "A case marked skip, or hung on a condition that never holds, so it shows in the report and does not run. The sign: the number of cases in the output is bigger than the number that passed and failed put together. The numbers have to match: cases = passed + failed + skipped + cancelled.",
+   "text": "A case marked skip, or hung on a condition that never holds, so it shows in the report and does not run. The sign: the number of cases in the output is bigger than the number that passed and failed put together. The numbers have to match: cases = passed + failed + skipped + cancelled.",
+   "i": 247
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "6 · The test that depends on the run order",
+   "id": "h248",
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "A case assuming another case ran before it and changed the data. Alone it fails, and with the suite it passes. The sign: every case passes when run alone, and the whole suite fails.",
+   "text": "A case assuming another case ran before it and changed the data. Alone it fails, and with the suite it passes. The sign: every case passes when run alone, and the whole suite fails.",
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "7 · The slow test that gets removed",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "A case taking half a minute, so someone removes it from the automatic run \"for speed\". A month later nobody knows whether that thing works or not. The sign: the number of cases in the report is less than the number of cases in the files.",
+   "text": "A case taking half a minute, so someone removes it from the automatic run \"for speed\". A month later nobody knows whether that thing works or not. The sign: the number of cases in the report is less than the number of cases in the files.",
+   "i": 251
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The sign that reveals most of them",
+   "html": "In any run output, compare four numbers: the number of cases, the number that passed, the number that failed, and the number skipped. Any number not inside the count means cases that are not running. The command that shows you these numbers is the same one I ran in 27.1.",
+   "i": 252
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fault table: the sign and the command",
+   "id": "h253",
+   "i": 253
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The sign",
+    "The likely cause",
+    "The checking command"
+   ],
+   "rows": [
+    [
+     "everything green from the first time",
+     "the test approves the code",
+     "git stash &amp;&amp; node --test &amp;&amp; git stash pop"
+    ],
+    [
+     "high coverage and few cases",
+     "lines running with no assertion",
+     "node --test --experimental-test-coverage"
+    ],
+    [
+     "a failure that appears and disappears",
+     "tied to time or to the network",
+     "node --test --test-rerun-failures 3"
+    ],
+    [
+     "fewer cases than expected",
+     "skipped cases, or missing ones",
+     "grep -rn \"skip\\|todo\" --include=*.test.js ."
+    ],
+    [
+     "they pass alone and fail together",
+     "run order or shared data",
+     "node --test --test-concurrency=1"
+    ],
+    [
+     "works on my machine and fails in CI",
+     "a different environment or a missing variable",
+     "git status --short &amp;&amp; node -v"
+    ],
+    [
+     "repeated merge conflicts",
+     "an old branch or shared files",
+     "git log --oneline --graph --all | head -20"
+    ],
+    [
+     "a file holding conflict markers",
+     "a stopped merge",
+     "grep -rn \"&lt;&lt;&lt;&lt;&lt;&lt;&lt;\" . --include=*.js"
+    ],
+    [
+     "tests taking minutes",
+     "cases building a whole environment",
+     "node --test --test-reporter=spec"
+    ],
+    [
+     "files untracked in git",
+     "you forgot to add them before the merge",
+     "git status --porcelain | grep '^??'"
+    ]
+   ],
+   "i": 254
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "About these commands",
+   "html": "All of them are reading or running, there is no command among them that deletes or uploads anything. The first command in the table hides your changes and runs the tests on the saved copy, and that is the fastest way to know whether the cases are testing the old code or not.",
+   "i": 255
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Verification before handover",
+   "id": "h256",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "Ten things done before any handover holding code. Every one gets confirmed by something seen, and the command or step is written beside it:",
+   "text": "Ten things done before any handover holding code. Every one gets confirmed by something seen, and the command or step is written beside it:",
+   "i": 257
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Testing",
+   "html": "1 · the suite passes fully, and the numbers match. 2 · there is at least one case that fails if the code changes. 3 · the coverage holds a branch and not only a line. 4 · no skipped cases without a written reason.",
+   "i": 258
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The code",
+   "html": "5 · the changed files are all inside the ticket's scope. 6 · no conflict markers in any file. 7 · no secrets or keys in the diff.",
+   "i": 259
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The work",
+   "html": "8 · the acceptance criteria are written, and compared line by line. 9 · the evidence is in the pull request. 10 · the one thing you are not sure about is written, not hidden.",
+   "i": 260
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The environment",
+   "html": "+1 · the same command as in CI was run by hand. +2 · the project builds from a clean copy. +3 · if there is a database migration, the rollback step is written.",
+   "i": 261
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A whole case: a project saying 90% coverage",
+   "id": "h262",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "The cases above are each on their own. At work they come together, and this is an example composed of a project that looks real:",
+   "text": "The cases above are each on their own. At work they come together, and this is an example composed of a project that looks real:",
+   "i": 263
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The report says 90% coverage, and the client found an error in the arithmetic.</b> The first check: do the cases hold an assertion on the numbers, or only that the function ran? In this case the assertion was that the result is \"not empty\".",
+   "i": 264
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The error is in the negative quantity case.</b> The case is not written, and coverage did not say it was missing because the line that adds ran from other cases.",
+   "i": 265
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The new test passed, and the code was not fixed.</b> The cause: the test takes the current result as the expected. The answer: you write the expected from the rule, not from the run.",
+   "i": 266
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The fix broke an old case.</b> It showed in the automatic run, not at the client. That is exactly what the tests are there for.",
+   "i": 267
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The branch merged with no evidence.</b> The reviewer approved the pull request without seeing the output. The decision: evidence is a condition, not a request.",
+   "i": 268
+  },
+  {
+   "kind": "p",
+   "html": "Notice that four of the five are not technical problems, they are habits: how we write the assertion, how we read the number, and what the condition of a merge is. Tools help, but the habit is what makes the difference.",
+   "text": "Notice that four of the five are not technical problems, they are habits: how we write the assertion, how we read the number, and what the condition of a merge is. Tools help, but the habit is what makes the difference.",
+   "i": 269
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Measuring quality: numbers that work and numbers that joke",
+   "id": "h270",
+   "i": 270
+  },
+  {
+   "kind": "p",
+   "html": "When management asks \"what is the quality of our code?\", the numbers usually answered with are a joke. This table separates a number that describes from a number that reassures for no reason:",
+   "text": "When management asks \"what is the quality of our code?\", the numbers usually answered with are a joke. This table separates a number that describes from a number that reassures for no reason:",
+   "i": 271
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "What it actually measures",
+    "Its problem"
+   ],
+   "rows": [
+    [
+     "the number of cases",
+     "the volume of testing effort",
+     "a thousand weak cases are cheaper than ten real ones"
+    ],
+    [
+     "the coverage percentage",
+     "the lines that ran",
+     "it says ran, not that the result was checked"
+    ],
+    [
+     "the pass rate",
+     "the state of the gate now",
+     "skipped or flaky cases make it a shape of a number"
+    ],
+    [
+     "the gate's time",
+     "the speed of feedback",
+     "a slow gate gets removed from the road"
+    ],
+    [
+     "the bugs that came back",
+     "the quality of the fix",
+     "an honest number, and it needs classification"
+    ],
+    [
+     "the time to fix a fault",
+     "the team's readiness",
+     "it improves if the team hides faults"
+    ]
+   ],
+   "i": 272
+  },
+  {
+   "kind": "p",
+   "html": "The numbers that work in management are two: how many faults reached the client this month, and how many of them were known and recorded. The first measures the effect, and the second measures honesty. Neither improves by talk, they improve when the case that caused the fault gets written before the fix.",
+   "text": "The numbers that work in management are two: how many faults reached the client this month, and how many of them were known and recorded. The first measures the effect, and the second measures honesty. Neither improves by talk, they improve when the case that caused the fault gets written before the fix.",
+   "i": 273
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A question that makes a difference",
+   "html": "When someone shows you a quality number, ask: \"if this number improved, what would change in my work?\" If the answer is not clear, the number is for display and not for a decision.",
+   "i": 274
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the gate stops the work",
+   "id": "h275",
+   "i": 275
+  },
+  {
+   "kind": "p",
+   "html": "The first time the gate prevents a merge, it is a social problem and not a technical one. Someone in a hurry, a red case, and pressure from a client. The decisions taken at that moment are what decide whether the gate still has value a month later:",
+   "text": "The first time the gate prevents a merge, it is a social problem and not a technical one. Someone in a hurry, a red case, and pressure from a client. The decisions taken at that moment are what decide whether the gate still has value a month later:",
+   "i": 276
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "What gets done"
+   ],
+   "rows": [
+    [
+     "a case failed and the cause is in the code",
+     "the code gets fixed. No discussion"
+    ],
+    [
+     "a case failed and the cause is in the case itself",
+     "the case gets fixed in the same pull request, and the cause gets reviewed"
+    ],
+    [
+     "a known flaky case",
+     "it gets marked temporarily with a ticket and a date. Not deleted"
+    ],
+    [
+     "a slow case delaying delivery",
+     "it moves to another suite, it does not get removed"
+    ],
+    [
+     "the gate itself is broken",
+     "it gets fixed before any merge. A gate that gets bypassed stays bypassed"
+    ]
+   ],
+   "i": 277
+  },
+  {
+   "kind": "p",
+   "html": "And in all these cases, the skipping decision gets written. A written skip is a known debt, and a silent skip is a habit. Two months later the habit becomes \"we bypass the gate normally\", and at that point nobody asks why.",
+   "text": "And in all these cases, the skipping decision gets written. A written skip is a known debt, and a silent skip is a habit. Two months later the habit becomes \"we bypass the gate normally\", and at that point nobody asks why.",
+   "i": 278
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before you say you are done, run the command in CI yourself. The same command, not one like it.",
+    "Do the breaking move: change a line in the code, and see a test fail. If none does, the tests are not testing anything.",
+    "Read the four numbers in the output and compare them. Any case not inside the count, ask about it.",
+    "Run the doubtful cases alone, and see whether they depend on order.",
+    "Walk the list before handover, and write in the ticket that you walked it. What gets written gets checked again."
+   ],
+   "i": 279
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Three questions before you decide the gate is sound",
+   "id": "h280",
+   "i": 280
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "If the answer is bad"
+   ],
+   "rows": [
+    [
+     "if I break the code wrong, will the gate catch it?",
+     "break a line on purpose and see the case fail; if it stays green, the gate is a shape"
+    ],
+    [
+     "are there skipped or disabled cases?",
+     "write each one, its reason and its return date, and that total is the real debt"
+    ],
+    [
+     "when did the gate last stop a merge?",
+     "if you do not remember, the gate passes everything, and the reason is not that the code is clean"
+    ]
+   ],
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Three lines to keep from any run",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "p",
+   "html": "What gets kept from a run is not a screenshot: three lines that are useful a month later when someone asks \"are you sure?\"",
+   "text": "What gets kept from a run is not a screenshot: three lines that are useful a month later when someone asks \"are you sure?\"",
+   "i": 283
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "An example from the 27.1 run"
+   ],
+   "rows": [
+    [
+     "the number of cases and the time",
+     "6 cases passing in 65.76 milliseconds"
+    ],
+    [
+     "the coverage by lines and branches",
+     "cart.js: 100% lines, 88.89% branches"
+    ],
+    [
+     "the case that failed and its name",
+     "total: rejects negative quantity · ERR_ASSERTION"
+    ]
+   ],
+   "i": 284
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> real run outputs from 27.1 (six cases, coverage, and a failing case) · the Node.js test runner documentation for the run and coverage options · the git documentation for the conflict state (status · log · stash) · the testing practice in open projects.",
+   "i": 285
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "The type",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "the run of node --test (26 December 2026)",
+     "measurement",
+     "27.1: the six figures and the 65.8 ms time"
+    ],
+    [
+     "the run with --experimental-test-coverage",
+     "measurement",
+     "27.1 and 27.5: the lines and the branches"
+    ],
+    [
+     "a deliberate failing case (a negative quantity)",
+     "measurement",
+     "27.1 and 27.5: reading the failure output"
+    ],
+    [
+     "a merge conflict in a test repository",
+     "measurement",
+     "27.4: the conflict output and the UU state"
+    ],
+    [
+     "the Node.js test runner documentation",
+     "official document",
+     "27.1 and 27.3: the command and the coverage"
+    ],
+    [
+     "the GitHub documentation",
+     "official document",
+     "27.3 and 27.4: the setup, the review and the merge"
+    ],
+    [
+     "the Playwright documentation",
+     "official document",
+     "27.2: UI tests and their cost"
+    ],
+    [
+     "software engineering practice",
+     "practice",
+     "27.2: spreading the cases across the layers"
+    ],
+    [
+     "the practice of managing work",
+     "practice",
+     "27.2 and 27.4: the ticket, the estimate and the risks"
+    ]
+   ],
+   "i": 286
+  },
+  {
+   "kind": "p",
+   "html": "Every number in this table was measured on one machine on 26 December 2026, and the commands written are the same ones that ran. The official documentation was read on the same day, and if something in it changed after that, the number on the page stays right with its date.",
+   "text": "Every number in this table was measured on one machine on 26 December 2026, and the commands written are the same ones that ran. The official documentation was read on the same day, and if something in it changed after that, the number on the page stays right with its date.",
+   "i": 287
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h288",
+   "i": 288
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Particular tools",
+   "html": "The chapter uses the built-in test runner in Node as an example because it is there without installing. Other tools work on the same ideas, and the names change.",
+   "i": 289
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Security testing",
+   "html": "Penetration testing and hole analysis is a subject on its own, and it needs different tools and a different specialism from functional testing.",
+   "i": 290
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Performance testing under load",
+   "html": "Measuring performance under real load needs an environment and measurement tools, and this chapter says what to confirm, not how to generate load.",
+   "i": 291
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Managing a whole team",
+   "html": "The chapter covers managing the work in a project, not managing people, evaluation and salaries.",
+   "i": 292
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "The rule",
+    "What it does",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "\"working\" with no output is an opinion",
+     "it prevents the lying handover",
+     "what evidence do I hold right now?"
+    ],
+    [
+     "2",
+     "the fast test is the one that gets run",
+     "it makes running a habit",
+     "does the suite take less than a minute?"
+    ],
+    [
+     "3",
+     "coverage is not proof of correctness",
+     "it prevents false reassurance",
+     "did you look at the branch that was not tried?"
+    ],
+    [
+     "4",
+     "the test has to fail if the code changes",
+     "it reveals decorative tests",
+     "did you break the code and see the failure?"
+    ],
+    [
+     "5",
+     "the test's name says the behaviour",
+     "it explains a failure in a second",
+     "does the name alone say the requirement?"
+    ],
+    [
+     "6",
+     "the ticket gets written before the work",
+     "it prevents extra work",
+     "are the acceptance criteria written?"
+    ],
+    [
+     "7",
+     "one thing in progress at a time",
+     "it finishes faster",
+     "how many open things do you hold right now?"
+    ],
+    [
+     "8",
+     "the estimate as a range, not a number",
+     "it prevents the lying promise",
+     "did you state a range or one number?"
+    ],
+    [
+     "9",
+     "the conflict gets resolved with a written decision",
+     "it prevents lost work",
+     "did you run the tests after the resolution?"
+    ],
+    [
+     "10",
+     "the gate is what protects, not memory",
+     "it reveals \"works on my machine\"",
+     "does the check run on its own on a clean copy?"
+    ]
+   ],
+   "i": 293
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h294",
+   "i": 294
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "In short"
+   ],
+   "rows": [
+    [
+     "اختبار وحدة",
+     "unit test",
+     "a case on one function in isolation from the rest"
+    ],
+    [
+     "اختبار تكامل",
+     "integration test",
+     "a case on more than one part together"
+    ],
+    [
+     "اختبار واجهة",
+     "end-to-end test",
+     "a whole path in a real browser"
+    ],
+    [
+     "تأكيد",
+     "assertion",
+     "the line comparing the result with the expected"
+    ],
+    [
+     "تغطية",
+     "coverage",
+     "the share of lines or branches that ran"
+    ],
+    [
+     "حالة حدية",
+     "edge case",
+     "the odd case that breaks the code"
+    ],
+    [
+     "حالة فاشلة",
+     "failing test",
+     "a case that came out unexpected, and that is news"
+    ],
+    [
+     "تكامل مستمر",
+     "CI",
+     "running the checks automatically on every change"
+    ],
+    [
+     "طلب دمج",
+     "pull request",
+     "the place of review and merging"
+    ],
+    [
+     "تعارض",
+     "merge conflict",
+     "two edits to the same place, needing a decision"
+    ],
+    [
+     "حد الشغل الجاري",
+     "WIP limit",
+     "the most things open at the same time"
+    ],
+    [
+     "معايير القبول",
+     "acceptance criteria",
+     "the conditions that make the ticket \"done\""
+    ],
+    [
+     "دين تقني",
+     "tech debt",
+     "shortcut work that gets paid for later"
+    ],
+    [
+     "حالة متخطية",
+     "skipped test",
+     "a case that exists and does not run"
+    ],
+    [
+     "حالة هشة",
+     "flaky test",
+     "a case that passes and fails on the same code"
+    ],
+    [
+     "كسر الكود عن قصد",
+     "mutation",
+     "a deliberate change to confirm the case catches it"
+    ],
+    [
+     "بيانات تجريبية",
+     "fixture",
+     "fixed data prepared before the case"
+    ],
+    [
+     "رد مزيف",
+     "mock / stub",
+     "a fixed substitute for an outside service in the test"
+    ],
+    [
+     "فرع",
+     "branch",
+     "a copy of the code edited on its own"
+    ],
+    [
+     "دفع",
+     "push",
+     "uploading the changes to the repository"
+    ],
+    [
+     "سجل التغييرات",
+     "commit log",
+     "the history of changes: who did what, and when"
+    ],
+    [
+     "لوحة الشغل",
+     "board",
+     "the columns the tickets move between"
+    ],
+    [
+     "مراجعة الكود",
+     "code review",
+     "someone else reading the change before the merge"
+    ]
+   ],
+   "i": 295
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first two weeks in an existing project",
+   "id": "h296",
+   "i": 296
+  },
+  {
+   "kind": "p",
+   "html": "If you enter a running project and need to put testing and managing the work in without stopping the team, this order works:",
+   "text": "If you enter a running project and need to put testing and managing the work in without stopping the team, this order works:",
+   "i": 297
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 1:</b> run the tests that exist as they are, and write the result. Do not fix them, just know the real state.",
+   "i": 298
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 2:</b> write three cases for the most dangerous spot in the project: the money, the permission, or the transformation.",
+   "i": 299
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 3:</b> put one command for testing in a file, and make it the official command for the whole team.",
+   "i": 300
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 5:</b> run continuous integration on the new checks only, without breaking anyone's work.",
+   "i": 301
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 8:</b> open the board with four columns, and put the existing tickets in it without changing any names.",
+   "i": 302
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 10:</b> set the work-in-progress limit, and tell the team about it in the meeting.",
+   "i": 303
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 12:</b> write the \"known technical debt\" list and get agreement on its order.",
+   "i": 304
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 14:</b> review the numbers: how many cases, how many minutes the gate takes, and how many faults reached the client. That is your starting point.",
+   "i": 305
+  },
+  {
+   "kind": "p",
+   "html": "This plan is slow on purpose. A team that has everything changed on it in a week goes back to its old way in a month. Whoever starts with two things and makes them stick gets further.",
+   "text": "This plan is slow on purpose. A team that has everything changed on it in a week goes back to its old way in a month. Whoever starts with two things and makes them stick gets further.",
+   "i": 306
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's exercises",
+   "id": "h307",
+   "i": 307
+  },
+  {
+   "kind": "p",
+   "html": "Five exercises on the same shop we worked on. The solutions are in the work layer, and the purpose is that you write by hand and not read.",
+   "text": "Five exercises on the same shop we worked on. The solutions are in the work layer, and the purpose is that you write by hand and not read.",
+   "i": 308
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write three cases for the discount function.</b> One valid, one for the empty field, and one for an expired discount code. Write the name in the form of the behaviour before you write the code.",
+   "i": 309
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Break the code on purpose.</b> After the three cases pass, delete the check line from the code and run them again. If all three stay green, then the cases are not testing the check.",
+   "i": 310
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Put the gate in.</b> Make a continuous integration file that runs the command once on every push, and see it running in the runs tab.",
+   "i": 311
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Make a conflict and resolve it.</b> In a test repository, edit the same line on two branches and merge. Read the markers, choose the right version, and run the tests after the resolution.",
+   "i": 312
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Write a complete fault report.</b> Take a real fault you saw, and write the five parts: what happened, how to reproduce it, the expected, the evidence, the severity. If it needs a question, the report is incomplete.",
+   "i": 313
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The exercise that makes the difference",
+   "html": "The second one. Writing a test is a little hard, but breaking it on purpose is the move that teaches you the difference between \"green\" and \"sure\". Do it once, and you will understand the rest of the chapter another way.",
+   "i": 314
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h315",
+   "i": 315
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q1 · Coverage is 100%, and the client found a bug in the arithmetic. How?",
+   "html": "The answer: coverage says the lines ran, not that the result was checked. Every line can run with no assertion on the result, or the case holding the bug (a negative quantity, rounding, a discount) was never tied to an assertion. The check: look at the cases holding assertions on the numbers, and try the case that holds the bug.",
+   "i": 316
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q2 · A case passes alone and fails with the suite. Where do you start?",
+   "html": "The answer: from the order and the shared data. The case depends on data left by another case, or on the run order. The answer: every case sets up its own data and clears it, and the suite runs in one fixed order to confirm.",
+   "i": 317
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q3 · A developer says \"the tests take 4 minutes so I will remove them from CI\". Your view?",
+   "html": "The answer: the problem is in the time and not in the tests. The answer is a split: a fast suite (seconds) with every change, and the full suite before merging. Removing the tests from the gate means the gate has become a shape.",
+   "i": 318
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q4 · How do you know the test is really testing?",
+   "html": "The answer: the breaking move: change a line in the code on purpose, and run the test. It has to fail. If it stays green, the test is not testing anything, and needs writing again.",
+   "i": 319
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Job interview questions",
+   "id": "h320",
+   "i": 320
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The short answer"
+   ],
+   "rows": [
+    [
+     "what is the difference between a unit test and an integration test?",
+     "the unit isolates one part, and the integration sees two parts or more talking correctly"
+    ],
+    [
+     "when do you write a test before the code?",
+     "when the behaviour is known and specific, so you see the failure first and prove the test works"
+    ],
+    [
+     "how do you deal with a test that fails sometimes?",
+     "you find the source (time, network, order), remove that dependency, and do not leave it skipped"
+    ],
+    [
+     "what is the worst thing about coverage as a target?",
+     "it makes people write lines that run instead of cases that confirm"
+    ],
+    [
+     "how do you review a big change?",
+     "you ask for it to be split, because a big review becomes an approval without reading"
+    ],
+    [
+     "what prevents \"works on my machine\"?",
+     "one environment, a check running on a clean copy, and closing the dependence on machine settings"
+    ]
+   ],
+   "i": 321
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What comes after this chapter",
+   "id": "h322",
+   "i": 322
+  },
+  {
+   "kind": "p",
+   "html": "This chapter gave you two foundations: how to know the work works, and how to know where you are in it. What comes next builds on them directly: comparing the tools and the work between 2020 and 2026, the arguments still open in the profession, and splitting the work between people and agents. The rule that stays with you through all of it: it does not matter which tool you use, what matters is that you know what the evidence is, and that you know who is responsible.",
+   "text": "This chapter gave you two foundations: how to know the work works, and how to know where you are in it. What comes next builds on them directly: comparing the tools and the work between 2020 and 2026, the arguments still open in the profession, and splitting the work between people and agents. The rule that stays with you through all of it: it does not matter which tool you use, what matters is that you know what the evidence is, and that you know who is responsible.",
+   "i": 323
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "If you are in this situation",
+    "Start here"
+   ],
+   "rows": [
+    [
+     "a new project just starting",
+     "write the first ticket with its five items, and put one command for testing from day one"
+    ],
+    [
+     "an old project with no tests",
+     "start with the most dangerous spot (money or permission) with three cases only"
+    ],
+    [
+     "a team going back to the same faults",
+     "write the case that caused the fault before you fix it, and make it a condition of the fix"
+    ],
+    [
+     "you are on your own",
+     "the one command and the list before handover are what make the difference, not the number of tools"
+    ],
+    [
+     "you work in a big team",
+     "ask that evidence becomes a condition of merging, and start with yourself: the run output in the PR description"
+    ]
+   ],
+   "i": 324
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "One sheet to stick beside the screen",
+   "id": "h325",
+   "i": 325
+  },
+  {
+   "kind": "p",
+   "html": "If you forget everything in the chapter, ten situations happen at work, and beside them the command that solves them, and the evidence that has to stay with you after it.",
+   "text": "If you forget everything in the chapter, ten situations happen at work, and beside them the command that solves them, and the evidence that has to stay with you after it.",
+   "i": 326
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The situation",
+    "The command",
+    "The evidence you keep"
+   ],
+   "rows": [
+    [
+     "you finished a new function",
+     "node --test",
+     "the ok line with the number of tests and the time"
+    ],
+    [
+     "you want to know what is not covered yet",
+     "node --test --experimental-test-coverage",
+     "the lines and branches percentage for every file"
+    ],
+    [
+     "a test fails in CI and passes on your machine",
+     "npm ci &amp;&amp; node --test",
+     "the output from a clean copy, and the difference from your own"
+    ],
+    [
+     "you are reviewing someone else's change",
+     "git diff",
+     "a comment on a specific line, or a written approval"
+    ],
+    [
+     "you need to hand over the work",
+     "git log --oneline -1",
+     "the commit number the check ran on"
+    ],
+    [
+     "you want to confirm the interface works",
+     "npx playwright test",
+     "the report with the number of passing tests and the time"
+    ],
+    [
+     "a new fault in production",
+     "a test that fails first",
+     "the test that was red before the fix and green after it"
+    ],
+    [
+     "a big change in the PR",
+     "splitting it into three",
+     "each part reviewed and tested alone"
+    ],
+    [
+     "the tests got slow",
+     "node --test --test-reporter=spec",
+     "the time of every test, and the slowest of them"
+    ],
+    [
+     "a deploy failed",
+     "going back to the last working version",
+     "the version number you went back to, and the cause of the failure written"
+    ]
+   ],
+   "i": 327
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Five things before you close the laptop",
+   "id": "h328",
+   "i": 328
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "The check runs on the last copy, and its output is saved.",
+    "Every new test was red before the fix, and green after it.",
+    "The change is written in the ticket, and tied to the commit.",
+    "What needs review has its owner's name written on it, and is not waiting for someone to remember.",
+    "If there is something you are not sure about, it is written on the page, not in your head."
+   ],
+   "i": 329
+  },
+  {
+   "kind": "p",
+   "html": "And if you want to start from one thing tomorrow morning: open the project you are working on, and write the first test that describes something you are afraid will break. It does not have to be big, and it does not have to be perfect. The first test that fails on purpose and then turns green is what changes how you work, not ten articles about testing.",
+   "text": "And if you want to start from one thing tomorrow morning: open the project you are working on, and write the first test that describes something you are afraid will break. It does not have to be big, and it does not have to be perfect. The first test that fails on purpose and then turns green is what changes how you work, not ten articles about testing.",
+   "i": 330
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "Work that has not been tried is not done, it is postponed. And a test is not ink on paper, it is the line that lets you change the code a month later without fear. Whoever tests works slower at first and faster after, and whoever tries until they get bored works fast once.",
+   "i": 331
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
