@@ -1,0 +1,232 @@
+{
+ "262": {
+  "kind": "p",
+  "html": "In the three cases, the right decision is not \"let us try again quickly\", the decision is that you change the thing for an obvious reason and measure the effect on one near metric. The experiment is a tool, and not every question needs it."
+ },
+ "263": {
+  "kind": "h",
+  "level": 2,
+  "text": "The fault table: the sign and the command",
+  "id": "h263"
+ },
+ "264": {
+  "kind": "p",
+  "html": "This table is for use at the time of the problem. Every row holds the sign you see, the likely cause, and the command it gets confirmed with. These commands run from the command line, and are written here in their correct form."
+ },
+ "265": {
+  "kind": "table",
+  "head": [
+   "The sign",
+   "The likely cause",
+   "The checking command"
+  ],
+  "rows": [
+   [
+    "visits at zero after I put the tag in",
+    "the tag did not load, or is blocked",
+    "curl -sI https://www.googletagmanager.com/gtag/js?id=G-XXXX | head -1"
+   ],
+   [
+    "conversions bigger than invoices",
+    "the event is on the button and not on the server's confirmation",
+    "curl -s \"https://api.example.com/orders?limit=5\" | jq '.[].id'"
+   ],
+   [
+    "no conversions at all",
+    "the event name differs from the plan",
+    "grep -rn \"gtag('event'\" src/ | head"
+   ],
+   [
+    "a payment at the provider and not on my side",
+    "the webhook is not arriving or is returning an error",
+    "curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST https://mysite.com/api/webhook"
+   ],
+   [
+    "a payment charged twice",
+    "no idempotency key, or the key is generated every time",
+    "grep -rn \"Idempotency-Key\" src/ | head"
+   ],
+   [
+    "the amounts are all small",
+    "the amount sent in pounds instead of piastres",
+    "grep -rn \"amount:\" src/ | head -20"
+   ],
+   [
+    "the site got heavy after the tag",
+    "a big script loading before the content",
+    "curl -s -o /dev/null -w \"%{size_download} bytes in %{time_total}s\\n\" https://www.googletagmanager.com/gtag/js?id=G-XXXX"
+   ],
+   [
+    "consent does not stop the tag",
+    "the tag loads before the banner",
+    "curl -s https://mysite.com | grep -c \"googletagmanager\""
+   ],
+   [
+    "a report saying 100% bounce",
+    "bots, or a missing page view event",
+    "curl -s -A \"Googlebot/2.1\" -o /dev/null -w \"%{http_code}\\n\" https://mysite.com"
+   ],
+   [
+    "cookies in the browser that are not in the table",
+    "a tag added and nobody updated the cookie table",
+    "curl -sI https://mysite.com | grep -i set-cookie"
+   ]
+  ]
+ },
+ "266": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "About these commands",
+  "html": "The commands are written in a form that works as they are, and all of them are read-only: they return a status code, a line, or a count. There is no command among them that changes anything, so you can run them on production without fear."
+ },
+ "267": {
+  "kind": "h",
+  "level": 2,
+  "text": "Verification before handover",
+  "id": "h267"
+ },
+ "268": {
+  "kind": "p",
+  "html": "This list is done before any handover holding measurement, money or data. Twelve items, every one confirmed by something seen and not something said:"
+ },
+ "269": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The numbers",
+  "html": "1 · the tag actually sends a request. 2 · every event's name matches the plan. 3 · the purchase gets recorded after the server's confirmation. 4 · no conversion duplicated under the same identifier."
+ },
+ "270": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Consent",
+  "html": "5 · no unnecessary tag before consent. 6 · refusal actually stops the tag. 7 · the cookie table matches the requests you saw."
+ },
+ "271": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The money",
+  "html": "8 · the amount in the smallest unit, with the currency. 9 · the webhook verifies the signature before any write. 10 · the reconciliation query returns zero differences for the last week."
+ },
+ "272": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The paper",
+  "html": "11 · the processing record holds every tool you saw in the network. 12 · the breach plan holds one responsible name and a number, and has been tried once."
+ },
+ "273": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Before any decision on a number, ask: is this measured or estimated? and who computed it?",
+   "Always compare two numbers from two different sources: the conversions in the report against the invoices at the payment provider. The difference is the truth.",
+   "Run the reconciliation query every day, write the differences into a file, and see whether they repeat.",
+   "Take the command from the fault table and run it yourself before you ask anyone. The command answers in a second, and the question answers in an hour.",
+   "Walk the twelve-item list before handover, and write in the report that you walked it. What gets written gets checked again."
+  ]
+ },
+ "274": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the local blocking experiment in 26.1 · the Stripe documentation for webhooks and idempotency keys · Articles 44 and those after them of the European data protection regulation · the Egyptian regulations 816 of 2025 · the web measurement practice known in analytics teams."
+ },
+ "275": {
+  "kind": "table",
+  "variant": "terms",
+  "head": [
+   "The source",
+   "The type",
+   "What it covers in the chapter"
+  ],
+  "rows": [
+   [
+    "local experiments on my machine, 26 December 2026",
+    "measurement",
+    "26.1: the requests, the scripts' sizes, the download times, the consent cases"
+   ],
+   [
+    "the sample size and simulation script",
+    "measurement",
+    "26.2: the six figures, the peeking simulation, and the split check"
+   ],
+   [
+    "the real Stripe responses on the payment interface",
+    "measurement",
+    "26.2: the 401 code, the smallest unit in the currency, the response time"
+   ],
+   [
+    "the webhook signature calculation (HMAC-SHA256)",
+    "measurement",
+    "26.2: verifying the sound body and the tampered one"
+   ],
+   [
+    "Directive 2002/58/EC, Article 5(3)",
+    "legal text",
+    "26.2: the condition of consent for storage on the user's machine"
+   ],
+   [
+    "the European data protection regulation, Articles 6, 33 and 83",
+    "legal text",
+    "26.2: the bases of processing, the 72-hour reporting, the limits of the fine"
+   ],
+   [
+    "the Egyptian law 151 of 2020 and the regulations 816 of 2025",
+    "legal text",
+    "26.2 and 26.5: the licence, the registration, the transfer outside Egypt, the local representative"
+   ],
+   [
+    "Directive (EU) 2019/882, Article 2",
+    "legal text",
+    "26.2 and 26.4: applying accessibility to e-commerce services"
+   ],
+   [
+    "the Google Analytics documentation for the tag and consent mode",
+    "technical document",
+    "26.1 and 26.3: the shape of the tag, the request parameters, the behaviour of refusal"
+   ],
+   [
+    "the Stripe documentation for idempotency keys and the test environment",
+    "technical document",
+    "26.2 and 26.4: idempotency, how long the key is kept, the test cards"
+   ],
+   [
+    "the PCI DSS standards (the council concerned)",
+    "standard",
+    "26.4: the scope of card data protection when payment sits with a provider"
+   ],
+   [
+    "the WCAG standards",
+    "standard",
+    "26.4: the practical reference for testing accessibility"
+   ]
+  ]
+ },
+ "276": {
+  "kind": "h",
+  "level": 2,
+  "text": "What this chapter does not cover",
+  "id": "h276"
+ },
+ "277": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Taxes in detail",
+  "html": "The chapter says that tax is an obligation, and it does not compute it. Computing tax for every country and every kind of product is a subject with its own specialist, and its rules change."
+ },
+ "278": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Legal advice",
+  "html": "The texts here are quoted from their origin, and hold no legal opinion. What determines your position in a specific case is a lawyer, not a book."
+ },
+ "279": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Building attribution models",
+  "html": "Attributing sales to channels is a big subject on its own, and it needs more data than one chapter holds."
+ },
+ "280": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The tools by name and by price",
+  "html": "Tools change faster than books. The principles and the commands stay, and the names change, which is why the examples here are built on commands and not on interfaces."
+ }
+}
