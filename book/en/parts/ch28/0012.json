@@ -1,0 +1,57 @@
+{
+ "132": {
+  "kind": "code",
+  "lang": null,
+  "text": "npm install express@4.21.2\n  added 69 packages in 11s\n\nnode -e \"const l=require('./package-lock.json');console.log(Object.keys(l.packages).length)\"\n  119\n\nwc -l package-lock.json\n  1722"
+ },
+ "133": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026: one package added 69 packages, and the file locking them grew from 894 lines to 1722 lines."
+ },
+ "134": {
+  "kind": "p",
+  "html": "Meaning you wrote one line in package.json, and 69 packages of someone else's code came in with it. That is not a fault and not a conspiracy, it is the nature of packages: a package needs packages, and those packages need others. But the number has to be said, because someone has to know they borrowed 69 packages when they borrowed one."
+ },
+ "135": {
+  "kind": "p",
+  "html": "And on the other side, another small package I added afterwards (date-fns) brought only one package, and added 11 lines to the lockfile. Meaning the number is not fixed: one package means one thing, and another means something else entirely. That is why the question is not \"packages bad or good\", the question is \"how much did this package bring with it?\"."
+ },
+ "136": {
+  "kind": "h",
+  "level": 3,
+  "text": "The dependency tree: who brought whom",
+  "id": "h136"
+ },
+ "137": {
+  "kind": "p",
+  "html": "To know what a package brought with it, there is a command that prints the tree. The first level shows what you asked for, and what is under it came with it:"
+ },
+ "138": {
+  "kind": "code",
+  "lang": null,
+  "text": "npm ls express\nv28b@1.0.0 /workspace/book/lab/v28b\n`-- express@4.21.2\n\nnpm ls --depth=1\n+-- date-fns@4.1.0\n+-- esbuild@0.25.10\n| +-- UNMET OPTIONAL DEPENDENCY @esbuild/aix-ppc64@0.25.10\n| +-- UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.25.10\n| +-- UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm@0.25.10"
+ },
+ "139": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026. The UNMET OPTIONAL lines mean optional packages for other platforms (Windows, Mac, different processors) that do not get installed on my machine."
+ },
+ "140": {
+  "kind": "p",
+  "html": "And here an awkward question appears: the lockfile holds 119 packages, and the command says 75 installed packages. Which is right? Both. The lockfile records every possibility, including the optional packages for other platforms. What gets installed on your machine is what concerns your platform. That is why any numerical comparison has to be with the same command and on the same machine, or the two numbers do not compare."
+ },
+ "141": {
+  "kind": "code",
+  "lang": null,
+  "text": "npm ls --all --parseable | wc -l\n75"
+ },
+ "142": {
+  "kind": "p",
+  "html": "The same day, the same machine: 75 lines, one of them the project itself."
+ },
+ "143": {
+  "kind": "h",
+  "level": 2,
+  "text": "The lockfile: the difference between \"works on my machine\" and \"works on ours\"",
+  "id": "h143"
+ }
+}
