@@ -1,0 +1,134 @@
+{
+ "144": {
+  "kind": "p",
+  "html": "The cost is not in run time. The whole check, types and tests, took 0.72 seconds on 6 functions. The cost is in writing time: every new function has to think about the shape of the input and the output, and every new field has to be declared in two places (the type and the code). And in some cases the type gets more complicated than the code itself, and then people put any and cancel the whole benefit."
+ },
+ "145": {
+  "kind": "table",
+  "head": [
+   "The cost",
+   "What it buys"
+  ],
+  "rows": [
+   [
+    "the time spent writing types",
+    "the mistake shows up while you are writing, before you open the page and before the visitor sees it"
+   ],
+   [
+    "the check time (0.72 seconds here)",
+    "an automatic check on every edit, unlike a human review that takes time and does not repeat"
+   ],
+   [
+    "fuel spent reading errors (like TS5011)",
+    "set up right once, and after that the whole team gains the same protection"
+   ],
+   [
+    "any and @ts-ignore",
+    "saves you a minute today, and wipes the protection from that place forever"
+   ]
+  ]
+ },
+ "146": {
+  "kind": "p",
+  "html": "And the rule that actually saves time: types on the boundaries only. The shape of what comes in from the network, and the shape of what goes out to the user, and the shapes of the stored data. Inside a single function, if the type annoys you, leave it; the big benefit is at the boundaries, not on every line."
+ },
+ "147": {
+  "kind": "h",
+  "level": 2,
+  "text": "With an agent in 2026",
+  "id": "h147"
+ },
+ "148": {
+  "kind": "p",
+  "html": "The agent writes code that passes the check quickly, because the easiest way to pass the check is to cancel the check: any everywhere, or @ts-ignore above the line that makes the problem. And the code will run, and the check will say clean, and the protection is not there. What exposes that is two commands, not an opinion:"
+ },
+ "149": {
+  "kind": "code",
+  "lang": null,
+  "text": "grep -c ': any' src/*.ts          # 0 is the number you accept\ngrep -c '@ts-ignore' src/*.ts     # 0 as well\nnpx tsc --noEmit; echo \"exit $?\"  # 0 = clean"
+ },
+ "150": {
+  "kind": "p",
+  "html": "Three commands that check the three things the check calls \"clean\" while it is not clean."
+ },
+ "151": {
+  "kind": "p",
+  "html": "And there is a test more important than the three: break something yourself. Change one line on purpose, and run the check. If it passes, then the check does not check that thing, and if it catches it, then the check works. That is the same thing I did in the table above, and it is the fastest way to know whether the agent made a real check or wrote down the names of checks."
+ },
+ "152": {
+  "kind": "h",
+  "level": 2,
+  "text": "Where the agent goes wrong, and how to check exactly",
+  "id": "h152"
+ },
+ "153": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "How you know",
+   "The check"
+  ],
+  "rows": [
+   [
+    "it wrote any everywhere so the check would pass",
+    "the check is clean, and the code falls over at the visitor",
+    "grep -c ': any' and it has to be zero"
+   ],
+   [
+    "it put @ts-ignore above the line with the mistake",
+    "the mistake disappeared from the report, and stayed in the code",
+    "grep -c '@ts-ignore', and look at every line yourself"
+   ],
+   [
+    "it said \"there are tests\" and they do not run",
+    "the test count in the report is zero, or the file is not there",
+    "run the tests yourself, and look at pass and fail as numbers"
+   ],
+   [
+    "it covered the easy case and left the branches",
+    "the table looks complete, and the coverage is short",
+    "run coverage, and look at the lines with no number on them"
+   ],
+   [
+    "it widened a generic type for no reason",
+    "the code got harder to read, and the check weaker",
+    "read the function: if you cannot state the shape of the input in one line, the type is over-complicated"
+   ]
+  ]
+ },
+ "154": {
+  "kind": "h",
+  "level": 2,
+  "text": "What has to come out of this section",
+  "id": "h154"
+ },
+ "155": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The number or the evidence"
+  ],
+  "rows": [
+   [
+    "the check working before the change",
+    "0 type errors, 7 of 7 tests, 0.72 seconds"
+   ],
+   [
+    "types alone are not enough",
+    "caught 3 of 10 changes"
+   ],
+   [
+    "tests alone are not enough",
+    "caught 6 of 10, and let two type errors through"
+   ],
+   [
+    "there are things nobody caught",
+    "a branch with no test, and a function changing the caller's data"
+   ],
+   [
+    "the check is easy to cancel",
+    "any and @ts-ignore make it say clean while it is not clean"
+   ]
+  ]
+ }
+}
