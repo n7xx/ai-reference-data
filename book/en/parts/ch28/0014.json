@@ -1,0 +1,110 @@
+{
+ "156": {
+  "kind": "p",
+  "html": "Notice this code would have opened in the browser with no problems, and filtered and added, and come out with a wrong total: '120' + '60' is not 180. That mistake is more dangerous than a crash, because the page works and the number is wrong. The type catches it before the run, and the check takes a second."
+ },
+ "157": {
+  "kind": "h",
+  "level": 2,
+  "text": "Size: the package that shrinks and the package that grows",
+  "id": "h157"
+ },
+ "158": {
+  "kind": "p",
+  "html": "When you use a package, the build tool removes what is not used. I tried both cases on the same package: once using one function, and once using the whole package:"
+ },
+ "159": {
+  "kind": "table",
+  "head": [
+   "The method",
+   "The raw size",
+   "After gzip",
+   "A note"
+  ],
+  "rows": [
+   [
+    "one function from date-fns",
+    "19896 bytes",
+    "5750 bytes",
+    "the tool removed the rest"
+   ],
+   [
+    "the whole package * as df",
+    "19896 bytes",
+    "5753 bytes",
+    "nearly the same size"
+   ],
+   [
+    "my whole filter file",
+    "452 bytes",
+    "302 bytes",
+    "with no package at all"
+   ]
+  ]
+ },
+ "160": {
+  "kind": "p",
+  "html": "Real measurements, 26 December 2026, with the same build tool and the same settings."
+ },
+ "161": {
+  "kind": "p",
+  "html": "The first number says something important: the tool removed what is not used, so the two sizes came out nearly equal. And that refutes something said a lot: \"if you import the whole package, the size will grow\". With a modern build tool, no. But the third number is the one that hurts: one function for formatting a date is 44 times the size of the whole application. The package is small indeed, and the application is much smaller than it."
+ },
+ "162": {
+  "kind": "p",
+  "html": "The agent likes packages, because a package is a ready solution. If you tell it \"I want date formatting\", it will fetch a package. And if you tell it \"I want to remove a package\", it will sometimes fetch another package. The problem is not that it is wrong, the problem is that it will not ask about the size or the number of packages that came with it, unless you asked."
+ },
+ "163": {
+  "kind": "p",
+  "html": "The request that makes the difference: \"if you need a package, tell me its name, how many packages it brought with it, and how much the final file's size grew, before you use it\". That sentence turns the decision from taste into a number."
+ },
+ "164": {
+  "kind": "p",
+  "html": "And a repeated mistake: the agent adds the package to package.json with an open version (^), and runs npm install and not npm ci, so the lockfile gets modified with nobody looking. Its sign: many lines in the diff on package-lock.json with no new code."
+ },
+ "165": {
+  "kind": "h",
+  "level": 3,
+  "text": "When to write it yourself: a practical comparison",
+  "id": "h165"
+ },
+ "166": {
+  "kind": "p",
+  "html": "The decision is not \"packages bad\" or \"packages good\", the decision is a comparison between three numbers: the size of what you will write, the size of what you will import, and the cost of maintaining both. I actually made that comparison in the same project:"
+ },
+ "167": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "You write it",
+   "You import it",
+   "The decision"
+  ],
+  "rows": [
+   [
+    "a list filter",
+    "452 bytes, 9 lines",
+    "90595 bytes (a whole library)",
+    "write it"
+   ],
+   [
+    "date formatting",
+    "two lines, and wrong in time zones",
+    "19896 bytes",
+    "import it"
+   ],
+   [
+    "a total calculation",
+    "one line",
+    "a whole package",
+    "write it"
+   ],
+   [
+    "parsing complicated text",
+    "weeks of work and holes",
+    "a commercial package",
+    "import it"
+   ]
+  ]
+ }
+}
