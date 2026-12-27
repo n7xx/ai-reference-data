@@ -1,0 +1,86 @@
+{
+ "212": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 32 · How do I put the work back if it wrecked it?",
+  "id": "h212"
+ },
+ "213": {
+  "kind": "p",
+  "html": "It happens when: something broke in production, and you are not sure which change is the cause, and you need to go back quickly."
+ },
+ "214": {
+  "kind": "p",
+  "html": "Going back happens on three levels, and each one has a tool. What matters is knowing which level you are on before you start:"
+ },
+ "215": {
+  "kind": "table",
+  "head": [
+   "The level",
+   "The tool",
+   "When"
+  ],
+  "rows": [
+   [
+    "a change that has not been pushed yet",
+    "git restore",
+    "locally edited files"
+   ],
+   [
+    "a commit that has not been merged yet",
+    "git revert",
+    "a branch or a PR"
+   ],
+   [
+    "a deployed version",
+    "going back to the previous deploy",
+    "production is down"
+   ]
+  ]
+ },
+ "216": {
+  "kind": "code",
+  "lang": null,
+  "text": "# cancel the edits of a file that has not been pushed yet\ngit restore app/login/page.tsx\n# cancel a commit while keeping the history\ngit revert <commit> --no-edit\n# the last commits in order\ngit log --oneline -10"
+ },
+ "217": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Go back first, and ask afterwards. Production being down is not the time for the investigation.",
+   "Use revert and not reset on a shared branch. reset wipes someone else's history.",
+   "Know the command for going back a deploy before you need it, and write it in the operations file.",
+   "Once things are calm: write in one line what broke, and what stopped it being caught. That is what prevents the repeat."
+  ]
+ },
+ "218": {
+  "kind": "sources",
+  "html": "<b>Sources for this section:</b> the GitHub documentation for branches and requests and protection · the Git documentation for revert and restore and log · the guides to managing secrets in repositories."
+ },
+ "219": {
+  "kind": "figure",
+  "src": "/chapters/ch30/agent-authored-pr.png",
+  "alt": "A screenshot of a Pull Request opened by an agent",
+  "caption": "A real screenshot, a PR in vercel/next.js dated 26 December 2026, and the branch it comes from is named claude/connection-live-data-docs, meaning an agent wrote it. Before it gets merged: 41 checks, one review from a bot, and a change of two lines. That small size is what makes reviewing an agent's work possible."
+ },
+ "220": {
+  "kind": "p",
+  "html": "Before you press approve on an agent's work, read three things in order: the size of the change, the checks that passed, and the description the agent wrote. If the three do not match, then there is something that needs explaining before the merge. A two-line change with forty-one checks and a description saying it changed one thing, that is the easiest review you will do in your day. A five-hundred-line change with the same description, that is not a review, that is a signature."
+ },
+ "221": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · under the hood"
+ },
+ "222": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 33 · It goes round in a loop and does not finish",
+  "id": "h222"
+ },
+ "223": {
+  "kind": "p",
+  "html": "It happens when: it edits, tries, fails, edits again the same way, and keeps going round the same mistake ten times."
+ }
+}
