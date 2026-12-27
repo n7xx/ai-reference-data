@@ -1,0 +1,3143 @@
+{
+ "number": 26,
+ "slug": "26",
+ "title_ar": "التحليـــلات والتجـــارب والمدفوعـــات والقانـــون",
+ "title_en": "Analytics, Experiments, Payments and Law",
+ "running_head": "Chapter 26 · Analytics, Experiments, Payments and Law",
+ "opener": {
+  "kicker": "The numbers, the money and the obligations",
+  "title": "Analytics, Experiments, Payments and Law",
+  "lead": "Four things arrive after the site works, and nobody teaches them at the start: who uses the site, whether a change made it better, where the money actually goes, and what the law asks of you the moment you store a visitor's data. This chapter takes the four with commands that run, outputs you can see, and numbers measured on a named day. No growth talk, and no marketing."
+ },
+ "words": 9326,
+ "minutes": 49,
+ "groups": [
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and where it is slow",
+   "id": "h0",
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "The site that works and nobody knows who uses it is a site in the dark. The site that takes money and does not know how to get it back or explain it is a site losing without feeling it. And the site that collects data and does not know what obligations it carries is a site putting its owner at risk of a fine while thinking it is doing something ordinary. Those four are not advanced topics, they are the things that separate a project that carries on from a project that stops.",
+   "text": "The site that works and nobody knows who uses it is a site in the dark. The site that takes money and does not know how to get it back or explain it is a site losing without feeling it. And the site that collects data and does not know what obligations it carries is a site putting its owner at risk of a fine while thinking it is doing something ordinary. Those four are not advanced topics, they are the things that separate a project that carries on from a project that stops.",
+   "i": 1
+  },
+  {
+   "kind": "p",
+   "html": "There is no talk here of \"growth\" or \"marketing\". There are four measurable skills: you put a measurement and know how to read its result, you run an experiment and know when to trust it, you take a payment and know when to consider it paid, and you write the obligations on you and know when you are breaking them. Every skill has commands that run, a real output, a number measured on a named day, and written in the chapter with the date.",
+   "text": "There is no talk here of \"growth\" or \"marketing\". There are four measurable skills: you put a measurement and know how to read its result, you run an experiment and know when to trust it, you take a payment and know when to consider it paid, and you write the obligations on you and know when you are breaking them. Every skill has commands that run, a real output, a number measured on a named day, and written in the chapter with the date.",
+   "i": 2
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Numbers are not a dashboard",
+   "html": "A number that is not built on a specific, known event is not a number, it is a number born by mistake. The chapter starts from the event: what happened, when, who did it, and how it was recorded.",
+   "i": 3
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Money is not a button",
+   "html": "Payment is a journey: an order, then a payment provider, then a response, then a webhook, then a reconciliation. Most of the loss happens in the step nobody writes about in the lessons.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Law is not a paragraph at the bottom",
+   "html": "Obligations start from the first cookie you set, and from the first email you store. The chapter says what is on you, what you write, and what you do if a problem happens.",
+   "i": 5
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you are not working on a site that has users, read sections 26.1 and 26.2 only, and come back to the rest when you need it. If you hand work to a client, sections 26.3 and 26.4 are the ones that protect you. And if a problem has already happened, go to the fault table in 26.5 and take the row that looks like your case.",
+   "i": 6
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h7",
+   "i": 7
+  },
+  {
+   "kind": "p",
+   "html": "Every one of the four topics is learned three times: by hand from scratch, with an agent at work, and then under the lid: where it breaks and how to check it.",
+   "text": "Every one of the four topics is learned three times: by hand from scratch, with an agent at work, and then under the lid: where it breaks and how to check it.",
+   "i": 8
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The topic",
+    "The first layer · from scratch",
+    "The second layer · at work",
+    "The third layer · under the lid"
+   ],
+   "rows": [
+    [
+     "The numbers: measurement and analytics",
+     "26.1 a tag, requests, an event and a funnel",
+     "26.3 a measurement plan, event names, consent, server side",
+     "26.5 bots, blocking, duplication, repeated looks, and decisions on noise"
+    ],
+    [
+     "The experiments: testing two versions",
+     "26.2 the sample size, reading it right, the peeking problem",
+     "26.3 protection criteria, recording before the start, checking the split"
+    ],
+    [
+     "The money: payment and refund",
+     "26.2 a real payment request, the webhook signature, the net revenue",
+     "26.4 idempotency keys, the webhook as the source of truth, a daily reconciliation",
+     "26.5 charging twice, rounding, a lost webhook, a data transfer, and misleading patterns"
+    ],
+    [
+     "The law: the obligations",
+     "26.2 the article's text, who is responsible, the conditions of consent",
+     "26.4 a processing record, a processing agreement, retention periods, a 72-hour plan"
+    ]
+   ],
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "One rule that governs the whole chapter",
+   "html": "Every number in this chapter has to have a source: a command's output, a request seen in the network, a law's text with its article, or a written calculation. A number whose source you do not know, throw it away. A wrong number on a dashboard is more expensive than no dashboard, because it makes you take a confident decision in the wrong direction.",
+   "i": 10
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From scratch",
+   "i": 11
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What analytics means, in plain words",
+   "id": "h12",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a shop that sells books. Its owner wants to know how many came in, how many looked at the book, and how many paid for it. Only three numbers, and every one of them has a different way of being counted. The first is counted at the door, the second at the shelf, and the third at the cashier. If you count all three with the same counter you get numbers that mean nothing: you will say \"fifty people bought\" when you have thirty invoices.",
+   "text": "Imagine a shop that sells books. Its owner wants to know how many came in, how many looked at the book, and how many paid for it. Only three numbers, and every one of them has a different way of being counted. The first is counted at the door, the second at the shelf, and the third at the cashier. If you count all three with the same counter you get numbers that mean nothing: you will say \"fifty people bought\" when you have thirty invoices.",
+   "i": 13
+  },
+  {
+   "kind": "p",
+   "html": "The site is the same story. The \"visit\" is someone coming in, the \"event\" is something that happened (a press, a read, a purchase), and the \"conversion\" is the event that concerns your money. And analytics is the tool that records these things, and turns them into numbers you can read. The problem is that these tools do not count on their own: you are the one telling them what to count, under what name, and when. If you tell them to count wrong, they will count wrong with confidence.",
+   "text": "The site is the same story. The \"visit\" is someone coming in, the \"event\" is something that happened (a press, a read, a purchase), and the \"conversion\" is the event that concerns your money. And analytics is the tool that records these things, and turns them into numbers you can read. The problem is that these tools do not count on their own: you are the one telling them what to count, under what name, and when. If you tell them to count wrong, they will count wrong with confidence.",
+   "i": 14
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "What it means in your words"
+   ],
+   "rows": [
+    [
+     "حدث",
+     "event",
+     "something that happened on the page, with a name and a time. \"a press on buy\" is an event."
+    ],
+    [
+     "خاصية",
+     "property / parameter",
+     "a detail carried with the event: the price, the book number, the page it came from."
+    ],
+    [
+     "زيارة",
+     "session",
+     "a connected stretch of one activity. It ends with half an hour of silence in most tools."
+    ],
+    [
+     "زائر",
+     "user / client",
+     "a machine or a browser identified by a stored identifier. Not a person, a machine."
+    ],
+    [
+     "تحويل",
+     "conversion",
+     "the event that concerns you: a purchase, a signup, a download. You are the one who defines it."
+    ],
+    [
+     "قمع",
+     "funnel",
+     "a series of steps, and you see where people stop: reached the page, added to the cart, paid."
+    ],
+    [
+     "إسناد",
+     "attribution",
+     "who was the cause of the visit: an ad, a search, a link in WhatsApp."
+    ]
+   ],
+   "i": 15
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The version in your hands: eight steps",
+   "id": "h16",
+   "i": 16
+  },
+  {
+   "kind": "p",
+   "html": "These steps were actually done on a small book-selling page, on a machine with Chrome and Node, on 26 December 2026. The numbers written here are the ones that came out of the commands, not estimates. The first four steps are in this section, and the remaining four in 26.2.",
+   "text": "These steps were actually done on a small book-selling page, on a machine with Chrome and Node, on 26 December 2026. The numbers written here are the ones that came out of the commands, not estimates. The first four steps are in this section, and the remaining four in 26.2.",
+   "i": 17
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · The page</b>a simple HTML file on your machine",
+     "text": "1 · The pagea simple HTML file on your machine"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · The tag</b>two lines of JavaScript that load a script",
+     "text": "2 · The tagtwo lines of JavaScript that load a script"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · The request</b>sent to the tool's server with identifiers",
+     "text": "3 · The requestsent to the tool's server with identifiers"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · The decision</b>a number in a report, and you decide what to do",
+     "text": "4 · The decisiona number in a report, and you decide what to do"
+    },
+    {
+     "k": "dnote",
+     "html": "Every one of these steps can break on its own, and nobody will tell you it broke. You are the one who opens the network and looks.",
+     "text": "Every one of these steps can break on its own, and nobody will tell you it broke. You are the one who opens the network and looks."
+    }
+   ],
+   "i": 18
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 1 · The page",
+   "id": "h19",
+   "i": 19
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch26/demo-consent.png",
+   "alt": "A small shop page holding a black consent bar at the bottom",
+   "caption": "Screenshot · 26 December 2026 · the sale page on a local machine, and the black bar at the bottom is the consent request.",
+   "i": 20
+  },
+  {
+   "kind": "p",
+   "html": "One page holding a title, a price, a buy button, and a line at the bottom of the screen asking the visitor whether they consent to the measurement or not. This page is not a whole site, it is everything you need to see the story from its beginning. Running it on your machine takes one line, and the request to it came back in 8 milliseconds on the machine I wrote it on.",
+   "text": "One page holding a title, a price, a buy button, and a line at the bottom of the screen asking the visitor whether they consent to the measurement or not. This page is not a whole site, it is everything you need to see the story from its beginning. Running it on your machine takes one line, and the request to it came back in 8 milliseconds on the machine I wrote it on.",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "Notice something small: the line that says \"the site uses measurement tools\" has the reason written in it, not only the request. That is not taste, it is a legal condition we will see in 26.2: consent has to be informed, meaning the visitor knows what will be done with their data.",
+   "text": "Notice something small: the line that says \"the site uses measurement tools\" has the reason written in it, not only the request. That is not taste, it is a legal condition we will see in 26.2: consent has to be informed, meaning the visitor knows what will be done with their data.",
+   "i": 22
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 2 · Putting the tag in",
+   "id": "h23",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "The \"tag\" is two lines put into the page, and they go and fetch a script from the tool's server. That script is the thing that counts and sends. In the experiment I put a Google Analytics 4 tag, and this is how it looks exactly as it does in the documentation:",
+   "text": "The \"tag\" is two lines put into the page, and they go and fetch a script from the tool's server. That script is the thing that counts and sends. In the experiment I put a Google Analytics 4 tag, and this is how it looks exactly as it does in the documentation:",
+   "i": 24
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-DEMO12345\"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-DEMO12345');\n</script>",
+   "i": 25
+  },
+  {
+   "kind": "codecap",
+   "html": "The full tag: a request for the script, then the definition of the function, then a configuration command. The number at the end is the site's identifier at the tool.",
+   "i": 26
+  },
+  {
+   "kind": "p",
+   "html": "After the tag was in, I opened the page three times with an automated browser and counted the requests that went out of the page. The result is in this table, and every number in it was recorded on the same day:",
+   "text": "After the tag was in, I opened the page three times with an automated browser and counted the requests that went out of the page. The result is in this table, and every number in it was recorded on the same day:",
+   "i": 27
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "All the requests",
+    "Requests to an outside server",
+    "What actually went out"
+   ],
+   "rows": [
+    [
+     "a page with no tag",
+     "2",
+     "0",
+     "the page and the icon only"
+    ],
+    [
+     "a page with a GA4 tag",
+     "3",
+     "2",
+     "the tag's script, and a /g/collect request carrying the visit's data"
+    ],
+    [
+     "a page with a tag and a blocking browser",
+     "2",
+     "1",
+     "the tag's script was requested and blocked, and the data request never went out at all"
+    ]
+   ],
+   "i": 28
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "What the table says",
+   "html": "Two lines of code added a request to an outside server on every visit, and carried data with them. And when the browser blocked, that data disappeared with no signal at all: the report stays working, but it will count fewer people, and you will not know who or how many.",
+   "i": 29
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "What does the tag cost in speed?",
+   "id": "h30",
+   "i": 30
+  },
+  {
+   "kind": "p",
+   "html": "A question asked in every project before any tag goes in: how much will it delay the page? I measured the duration on the same page, seven times for each case, and took the median and not the average so that one odd number does not skew it:",
+   "text": "A question asked in every project before any tag goes in: how much will it delay the page? I measured the duration on the same page, seven times for each case, and took the median and not the average so that one odd number does not skew it:",
+   "i": 31
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "Content readiness",
+    "The load event",
+    "The difference from the first case"
+   ],
+   "rows": [
+    [
+     "a page with no tag",
+     "16 ms",
+     "16 ms",
+     "—"
+    ],
+    [
+     "a page with a GA4 tag",
+     "21 ms",
+     "70 ms",
+     "+5 ms · +54 ms"
+    ]
+   ],
+   "i": 32
+  },
+  {
+   "kind": "codecap",
+   "html": "Seven runs for each case on 26 December 2026, on the same machine and the same network. The numbers are in milliseconds.",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "The difference in the load event is 54 milliseconds, and the reason is that the script loads in the background and leaves the load event waiting. This number is on my machine and a fast network, and the script's size is 452 kilobytes: on a slow mobile network, the same file takes much longer, and the delay grows with it.",
+   "text": "The difference in the load event is 54 milliseconds, and the reason is that the script loads in the background and leaves the load event waiting. This number is on my machine and a fast network, and the script's size is 452 kilobytes: on a slow mobile network, the same file takes much longer, and the delay grows with it.",
+   "i": 34
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "This number is not a judgement on the tool",
+   "html": "It is a cost, and every cost has something on the other side. If the data you take is worth 54 milliseconds on every visit, pay it. If you do not know what you will use that data for, you are paying speed for a number you will never open.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 3 · What actually gets sent",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "The most important step in the whole section: you see the request that goes out of your page. Not imagine it, see it. This is part of the request recorded in the experiment, shortened so that it shows:",
+   "text": "The most important step in the whole section: you see the request that goes out of your page. Not imagine it, see it. This is part of the request recorded in the experiment, shortened so that it shows:",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "POST https://www.google-analytics.com/g/collect?v=2\n  &tid=G-DEMO12345\n  &cid=1528011327.1798245563\n  &sr=800x600\n  &ul=en-us\n  &dl=http://127.0.0.1/ga2.html\n  &dt=%D8%AD%D8%AF%D8%AB%20%D8%B4%D8%B1%D8%A7%D8%A1\n  &en=page_view\n  &uap=Linux&uaa=x86&uab=64\n  &gcd=13l3l3l3l1l1",
+   "i": 38
+  },
+  {
+   "kind": "codecap",
+   "html": "A real request that went out of a page on my machine on 26 December 2026. The part after the &amp; sign is called a parameter, and every one of them says something about the visit. Their meanings are in the table after it.",
+   "i": 39
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The parameter",
+    "The value we saw",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "tid",
+     "G-DEMO12345",
+     "the site's identifier at the tool"
+    ],
+    [
+     "cid",
+     "1528011327.1798245563",
+     "the visitor's identifier, saved on the machine and staying with it"
+    ],
+    [
+     "sr",
+     "800x600",
+     "the screen size"
+    ],
+    [
+     "ul",
+     "en-us",
+     "the browser's language"
+    ],
+    [
+     "dl · dt",
+     "http://127.0.0.1/ga2.html",
+     "the page's address, and once in encoded text"
+    ],
+    [
+     "en",
+     "page_view",
+     "the name of the event that happened"
+    ],
+    [
+     "uap · uaa · uab",
+     "Linux · x86 · 64",
+     "the operating system and the processor type"
+    ],
+    [
+     "gcd",
+     "13l3l3l3l1l1",
+     "the state of consent the tag sees"
+    ]
+   ],
+   "i": 40
+  },
+  {
+   "kind": "p",
+   "html": "Read the request again slowly. It holds an identifier that stays with the machine, the screen size, the browser's language, the operating system, and the address of the page it was on. There is no name and no email, and that is true, but this is still personal data under the law because it ties an activity to one machine and can be identified by it. That is why consent became a question, and not a paragraph at the bottom of the page.",
+   "text": "Read the request again slowly. It holds an identifier that stays with the machine, the screen size, the browser's language, the operating system, and the address of the page it was on. There is no name and no email, and that is true, but this is still personal data under the law because it ties an activity to one machine and can be identified by it. That is why consent became a question, and not a paragraph at the bottom of the page.",
+   "i": 41
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What I could not confirm",
+   "html": "I tried to send a custom purchase event from the same page (gtag('event','purchase',...)) 1.8 seconds after loading, and caught the requests for a full 4 seconds. The request that arrived was en=page_view only, and the custom event did not go out in the three trials. Meaning either the experimental identifier is not linked to a real account so the tool rejects the event, or the event is delayed longer than that. I will not tell it to you as a result: what the experiment confirmed is that the page event arrives, and that the custom event needs confirming yourself on your own account.",
+   "i": 42
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 4 · Consent",
+   "id": "h43",
+   "i": 43
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch26/demo-after.png",
+   "alt": "The same page after consent, with the bar gone",
+   "caption": "Screenshot · 26 December 2026 · the same page after consent: the bar disappeared, and the script loaded in the background.",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "On the same page, the script does not load until the visitor presses \"accept\". I tried the three cases: no press, accept, and refuse. The result changed as expected, and the difference is measured in bytes:",
+   "text": "On the same page, the script does not load until the visitor presses \"accept\". I tried the three cases: no press, accept, and refuse. The result changed as expected, and the difference is measured in bytes:",
+   "i": 45
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "Requests out",
+    "Transferred size",
+    "What happened"
+   ],
+   "rows": [
+    [
+     "no interaction with the bar",
+     "0",
+     "2144 bytes",
+     "the page loaded, and the script waited"
+    ],
+    [
+     "pressing \"accept\"",
+     "1",
+     "4516 bytes",
+     "the script loaded and worked"
+    ],
+    [
+     "pressing \"refuse\"",
+     "0",
+     "1675 bytes",
+     "the bar was removed, and the script never happened"
+    ]
+   ],
+   "i": 46
+  },
+  {
+   "kind": "p",
+   "html": "Notice that \"refuse\" came out lighter than \"no interaction\". That does not mean refusing saves more, it means the bar itself takes size, and when it is removed the size drops. The difference between the two cases is not evidence of anything, and it is a good example of a number read wrong when nobody saw the cause.",
+   "text": "Notice that \"refuse\" came out lighter than \"no interaction\". That does not mean refusing saves more, it means the bar itself takes size, and when it is removed the size drops. The difference between the two cases is not evidence of anything, and it is a good example of a number read wrong when nobody saw the cause.",
+   "i": 47
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The funnel: where people stop",
+   "id": "h48",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "Once you have events, the first thing you do with them is the funnel: the chain of steps from the first visit to the purchase. I computed a funnel on hypothetical numbers for a site selling a book, and the percentages came out like this:",
+   "text": "Once you have events, the first thing you do with them is the funnel: the chain of steps from the first visit to the purchase. I computed a funnel on hypothetical numbers for a site selling a book, and the percentages came out like this:",
+   "i": 49
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The step",
+    "The count",
+    "From the one before",
+    "From the start of the funnel"
+   ],
+   "rows": [
+    [
+     "visit",
+     "10000",
+     "—",
+     "100%"
+    ],
+    [
+     "product view",
+     "3200",
+     "32%",
+     "32%"
+    ],
+    [
+     "add to cart",
+     "640",
+     "20%",
+     "6.4%"
+    ],
+    [
+     "open the checkout page",
+     "210",
+     "32.8%",
+     "2.1%"
+    ],
+    [
+     "purchase",
+     "95",
+     "45.2%",
+     "0.95%"
+    ]
+   ],
+   "i": 50
+  },
+  {
+   "kind": "codecap",
+   "html": "Numbers computed with a script on my machine, so that you see the shape of the funnel. The percentages in the third column are the ones that tell you where the problem sits.",
+   "i": 51
+  },
+  {
+   "kind": "p",
+   "html": "Read the third column, not the first. The biggest loss is not in the last step: 640 people added to the cart, and only 210 opened the checkout, meaning 67% of them stopped at one single moment. That is the place of the work, not \"improving the whole site\". On the other side, 45% of those who opened the checkout carried on, and that is a good rate holding no problem worth the time.",
+   "text": "Read the third column, not the first. The biggest loss is not in the last step: 640 people added to the cart, and only 210 opened the checkout, meaning 67% of them stopped at one single moment. That is the place of the work, not \"improving the whole site\". On the other side, 45% of those who opened the checkout carried on, and that is a good rate holding no problem worth the time.",
+   "i": 52
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The rule",
+   "html": "The funnel is read from the ratio between two steps, not from the total count. The step losing the biggest share is the one that deserves the first week of your work.",
+   "i": 53
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The browser tools: the three tabs you will use",
+   "id": "h54",
+   "i": 54
+  },
+  {
+   "kind": "p",
+   "html": "Everything I did in this section was done with tools already in your browser for free. You do not need a new tool, you need to know where to look:",
+   "text": "Everything I did in this section was done with tools already in your browser for free. You do not need a new tool, you need to know where to look:",
+   "i": 55
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The tab",
+    "What you look at in it",
+    "What question it answers"
+   ],
+   "rows": [
+    [
+     "Network",
+     "every outgoing request, with its name, size, time and status",
+     "did the event go out? to whose server? at how many bytes?"
+    ],
+    [
+     "Application",
+     "the cookies and the local storage on your machine",
+     "what got saved on the visitor's machine? and for how long?"
+    ],
+    [
+     "Console",
+     "the error messages the code raised",
+     "did the script fall before it sent, or not?"
+    ]
+   ],
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "And in the network there is a filter that separates success from failure: blocked requests show in a different colour with the word \"blocked\", and requests that came back with an error have their status code in red. The difference between the two cases matters: a blocked request means the client prevented the request, and a failed request means your server or the tool's server answered with an error.",
+   "text": "And in the network there is a filter that separates success from failure: blocked requests show in a different colour with the word \"blocked\", and requests that came back with an error have their status code in red. The difference between the two cases matters: a blocked request means the client prevented the request, and a failed request means your server or the tool's server answered with an error.",
+   "i": 57
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A move that saves time",
+   "html": "In the network tab, filter on the domain name (for example type the first letters of the tool's name), record the requests, then do the same action in private browsing mode. The difference between the normal session and the clean session shows you what the cookies are doing.",
+   "i": 58
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before you add any measurement tool, open the network tab in the browser tools, and record the number of requests before and after. If the number did not change, the tool is not working.",
+    "Open the request that goes out of your page and read the parameters. If you find an identifier that stays with the machine, then this is personal data and it needs consent according to where your users are.",
+    "Test the blocking: run the browser in a mode that blocks tracking tools, and see how much the numbers drop. That percentage is your rate of blindness.",
+    "Write in the project file: the tool's name, what it collects, and who is responsible for it. That is the first line in the processing record we will see in 26.4."
+   ],
+   "i": 59
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> a local experiment on my machine dated 26 December 2026 (a page, a tag, an automated browser, recording requests) · the Google Analytics documentation for setting up the tag · the browser tools documentation for the network tab.",
+   "i": 60
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From scratch",
+   "i": 61
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The experiment: what it measures in the first place",
+   "id": "h62",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "The experiment, or A/B test, is simple in its idea: you make two versions of the same thing, you split the visitors between them at random, and you compare the result. The randomness is what makes the difference attributable to the version and not to the people. Without randomness, you are comparing week with week, and the two weeks differ in everything: the ads, the day, the weather, the occasion.",
+   "text": "The experiment, or A/B test, is simple in its idea: you make two versions of the same thing, you split the visitors between them at random, and you compare the result. The randomness is what makes the difference attributable to the version and not to the people. Without randomness, you are comparing week with week, and the two weeks differ in everything: the ads, the day, the weather, the occasion.",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "And there are three numbers you have to fix before you start, or the result will say nothing:",
+   "text": "And there are three numbers you have to fix before you start, or the result will say nothing:",
+   "i": 64
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "In English",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "the starting rate",
+     "baseline rate",
+     "the conversion rate you have today. If you do not know it, there is no experiment."
+    ],
+    [
+     "the smallest difference that matters to you",
+     "MDE",
+     "the least improvement worth the trouble. A 2% improvement in conversion will not change your money? then it is not a target."
+    ],
+    [
+     "the accepted error limit",
+     "alpha · power",
+     "5% that you declare a difference that is not there, and 80% that you find a difference that is actually there."
+    ]
+   ],
+   "i": 65
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 5 · How many visitors do you need?",
+   "id": "h66",
+   "i": 66
+  },
+  {
+   "kind": "p",
+   "html": "I computed the numbers with a small script on my machine, and the rule is the usual calculation for any test of proportions. This is the result as it came out, taken from the script's output:",
+   "text": "I computed the numbers with a small script on my machine, and the rule is the usual calculation for any test of proportions. This is the result as it came out, taken from the script's output:",
+   "i": 67
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "baseline 3%  -> 3.6%   (+20% rel) : 13,914 per arm\nbaseline 3%  -> 4.5%   (+50% rel) :  2,518 per arm\nbaseline 5%  -> 6.0%   (+20% rel) :  8,158 per arm\nbaseline 5%  -> 7.5%   (+50% rel) :  1,471 per arm\nbaseline 2%  -> 2.4%   (+20% rel) : 21,109 per arm\nbaseline 10% -> 12.0%  (+20% rel) :  3,841 per arm\nalpha = 0.05 (two-sided) · power = 0.80",
+   "i": 68
+  },
+  {
+   "kind": "codecap",
+   "html": "A real output from a calculation script on my machine, 26 December 2026. The number is the visitors required in each arm, not in the experiment as a whole.",
+   "i": 69
+  },
+  {
+   "kind": "p",
+   "html": "Read the first line again: a site converting at 3%, wanting to see a 20% improvement, needs about 14 thousand visitors in each arm, meaning 28 thousand visitors for the whole experiment. If the site takes 500 visitors a day, the experiment needs roughly two months. Most people run the experiment for a week and take a decision, and that is not a decision, it is a guess that has the shape of a number.",
+   "text": "Read the first line again: a site converting at 3%, wanting to see a 20% improvement, needs about 14 thousand visitors in each arm, meaning 28 thousand visitors for the whole experiment. If the site takes 500 visitors a day, the experiment needs roughly two months. Most people run the experiment for a week and take a decision, and that is not a decision, it is a guess that has the shape of a number.",
+   "i": 70
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The conclusion that saves money",
+   "html": "If the traffic is not enough, do not run an experiment. Make the change for an obvious reason, and leave the measurement for later. An experiment that will not reach the sample size wastes time and comes out with a phantom difference.",
+   "i": 71
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 6 · Read the result right",
+   "id": "h72",
+   "i": 72
+  },
+  {
+   "kind": "p",
+   "html": "I tried computing a sample result: 1000 visitors in each arm, and the first version made 30 conversions, and the second 36. The difference is 0.6 percentage points, and that looks big at first. The calculation said something else:",
+   "text": "I tried computing a sample result: 1000 visitors in each arm, and the first version made 30 conversions, and the second 36. The difference is 0.6 percentage points, and that looks big at first. The calculation said something else:",
+   "i": 73
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "p1 = 30/1000 = 0.030    p2 = 36/1000 = 0.036\ndiff = +0.6 percentage points\nz = 0.751      p-value = 0.453\nverdict: not significant",
+   "i": 74
+  },
+  {
+   "kind": "codecap",
+   "html": "The difference that looked like 20% in the rate turned out in truth to be a difference that can happen by chance in half the cases.",
+   "i": 75
+  },
+  {
+   "kind": "p",
+   "html": "\"Not statistically significant\" does not mean there is no difference. It means the data you have is not enough to say there is a difference. The difference may be there and small, and you need a bigger sample to see it. That is why the sample size is computed before, not after.",
+   "text": "\"Not statistically significant\" does not mean there is no difference. It means the data you have is not enough to say there is a difference. The difference may be there and small, and you need a bigger sample to see it. That is why the sample size is computed before, not after.",
+   "i": 76
+  },
+  {
+   "kind": "p",
+   "html": "And there is a problem that ruins most commercial experiments: peeking at the result every day. I tried to simulate it: 20 thousand experiments on data holding no real difference at all, and looking at the result every time:",
+   "text": "And there is a problem that ruins most commercial experiments: peeking at the result every day. I tried to simulate it: 20 thousand experiments on data holding no real difference at all, and looking at the result every time:",
+   "i": 77
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The peeking method",
+    "The false alarm rate",
+    "What it means"
+   ],
+   "rows": [
+    [
+     "one peek at the end",
+     "4.9%",
+     "as we agreed: 5% accepted error"
+    ],
+    [
+     "5 peeks × 200 visitors",
+     "13.6%",
+     "one in seven will declare a difference that is not there"
+    ],
+    [
+     "10 peeks × 100 visitors",
+     "18.9%",
+     "one in five"
+    ]
+   ],
+   "i": 78
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "What the table says",
+   "html": "The same data and the same tool, and the whole difference is in how many times you looked. Repeated peeking is not \"following up\", it is a guaranteed way to find a difference that is not there. The rule: fix the sample before, stop at it, and read once.",
+   "i": 79
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 7 · Confirm the split is right",
+   "id": "h80",
+   "i": 80
+  },
+  {
+   "kind": "p",
+   "html": "Before you read the result of any experiment, there is one check that has to be made: did the visitors actually split 50/50? If the split broke, the whole experiment is void, because the difference is not from the version, it is from one of the groups being bigger than the other. The check is called sample ratio mismatch, and its calculation is simple:",
+   "text": "Before you read the result of any experiment, there is one check that has to be made: did the visitors actually split 50/50? If the split broke, the whole experiment is void, because the difference is not from the version, it is from one of the groups being bigger than the other. The check is called sample ratio mismatch, and its calculation is simple:",
+   "i": 81
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "5120 vs 4880  -> 51.20% · chi2 = 5.76 · p = 0.0164   BROKEN\n5050 vs 4950  -> 50.50% · chi2 = 1.00 · p = 0.3173   ok\n5010 vs 4990  -> 50.10% · chi2 = 0.04 · p = 0.8415   ok   ← correct",
+   "i": 82
+  },
+  {
+   "kind": "codecap",
+   "html": "Numbers computed on my machine on the same day. The first row is a 4.8% difference in the split, and that is not chance, that is a fault in the split.",
+   "i": 83
+  },
+  {
+   "kind": "p",
+   "html": "The cause of a broken split is mostly something technical: a redirect happening before the script splits, or a slow page letting one version slip through, or a bot going to one version. What matters is that you check before you read, because this check throws the experiment away without wasting time analysing a void result.",
+   "text": "The cause of a broken split is mostly something technical: a redirect happening before the script splits, or a slow page letting one version slip through, or a bot going to one version. What matters is that you check before you read, because this check throws the experiment away without wasting time analysing a void result.",
+   "i": 84
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Attribution: why the sum of the channels is bigger than the sales",
+   "id": "h85",
+   "i": 85
+  },
+  {
+   "kind": "p",
+   "html": "If you ask \"where did this order come from?\", the answer is mostly not one channel. I computed a simple example: 100 orders, 70% of them saw an ad, and 50% of them opened an email, and 20% of them saw both:",
+   "text": "If you ask \"where did this order come from?\", the answer is mostly not one channel. I computed a simple example: 100 orders, 70% of them saw an ad, and 50% of them opened an email, and 20% of them saw both:",
+   "i": 86
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The split",
+    "The count",
+    "The meaning"
+   ],
+   "rows": [
+    [
+     "ad only",
+     "50",
+     "the ad is what touched it"
+    ],
+    [
+     "email only",
+     "30",
+     "the email is what touched it"
+    ],
+    [
+     "both",
+     "20",
+     "saw the ad and then the email"
+    ],
+    [
+     "the sum of attribution if every channel takes every order it touched",
+     "120",
+     "120% of the 100 orders"
+    ]
+   ],
+   "i": 87
+  },
+  {
+   "kind": "codecap",
+   "html": "A calculation on my machine on 26 December 2026. The orders are a hundred, and the total the channels will give themselves is a hundred and twenty.",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "The excess is 20%, and that is not an arithmetic error, it is the nature of attribution. That is why when you find \"the ad brought 70 sales and the email 50\" while your total sales are 100, do not think someone is lying: you are counting the same order twice. The right decision takes the shared share into account, or uses an experiment comparing a group that saw the ad with a group that did not.",
+   "text": "The excess is 20%, and that is not an arithmetic error, it is the nature of attribution. That is why when you find \"the ad brought 70 sales and the email 50\" while your total sales are 100, do not think someone is lying: you are counting the same order twice. The right decision takes the shared share into account, or uses an experiment comparing a group that saw the ad with a group that did not.",
+   "i": 89
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The money: payment is not a button",
+   "id": "h90",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "When you put a \"buy\" button with a payment provider under it, you are not taking money. You are sending a request, and the payment provider answers, and the money moves later. The difference between these steps is where most of the errors live. In the experiment I sent a real payment request to the Stripe interface without a key, and this is what came back:",
+   "text": "When you put a \"buy\" button with a payment provider under it, you are not taking money. You are sending a request, and the payment provider answers, and the money moves later. The difference between these steps is where most of the errors live. In the experiment I sent a real payment request to the Stripe interface without a key, and this is what came back:",
+   "i": 91
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "POST https://api.stripe.com/v1/payment_intents\n  amount=25000  currency=egp\n\nHTTP 401   elapsed 0.0719 s\n{\"error\":{\"message\":\"You did not provide an API key...\",\n          \"type\":\"invalid_request_error\"}}",
+   "i": 92
+  },
+  {
+   "kind": "codecap",
+   "html": "A real response from the server on 26 December 2026. The number 25000 means 250 pounds, because amounts are sent in the currency's smallest unit: the piastre.",
+   "i": 93
+  },
+  {
+   "kind": "p",
+   "html": "The three things you have to understand from this response:",
+   "text": "The three things you have to understand from this response:",
+   "i": 94
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The server answers with a code, not with words. 401 means \"I do not know who you are\". The code is what gets read in your code, and the text is for the human.",
+    "The amount is in the smallest unit. 250 pounds = 25000 piastres. If you send 250, you are selling the book for 2.5 pounds, and nobody will notice except in the report at the end of the month.",
+    "The key is not in the browser. This request is made from your server, and the key goes into an environment variable. Any key that reaches the browser is a stolen key."
+   ],
+   "i": 95
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The net revenue: from 250 pounds to what is in your pocket",
+   "id": "h96",
+   "i": 96
+  },
+  {
+   "kind": "p",
+   "html": "The book's price is 250 pounds, and you have a thousand orders. How many of them actually stay with you? I computed it on my machine with hypothetical rates (the payment provider's commission, the refund rate, and the chargeback rate), and the result was clearer than any talk:",
+   "text": "The book's price is 250 pounds, and you have a thousand orders. How many of them actually stay with you? I computed it on my machine with hypothetical rates (the payment provider's commission, the refund rate, and the chargeback rate), and the result was clearer than any talk:",
+   "i": 97
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "The amount",
+    "A note"
+   ],
+   "rows": [
+    [
+     "gross sales (1000 × 250)",
+     "250000 pounds",
+     "the number you are proud of"
+    ],
+    [
+     "the payment provider's commission (2.9% + 3 pounds)",
+     "−10250 pounds",
+     "4.1% of the gross"
+    ],
+    [
+     "refunds on 4% of the orders",
+     "−10000 pounds",
+     "money returned, and shipping cost lost"
+    ],
+    [
+     "chargebacks at 0.3% with a 100 pound fee",
+     "−300 pounds",
+     "the fee alone, apart from the amount withdrawn"
+    ],
+    [
+     "the net",
+     "229450 pounds",
+     "91.8% of the gross, meaning 229.45 pounds per order"
+    ]
+   ],
+   "i": 98
+  },
+  {
+   "kind": "codecap",
+   "html": "A calculation with a script on my machine on 26 December 2026. The rates here are hypothetical for illustration, and the real numbers come out of your own payment provider's contract.",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "When I computed the sensitivity, I found that the refund rate is what moves the number more than the commission: from 2% to 8%, the net moves from 93.8% to 87.8%. Meaning every point added to refunds eats into your profit more than any commission. That means watching refunds is not customer service, it is part of the arithmetic.",
+   "text": "When I computed the sensitivity, I found that the refund rate is what moves the number more than the commission: from 2% to 8%, the net moves from 93.8% to 87.8%. Meaning every point added to refunds eats into your profit more than any commission. That means watching refunds is not customer service, it is part of the arithmetic.",
+   "i": 100
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that repeats",
+   "html": "Computing revenue on the gross, and taking a decision on it. If the ad costs you 40 pounds per order, and the gross is 250, it looks very profitable. And the net is 229, and the ad is still 40, and the refund is still taking its share. A decision on the gross is a decision on a number you do not collect.",
+   "i": 101
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The conditions of consent: Article 7",
+   "id": "h102",
+   "i": 102
+  },
+  {
+   "kind": "p",
+   "html": "Consent is not a document, it is an act with conditions. Article 7 of the European regulation sets them in four, and every one of them has a practical counterpart in the design:",
+   "text": "Consent is not a document, it is an act with conditions. Article 7 of the European regulation sets them in four, and every one of them has a practical counterpart in the design:",
+   "i": 103
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The condition in the text",
+    "What it means on the screen you design"
+   ],
+   "rows": [
+    [
+     "\"the controller must be able to demonstrate that the data subject consented\"",
+     "you have to have a record: who, when, to what, and from which version of the text"
+    ],
+    [
+     "\"clearly distinguishable from other matters, intelligible and easily accessible\"",
+     "not buried in the terms of use, and no long legal sentence in its place"
+    ],
+    [
+     "\"withdraw consent at any time, and withdrawal as easy as giving it\"",
+     "if consent is one press, withdrawal is one press. Not an email to management"
+    ],
+    [
+     "\"account taken of the fact that consent does not make the service conditional on consent to unnecessary things\"",
+     "you are not allowed to say \"consent or you do not enter the site\" about advertising cookies"
+    ]
+   ],
+   "i": 104
+  },
+  {
+   "kind": "p",
+   "html": "The fourth condition is what trips up most sites: a gate on the first page, a ready \"accept\" button, and \"settings\" opening another page holding fifty options. That consent is not free, and if it is not free then there is no lawful basis, and the whole report is built on numbers with no basis.",
+   "text": "The fourth condition is what trips up most sites: a gate on the first page, a ready \"accept\" button, and \"settings\" opening another page holding fifty options. That consent is not free, and if it is not free then there is no lawful basis, and the whole report is built on numbers with no basis.",
+   "i": 105
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Step 8 · How do you know the payment succeeded",
+   "id": "h106",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "This question is the most important question in money. The response to the request says \"accepted\" or \"refused\", but the actual transfer of the money happens later, and comes back to you as a webhook: the payment provider's server calls your server and says \"this payment was paid\". And this webhook can be sent to you by someone who is not the provider. That is why every webhook arrives with a signature, and the signature is checked before anything.",
+   "text": "This question is the most important question in money. The response to the request says \"accepted\" or \"refused\", but the actual transfer of the money happens later, and comes back to you as a webhook: the payment provider's server calls your server and says \"this payment was paid\". And this webhook can be sent to you by someone who is not the provider. That is why every webhook arrives with a signature, and the signature is checked before anything.",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "I did this check on my machine with a test key, and this is the real result:",
+   "text": "I did this check on my machine with a test key, and this is the real result:",
+   "i": 108
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "secret = \"whsec_test_123\"\nbody   = {\"id\":\"evt_1\",\"amount\":25000,\"status\":\"paid\"}\nsig    = hmac_sha256(secret, body)\n       = 992fc74f16c0dc2c80c951c2e400f000...\n\nverify body as-is   -> True\nverify tampered body -> False",
+   "i": 109
+  },
+  {
+   "kind": "codecap",
+   "html": "If someone changes the amount in the body, the signature will not match. The check is done on the raw text as it arrived, before any parsing.",
+   "i": 110
+  },
+  {
+   "kind": "p",
+   "html": "This move closes a big door: without it, anyone who knows your webhook's address can send you \"the customer paid\" and write into your database that they paid. And the check is not a luxury, it is the difference between a record of money and a record of guesses.",
+   "text": "This move closes a big door: without it, anyone who knows your webhook's address can send you \"the customer paid\" and write into your database that they paid. And the check is not a luxury, it is the difference between a record of money and a record of guesses.",
+   "i": 111
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The law: what is actually on you",
+   "id": "h112",
+   "i": 112
+  },
+  {
+   "kind": "p",
+   "html": "The law in this subject is not a paragraph at the end of the page. There are three questions asked of any site that collects data: who is responsible, on what basis you collect, and what you do if a problem happens. The answers exist in written texts, and these are the texts themselves.",
+   "text": "The law in this subject is not a paragraph at the end of the page. There are three questions asked of any site that collects data: who is responsible, on what basis you collect, and what you do if a problem happens. The answers exist in written texts, and these are the texts themselves.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Who is responsible",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "There are two roles. The \"controller\" is the one deciding what gets collected and why, and that is you or your client. The \"processor\" is the one collecting on behalf of someone else, like a hosting provider or an email tool. When you work for a client, the client is the controller and you are the processor, and that means you work under their instructions and sign a processing agreement (DPA).",
+   "text": "There are two roles. The \"controller\" is the one deciding what gets collected and why, and that is you or your client. The \"processor\" is the one collecting on behalf of someone else, like a hosting provider or an email tool. When you work for a client, the client is the controller and you are the processor, and that means you work under their instructions and sign a processing agreement (DPA).",
+   "i": 115
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Cookies: the text of the article",
+   "id": "h116",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "In Europe, cookie control does not come from the data protection law, it comes from the ePrivacy Directive. Article 5(3) says, in the text:",
+   "text": "In Europe, cookie control does not come from the data protection law, it comes from the ePrivacy Directive. Article 5(3) says, in the text:",
+   "i": 117
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "\"Member States shall ensure that the storing of information, or the\ngaining of access to information already stored, in the terminal\nequipment of a subscriber or user is only allowed on condition that\nthe subscriber or user concerned has given his or her consent...\"\n— Directive 2002/58/EC, Article 5(3)",
+   "i": 118
+  },
+  {
+   "kind": "codecap",
+   "html": "The official text exactly as it is from the consolidated EUR-Lex copy. The only exception after it in the same article: storage necessary for carrying the communication, or for something the user requested themselves.",
+   "i": 119
+  },
+  {
+   "kind": "p",
+   "html": "Meaning in plain words: anything stored on the visitor's machine, or read from it, needs consent, except what is necessary for the page to work. And that exception is narrow: a sign-in cookie is necessary, and an advertising cookie is not.",
+   "text": "Meaning in plain words: anything stored on the visitor's machine, or read from it, needs consent, except what is necessary for the page to work. And that exception is narrow: a sign-in cookie is necessary, and an advertising cookie is not.",
+   "i": 120
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Personal data: the basis, the duration and the fine",
+   "id": "h121",
+   "i": 121
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch26/gdpr-art6.png",
+   "alt": "The page of Article 6 of the European law",
+   "caption": "Screenshot · 26 December 2026 · the text of Article 6 of the European regulation, holding the six bases.",
+   "i": 122
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The article",
+    "What it says",
+    "What it means in your work"
+   ],
+   "rows": [
+    [
+     "Article 6",
+     "processing is lawful if there is at least one basis: consent, contract, legal obligation, vital interest, public task, legitimate interest.",
+     "you have to know the basis of every kind of data you collect. \"Legitimate interest\" is not a general permission."
+    ],
+    [
+     "Article 33",
+     "reporting any breach to the supervisory authority \"without undue delay and, where feasible, not later than 72 hours\" after becoming aware of it.",
+     "you have 3 days from the moment of awareness, not from the moment of full discovery."
+    ],
+    [
+     "Article 83(4)",
+     "fines up to 10 million euros or 2% of the total worldwide annual turnover, whichever is higher.",
+     "for organisational failures: records, security, data protection by design."
+    ],
+    [
+     "Article 83(5)",
+     "fines up to 20 million euros or 4% of the total worldwide annual turnover, whichever is higher.",
+     "for breaching the basic principles, the conditions of consent, people's rights and data transfers."
+    ]
+   ],
+   "i": 123
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Egypt: the law and its regulations",
+   "id": "h124",
+   "i": 124
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch26/pdpc.png",
+   "alt": "The website of the Egyptian Personal Data Protection Center",
+   "caption": "Screenshot · 26 December 2026 · the website of the Personal Data Protection Center, the body that licenses and registers in Egypt.",
+   "i": 125
+  },
+  {
+   "kind": "p",
+   "html": "In Egypt the law is No. 151 of 2020 on the protection of personal data, and its executive regulations were issued by ministerial decree No. 816 of 2025, and published in the Official Gazette on 1 November 2025. Those regulations are what made the law actually work, and they set practical things: a licence or permit from the Personal Data Protection Center, the appointment of a data protection officer and their registration, a record of processing activities, a separate licence for transferring data outside Egypt, and a representative inside Egypt if the entity is abroad. And a one-year grace period was given to entities to put their affairs in order.",
+   "text": "In Egypt the law is No. 151 of 2020 on the protection of personal data, and its executive regulations were issued by ministerial decree No. 816 of 2025, and published in the Official Gazette on 1 November 2025. Those regulations are what made the law actually work, and they set practical things: a licence or permit from the Personal Data Protection Center, the appointment of a data protection officer and their registration, a record of processing activities, a separate licence for transferring data outside Egypt, and a representative inside Egypt if the entity is abroad. And a one-year grace period was given to entities to put their affairs in order.",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "If you sell in Europe: accessibility",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "There is another obligation that gets forgotten and is not about data: the European Accessibility Act (2019/882) applies to products and services placed on the market after 28 June 2025, and to services from the same date. E-commerce is among the covered services. Meaning a selling site for a European audience now has a minimum of accessibility, and the usual practical reference is the WCAG.",
+   "text": "There is another obligation that gets forgotten and is not about data: the European Accessibility Act (2019/882) applies to products and services placed on the market after 28 June 2025, and to services from the same date. E-commerce is among the covered services. Meaning a selling site for a European audience now has a minimum of accessibility, and the usual practical reference is the WCAG.",
+   "i": 128
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before any experiment: write the baseline rate, the smallest difference that matters to you, and the number of visitors required. If the number is bigger than two months of traffic, do not run it.",
+    "Check the sample split before you read the result. A broken split voids the experiment, it does not weaken it.",
+    "Put the amounts in the currency's smallest unit, and test the request in a test environment before production.",
+    "Verify the signature of every webhook before you write anything into the database, on the raw text.",
+    "Write in the project file: who is the controller and who is the processor, the basis of every kind of data, and the body you will report to if a breach happens."
+   ],
+   "i": 129
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h130",
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "Five things, and if you take them with you this section did its work. And every one of them has a sign to confirm with that you understood it, not only read it:",
+   "text": "Five things, and if you take them with you this section did its work. And every one of them has a sign to confirm with that you understood it, not only read it:",
+   "i": 131
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "How you know you understood it"
+   ],
+   "rows": [
+    [
+     "the experiment needs a sample size before you start",
+     "you can compute it for any baseline rate and any difference"
+    ],
+    [
+     "repeated peeking multiplies the false alarm",
+     "you can say the number before you try"
+    ],
+    [
+     "payment is a cycle, and the webhook is the truth",
+     "you can draw the four stages from memory"
+    ],
+    [
+     "the amount is in the smallest unit, and the key is on the server",
+     "you can read a 401 response and state its cause"
+    ],
+    [
+     "consent has conditions, not a banner",
+     "you can list the four conditions from Article 7"
+    ]
+   ],
+   "i": 132
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A quick test",
+   "html": "If you cannot explain one of the five to someone else in a minute, go back to its part. Understanding that does not come out in words is not understanding.",
+   "i": 133
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the sample size calculation and the simulation on my machine, 26 December 2026 · Directive 2002/58/EC Article 5(3) from EUR-Lex · the European data protection regulation, Articles 6, 33 and 83 from gdpr-info.eu · the Egyptian law 151 of 2020 and the regulations 816 of 2025 (Official Gazette, issue 244 bis, 1 November 2025) · Directive (EU) 2019/882 Article 2 · the real Stripe responses on the payment interface.",
+   "i": 134
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · At work",
+   "i": 135
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The measurement plan: one sheet before any tag",
+   "id": "h136",
+   "i": 136
+  },
+  {
+   "kind": "p",
+   "html": "The measurement plan is a table that fixes every event that will be recorded on the site. Without it, everyone on the team names things their own way: one calls the purchase purchase, the second buy, and the third order_complete. And a month later the report says \"there are no conversions\", and the truth is that there are three names for the same thing.",
+   "text": "The measurement plan is a table that fixes every event that will be recorded on the site. Without it, everyone on the team names things their own way: one calls the purchase purchase, the second buy, and the third order_complete. And a month later the report says \"there are no conversions\", and the truth is that there are three names for the same thing.",
+   "i": 137
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The event name",
+    "When it gets recorded",
+    "The properties",
+    "Who uses it"
+   ],
+   "rows": [
+    [
+     "view_item",
+     "opening a product page",
+     "item_id · price · currency",
+     "measuring the funnel: how many looked"
+    ],
+    [
+     "add_to_cart",
+     "pressing \"add to cart\"",
+     "item_id · quantity · value",
+     "knowing where the leak is"
+    ],
+    [
+     "begin_checkout",
+     "opening the checkout page",
+     "value · currency · coupon",
+     "comparing payment methods"
+    ],
+    [
+     "purchase",
+     "after the payment is confirmed by the server",
+     "transaction_id · value · tax · items",
+     "revenue, and reconciling with the payment provider"
+    ],
+    [
+     "refund",
+     "after the refund is carried out",
+     "transaction_id · amount · reason",
+     "net revenue, and customer satisfaction"
+    ]
+   ],
+   "i": 138
+  },
+  {
+   "kind": "p",
+   "html": "Three rules govern this table, and all of them save time later:",
+   "text": "Three rules govern this table, and all of them save time later:",
+   "i": 139
+  },
+  {
+   "kind": "ul",
+   "ordered": false,
+   "items": [
+    "The name in English and lowercase, and the separators with an underscore. These names get written in code and read in reports, and spaces and capital letters make errors that do not show.",
+    "The event is recorded in the place that knows the truth. The purchase is recorded after the server's confirmation, not when the visitor presses the button. The button gets pressed twice, and the server confirms once.",
+    "Every event has a transaction_id property or a unique identifier. Without it, reloading the page makes another conversion, and the report shows you revenue that is not there."
+   ],
+   "i": 140
+  },
+  {
+   "kind": "aih",
+   "text": "The one event, in three ways: by hand, with the agent, and where it goes wrong",
+   "i": 141
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r150",
+     "html": "<b>By hand</b>you open the browser tools, go to the network tab, press the button yourself, and see the outgoing request. You open it and read the parameters, and confirm that the event name in the plan is the one that actually went out."
+    },
+    {
+     "id": "r151",
+     "html": "<b>With the agent in 2026</b>you describe the event in the request: \"add a <code>purchase</code> event after the server's confirmation, with such and such properties, and record it in the measurement plan file\". The agent writes the code in minutes, and reads the plan from the file instead of guessing."
+    },
+    {
+     "id": "r152",
+     "html": "<b>Where it goes wrong, and how to check</b>it puts the event in the easy place and not the right one: on the payment button instead of the server's confirmation, so every press gets counted. Or it swaps the event name for something \"cleaner\" of its own, so you lose the comparison with the past months. The check: you run the page yourself, catch the request, and compare its name and its properties with the plan line by line before you accept the work."
+    }
+   ],
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Consent in 2026: not a banner and that is it",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch26/consent-mode.png",
+   "alt": "The page of the consent mode documentation in Google Analytics",
+   "caption": "Screenshot · 26 December 2026 · the consent mode documentation: when the visitor refuses, the tags send signals instead of cookies.",
+   "i": 144
+  },
+  {
+   "kind": "p",
+   "html": "Consent has become a technical layer, not a page. The big tools now receive a \"consent state\" and act on it, and the approach called consent mode makes the tag send signals without cookies when the visitor refuses. That reduces the data, and does not make it zero: the tool fills the gap with modeling, and modeling is not measurement.",
+   "text": "Consent has become a technical layer, not a page. The big tools now receive a \"consent state\" and act on it, and the approach called consent mode makes the tag send signals without cookies when the visitor refuses. That reduces the data, and does not make it zero: the tool fills the gap with modeling, and modeling is not measurement.",
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "And in the other direction, there are tools that solve the matter from the start: analytics tools with no cookies at all. One of their scripts is 2841 bytes and came down in 81 milliseconds on my machine, against the big tool's script which came out 452119 bytes and came down in 115 milliseconds. These numbers are measured on 26 December 2026 from the same machine, and the difference between them is 159 times in size. That difference is not a detail: it is what decides whether the tool needs a banner in the first place, and it gives an idea of the page's cost.",
+   "text": "And in the other direction, there are tools that solve the matter from the start: analytics tools with no cookies at all. One of their scripts is 2841 bytes and came down in 81 milliseconds on my machine, against the big tool's script which came out 452119 bytes and came down in 115 milliseconds. These numbers are measured on 26 December 2026 from the same machine, and the difference between them is 159 times in size. That difference is not a detail: it is what decides whether the tool needs a banner in the first place, and it gives an idea of the page's cost.",
+   "i": 146
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "After you add the event: open the network, press the button, and confirm the request went out. No request means no event.",
+    "After you name it: compare the name with the plan. Any difference of a single letter makes a new event in the report.",
+    "After you set the properties: confirm the price is sent in the smallest unit, and that the currency is there. A price with no currency is a number that means nothing.",
+    "After you set up consent: test both cases. Accept and refuse, and compare the requests in the two cases. If the difference is zero, consent is not tied to the tag."
+   ],
+   "i": 147
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "People's rights: access and deletion",
+   "id": "h148",
+   "i": 148
+  },
+  {
+   "kind": "p",
+   "html": "The laws in Egypt and Europe give the person two rights that get asked about a lot: to know what you hold about them, and to ask for it to be deleted. The six files above are not enough on their own; there has to be a path you walk the same day, or every request becomes a project of its own.",
+   "text": "The laws in Egypt and Europe give the person two rights that get asked about a lot: to know what you hold about them, and to ask for it to be deleted. The six files above are not enough on their own; there has to be a path you walk the same day, or every request becomes a project of its own.",
+   "i": 149
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The request",
+    "The steps",
+    "The repeated mistake"
+   ],
+   "rows": [
+    [
+     "give me a copy of my data",
+     "you verify the requester's identity, and collect from everywhere: the database, the tool, the email, and the logs",
+     "you pull from the users table only, and forget the tool and the email"
+    ],
+    [
+     "delete my data",
+     "you delete or anonymise, and stop sending to any tool, and record that the deletion happened and when",
+     "you delete from the table, and the backup and the tool still hold it"
+    ],
+    [
+     "stop emailing me",
+     "you separate marketing sending from the necessary account emails",
+     "you stop all the emails, and the client loses the payment notices"
+    ],
+    [
+     "my data is wrong, correct it",
+     "you correct, and record the request and the date, and tell any party that received the data",
+     "you correct in one place, and the report still pulls from another"
+    ]
+   ],
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "And in the cases where you delete, one question saves trouble: does the deletion have to come before any report? If the report still pulls from an old copy, you deleted from one place, and the data is still there in another. Real deletion starts from the map of the places, not from one command in a database.",
+   "text": "And in the cases where you delete, one question saves trouble: does the deletion have to come before any report? If the report still pulls from an old copy, you deleted from one place, and the data is still there in another. Real deletion starts from the map of the places, not from one command in a database.",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Server-side measurement: the same idea, another place",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch26/plausible.png",
+   "alt": "The page of an analytics tool with no cookies",
+   "caption": "Screenshot · 26 December 2026 · an analytics tool with no cookies and no personal data.",
+   "i": 153
+  },
+  {
+   "kind": "p",
+   "html": "When the event is generated from the server and not from the browser, it is called server-side. The benefit is that blocking and filtering in the browser do not affect it, and the loss is that you have become responsible for more data. I tried this path with one command on my machine, and this is the real result:",
+   "text": "When the event is generated from the server and not from the browser, it is called server-side. The benefit is that blocking and filtering in the browser do not affect it, and the loss is that you have become responsible for more data. I tried this path with one command on my machine, and this is the real result:",
+   "i": 154
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "POST https://www.google-analytics.com/mp/collect\n  ?measurement_id=G-DEMO12345&api_secret=bogus\n  {\"client_id\":\"test.1\",\"events\":[{\"name\":\"purchase\",\n   \"params\":{\"value\":250,\"currency\":\"EGP\"}}]}\n\nHTTP 204 · size 0 bytes · 0.077 s",
+   "i": 155
+  },
+  {
+   "kind": "codecap",
+   "html": "A real response on 26 December 2026. 204 means \"received\", and it does not mean \"accepted\", and it does not mean the key is right.",
+   "i": 156
+  },
+  {
+   "kind": "p",
+   "html": "This is the most dangerous lesson in the section: the 204 response does not tell you the event got recorded. I then tried the validation path that tells you whether there is a problem or not, and it also answered with code 200 and a body holding an empty list of messages, meaning the shape of the data is sound. And with a phantom key, neither of them answered with an error.",
+   "text": "This is the most dangerous lesson in the section: the 204 response does not tell you the event got recorded. I then tried the validation path that tells you whether there is a problem or not, and it also answered with code 200 and a body holding an empty list of messages, meaning the shape of the data is sound. And with a phantom key, neither of them answered with an error.",
+   "i": 157
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "When to use server-side",
+    "Why"
+   ],
+   "rows": [
+    [
+     "purchases and subscriptions",
+     "the event has to be recorded even if the browser closed before it sent"
+    ],
+    [
+     "blocking eating a big share",
+     "when you find a big difference between your own log and the report"
+    ],
+    [
+     "sensitive data",
+     "you control what goes out, and remove what is not needed"
+    ]
+   ],
+   "i": 158
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The counterpart",
+   "html": "When you move to server-side measurement, you have become the controller of more data, so you carry more obligation: what you store, how long you keep it, and who can read it. The real benefit is not getting around the blocking, the benefit is knowing exactly what goes out.",
+   "i": 159
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Experiments at work: before you start",
+   "id": "h160",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "The experiment written before you start saves you an argument after you finish. The file written beforehand (pre-registration) is not a bureaucratic procedure, it is what stops you from hunting for a result you like after you see the numbers.",
+   "text": "The experiment written before you start saves you an argument after you finish. The file written beforehand (pre-registration) is not a bureaucratic procedure, it is what stops you from hunting for a result you like after you see the numbers.",
+   "i": 161
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The item",
+    "What gets written in it"
+   ],
+   "rows": [
+    [
+     "the hypothesis",
+     "\"if we change such and such, such and such will happen, because of such and such\". One sentence, holding a reason."
+    ],
+    [
+     "the primary metric",
+     "one single number the decision is read on. The rest is information."
+    ],
+    [
+     "the protection criteria",
+     "numbers that must not deteriorate: page speed, error rate, the number of support requests. If one of them is hurt, the experiment stops even if the primary metric came out better."
+    ],
+    [
+     "the sample size and the duration",
+     "the number from the calculation, and the start and end dates. The end is not \"when we are happy\"."
+    ],
+    [
+     "the decision rule",
+     "what happens in every case: it came out better, it came out worse, there is no difference. \"No difference\" is a decision too."
+    ]
+   ],
+   "i": 162
+  },
+  {
+   "kind": "aih",
+   "text": "Running an experiment: by hand, with the agent, and where it goes wrong",
+   "i": 163
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r174",
+     "html": "<b>By hand</b>you write the file, compute the sample, make the split with a tool, stop at the date, and read once. If the numbers are not comfortable, the rule is that you leave it another week, but that gets written before, not after."
+    },
+    {
+     "id": "r175",
+     "html": "<b>With the agent in 2026</b>you let it write the split code, compute the size, and prepare the reading table. That is mechanical work very suited to the agent, on condition that the file is written first."
+    },
+    {
+     "id": "r176",
+     "html": "<b>Where it goes wrong, and how to check</b>the most dangerous mistake: it looks at the result and says \"significant, let us carry on\". The agent leans towards the ending that pleases, and reads the numbers every time they update. The check: you ask it \"show me the split, show me the number of visitors per group, and tell me whether we reached the size written in the file\". If there is no answer with these numbers, there is no result."
+    }
+   ],
+   "i": 164
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Solved exercises",
+   "id": "h165",
+   "i": 165
+  },
+  {
+   "kind": "p",
+   "html": "These exercises are read with pen and paper, and the solution is written after them. The solutions are not optional: if you cannot do them, then this section needs another reading.",
+   "text": "These exercises are read with pen and paper, and the solution is written after them. The solutions are not optional: if you cannot do them, then this section needs another reading.",
+   "i": 166
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "A site converting at 4%, wanting to see a relative improvement of 25%. How many visitors in each group? Use the same rule as in 26.2.",
+   "i": 167
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "An experiment stopped at 10000 visitors per group, and the result is 500 conversions against 530. The difference is 3% relative. What do you decide?",
+   "i": 168
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Solution to exercise 1",
+   "html": "4% targeting 5% with a 25% relative improvement. I ran the same script used in 26.2 on these numbers, and it came out at 6745 visitors in each group, meaning about 13 thousand 500 for the whole experiment. Note that the difference between 20% and 25% relative saves almost half the sample: the bigger improvement is seen with fewer visitors.",
+   "i": 169
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Solution to exercise 2",
+   "html": "The difference is 30 conversions out of 500, meaning 6% relative. Before you decide, ask two questions: is this the size you computed before the experiment? and is the split 50/50? If the size is less than required, the right decision is \"no decision\", and that is not a failure, that is a result. The decision built on a small difference in a small sample is the one that costs.",
+   "i": 170
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 3",
+   "html": "A site says the revenue is 100 thousand, and the payment provider says 92 thousand. Write the first three checks in order.",
+   "i": 171
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 4",
+   "html": "A tag sends an event on every page view, and the site changes the content without a reload. The visits in the report are fewer than the real ones. What is the cause and what is the answer?",
+   "i": 172
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Solution to exercise 3",
+   "html": "The difference is 8 thousand, meaning 8%. First: is there a refund not recorded in your own log? Second: are there chargebacks and their fees? Third: are there payments charged and then cancelled? This order goes from the biggest to the smallest. And if the three come out sound, the fourth check is that your own number is the wrong one: maybe you are adding up orders that are not paid yet.",
+   "i": 173
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "Solution to exercise 4",
+   "html": "The cause is that the tag loads once with the first page load, and the navigation after that does not make a new load. The answer is that you send a page view event with every navigation, with the same event name, and with the new page's address carried with it. The check: you navigate between three pages by hand and see three events in the network.",
+   "i": 174
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The weekly routine: five checks",
+   "id": "h175",
+   "i": 175
+  },
+  {
+   "kind": "p",
+   "html": "Measurement is not a dashboard you look at once, it is a short routine that repeats. Five checks a week, every one of them takes minutes, and all of them prevent the surprise at the end of the month:",
+   "text": "Measurement is not a dashboard you look at once, it is a short routine that repeats. Five checks a week, every one of them takes minutes, and all of them prevent the surprise at the end of the month:",
+   "i": 176
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The check",
+    "What it reveals",
+    "If it comes out wrong"
+   ],
+   "rows": [
+    [
+     "1",
+     "the number of core events today compared with last week",
+     "an event stopped or was removed",
+     "you open the network and see whether the request went out"
+    ],
+    [
+     "2",
+     "comparing the number of conversions with the number of invoices",
+     "an event on the button, or duplication",
+     "you look at where the event sits in the code"
+    ],
+    [
+     "3",
+     "the orders that have no webhook",
+     "the webhook path is down",
+     "you run the reconciliation query"
+    ],
+    [
+     "4",
+     "new requests in the network that are not in the cookie table",
+     "a tag added with no review",
+     "you update the table, and look at consent"
+    ],
+    [
+     "5",
+     "whether any running experiment reached the sample size",
+     "an experiment about to be read early",
+     "you wait, you do not read"
+    ]
+   ],
+   "i": 177
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "Why weekly",
+   "html": "A daily check becomes noise, and a monthly one comes too late. The week is the distance in which you find the error before it turns into a number in a client's report.",
+   "i": 178
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the Google Analytics documentation for consent mode · the script figures measured from my machine on 26 December 2026 · the practice of recording experiments before running them, as known in product teams · the sample size calculation in 26.2.",
+   "i": 179
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The second layer · At work",
+   "i": 180
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The full payment cycle",
+   "id": "h181",
+   "i": 181
+  },
+  {
+   "kind": "p",
+   "html": "Any payment goes through four stages, and the place of the error differs at every stage. Most people learning payments stop at the first stage, and then are surprised that the money is not in their accounts.",
+   "text": "Any payment goes through four stages, and the place of the error differs at every stage. Most people learning payments stop at the first stage, and then are surprised that the money is not in their accounts.",
+   "i": 182
+  },
+  {
+   "kind": "diagram",
+   "label": "Diagram",
+   "atoms": [
+    {
+     "k": "dbox",
+     "html": "<b>1 · Request</b>your server sends the amount and the currency to the payment provider",
+     "text": "1 · Requestyour server sends the amount and the currency to the payment provider"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>2 · Confirmation</b>the visitor pays on the provider's page, and a response comes back",
+     "text": "2 · Confirmationthe visitor pays on the provider's page, and a response comes back"
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>3 · Webhook</b>the provider calls your server and says \"paid\"",
+     "text": "3 · Webhookthe provider calls your server and says \"paid\""
+    },
+    {
+     "k": "arrow",
+     "html": "←",
+     "text": "←"
+    },
+    {
+     "k": "dbox",
+     "html": "<b>4 · Reconciliation</b>you compare your log with the provider's log every day",
+     "text": "4 · Reconciliationyou compare your log with the provider's log every day"
+    },
+    {
+     "k": "dnote",
+     "html": "The third stage is the one that determines the truth. The response in the second stage can be lost on the network, and the webhook keeps trying to send until it reaches you.",
+     "text": "The third stage is the one that determines the truth. The response in the second stage can be lost on the network, and the webhook keeps trying to send until it reaches you."
+    }
+   ],
+   "i": 183
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The idempotency key: the thing that stops a double charge",
+   "id": "h184",
+   "i": 184
+  },
+  {
+   "kind": "p",
+   "html": "The visitor presses \"buy\", the network cuts, they press again. Without protection, you have two orders and two charges. The protection is called the idempotency key: a random string sent with the request, and the payment provider stores the first response, and if the same key comes again it returns the same response instead of carrying it out a second time. The Stripe documentation says the keys are removed after at least 24 hours, and that the key has to be random and long enough, and that they compare the parameters and return an error if they differ.",
+   "text": "The visitor presses \"buy\", the network cuts, they press again. Without protection, you have two orders and two charges. The protection is called the idempotency key: a random string sent with the request, and the payment provider stores the first response, and if the same key comes again it returns the same response instead of carrying it out a second time. The Stripe documentation says the keys are removed after at least 24 hours, and that the key has to be random and long enough, and that they compare the parameters and return an error if they differ.",
+   "i": 185
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "POST /v1/payment_intents\nIdempotency-Key: 8f14e45f-ceea-467f-a1d2-9c0d1e2b3a44\namount=25000&currency=egp&payment_method=pm_card_visa",
+   "i": 186
+  },
+  {
+   "kind": "codecap",
+   "html": "The shape of the request exactly as described in the Stripe documentation. The key is generated on your side, stored with the order in your database, and reused if the same operation is repeated.",
+   "i": 187
+  },
+  {
+   "kind": "p",
+   "html": "The common mistake is that the key gets generated inside the code every time, so every attempt becomes a new operation. The key gets generated once at the start of the operation, gets stored, and gets sent as it is on every retry.",
+   "text": "The common mistake is that the key gets generated inside the code every time, so every attempt becomes a new operation. The key gets generated once at the start of the operation, gets stored, and gets sent as it is on every retry.",
+   "i": 188
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The daily reconciliation: the difference between \"accepted\" and \"arrived\"",
+   "id": "h189",
+   "i": 189
+  },
+  {
+   "kind": "p",
+   "html": "Reconciliation is that you compare your log with the payment provider's log. It is done every day, with one line, and the goal is that you find the difference before the client does. The shape of the check:",
+   "text": "Reconciliation is that you compare your log with the payment provider's log. It is done every day, with one line, and the goal is that you find the difference before the client does. The shape of the check:",
+   "i": 190
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "-- orders marked paid with no payment row\nSELECT o.id, o.amount, o.currency\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.id\nWHERE o.paid_at IS NOT NULL\n  AND p.provider_id IS NULL\n  AND o.paid_at > now() - interval '7 days';",
+   "i": 191
+  },
+  {
+   "kind": "codecap",
+   "html": "This query is an example written here, not an output from a real database. Its purpose is to show you the shape: comparing two tables on an identifier, and filtering on the last week.",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "Three possible results for the check, and every one has a response: an order on my side and not on the provider's (so I recorded a payment that did not happen), a payment on the provider's side and not on mine (so the webhook got lost or delayed), and a different amount (so there is a commission, or rounding, or a partial refund). These three have to be checked every day, because they grow if you leave them.",
+   "text": "Three possible results for the check, and every one has a response: an order on my side and not on the provider's (so I recorded a payment that did not happen), a payment on the provider's side and not on mine (so the webhook got lost or delayed), and a different amount (so there is a commission, or rounding, or a partial refund). These three have to be checked every day, because they grow if you leave them.",
+   "i": 193
+  },
+  {
+   "kind": "aih",
+   "text": "Payment: by hand, with the agent, and where it goes wrong",
+   "i": 194
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r215",
+     "html": "<b>By hand</b>you read the provider's documentation, start in a test environment, and test four cases: success, refusal, interruption, and a retry with the same key. And you see in every case what got written into your database."
+    },
+    {
+     "id": "r216",
+     "html": "<b>With the agent in 2026</b>you describe the whole cycle and let it write the handling: signature verification, key storage, event recording, and the order update. The agent is good at this work because it is pattern-like and written in the documentation."
+    },
+    {
+     "id": "r217",
+     "html": "<b>Where it goes wrong, and how to check</b>it treats the response to the request as proof of success, or updates the order in the webhook before verifying the signature, or builds the logic on the webhook arriving once. The check: you ask it \"if the same webhook arrives three times, what happens in the database?\" and you see the answer in the code, and you try it yourself by sending the same webhook twice."
+    }
+   ],
+   "i": 195
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The obligations: the paper that protects you",
+   "id": "h196",
+   "i": 196
+  },
+  {
+   "kind": "p",
+   "html": "The obligations are not one document. They are six files written once, and updated whenever something changes. These files are what gets asked of you the moment someone asks, or the moment a problem happens.",
+   "text": "The obligations are not one document. They are six files written once, and updated whenever something changes. These files are what gets asked of you the moment someone asks, or the moment a problem happens.",
+   "i": 197
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The file",
+    "What is in it",
+    "When it gets updated"
+   ],
+   "rows": [
+    [
+     "the record of processing activities",
+     "every kind of data you collect, why, where it is stored, who sees it, and the retention period",
+     "any new feature that collects data"
+    ],
+    [
+     "the privacy policy",
+     "the same information in a form the user understands, with their rights and how to use them",
+     "any new tool, or a change in the providers"
+    ],
+    [
+     "a processing agreement (DPA)",
+     "the two roles, the instructions, confidentiality, security, and help with reporting a breach",
+     "with every provider that sees data, and with every client"
+    ],
+    [
+     "the consent record",
+     "who consented, to what, when, and from which version of the text",
+     "any change in the consent text"
+    ],
+    [
+     "the breach plan",
+     "who discovers, who decides, who reports, and in how many hours",
+     "every six months, and after any incident"
+    ],
+    [
+     "the cookie table",
+     "every cookie: its name, its purpose, its duration, and whether it needs consent or not",
+     "any new tag"
+    ]
+   ],
+   "i": 198
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Retention periods: the table that reduces liability",
+   "id": "h199",
+   "i": 199
+  },
+  {
+   "kind": "p",
+   "html": "\"We keep the data because we might need it\" is a sentence with no duration, and the duration is what protects. This table is written once, and gets applied automatically after that, and any kind of data with no duration in the table becomes an open liability:",
+   "text": "\"We keep the data because we might need it\" is a sentence with no duration, and the duration is what protects. This table is written once, and gets applied automatically after that, and any kind of data with no duration in the table becomes an open liability:",
+   "i": 200
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind of data",
+    "The retention period",
+    "Why"
+   ],
+   "rows": [
+    [
+     "orders and invoices",
+     "5 to 10 years",
+     "an accounting and tax obligation, and a defence in a dispute"
+    ],
+    [
+     "the consent record",
+     "as long as the processing runs + a period",
+     "you have to show that consent existed at the time of collection"
+    ],
+    [
+     "raw analytics data",
+     "4 to 14 months",
+     "after that the aggregated reports are enough, and the details are not needed"
+    ],
+    [
+     "support tickets",
+     "a year to two years",
+     "after that the problem was solved, and the data became a burden"
+    ],
+    [
+     "server logs",
+     "30 to 90 days",
+     "enough for diagnosis and security, and longer does not help"
+    ],
+    [
+     "abandoned cart",
+     "30 days",
+     "after that the reminder becomes a nuisance, and does not resell"
+    ]
+   ],
+   "i": 201
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "This table is a reference, not a ruling",
+   "html": "These periods are common and accepted practice, and what sets them in your case is the kind of work and the law you operate under. What matters is that every kind has a written period, and that deletion runs automatically, not as a task someone has to remember.",
+   "i": 202
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "The 72-hour plan",
+   "id": "h203",
+   "i": 203
+  },
+  {
+   "kind": "p",
+   "html": "Article 33 says 72 hours from the moment of becoming aware of the breach. The problem is that the word \"aware\" is elastic, and the time gets lost in the question \"when exactly did we know?\". That is why the plan is written in steps and times, not in principles:",
+   "text": "Article 33 says 72 hours from the moment of becoming aware of the breach. The problem is that the word \"aware\" is elastic, and the time gets lost in the question \"when exactly did we know?\". That is why the plan is written in steps and times, not in principles:",
+   "i": 204
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The first half hour:</b> whoever discovers writes in one channel: what happened, when, and what was affected. They do not investigate, they record.",
+   "i": 205
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The first two hours:</b> one decision: is this a personal data breach? If yes, then the clock has started. And if you are not sure, treat it as a breach until the opposite is proven.",
+   "i": 206
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The first 6 hours:</b> stop the bleeding: rotate the keys, close the permission, and close the path it leaked from.",
+   "i": 207
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The first 24 hours:</b> write what you will report with: the nature of the breach, the approximate numbers of those affected, the likely consequences, and what you did.",
+   "i": 208
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Within 72 hours:</b> reporting to the supervisory authority. If you are late, the reason for the delay has to be written with it.",
+   "i": 209
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "A plan without a drill is not a plan",
+   "html": "Do one dry run: open a ticket, and say \"there is a breach\", and see what people do. You will discover that half the team does not know who to report to, that the record of activities is incomplete, and that nobody holds the permission to stop the server. That discovery is much cheaper while it is imaginary.",
+   "i": 210
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Accessibility: an obligation, not a kindness",
+   "id": "h211",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "If you sell to a European audience, the accessibility directive (2019/882) applies to e-commerce services from 28 June 2025. The practical test is simple and needs no tools: you navigate with the keyboard from the top of the page to the bottom, and see that every element gets seen, every button gets pressed, and nothing disappears. Then try enlarging the text to 200%, and see whether the page breaks. These two tests catch most of the real problems, and after them you go to the detailed standards.",
+   "text": "If you sell to a European audience, the accessibility directive (2019/882) applies to e-commerce services from 28 June 2025. The practical test is simple and needs no tools: you navigate with the keyboard from the top of the page to the bottom, and see that every element gets seen, every button gets pressed, and nothing disappears. Then try enlarging the text to 200%, and see whether the page breaks. These two tests catch most of the real problems, and after them you go to the detailed standards.",
+   "i": 212
+  },
+  {
+   "kind": "aih",
+   "text": "The obligation: by hand, with the agent, and where it goes wrong",
+   "i": 213
+  },
+  {
+   "kind": "rows",
+   "items": [
+    {
+     "id": "r236",
+     "html": "<b>By hand</b>you write the six files, put them in the project repository, and tie them to a date. What matters is that they exist before the question, because what gets written after the question shows."
+    },
+    {
+     "id": "r237",
+     "html": "<b>With the agent in 2026</b>you let it read the list of tools and providers and produce a draft processing record, and a draft cookie table from the code itself. That is reading and organising work, and the agent is faster than you at it."
+    },
+    {
+     "id": "r238",
+     "html": "<b>Where it goes wrong, and how to check</b>it writes general legal texts that look respectable and do not match what your site actually does: it says \"we use necessary cookies only\" while an advertising tag is there. The check: you open the network on a real page, and compare every outgoing request with the cookie table. Any request that is not in the table, the table is wrong, not the request."
+    }
+   ],
+   "i": 214
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "Questions for choosing a measurement tool",
+   "id": "h215",
+   "i": 215
+  },
+  {
+   "kind": "p",
+   "html": "Before you choose a tool, five questions save you months. The answers are not on the pricing page, they are in the documentation:",
+   "text": "Before you choose a tool, five questions save you months. The answers are not on the pricing page, they are in the documentation:",
+   "i": 216
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "Why it matters"
+   ],
+   "rows": [
+    [
+     "does it collect personal data or not?",
+     "if yes, then it carries consent obligations, a processing record and data transfer"
+    ],
+    [
+     "can you export the data and take it away?",
+     "if you cannot, you are locked in, and deletion requests will be a problem"
+    ],
+    [
+     "what is the script's size?",
+     "in the experiment the difference between two scripts was 452 kilobytes and 2.8 kilobytes"
+    ],
+    [
+     "does it work with no cookies?",
+     "it reduces the obligation, and it may reduce the accuracy of cross-device tracking"
+    ],
+    [
+     "where is the data stored?",
+     "the place of storage is what decides whether you need a licence to transfer it outside the country"
+    ]
+   ],
+   "i": 217
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The choice is not technical only",
+   "html": "Most people choosing a tool look at the dashboard. What hurts later is the data itself: what it collects, where, and how you get it out. Ask those five before you add the first line.",
+   "i": 218
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before you write any payment code, write the cycle in four stages, and fix what gets written into the database at every stage.",
+    "Confirm the idempotency key is generated once per operation, gets stored, and gets sent on every retry.",
+    "Make a reconciliation query and run it every day. The difference you find in a day is cheaper than the one you find after a month.",
+    "Write the six files, put a date on each one, and keep them in the same place as the code.",
+    "Do one imaginary breach drill, record what you learned, and make a change in the plan."
+   ],
+   "i": 219
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the Stripe documentation for idempotency keys and the test environment · Article 33 of the European data protection regulation · Directive (EU) 2019/882 Article 2 · the reconciliation query is written here as an illustrative example, not an output from a database.",
+   "i": 220
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The third layer · Under the lid",
+   "i": 221
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the numbers lie",
+   "id": "h222",
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "The number in the report does not tell you it is wrong. It presents itself with the same confidence in every case. That is why you have to know the most common ways of lying, and the sign of each one:",
+   "text": "The number in the report does not tell you it is wrong. It presents itself with the same confidence in every case. That is why you have to know the most common ways of lying, and the sign of each one:",
+   "i": 223
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "1 · Bots get counted as visitors",
+   "id": "h224",
+   "i": 224
+  },
+  {
+   "kind": "p",
+   "html": "Part of the traffic is not human: search engines, monitoring tools, scripts trying to guess passwords. If the tool does not filter them, you will find visits at strange times, a bounce rate close to 100%, and unexpected cities. The real sign: visits rising in the same minute every day.",
+   "text": "Part of the traffic is not human: search engines, monitoring tools, scripts trying to guess passwords. If the tool does not filter them, you will find visits at strange times, a bounce rate close to 100%, and unexpected cities. The real sign: visits rising in the same minute every day.",
+   "i": 225
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "2 · Blocking removes people with no signal",
+   "id": "h226",
+   "i": 226
+  },
+  {
+   "kind": "p",
+   "html": "In my experiment, when the browser blocked the tag's script, the data request never went out at all, and the page worked normally. No error message, and no trace in the report. The result is that the numbers are below the truth by a share you do not know. The more technical your audience, the bigger that share.",
+   "text": "In my experiment, when the browser blocked the tag's script, the data request never went out at all, and the page worked normally. No error message, and no trace in the report. The result is that the numbers are below the truth by a share you do not know. The more technical your audience, the bigger that share.",
+   "i": 227
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "3 · The single page gets counted twice",
+   "id": "h228",
+   "i": 228
+  },
+  {
+   "kind": "p",
+   "html": "On sites that change the content without reloading the page (single page applications), the tag loads once, and navigating between pages does not make a new visit. The result: ten screens show as one visit, and the funnel looks flat. The answer is that you send a page view event with every navigation, under the same name.",
+   "text": "On sites that change the content without reloading the page (single page applications), the tag loads once, and navigating between pages does not make a new visit. The result: ten screens show as one visit, and the funnel looks flat. The answer is that you send a page view event with every navigation, under the same name.",
+   "i": 229
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "4 · The purchase gets counted before it happens",
+   "id": "h230",
+   "i": 230
+  },
+  {
+   "kind": "p",
+   "html": "If the event is on the payment button, every press becomes a conversion. The visitor whose card was refused and then paid with another card becomes two conversions. The sign: the number of conversions is bigger than the number of invoices at the payment provider. And that is the check that reveals the case in a minute.",
+   "text": "If the event is on the payment button, every press becomes a conversion. The visitor whose card was refused and then paid with another card becomes two conversions. The sign: the number of conversions is bigger than the number of invoices at the payment provider. And that is the check that reveals the case in a minute.",
+   "i": 231
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "5 · The cookie gets shortened by the browser itself",
+   "id": "h232",
+   "i": 232
+  },
+  {
+   "kind": "p",
+   "html": "Modern browsers set the life of cookies, and close some kinds after a few days. If your tool is built on a cookie with a one-year life, the browser will shorten it, and the tool will count the same visitor as a new visitor. The result: the number of visitors rises, and the repeat rate falls, and the cause is not in your site.",
+   "text": "Modern browsers set the life of cookies, and close some kinds after a few days. If your tool is built on a cookie with a one-year life, the browser will shorten it, and the tool will count the same visitor as a new visitor. The result: the number of visitors rises, and the repeat rate falls, and the cause is not in your site.",
+   "i": 233
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "6 · The estimate gets counted as a measurement",
+   "id": "h234",
+   "i": 234
+  },
+  {
+   "kind": "p",
+   "html": "When the visitor refuses consent, some tools fill the gap with a statistical estimate. The number that shows in the report has become a mixture: part measured and part estimated, and there is no sign telling you the share of each. If you are taking a decision on a number like that, ask first: is this measured or estimated?",
+   "text": "When the visitor refuses consent, some tools fill the gap with a statistical estimate. The number that shows in the report has become a mixture: part measured and part estimated, and there is no sign telling you the share of each. If you are taking a decision on a number like that, ask first: is this measured or estimated?",
+   "i": 235
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the money gets lost",
+   "id": "h236",
+   "i": 236
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The fault",
+    "How it happens",
+    "The sign"
+   ],
+   "rows": [
+    [
+     "charging twice",
+     "a retry with no idempotency key",
+     "a customer complaining, and your log holding two operations with the same amount in the same minute"
+    ],
+    [
+     "a payment paid and not recorded",
+     "the webhook got lost or delayed, and the response to the request got lost with it",
+     "money at the provider, and an order \"pending\" on your side"
+    ],
+    [
+     "a wrong amount",
+     "the amount sent in pounds instead of piastres, or the rounding changed",
+     "revenue lower or higher by a fixed percentage on every invoice"
+    ],
+    [
+     "a refund not recorded",
+     "the refund was made from the provider's dashboard and nobody updated your log",
+     "your net revenue higher than the real one"
+    ],
+    [
+     "a late chargeback",
+     "the customer disputes at the bank weeks later, and the money gets withdrawn with fees",
+     "a sudden deduction in the provider's statement that is not on your side"
+    ],
+    [
+     "tax not computed",
+     "you sell to another country and the tax rule is different",
+     "an incomplete invoice, and an obligation piling up on you"
+    ]
+   ],
+   "i": 237
+  },
+  {
+   "kind": "p",
+   "html": "Notice that five of these six faults are not in the code that pays, they are in the code that records after the payment. That is why the webhook is the source of truth, and the place of most of the errors.",
+   "text": "Notice that five of these six faults are not in the code that pays, they are in the code that records after the payment. That is why the webhook is the source of truth, and the place of most of the errors.",
+   "i": 238
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "When the law hurts",
+   "id": "h239",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "There are four cases that turn from \"a small negligence\" to \"a problem\" in a moment. These cases repeat in the same shape every time:",
+   "text": "There are four cases that turn from \"a small negligence\" to \"a problem\" in a moment. These cases repeat in the same shape every time:",
+   "i": 240
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Transferring data outside the country",
+   "html": "An American analytics tool receiving data on Egyptian visitors. In Egypt, the regulations 816 of 2025 require a separate licence or permit for transfer outside Egypt, and a representative inside Egypt if the entity is abroad. And in Europe, transfer has conditions in Articles 44 and those after it.",
+   "i": 241
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Minors",
+   "html": "A site with sign-up and no age verification, holding data on children. Consent in that case has different conditions, and the fine on the basic principle is from the higher band.",
+   "i": 242
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Misleading patterns in consent",
+   "html": "An \"accept\" button green and big, and \"refuse\" grey and small at the end of the page. That consent is not consent, because it is neither free nor clear. The result is that you are collecting data with no lawful basis, and the whole report is built on a broken basis.",
+   "i": 243
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Retention with no end",
+   "html": "Data from 2019 still in the database \"for safety\". Retention has to be for a defined period with a clear reason, and the rest gets removed. That old data is a liability with no benefit.",
+   "i": 244
+  },
+  {
+   "kind": "h",
+   "level": 3,
+   "text": "7 · The tool says fine while it is not working",
+   "id": "h245",
+   "i": 245
+  },
+  {
+   "kind": "p",
+   "html": "The most dangerous kind of error is the one that answers with success. In the 26.3 experiment, I sent an event to the server with a phantom key, and the response was 204, and the size zero bytes. No error, no warning, and no event recorded. If that happens in production code and nobody asks beyond the status code, that event is lost forever.",
+   "text": "The most dangerous kind of error is the one that answers with success. In the 26.3 experiment, I sent an event to the server with a phantom key, and the response was 204, and the size zero bytes. No error, no warning, and no event recorded. If that happens in production code and nobody asks beyond the status code, that event is lost forever.",
+   "i": 246
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The response",
+    "Its real meaning",
+    "How you confirm"
+   ],
+   "rows": [
+    [
+     "204",
+     "received the request, no information on whether it was recorded",
+     "open the realtime report, or ask the validation path"
+    ],
+    [
+     "200 + an empty body",
+     "the request is accepted in form, and the content may be wrong",
+     "compare the number of events before and after the event you sent"
+    ],
+    [
+     "401 · 403",
+     "a problem in the key or the permission",
+     "read the response body, the reason is written in it"
+    ],
+    [
+     "400",
+     "the shape of the data is wrong",
+     "the response says which parameter"
+    ]
+   ],
+   "i": 247
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "The verification rule",
+   "html": "Any new event you send, do not accept it until you see it in the report with your own eyes. \"The code returned 204\" is not proof, it is only that the request left your side.",
+   "i": 248
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A whole case: a shop losing while it thinks it is winning",
+   "id": "h249",
+   "i": 249
+  },
+  {
+   "kind": "p",
+   "html": "The cases above are each on their own. At work they come together, and that is what disguises the problem. This example is composed of the faults above, and every step in it has a sign and a command.",
+   "text": "The cases above are each on their own. At work they come together, and that is what disguises the problem. This example is composed of the faults above, and every step in it has a sign and a command.",
+   "i": 250
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The report says 120 conversions, and the payment provider says 95 invoices.</b> The first difference: 25. The first check: is the purchase event on the button or on the server's confirmation? If it is on the button, every refused attempt gets counted as a conversion.",
+   "i": 251
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The net money is lower than expected by 6%.</b> The check: the provider's commission, the refunds, and the chargebacks. In this case the refunds were 8% and not 4%, and the cause was a product shipping late, not a payment problem.",
+   "i": 252
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Three payments were charged twice.</b> The check: is the idempotency key generated inside the function or outside it? If it is inside, every attempt is a new operation. The answer: it gets generated before the operation and stored with the order.",
+   "i": 253
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The checkout page is slow after an advertising tag was added.</b> The check: the script's size and its time. The decision is not \"remove the tag\" straight away, the decision is that the tag loads after the interaction, and the speed gets measured before and after.",
+   "i": 254
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>A customer asked for their data to be deleted.</b> The check: the map of the places. Deleting from the database alone is not deletion, and the backup and the tool still hold data.",
+   "i": 255
+  },
+  {
+   "kind": "p",
+   "html": "Notice that these five are not \"technical faults\". Four of them are design decisions: where the event goes, when the key is made, when the tag loads, and what gets deleted. Those decisions are taken once, and they keep having an effect for years.",
+   "text": "Notice that these five are not \"technical faults\". Four of them are design decisions: where the event goes, when the key is made, when the tag loads, and what gets deleted. Those decisions are taken once, and they keep having an effect for years.",
+   "i": 256
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Three signs the experiment will say nothing",
+   "id": "h257",
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "There are experiments that get run and finish and say \"no difference\", and the reason is not that the difference is not there, the reason is that the experiment itself was never going to see it. Three signs tell you early:",
+   "text": "There are experiments that get run and finish and say \"no difference\", and the reason is not that the difference is not there, the reason is that the experiment itself was never going to see it. Three signs tell you early:",
+   "i": 258
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "1 · The sample is small",
+   "html": "The traffic is less than the number required. Any difference will come out as noise, and any decision will be taken on a feeling.",
+   "i": 259
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "2 · The change is not noticeable",
+   "html": "Changing a button's colour by one shade, or a line at the end of the page. The effect, if it exists, is smaller than what your sample can measure.",
+   "i": 260
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "3 · The metric is far away",
+   "html": "An experiment on a page, and the metric is a sale a month later. That distance holds many factors that drown the effect.",
+   "i": 261
+  },
+  {
+   "kind": "p",
+   "html": "In the three cases, the right decision is not \"let us try again quickly\", the decision is that you change the thing for an obvious reason and measure the effect on one near metric. The experiment is a tool, and not every question needs it.",
+   "text": "In the three cases, the right decision is not \"let us try again quickly\", the decision is that you change the thing for an obvious reason and measure the effect on one near metric. The experiment is a tool, and not every question needs it.",
+   "i": 262
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The fault table: the sign and the command",
+   "id": "h263",
+   "i": 263
+  },
+  {
+   "kind": "p",
+   "html": "This table is for use at the time of the problem. Every row holds the sign you see, the likely cause, and the command it gets confirmed with. These commands run from the command line, and are written here in their correct form.",
+   "text": "This table is for use at the time of the problem. Every row holds the sign you see, the likely cause, and the command it gets confirmed with. These commands run from the command line, and are written here in their correct form.",
+   "i": 264
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The sign",
+    "The likely cause",
+    "The checking command"
+   ],
+   "rows": [
+    [
+     "visits at zero after I put the tag in",
+     "the tag did not load, or is blocked",
+     "curl -sI https://www.googletagmanager.com/gtag/js?id=G-XXXX | head -1"
+    ],
+    [
+     "conversions bigger than invoices",
+     "the event is on the button and not on the server's confirmation",
+     "curl -s \"https://api.example.com/orders?limit=5\" | jq '.[].id'"
+    ],
+    [
+     "no conversions at all",
+     "the event name differs from the plan",
+     "grep -rn \"gtag('event'\" src/ | head"
+    ],
+    [
+     "a payment at the provider and not on my side",
+     "the webhook is not arriving or is returning an error",
+     "curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST https://mysite.com/api/webhook"
+    ],
+    [
+     "a payment charged twice",
+     "no idempotency key, or the key is generated every time",
+     "grep -rn \"Idempotency-Key\" src/ | head"
+    ],
+    [
+     "the amounts are all small",
+     "the amount sent in pounds instead of piastres",
+     "grep -rn \"amount:\" src/ | head -20"
+    ],
+    [
+     "the site got heavy after the tag",
+     "a big script loading before the content",
+     "curl -s -o /dev/null -w \"%{size_download} bytes in %{time_total}s\\n\" https://www.googletagmanager.com/gtag/js?id=G-XXXX"
+    ],
+    [
+     "consent does not stop the tag",
+     "the tag loads before the banner",
+     "curl -s https://mysite.com | grep -c \"googletagmanager\""
+    ],
+    [
+     "a report saying 100% bounce",
+     "bots, or a missing page view event",
+     "curl -s -A \"Googlebot/2.1\" -o /dev/null -w \"%{http_code}\\n\" https://mysite.com"
+    ],
+    [
+     "cookies in the browser that are not in the table",
+     "a tag added and nobody updated the cookie table",
+     "curl -sI https://mysite.com | grep -i set-cookie"
+    ]
+   ],
+   "i": 265
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "About these commands",
+   "html": "The commands are written in a form that works as they are, and all of them are read-only: they return a status code, a line, or a count. There is no command among them that changes anything, so you can run them on production without fear.",
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Verification before handover",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "p",
+   "html": "This list is done before any handover holding measurement, money or data. Twelve items, every one confirmed by something seen and not something said:",
+   "text": "This list is done before any handover holding measurement, money or data. Twelve items, every one confirmed by something seen and not something said:",
+   "i": 268
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The numbers",
+   "html": "1 · the tag actually sends a request. 2 · every event's name matches the plan. 3 · the purchase gets recorded after the server's confirmation. 4 · no conversion duplicated under the same identifier.",
+   "i": 269
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Consent",
+   "html": "5 · no unnecessary tag before consent. 6 · refusal actually stops the tag. 7 · the cookie table matches the requests you saw.",
+   "i": 270
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The money",
+   "html": "8 · the amount in the smallest unit, with the currency. 9 · the webhook verifies the signature before any write. 10 · the reconciliation query returns zero differences for the last week.",
+   "i": 271
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The paper",
+   "html": "11 · the processing record holds every tool you saw in the network. 12 · the breach plan holds one responsible name and a number, and has been tried once.",
+   "i": 272
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before any decision on a number, ask: is this measured or estimated? and who computed it?",
+    "Always compare two numbers from two different sources: the conversions in the report against the invoices at the payment provider. The difference is the truth.",
+    "Run the reconciliation query every day, write the differences into a file, and see whether they repeat.",
+    "Take the command from the fault table and run it yourself before you ask anyone. The command answers in a second, and the question answers in an hour.",
+    "Walk the twelve-item list before handover, and write in the report that you walked it. What gets written gets checked again."
+   ],
+   "i": 273
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> the local blocking experiment in 26.1 · the Stripe documentation for webhooks and idempotency keys · Articles 44 and those after them of the European data protection regulation · the Egyptian regulations 816 of 2025 · the web measurement practice known in analytics teams.",
+   "i": 274
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "The type",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "local experiments on my machine, 26 December 2026",
+     "measurement",
+     "26.1: the requests, the scripts' sizes, the download times, the consent cases"
+    ],
+    [
+     "the sample size and simulation script",
+     "measurement",
+     "26.2: the six figures, the peeking simulation, and the split check"
+    ],
+    [
+     "the real Stripe responses on the payment interface",
+     "measurement",
+     "26.2: the 401 code, the smallest unit in the currency, the response time"
+    ],
+    [
+     "the webhook signature calculation (HMAC-SHA256)",
+     "measurement",
+     "26.2: verifying the sound body and the tampered one"
+    ],
+    [
+     "Directive 2002/58/EC, Article 5(3)",
+     "legal text",
+     "26.2: the condition of consent for storage on the user's machine"
+    ],
+    [
+     "the European data protection regulation, Articles 6, 33 and 83",
+     "legal text",
+     "26.2: the bases of processing, the 72-hour reporting, the limits of the fine"
+    ],
+    [
+     "the Egyptian law 151 of 2020 and the regulations 816 of 2025",
+     "legal text",
+     "26.2 and 26.5: the licence, the registration, the transfer outside Egypt, the local representative"
+    ],
+    [
+     "Directive (EU) 2019/882, Article 2",
+     "legal text",
+     "26.2 and 26.4: applying accessibility to e-commerce services"
+    ],
+    [
+     "the Google Analytics documentation for the tag and consent mode",
+     "technical document",
+     "26.1 and 26.3: the shape of the tag, the request parameters, the behaviour of refusal"
+    ],
+    [
+     "the Stripe documentation for idempotency keys and the test environment",
+     "technical document",
+     "26.2 and 26.4: idempotency, how long the key is kept, the test cards"
+    ],
+    [
+     "the PCI DSS standards (the council concerned)",
+     "standard",
+     "26.4: the scope of card data protection when payment sits with a provider"
+    ],
+    [
+     "the WCAG standards",
+     "standard",
+     "26.4: the practical reference for testing accessibility"
+    ]
+   ],
+   "i": 275
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h276",
+   "i": 276
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Taxes in detail",
+   "html": "The chapter says that tax is an obligation, and it does not compute it. Computing tax for every country and every kind of product is a subject with its own specialist, and its rules change.",
+   "i": 277
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Legal advice",
+   "html": "The texts here are quoted from their origin, and hold no legal opinion. What determines your position in a specific case is a lawyer, not a book.",
+   "i": 278
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Building attribution models",
+   "html": "Attributing sales to channels is a big subject on its own, and it needs more data than one chapter holds.",
+   "i": 279
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "The tools by name and by price",
+   "html": "Tools change faster than books. The principles and the commands stay, and the names change, which is why the examples here are built on commands and not on interfaces.",
+   "i": 280
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "#",
+    "The rule",
+    "What it does",
+    "The question you ask yourself"
+   ],
+   "rows": [
+    [
+     "1",
+     "the event before the report",
+     "it prevents a number with no source",
+     "what event is this number built on, and what is its name?"
+    ],
+    [
+     "2",
+     "open the network and look at the request",
+     "it reveals what actually goes out",
+     "did you see the request with your own eyes, or hear about it?"
+    ],
+    [
+     "3",
+     "consent is a technical layer",
+     "it prevents collection with no basis",
+     "if the visitor refused, did the tag actually stop?"
+    ],
+    [
+     "4",
+     "the sample size before the experiment",
+     "it prevents a decision on noise",
+     "how many visitors did you compute before you started?"
+    ],
+    [
+     "5",
+     "repeated peeking lies",
+     "it reduces the false alarm",
+     "how many times did you look at the result?"
+    ],
+    [
+     "6",
+     "check the split before reading",
+     "it throws away a void experiment early",
+     "is the split actually 50/50?"
+    ],
+    [
+     "7",
+     "the webhook is the truth",
+     "it prevents a guessed record of money",
+     "who recorded this payment?"
+    ],
+    [
+     "8",
+     "an idempotency key for every operation",
+     "it prevents charging twice",
+     "is the key generated once, or on every attempt?"
+    ],
+    [
+     "9",
+     "a daily reconciliation",
+     "it finds the difference early",
+     "when did you last compare your log with the provider's log?"
+    ],
+    [
+     "10",
+     "the paper gets written before the question",
+     "it protects you at the time of the problem",
+     "do the processing record and the breach plan exist?"
+    ]
+   ],
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "In short"
+   ],
+   "rows": [
+    [
+     "حدث",
+     "event",
+     "something that happened on the page, with a name and a time"
+    ],
+    [
+     "تحويل",
+     "conversion",
+     "the event that concerns your money"
+    ],
+    [
+     "قمع",
+     "funnel",
+     "a series of steps, and you see where people stop"
+    ],
+    [
+     "إسناد",
+     "attribution",
+     "who was the cause of the visit"
+    ],
+    [
+     "حجم العينة",
+     "sample size",
+     "the number of visitors required for each version before the experiment"
+    ],
+    [
+     "أصغر فرق يهمك",
+     "MDE",
+     "the least improvement worth the trouble"
+    ],
+    [
+     "قيمة الاحتمال",
+     "p-value",
+     "the chance that the difference you saw happens if there is no real difference"
+    ],
+    [
+     "عدم تطابق التوزيع",
+     "SRM",
+     "the visitors did not split evenly, so the experiment is void"
+    ],
+    [
+     "مفتاح التكرار",
+     "idempotency key",
+     "a string that stops the same operation running twice"
+    ],
+    [
+     "ويبهوك",
+     "webhook",
+     "a request that comes from a provider to your server saying something happened"
+    ],
+    [
+     "مطابقة",
+     "reconciliation",
+     "comparing your log with the payment provider's log"
+    ],
+    [
+     "المتحكم والمعالج",
+     "controller · processor",
+     "the one who decides, and the one who carries out on behalf of someone else"
+    ],
+    [
+     "اتفاقية معالجة",
+     "DPA",
+     "a paper fixing each party's role in the data"
+    ],
+    [
+     "تسريب بيانات",
+     "personal data breach",
+     "unauthorised access to data, or its loss"
+    ]
+   ],
+   "i": 283
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Terms that get confused",
+   "id": "h284",
+   "i": 284
+  },
+  {
+   "kind": "p",
+   "html": "This table is for one thing: two words that get said in the same sentence and get treated as one, and the difference between them is the difference between a right decision and a wrong one.",
+   "text": "This table is for one thing: two words that get said in the same sentence and get treated as one, and the difference between them is the difference between a right decision and a wrong one.",
+   "i": 285
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "These two are not one",
+    "The difference that matters"
+   ],
+   "rows": [
+    [
+     "a session and a user",
+     "a session = a stretch of activity, and a user = a machine. One can make ten sessions in a day"
+    ],
+    [
+     "an event and a pageview",
+     "a pageview is an event of a certain kind, but not every event is a pageview"
+    ],
+    [
+     "gross and net",
+     "the gross is before the commission and the refund, and the net is what reaches you"
+    ],
+    [
+     "a refund and a chargeback",
+     "the first you give back, and the second the bank withdraws from you with a fee"
+    ],
+    [
+     "processing and storage",
+     "processing is using the data, and storage is keeping it. Each has its own period and reason"
+    ],
+    [
+     "a controller and a processor",
+     "the one who decides why, and the one who carries out on behalf of someone else"
+    ],
+    [
+     "consent and notice",
+     "consent is the visitor's act, and the notice is the paper telling them what will happen"
+    ],
+    [
+     "a test and an experiment",
+     "a test proves the code does what is written, and an experiment compares a behavioural outcome"
+    ]
+   ],
+   "i": 286
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first five things in any new project",
+   "id": "h287",
+   "i": 287
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The thing",
+    "What it saves"
+   ],
+   "rows": [
+    [
+     "1",
+     "a measurement plan on one sheet",
+     "unified event names, and no contradicting numbers a month later"
+    ],
+    [
+     "2",
+     "a processing record and a cookie table",
+     "you can answer any question about the data in minutes"
+    ],
+    [
+     "3",
+     "a full payment cycle in a test environment",
+     "the first real payment goes through with no surprises"
+    ],
+    [
+     "4",
+     "a daily reconciliation query",
+     "the differences show in a day, not at the end of the month"
+    ],
+    [
+     "5",
+     "a 72-hour plan written and tried",
+     "the time of the incident runs on paper, not on memory"
+    ]
+   ],
+   "i": 288
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "A quick test",
+   "html": "Take these five, and try to explain each one to someone not technical in a minute: what it measures, what it prevents, and what happens if it is missing. The one you get stuck on is the one to go back to before your first real project.",
+   "i": 289
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h290",
+   "i": 290
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q1 · A site taking 300 visitors a day wants to run an experiment on a 20% improvement of a 3% conversion rate. What does it do?",
+   "html": "The answer: the calculation says 13914 visitors per arm, meaning about 28 thousand. On 300 a day that is 93 days. The right decision is that it does not run this experiment: it makes a change for an obvious reason, and measures the effect on one simple metric, and leaves the experiment for when the traffic is enough, or when the improvement wanted is bigger.",
+   "i": 291
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q2 · A client says \"the conversions in the report are 120, and the invoices 95\". Where do you start?",
+   "html": "The answer: the difference is 25 conversions. First check: is the purchase event on the button or on the server's confirmation? Second check: is there a unique identifier for every conversion, or does a reload make a new conversion? Third check: are refused payments being counted? This order solves most cases in half an hour.",
+   "i": 292
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Q3 · A developer says \"the webhook arrives late, so we will treat the response to the request as enough\". Your view?",
+   "html": "The answer: the response to the request is proof the request arrived, not proof the money moved. Relying on it makes you record refused or pending payments. The right thing: the webhook is what confirms, the response gets recorded as an attempt, and the daily reconciliation is what reveals the difference. If the webhook is late, the answer is in the handling and not in changing the source.",
+   "i": 293
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Job interview questions",
+   "id": "h294",
+   "i": 294
+  },
+  {
+   "kind": "p",
+   "html": "These questions really do get asked in job interviews on the web, and their short answers sit beside them. The purpose is that you know how to think out loud, not that you memorise a sentence.",
+   "text": "These questions really do get asked in job interviews on the web, and their short answers sit beside them. The purpose is that you know how to think out loud, not that you memorise a sentence.",
+   "i": 295
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The short answer"
+   ],
+   "rows": [
+    [
+     "how do you confirm a payment was actually paid?",
+     "a webhook with a verified signature, a reconciliation with the provider's log, and an idempotency key that prevents duplication"
+    ],
+    [
+     "what is the difference between measured and estimated in analytics?",
+     "the measured is built on a recorded event, and the estimated is a model filling a gap; the decision differs by kind"
+    ],
+    [
+     "when do you run an experiment and when do you make a change straight away?",
+     "when the traffic is enough and you can set the sample size; otherwise change for an obvious reason and measure after"
+    ],
+    [
+     "what is the first thing you do if you discover a data breach?",
+     "you record and stop the bleeding, decide whether it is a personal data breach, and report within 72 hours of becoming aware"
+    ],
+    [
+     "why does a cookie need consent while storage on the server does not always?",
+     "because the rule protects the user's machine; Article 5(3) governs access to and storage on the machine"
+    ]
+   ],
+   "i": 296
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The numbers, the money and the law are one thing in truth: all of them ask the same question, \"what is the evidence?\". A number with no event is weak evidence, a payment with no webhook is weak evidence, and an obligation with no paper is weak evidence. Whoever builds on evidence can sleep, and whoever builds on a feeling wakes up to a surprise.",
+   "i": 297
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
