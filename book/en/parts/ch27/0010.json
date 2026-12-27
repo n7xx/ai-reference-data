@@ -1,0 +1,156 @@
+{
+ "120": {
+  "kind": "table",
+  "head": [
+   "The step",
+   "Where you look",
+   "The question"
+  ],
+  "rows": [
+   [
+    "1 · The shape",
+    "the request's title, its description and the acceptance criteria",
+    "what exactly does the description say, and where is its evidence?"
+   ],
+   [
+    "2 · The size",
+    "the list of changed files",
+    "is there a file with nothing to do with the ticket? is there a config file?"
+   ],
+   [
+    "3 · The substance",
+    "one function at a time, not line by line",
+    "does every function do one thing? is the odd case covered?"
+   ],
+   [
+    "4 · The effect",
+    "the tests, the log and the reports",
+    "if this is wrong, how will we know? who will be affected?"
+   ]
+  ]
+ },
+ "121": {
+  "kind": "p",
+  "html": "And in the review, a good note sits on the line with its reason written into it. \"This is not appropriate\" becomes an argument. \"This line reads the key from the code, and that will stop it being changed after a leak\" becomes a note something can be done with."
+ },
+ "122": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Before you start anything, write the ticket with its five items. If you cannot write the acceptance criteria, the work is not ready to start.",
+   "Set a ceiling for work in progress: one thing \"in progress\" per person, or a small number for the team. Write it on the board.",
+   "Make every ticket end with evidence. A ticket with no evidence goes back to the column before it.",
+   "In the review, ask the four questions in order, and write a note on each one."
+  ]
+ },
+ "123": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> the testing practice known in software engineering (the layers of testing and their cost) · the documentation of the browser testing tool (Playwright) for UI tests · the practice of managing work in product teams (the WIP limit, acceptance criteria)."
+ },
+ "124": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The second layer · At work"
+ },
+ "125": {
+  "kind": "h",
+  "level": 2,
+  "text": "The pyramid in a real feature",
+  "id": "h125"
+ },
+ "126": {
+  "kind": "p",
+  "html": "Take one feature: the customer adds a book to the cart, and pays. This feature touches arithmetic, a UI, a database, and a payment provider. If you ask \"what gets tried\", the answer is spread across the layers:"
+ },
+ "127": {
+  "kind": "table",
+  "head": [
+   "The layer",
+   "What gets tried in this feature",
+   "The usual number of cases"
+  ],
+  "rows": [
+   [
+    "unit",
+    "the total calculation, the discount, the rounding, the tax",
+    "from 5 to 15"
+   ],
+   [
+    "integration",
+    "saving the order, reading it, changing its state, the database transaction",
+    "from 3 to 8"
+   ],
+   [
+    "UI",
+    "add to cart, pay, back, error message",
+    "from 2 to 5"
+   ],
+   [
+    "by hand",
+    "the look, the page speed, whether the error message is clear",
+    "one case or two"
+   ]
+  ]
+ },
+ "128": {
+  "kind": "p",
+  "html": "Notice most cases sit in the first layer. The reason is not that it is the most important, the reason is that it is the cheapest and the fastest, and it covers the biggest number of possibilities in the least time. And notice something else: there are cases with no test at all, like \"the error message is clear\". That case gets tried with your eyes, and gets written into the handover list as a step, not as a test."
+ },
+ "129": {
+  "kind": "aih",
+  "text": "Writing a test: by hand, with the agent, and where it goes wrong"
+ },
+ "130": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r138",
+    "html": "<b>By hand</b>you read the function, and write the cases you think of: ordinary, empty, edge, wrong. You run, and read the output, and confirm the case fails if the code changes."
+   },
+   {
+    "id": "r139",
+    "html": "<b>With the agent in 2026</b>you describe the behaviour and let it write the cases, and ask it for a case that fails on the current code if there is a bug. This work suits the agent very well because it is pattern-like, and it saves a lot of time on the repeated cases."
+   },
+   {
+    "id": "r140",
+    "html": "<b>Where it goes wrong, and how to check</b>it writes a test that approves the code it wrote: it takes the current result and puts it down as the expected, so the test is green even if the result is wrong. Or it changes the original code so the test passes. The check: break a line in the code on purpose, and run the test. If it stays green, the test is not testing anything."
+   }
+  ]
+ },
+ "131": {
+  "kind": "h",
+  "level": 2,
+  "text": "The name says the behaviour",
+  "id": "h131"
+ },
+ "132": {
+  "kind": "p",
+  "html": "The test's name is the only documentation someone will read while you are not there. A good name says what is supposed to happen, not what the code does. This comparison saves time in reading:"
+ },
+ "133": {
+  "kind": "table",
+  "head": [
+   "A useless name",
+   "A useful name"
+  ],
+  "rows": [
+   [
+    "test1",
+    "total: empty cart is zero"
+   ],
+   [
+    "works",
+    "total: applies 14% tax then rounds"
+   ],
+   [
+    "discountTest",
+    "discount: unknown code returns same total"
+   ],
+   [
+    "bugfix",
+    "total: rejects negative quantity"
+   ]
+  ]
+ }
+}
