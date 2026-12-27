@@ -1,0 +1,152 @@
+{
+ "180": {
+  "kind": "p",
+  "html": "And there is a second benefit to the record: when someone asks two months later \"how did you measure this?\", the answer is in one place, and you do not need to remember. And that record is what lets the work pass between people without losing its reason."
+ },
+ "181": {
+  "kind": "h",
+  "level": 2,
+  "text": "Where the agent goes wrong, and how to check exactly",
+  "id": "h181"
+ },
+ "182": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "How you know",
+   "The check"
+  ],
+  "rows": [
+   [
+    "it touched files that are not from your request",
+    "the diff holds more files than you asked for",
+    "git diff --stat: the file count has to match your request"
+   ],
+   [
+    "it changed old behaviour while fixing something new",
+    "something that was working started acting differently",
+    "read the diff line by line, and look at every removed line: why was it removed?"
+   ],
+   [
+    "it said \"I checked\" with no output",
+    "there is no command and no output in what it said",
+    "ask for the command and the output, and run it yourself"
+   ],
+   [
+    "it ran the check on a different copy of the code",
+    "the check is clean, and the change is still not saved",
+    "run the check after saving the change, and compare the file's time with the change"
+   ],
+   [
+    "it widened the work without saying",
+    "a lot of lines with nothing to do with the request",
+    "if the diff is bigger than the request, send it back and ask for the smaller work"
+   ]
+  ]
+ },
+ "183": {
+  "kind": "h",
+  "level": 2,
+  "text": "What has to come out of this section",
+  "id": "h183"
+ },
+ "184": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The number or the evidence"
+  ],
+  "rows": [
+   [
+    "what reaches you is a difference",
+    "3 lines touched in a file of 6 functions, and the --stat number says it in one line"
+   ],
+   [
+    "four layers, not one",
+    "shape and behaviour and effect and intent, and each one has a tool"
+   ],
+   [
+    "the automatic check is not enough",
+    "2 of 10 changes went through the types and the tests"
+   ],
+   [
+    "the intent has no command",
+    "it gets proven by reading the diff and asking: is this what I asked for?"
+   ],
+   [
+    "the verdict lives on if it is written",
+    "a command and an output and a date and the limits of the number, four lines"
+   ]
+  ]
+ },
+ "185": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Before you read an agent's code, run git diff --stat. If the files are not the ones you asked for, go back before anything else.",
+   "Read every removed line in the diff. The removed line is the one that explains what got broken.",
+   "Run the check yourself, and ask for the output written down: a command and an output and a date.",
+   "Ask yourself the fourth question: is this what I asked for? If the answer is \"resembling it\", then the work is not finished.",
+   "Record the four lines in the merge request description. The review a month later will start from them."
+  ]
+ },
+ "186": {
+  "kind": "sources",
+  "html": "<b>Sources for this section:</b> real <code>git diff</code> outputs on my machine on 26 December 2026 · the mutation testing results in 29.4 (10 changes, 3 by the types, 6 by the tests, 2 nobody caught) · the git documentation for <code>diff --stat</code> and <code>--numstat</code> · the TypeScript documentation for the <code>--noEmit</code> option · the Node.js documentation for the test runner · the code review practices in teams working with assistive tools."
+ },
+ "187": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer three · under the hood"
+ },
+ "188": {
+  "kind": "h",
+  "level": 2,
+  "text": "The four side by side",
+  "id": "h188"
+ },
+ "189": {
+  "kind": "p",
+  "html": "This table is not a summary of the chapter, it is the tool you take with you to tomorrow's meeting. Every row holds: the question that keeps coming back, the measurement that settles it, the number that came out on my machine, and who pays the cost in each choice."
+ },
+ "190": {
+  "kind": "table",
+  "head": [
+   "The argument",
+   "The measurement that settles it",
+   "The number on my machine",
+   "Who pays"
+  ],
+  "rows": [
+   [
+    "server or browser",
+    "the time the content appears on a slow network",
+    "794 ms against 1788 ms",
+    "the browser version saves on the server and costs the visitor"
+   ],
+   [
+    "tables or documents",
+    "the query plan and the file size",
+    "6.94 ms against 0.06 ms after the index",
+    "the index saves on reading and takes from writing"
+   ],
+   [
+    "types or not",
+    "deliberate changes and who caught them",
+    "3 by the types, 6 by the tests, 2 nobody",
+    "types cost writing time and save fixing time"
+   ],
+   [
+    "the agent's code",
+    "a diff + a check you ran + the question of intent",
+    "3 lines in a file of 6 functions",
+    "the review costs time, and saving it costs more"
+   ]
+  ]
+ },
+ "191": {
+  "kind": "p",
+  "html": "These numbers are from 26 December 2026 on my machine, and each one of them is in its own section with the details and the commands."
+ }
+}
