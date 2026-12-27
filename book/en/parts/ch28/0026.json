@@ -1,0 +1,81 @@
+{
+ "300": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Day 12:</b> measure LCP, INP and CLS on a slow network, and write the numbers in the ticket."
+ },
+ "301": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Day 14:</b> review the four numbers: the output's size, the number of packages, the check's time, and the deploy's time. That is the starting point."
+ },
+ "302": {
+  "kind": "p",
+  "html": "This plan is slow on purpose, because the first two weeks are meant for knowing, not for changing. Whoever starts with a change before knowing the numbers is treating a problem they imagined."
+ },
+ "303": {
+  "kind": "h",
+  "level": 2,
+  "text": "The chapter's exercises",
+  "id": "h303"
+ },
+ "304": {
+  "kind": "p",
+  "html": "Five exercises on the same page we worked on. Every exercise comes with the solution in steps, and the purpose is that you run it by hand and see the number yourself."
+ },
+ "305": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Measure a page you have.</b> Open the network tab, and write the size of each kind: scripts, images, styles, fonts, and the page itself.<br><b>The solution:</b> the total is your page's weight. Compare it with the published median (2559 KB on mobile), and see the biggest kind in your page. If the scripts are the biggest, your problem is in the code and not in the images."
+ },
+ "306": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Make a small version.</b> Take one JavaScript file, run it through a build tool with <code>--bundle --minify</code>, and compare the size before and after.<br><b>The solution:</b> my file came out 452 bytes, and 302 after compression, and the build 9 milliseconds. If the difference before and after is small, the file was small already or the build is doing nothing; look at the tool's output."
+ },
+ "307": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Make a deploy that goes wrong.</b> Upload the page without the script, open it, and see what happens.<br><b>The solution:</b> the page opens, the script answers 404, and the button does not work. The evidence: the 404 line in the server's log, and the visitor's screenshot. The answer: a condition in the shipping command that the file is there before it says done."
+ },
+ "308": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Count the packages.</b> Take a project holding a lockfile, write the number of packages, then add one small package, and write the number again.<br><b>The solution:</b> for me one package added 69 packages and 828 lines in the file. The number that comes out for you is what decides, not the package's name."
+ },
+ "309": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Break the type check.</b> Put a price as text instead of a number, and run <code>tsc --noEmit --strict</code>.<br><b>The solution:</b> the output says <code>TS2322</code> with the line and the column. If the command printed an explanation of options instead of the error, then there is no <code>tsconfig.json</code> and the check is not checking."
+ },
+ "310": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The exercise that makes the difference",
+  "html": "The third. Everybody thinks of shipping as an administrative step, and when you make an incomplete deploy by hand and see a 404 page in front of you, you will understand why the shipping command has to check before it says done."
+ },
+ "311": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test yourself",
+  "id": "h311"
+ },
+ "312": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Q1 · Your page is lighter than the median, and the visitors still complain about slowness. How?",
+  "html": "The answer: weight is not everything. A page can be light and hold one long script locking the interface (a high INP), or a font loading late so the page shifts (CLS), or a first request going to a distant server (a high LCP). The answer: measure the three, not only the weight."
+ },
+ "313": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Q2 · A small package you added grew the lockfile by 800 lines. Do you keep it?",
+  "html": "The answer: the question is not the number of lines, the question is: how many packages came with it, how much the final file's size grew, and who will handle its updates. If the number is big and you do not need it, write it yourself. If you really need it, write the decision and its reason in the ticket."
+ },
+ "314": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Q3 · \"Works on my machine\" and it falls on the server. What is the first thing you do?",
+  "html": "The answer: compare the install: npm ci from the lockfile in both places, and look at the Node number itself. Most cases are a different version of a package or of the language, and the difference shows in the lockfile or in the version number."
+ }
+}
