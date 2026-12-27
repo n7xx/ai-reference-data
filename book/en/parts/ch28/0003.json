@@ -1,0 +1,60 @@
+{
+ "24": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 2 · Measure the size before any talk",
+  "id": "h24"
+ },
+ "25": {
+  "kind": "p",
+  "html": "The first number in the comparison is not an opinion, it is the files' size. I downloaded jQuery in the version widely used at the time (3.5.1) and measured its size with one command, with my small file beside it:"
+ },
+ "26": {
+  "kind": "code",
+  "lang": null,
+  "text": "jquery-3.5.1.min.js   raw=89476   gz=30772"
+ },
+ "27": {
+  "kind": "p",
+  "html": "A real measurement on my machine on 26 December 2026: the raw size, and the size after gzip compression."
+ },
+ "28": {
+  "kind": "p",
+  "html": "About ninety kilobytes, and thirty kilobytes after compression, for a whole library so that you can make a list filter. That is not a fault in the library: it was built to solve much bigger problems, and its weight was justified. The fault is that someone downloads it for a filter."
+ },
+ "29": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 3 · The same job with no library",
+  "id": "h29"
+ },
+ "30": {
+  "kind": "p",
+  "html": "The same behaviour, written in plain JavaScript that every browser understands with no library at all:"
+ },
+ "31": {
+  "kind": "code",
+  "lang": null,
+  "text": "const items=[{n:'coffee',p:120},{n:'tea',p:60},{n:'cup',p:250}];\nconst list=document.querySelector('#list'), sum=document.querySelector('#sum');\nconst render=(l)=>{\n  list.replaceChildren(...l.map(x=>{\n    const li=document.createElement('li'); li.textContent=`${x.n} — ${x.p}`; return li;\n  }));\n  sum.textContent=l.reduce((s,x)=>s+x.p,0);\n};\nrender(items);\ndocument.querySelector('#q').addEventListener('input',e=>\n  render(items.filter(x=>x.n.includes(e.target.value))));"
+ },
+ "32": {
+  "kind": "p",
+  "html": "The same function: a list, a filter, and a total. The size 803 bytes instead of 90 thousand."
+ },
+ "33": {
+  "kind": "p",
+  "html": "The size here is not an approximate number: the file the browser downloaded in the experiment a little later was 803 bytes. Meaning less than one percent of the size of the library alone."
+ },
+ "34": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "Size is not everything",
+  "html": "The smaller file is not always the better. If you need a complicated grid or compatibility with old browsers, the library can save you weeks. The question is not \"library or not\", the question is \"what do I actually need, and what does it weigh?\""
+ },
+ "35": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 4 · The build: the step that did not exist",
+  "id": "h35"
+ }
+}
