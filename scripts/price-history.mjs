@@ -33,7 +33,8 @@ for (const c of index.categories || []) {
 }
 
 const history = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : { schema: 1, note: '', snapshots: [] };
-const today = new Date().toISOString().slice(0, 10);
+// The site is read from Cairo, so a snapshot is dated in Cairo time, not UTC.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 history.note =
   'نقطة لكل يوم بيتشغل فيه السكربت: السعر اللي الجرد بيقوله في اليوم ده. مش أسعار تاريخية من المزوّد، دي قراءات الجرد. الرسم بيظهر بعد ٣ نقاط.';
 history.snapshots = (history.snapshots || []).filter((s) => s.date !== today);
