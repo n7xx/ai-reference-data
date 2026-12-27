@@ -1,0 +1,156 @@
+{
+ "64": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "An example in a shop",
+   "What happens if it is not tried"
+  ],
+  "rows": [
+   [
+    "an empty input",
+    "a cart with no item",
+    "a division by zero or a white screen"
+   ],
+   [
+    "zero",
+    "a quantity of 0",
+    "an order worth zero, or an invoice that means nothing"
+   ],
+   [
+    "negative",
+    "a quantity of −1 (the experiment's bug)",
+    "a negative total, and an accounting problem"
+   ],
+   [
+    "text where a number goes",
+    "\"two\" instead of 2",
+    "a wrong calculation or an unclear error"
+   ],
+   [
+    "Arabic text",
+    "an Arabic product name in the invoice",
+    "cut or reversed letters"
+   ],
+   [
+    "a very long text",
+    "a note of five thousand characters",
+    "a broken layout, and a database refusing it"
+   ],
+   [
+    "duplication",
+    "pressing \"pay\" twice",
+    "charging twice or two orders"
+   ],
+   [
+    "a network cut",
+    "the net cutting in the middle of a payment",
+    "a pending order and no message to the user"
+   ],
+   [
+    "time boundaries",
+    "the last day of the month, a time change",
+    "wrong dates in the reports"
+   ],
+   [
+    "a big size",
+    "a cart holding 1000 items",
+    "the page stalls, and the server refuses the request"
+   ]
+  ]
+ },
+ "65": {
+  "kind": "p",
+  "html": "Not all these cases get written for every function. What gets written is what can really happen in your work. But the list works as a question: \"what happens if this field comes in empty?\" The question is cheaper than the bug."
+ },
+ "66": {
+  "kind": "h",
+  "level": 3,
+  "text": "The test that catches a real bug",
+  "id": "h66"
+ },
+ "67": {
+  "kind": "p",
+  "html": "The case I wrote in the fourth step (a negative quantity) caught a real bug. And now pay attention to something important: this bug is not strange or rare, it is the result of a design decision that was never written. The code adds anything, and nobody said that a negative quantity is forbidden. The moment the case was written, the decision became written and checkable on every change after it."
+ },
+ "68": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The difference between a test and a decision",
+  "html": "A test does not prevent the bug, it proves the decision. If the team does not agree that a negative quantity gets refused, the test will be one person's opinion. That is why a good case starts with a question for the product, not with a line of code."
+ },
+ "69": {
+  "kind": "h",
+  "level": 3,
+  "text": "When to write a test, and when to leave it",
+  "id": "h69"
+ },
+ "70": {
+  "kind": "p",
+  "html": "Not every line needs a test. The question is not \"what is the coverage percentage?\" The question is \"what hurts if this breaks?\". The rule that works in real work:"
+ },
+ "71": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "Do you write a test?"
+  ],
+  "rows": [
+   [
+    "money arithmetic, tax, discount",
+    "you must. An error here gets paid twice: once by the customer and once by the reputation"
+   ],
+   [
+    "permission: who sees what",
+    "you must. An error here is a leak, and the test stops it before publishing"
+   ],
+   [
+    "a state change: an order from \"pending\" to \"paid\"",
+    "you must. Any uncovered state becomes a lost order"
+   ],
+   [
+    "a simple display function",
+    "not necessarily. If it breaks it shows in a second"
+   ],
+   [
+    "a one-time setup",
+    "not a test, but it needs a check after the run"
+   ]
+  ]
+ },
+ "72": {
+  "kind": "p",
+  "html": "This table reduces the number of tests and raises their value. Ten tests on the arithmetic and the permission are more useful than a hundred on the look, and faster to run, and easier to maintain."
+ },
+ "73": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Pick the smallest thing in your project that holds logic, and write three cases for it: ordinary, empty, and wrong.",
+   "Run the tests with one command, and read the four numbers: the number of cases, the ones that passed, the ones that failed, and the time.",
+   "Run the coverage once, look at the branch that was not tried, and write a case for it.",
+   "Write a case that fails on purpose, and look at the shape of the output. If you cannot read the output, you will not know how to fix it.",
+   "Keep the run faster than a minute. If it is longer, split the suite: the fast one with every change, and the slow one before merging."
+  ]
+ },
+ "74": {
+  "kind": "sources",
+  "html": "<b>Section sources:</b> a real run of node --test and --experimental-test-coverage on my machine, 26 December 2026 (a cart.js file and six cases) · the Node.js test runner documentation (nodejs.org/api/test.html) · the failure output carried as it appeared."
+ },
+ "75": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The first layer · From scratch"
+ },
+ "76": {
+  "kind": "h",
+  "level": 2,
+  "text": "The kinds of tests: what gets tried",
+  "id": "h76"
+ },
+ "77": {
+  "kind": "p",
+  "html": "Not everything gets tried the same way. There are four layers, and the difference between them is in size, speed and the cost of maintenance:"
+ }
+}
