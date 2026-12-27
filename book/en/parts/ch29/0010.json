@@ -1,0 +1,80 @@
+{
+ "108": {
+  "kind": "p",
+  "html": "And the index is not free. The file grew from 11.46 MB to 16.96 MB, meaning the index itself is 5.2 MB, that is about half the size of the table, for one column. And every new insert now writes in two places: the table and the index. The index saves on reading and takes from writing. The practical rule: an index for the fields you filter or sort by a lot, and not an index for everything."
+ },
+ "109": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 4 · When documents actually win",
+  "id": "h109"
+ },
+ "110": {
+  "kind": "p",
+  "html": "If the text file is bigger and slower at searching, why do people use it? Because there are things it does better than the table, and they all come back to one thing: the shape is not fixed."
+ },
+ "111": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The shape that fits"
+  ],
+  "rows": [
+   [
+    "every record has the same fields, and the fields are known before you write a line of code",
+    "a table. The database will prevent the incomplete record without you writing any validation code."
+   ],
+   [
+    "the fields change every month, and every customer wants different fields",
+    "documents. Changing the shape needs no change to the table and no data migration."
+   ],
+   [
+    "the record itself is a tree: an order holding items, every item holding options",
+    "a document, because the tree gets stored as it is in one document instead of 3 joined tables."
+   ],
+   [
+    "you have reports and aggregation and comparison between customers",
+    "a table. GROUP BY and JOIN are the tables' original work."
+   ],
+   [
+    "you filter and sort on a particular field, and the records are in the millions",
+    "both, but with an index on that field. The shape is not what solves the problem here."
+   ]
+  ]
+ },
+ "112": {
+  "kind": "p",
+  "html": "This table is a summary of the experiment above, not an opinion: every row in it is based on a measurement or on a constraint that exists in the database itself."
+ },
+ "113": {
+  "kind": "p",
+  "html": "And the last thing, which is the one that hurts at work: \"documents\" does not mean \"without a shape\". It means the shape moved from the database to the code. And that means any mistake in the shape has nothing to stop it, it will reach the visitor. Tables stop you before the visitor, and documents make you find the mistake in production."
+ },
+ "114": {
+  "kind": "h",
+  "level": 2,
+  "text": "With an agent in 2026",
+  "id": "h114"
+ },
+ "115": {
+  "kind": "p",
+  "html": "If you ask an agent \"store the customer data\", in most cases it will choose documents or a JSON column inside a table, and tell you it is \"flexible\". That choice is not wrong in itself, but it is a default choice from what the agent learned, not a choice based on your question. What stops it is putting the condition into the request, and putting it in a form measured by a command:"
+ },
+ "116": {
+  "kind": "p",
+  "html": "\"Any field I will filter or sort by has to have an index on it, and I will check with an EXPLAIN QUERY PLAN command: if the word SCAN shows up on a big table, the work is not accepted. And if the field is inside a JSON column, you have to tell me how it will be indexed, and I will look at the plan myself.\""
+ },
+ "117": {
+  "kind": "p",
+  "html": "And after it finishes, the check is three commands, no talk:"
+ },
+ "118": {
+  "kind": "code",
+  "lang": null,
+  "text": "1) .schema users                       # the columns and their types, and the indexes\n2) EXPLAIN QUERY PLAN SELECT ... WHERE email=?;   # SEARCH, not SCAN\n3) SELECT count(*) FROM users;          # the number it measured on"
+ },
+ "119": {
+  "kind": "p",
+  "html": "Three commands that check three different things: the shape, and the plan, and the size of the data the verdict was built on."
+ }
+}
