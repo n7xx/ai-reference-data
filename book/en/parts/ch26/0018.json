@@ -1,0 +1,115 @@
+{
+ "245": {
+  "kind": "h",
+  "level": 3,
+  "text": "7 · The tool says fine while it is not working",
+  "id": "h245"
+ },
+ "246": {
+  "kind": "p",
+  "html": "The most dangerous kind of error is the one that answers with success. In the 26.3 experiment, I sent an event to the server with a phantom key, and the response was 204, and the size zero bytes. No error, no warning, and no event recorded. If that happens in production code and nobody asks beyond the status code, that event is lost forever."
+ },
+ "247": {
+  "kind": "table",
+  "head": [
+   "The response",
+   "Its real meaning",
+   "How you confirm"
+  ],
+  "rows": [
+   [
+    "204",
+    "received the request, no information on whether it was recorded",
+    "open the realtime report, or ask the validation path"
+   ],
+   [
+    "200 + an empty body",
+    "the request is accepted in form, and the content may be wrong",
+    "compare the number of events before and after the event you sent"
+   ],
+   [
+    "401 · 403",
+    "a problem in the key or the permission",
+    "read the response body, the reason is written in it"
+   ],
+   [
+    "400",
+    "the shape of the data is wrong",
+    "the response says which parameter"
+   ]
+  ]
+ },
+ "248": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The verification rule",
+  "html": "Any new event you send, do not accept it until you see it in the report with your own eyes. \"The code returned 204\" is not proof, it is only that the request left your side."
+ },
+ "249": {
+  "kind": "h",
+  "level": 2,
+  "text": "A whole case: a shop losing while it thinks it is winning",
+  "id": "h249"
+ },
+ "250": {
+  "kind": "p",
+  "html": "The cases above are each on their own. At work they come together, and that is what disguises the problem. This example is composed of the faults above, and every step in it has a sign and a command."
+ },
+ "251": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The report says 120 conversions, and the payment provider says 95 invoices.</b> The first difference: 25. The first check: is the purchase event on the button or on the server's confirmation? If it is on the button, every refused attempt gets counted as a conversion."
+ },
+ "252": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The net money is lower than expected by 6%.</b> The check: the provider's commission, the refunds, and the chargebacks. In this case the refunds were 8% and not 4%, and the cause was a product shipping late, not a payment problem."
+ },
+ "253": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>Three payments were charged twice.</b> The check: is the idempotency key generated inside the function or outside it? If it is inside, every attempt is a new operation. The answer: it gets generated before the operation and stored with the order."
+ },
+ "254": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>The checkout page is slow after an advertising tag was added.</b> The check: the script's size and its time. The decision is not \"remove the tag\" straight away, the decision is that the tag loads after the interaction, and the speed gets measured before and after."
+ },
+ "255": {
+  "kind": "rich",
+  "cls": "",
+  "html": "<b>A customer asked for their data to be deleted.</b> The check: the map of the places. Deleting from the database alone is not deletion, and the backup and the tool still hold data."
+ },
+ "256": {
+  "kind": "p",
+  "html": "Notice that these five are not \"technical faults\". Four of them are design decisions: where the event goes, when the key is made, when the tag loads, and what gets deleted. Those decisions are taken once, and they keep having an effect for years."
+ },
+ "257": {
+  "kind": "h",
+  "level": 2,
+  "text": "Three signs the experiment will say nothing",
+  "id": "h257"
+ },
+ "258": {
+  "kind": "p",
+  "html": "There are experiments that get run and finish and say \"no difference\", and the reason is not that the difference is not there, the reason is that the experiment itself was never going to see it. Three signs tell you early:"
+ },
+ "259": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "1 · The sample is small",
+  "html": "The traffic is less than the number required. Any difference will come out as noise, and any decision will be taken on a feeling."
+ },
+ "260": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "2 · The change is not noticeable",
+  "html": "Changing a button's colour by one shade, or a line at the end of the page. The effect, if it exists, is smaller than what your sample can measure."
+ },
+ "261": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "3 · The metric is far away",
+  "html": "An experiment on a page, and the metric is a sale a month later. That distance holds many factors that drown the effect."
+ }
+}
