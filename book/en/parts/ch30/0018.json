@@ -1,0 +1,118 @@
+{
+ "176": {
+  "kind": "p",
+  "html": "It happens when: five branches are waiting, and every one of them says \"done\", and you do not know where to start."
+ },
+ "177": {
+  "kind": "p",
+  "html": "The group review starts with the automatic, and after that the human looks at what the automatic cannot rule on. The order saves most of the time:"
+ },
+ "178": {
+  "kind": "table",
+  "head": [
+   "The minute",
+   "What you do",
+   "Why first"
+  ],
+  "rows": [
+   [
+    "0 – 5",
+    "the build and the tests on every branch",
+    "it throws out half the work without you reading a line"
+   ],
+   [
+    "5 – 10",
+    "git diff --stat for every branch",
+    "it shows you the size of the work and the files outside the scope"
+   ],
+   [
+    "10 – 20",
+    "the diff in the sensitive files",
+    "the real danger is here"
+   ],
+   [
+    "20 – 25",
+    "the conflicts between the branches",
+    "they show up when you look at them together"
+   ],
+   [
+    "25 – 30",
+    "a decision: merge, send back, or redo",
+    "a written decision for every branch"
+   ]
+  ]
+ },
+ "179": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Do not read any branch before the automatic passes. A branch that does not build does not need your review.",
+   "Make a simple table: the branch, the state, the decision. And fill it in as you go.",
+   "Merge one at a time, and run the tests after every merge. Merging in a batch hides the source of the problem.",
+   "A branch that needs more work: send it back to the agent with the output of the failure, not with a description."
+  ]
+ },
+ "180": {
+  "kind": "sources",
+  "html": "<b>Sources for this section:</b> the Git documentation for branches and worktree · the guides to running several agents on the same repository · the practice of reviewing parallel requests in engineering teams."
+ },
+ "181": {
+  "kind": "p",
+  "html": "There is no screenshot here, on purpose. The list of parallel sessions shows up inside an app that needs an account, and photographing it would have meant signing in with someone's account on someone else's product. The setup itself is made with two commands: git worktree add ../proj-a -b feat/a and after it git worktree add ../proj-b -b feat/b, and then git worktree list shows you every copy on which branch and in which folder. Any parallel tool does the same thing behind the interface: a separate folder, a separate branch, and a separate session."
+ },
+ "182": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · at work"
+ },
+ "183": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 27 · How do I connect the AI to the repo without opening everything to it?",
+  "id": "h183"
+ },
+ "184": {
+  "kind": "p",
+  "html": "It happens when: you give the agent access to the whole repository with a personal key, and find out later that this key does everything."
+ },
+ "185": {
+  "kind": "p",
+  "html": "Access is fixed by three things: what it sees, what it writes, and where it writes. The least setup that works:"
+ },
+ "186": {
+  "kind": "table",
+  "head": [
+   "The level",
+   "The safe way",
+   "Why"
+  ],
+  "rows": [
+   [
+    "reading",
+    "a read-only key for the needed repository",
+    "if it leaks, there is no writing"
+   ],
+   [
+    "writing",
+    "one branch, and the merge by your hand",
+    "the real barrier is the merge"
+   ],
+   [
+    "the sensitive files",
+    "outside the agent's scope: .env, deploy keys",
+    "there is no reason for it to read them"
+   ],
+   [
+    "the account",
+    "a bot or robot account, not yours",
+    "you can stop the access without touching your account"
+   ]
+  ]
+ },
+ "187": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the files the agent does not see\necho \".env\" >> .gitignore\necho \".env.local\" >> .gitignore\n# make sure no secret got written into the history\ngit log -p | grep -i \"api_key\" | head"
+ }
+}
