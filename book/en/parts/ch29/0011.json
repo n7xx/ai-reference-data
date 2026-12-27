@@ -1,0 +1,123 @@
+{
+ "120": {
+  "kind": "h",
+  "level": 2,
+  "text": "Where the agent goes wrong, and how to check exactly",
+  "id": "h120"
+ },
+ "121": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "How you know",
+   "The check"
+  ],
+  "rows": [
+   [
+    "it put an index on every column \"for safety\"",
+    "the file grew, and inserting got slower",
+    "ask for the number of indexes and the file size, and measure inserting 1000 rows before and after"
+   ],
+   [
+    "it put the fields you filter on inside a JSON column",
+    "the page opens, but the query takes time",
+    "EXPLAIN QUERY PLAN on that field: if it says SCAN, then it is not indexed"
+   ],
+   [
+    "it said \"flexible, needs no validation\"",
+    "a record missing a field got in without anyone noticing",
+    "try inserting a record missing a field, and see whether the database refused it or accepted it"
+   ],
+   [
+    "it measured on an empty database",
+    "everything is fast in the test, and slow for visitors",
+    "fill 200000 rows, and then measure again with the same command"
+   ],
+   [
+    "it changed the record shape and forgot the migration",
+    "the new code works, and the old code reads the same table",
+    "take a copy of the old data, and run the new code on it before deploying"
+   ]
+  ]
+ },
+ "122": {
+  "kind": "h",
+  "level": 2,
+  "text": "What has to come out of this section",
+  "id": "h122"
+ },
+ "123": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The number or the evidence"
+  ],
+  "rows": [
+   [
+    "the same data in the two shapes",
+    "11.46 MB of table against 22.15 MB of documents"
+   ],
+   [
+    "with no index, it reads everything",
+    "SCAN users, and the time 6.94 ms for one record"
+   ],
+   [
+    "the index changes the plan and the time",
+    "SEARCH ... USING INDEX, and the time 0.06 ms"
+   ],
+   [
+    "the index has a price",
+    "5.2 MB of space, and extra writing with every insert"
+   ],
+   [
+    "the shape is not speed",
+    "documents win when the shape changes, and tables in reports and rules"
+   ]
+  ]
+ },
+ "124": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Take one query from your project and run EXPLAIN QUERY PLAN on it. If SCAN shows up on a big table, you have work to do.",
+   "Make an index on the field you filter by, and measure the time before and after with the same command, and record the size before and after.",
+   "If you are using a JSON column, count the fields you filter on inside it. Any one of them needs an index, or has to come down into a normal column.",
+   "Write in the project file: the tables, and the indexes, and the reason. The review a month later starts from that file.",
+   "If the shape really does change every month, take documents, and put the validation in the code, and test it with an incomplete record."
+  ]
+ },
+ "125": {
+  "kind": "sources",
+  "html": "<b>Sources for this section:</b> real measurements on my machine on 26 December 2026 (SQLite, 200000 rows, 7 runs for each query, and a JSON file with the same records) · the <code>EXPLAIN QUERY PLAN</code> and <code>CREATE INDEX</code> outputs from the same day · the SQLite documentation for the index and the query plan · the MongoDB documentation for indexes and documents."
+ },
+ "126": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "Layer two · at work"
+ },
+ "127": {
+  "kind": "h",
+  "level": 2,
+  "text": "The idea, in plain words",
+  "id": "h127"
+ },
+ "128": {
+  "kind": "p",
+  "html": "The type is a note on the shape of the value: this is a number, this is text, this is an object holding a name and a price. The check happens before the code runs, not while it runs. Meaning the type catches the mistake while you are writing, before you even open the page."
+ },
+ "129": {
+  "kind": "p",
+  "html": "Imagine a receptionist at the warehouse door: they look at the sheet before it goes in, and if it says the price is text instead of a number they refuse it. That receptionist will not know whether the price is right or wrong, they only make sure the shape is correct. Tests are something else: they run the code and look at the result. The type guards the shape, and the test guards the behaviour, and neither of them replaces the other."
+ },
+ "130": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 1 · A small project, and a working check",
+  "id": "h130"
+ },
+ "131": {
+  "kind": "p",
+  "html": "The project is 6 small functions in one file: adding up prices, taking a percentage discount, formatting the price in pounds, the average, the tax, and clamping a quantity between a minimum and a maximum. And it has 7 tests that run these functions and compare the result to the expected one. And the check is two kinds: a type check (tsc) and tests (node --test). The baseline before any change:"
+ }
+}
