@@ -1,0 +1,124 @@
+{
+ "132": {
+  "kind": "code",
+  "lang": null,
+  "text": "npx tsc --noEmit                     # 0 errors\nnode --test test/cart.test.js        # pass 7   fail 0\n# full check (tsc --noEmit + tsc + tests): 0.72 s"
+ },
+ "133": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026, Node.js v22.24.0. The project is sound: not one type error, and every test passes."
+ },
+ "134": {
+  "kind": "p",
+  "html": "One small thing worth mentioning, because it repeats with every agent: the first run of the check failed before it checked anything, with error TS5011, because the config file did not tell the compiler where the source files are. That is not a defect in the types, it is a missing setting, and I added it (rootDir) and it worked. The difference matters: that error was in the setting, and all the errors that follow are in the code itself."
+ },
+ "135": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 2 · 10 deliberate changes, and who caught them",
+  "id": "h135"
+ },
+ "136": {
+  "kind": "p",
+  "html": "The method is called mutation testing: you change one thing in the code, break it on purpose, and then see whether your check catches it. I made 10 changes, each one in a single line, and ran the check and the tests after each one, and put the file back the way it was at the end:"
+ },
+ "137": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The change",
+   "The type check",
+   "The tests"
+  ],
+  "rows": [
+   [
+    "M1",
+    "the average returns text instead of a number",
+    "caught it · TS2322",
+    "passed"
+   ],
+   [
+    "M2",
+    "the item price is typed as text instead of a number",
+    "caught it · TS2322",
+    "passed"
+   ],
+   [
+    "M3",
+    "the price formatting shows one decimal instead of two",
+    "passed",
+    "caught it · 1 fail"
+   ],
+   [
+    "M4",
+    "the discount forgot to divide by 100",
+    "passed",
+    "caught it · 1 fail"
+   ],
+   [
+    "M5",
+    "the tax rounds down instead of to the nearest number",
+    "passed",
+    "caught it · 1 fail"
+   ],
+   [
+    "M6",
+    "a quantity above the maximum comes back unchanged",
+    "passed",
+    "caught it · 1 fail"
+   ],
+   [
+    "M7",
+    "a quantity below the minimum comes back unchanged",
+    "passed",
+    "passed"
+   ],
+   [
+    "M8",
+    "the sum skips the last item",
+    "passed",
+    "caught it · 1 fail"
+   ],
+   [
+    "M9",
+    "the sum sorts the caller's array in place",
+    "passed",
+    "passed"
+   ],
+   [
+    "M10",
+    "the formatting function is marked async and returns text",
+    "caught it · TS1064",
+    "caught it · 1 fail"
+   ]
+  ]
+ },
+ "138": {
+  "kind": "p",
+  "html": "10 changes, each one applied on its own to a sound file, and the check and the tests ran after each one. These numbers are run outputs, not estimates."
+ },
+ "139": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 3 · The tally: 2 and 5 and 1 and 2",
+  "id": "h139"
+ },
+ "140": {
+  "kind": "p",
+  "html": "Of 10 changes: 2 were caught by the type check alone (M1 and M2), and 5 were caught by the tests alone (M3 and M4 and M5 and M6 and M8), and 1 was caught by both (M10), and 2 nobody caught (M7 and M9). Meaning 8 of 10 got caught, and 2 went through the whole check while breaking something real."
+ },
+ "141": {
+  "kind": "p",
+  "html": "What the type check caught is the shape: a function returning text while it is written that it returns a number, or a field with the wrong type. And what the tests caught is the behaviour: a wrong number in the calculation, or a branch with no coverage. And that is what makes the argument \"types or tests\" a wrong argument from the start: each one sees something the other does not."
+ },
+ "142": {
+  "kind": "p",
+  "html": "And the two that went through are the real lesson. M7 is a whole branch in the function (a quantity below the minimum) with no test for it, so the change went through with nobody noticing. M9 is the more dangerous one: the function sorts the caller's array in place. The sum came out right, so every test passed, and the types saw nothing wrong, because the shape was sound. What got wrecked was the caller's data, and nobody measured it. The fix is not a better tool, the fix is a test that says: after the call, the original array is as it was."
+ },
+ "143": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 4 · Where the cost actually is",
+  "id": "h143"
+ }
+}
