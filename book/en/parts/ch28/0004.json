@@ -1,0 +1,123 @@
+{
+ "36": {
+  "kind": "p",
+  "html": "In 2026 there is a step between the code you write and the file the browser takes, and it is called the build. It gathers the files, removes what is not used, and shrinks the names. I tried it with a modern build tool on the same code:"
+ },
+ "37": {
+  "kind": "code",
+  "lang": null,
+  "text": "esbuild src/app.js --bundle --minify --outfile=dist/app.js\n\n  dist/app.js  325b\n\n⚡ Done in 2ms"
+ },
+ "38": {
+  "kind": "p",
+  "html": "A real output from 26 December 2026. The final file is 325 bytes, and 259 bytes after compression, and the whole build 2 milliseconds."
+ },
+ "39": {
+  "kind": "p",
+  "html": "This step is the real difference between the two eras. In 2020 you carried the library's size as it was, because nobody gathered the files and removed the extra. In 2026 the tool does that in a fraction of a second, and gives you a number you can measure."
+ },
+ "40": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 5 · Measuring in the browser",
+  "id": "h40"
+ },
+ "41": {
+  "kind": "p",
+  "html": "The size alone is not enough, because the real question is: how long does the user wait? I ran the two versions in a real browser on the same machine, and measured from inside the page itself:"
+ },
+ "42": {
+  "kind": "table",
+  "head": [
+   "The measurement",
+   "The 2020 version",
+   "The 2026 version",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "the number of JavaScript files",
+    "2",
+    "1",
+    "one file fewer"
+   ],
+   [
+    "the transferred JS size",
+    "90595 bytes",
+    "803 bytes",
+    "less than 1%"
+   ],
+   [
+    "the JS size after decompression",
+    "89995 bytes",
+    "503 bytes",
+    "179 times"
+   ],
+   [
+    "page readiness (DCL)",
+    "53 ms",
+    "27 ms",
+    "twice as fast"
+   ],
+   [
+    "the full load (load)",
+    "78 ms",
+    "39 ms",
+    "twice as fast"
+   ],
+   [
+    "the total requests",
+    "4",
+    "2",
+    "two requests fewer"
+   ]
+  ]
+ },
+ "43": {
+  "kind": "p",
+  "html": "A measurement from inside the browser on the local server, 26 December 2026. The numbers change on a real network, but the ratio between the two versions is what matters."
+ },
+ "44": {
+  "kind": "p",
+  "html": "Notice something important: the difference in time here is 26 milliseconds, and it is a small difference on a fast machine and a local server. On a phone on a slow network, those ninety kilobytes turn into seconds, and the difference grows with every first visit a visitor makes."
+ },
+ "45": {
+  "kind": "h",
+  "level": 3,
+  "text": "Requests are not only size",
+  "id": "h45"
+ },
+ "46": {
+  "kind": "p",
+  "html": "Size is not the only number that makes a difference. The number of requests matters too, because every request pays the price of starting a connection before a single byte comes down. The old version made four requests, and the new one two. The two extra requests are not big in size, but every one of them pays the price of its turn in the queue."
+ },
+ "47": {
+  "kind": "table",
+  "head": [
+   "The request",
+   "The 2020 version",
+   "The 2026 version",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "the page",
+    "1",
+    "1",
+    "—"
+   ],
+   [
+    "scripts",
+    "2",
+    "1",
+    "one request fewer"
+   ],
+   [
+    "the total requests",
+    "4",
+    "2",
+    "half"
+   ]
+  ]
+ }
+}
