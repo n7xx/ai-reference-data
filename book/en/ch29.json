@@ -1,0 +1,3537 @@
+{
+ "number": 29,
+ "slug": "29",
+ "title_ar": "الخلافـــات الكبيـــرة في المجـــال",
+ "title_en": "The Big Arguments in the Field",
+ "running_head": "Chapter 29 · The Big Arguments in the Field",
+ "opener": {
+  "kicker": "Context · the arguments that repeat",
+  "title": "The Big Arguments in the Field",
+  "lead": "There are four arguments that repeat in every team, in every job interview, and in every post: does the page come from the server or from the browser? a relational database or documents? types in the code or not? and does the agent's code deserve trust? This chapter does not tell you who is right. It tells you what each argument gets measured by, what gets said about it without being measured, and it shows the measurement I made myself on all four."
+ },
+ "words": 11271,
+ "minutes": 59,
+ "groups": [
+  {
+   "kind": "stats",
+   "items": [
+    {
+     "v": "1788",
+     "l": "ms"
+    },
+    {
+     "v": "6.94",
+     "l": "ms"
+    },
+    {
+     "v": "3",
+     "l": "of 10"
+    },
+    {
+     "v": "5.2",
+     "l": "MB"
+    }
+   ],
+   "i": 0
+  },
+  {
+   "kind": "p",
+   "html": "Four numbers from the chapter, all from a real run on 26 December 2026: the time content appears on a page the browser builds, the time of a query on 200 thousand rows with no index, the number of faults the type check caught out of ten, and the size of one index on one column.",
+   "text": "Four numbers from the chapter, all from a real run on 26 December 2026: the time content appears on a page the browser builds, the time of a query on 200 thousand rows with no index, the number of faults the type check caught out of ten, and the size of one index on one column.",
+   "i": 1
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter covers, and what it avoids",
+   "id": "h2",
+   "i": 2
+  },
+  {
+   "kind": "p",
+   "html": "The argument in the field is of two kinds: an argument about taste, and an argument about measurement. The argument of taste (\"I am comfortable with React\") has no resolution, and no point in the first place. The argument of measurement has a resolution: you run the experiment, look at the number, and decide. This chapter takes four famous arguments, and turns them from talk into measurement. It will not tell you \"use such and such\", it will tell you \"measure such and such, then decide, and write where your reason for the decision lives\".",
+   "text": "The argument in the field is of two kinds: an argument about taste, and an argument about measurement. The argument of taste (\"I am comfortable with React\") has no resolution, and no point in the first place. The argument of measurement has a resolution: you run the experiment, look at the number, and decide. This chapter takes four famous arguments, and turns them from talk into measurement. It will not tell you \"use such and such\", it will tell you \"measure such and such, then decide, and write where your reason for the decision lives\".",
+   "i": 3
+  },
+  {
+   "kind": "p",
+   "html": "And there is something important: these arguments are not purely technical. Behind every one of them sits another question: who pays the cost, and when do they pay it. A page that gets built in the browser saves the server and costs the visitor. An index speeds reading and costs writing and space. Types cost writing time and save fixing time. And the agent's code saves writing time and costs review time. This chapter puts the cost in front of every option.",
+   "text": "And there is something important: these arguments are not purely technical. Behind every one of them sits another question: who pays the cost, and when do they pay it. A page that gets built in the browser saves the server and costs the visitor. An index speeds reading and costs writing and space. Types cost writing time and save fixing time. And the agent's code saves writing time and costs review time. This chapter puts the cost in front of every option.",
+   "i": 4
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to read this chapter",
+   "html": "If you are just starting, begin with 29.1 and 29.2: they hold the first experiment in full by hand, step by step with a screenshot and a time. And if you are already working and feel that every meeting becomes the same discussion, read 29.5 first: it holds the argument that concerns the agent's code, and the measurement that settles it.",
+   "i": 5
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's map",
+   "id": "h6",
+   "i": 6
+  },
+  {
+   "kind": "p",
+   "html": "Every topic is learned three times: by hand from scratch, with an agent at work, and then under the lid: where it breaks and how to check it.",
+   "text": "Every topic is learned three times: by hand from scratch, with an agent at work, and then under the lid: where it breaks and how to check it.",
+   "i": 7
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The topic",
+    "The first layer · from scratch",
+    "The second layer · at work",
+    "The third layer · under the lid"
+   ],
+   "rows": [
+    [
+     "The arguments: four discussions that repeat",
+     "29.1: an argument of taste and an argument of measurement",
+     "29.3: a relational database or documents",
+     "29.5: the agent's code, and who proves it is right"
+    ],
+    [
+     "29.2: the page from the server or from the browser",
+     "29.4: types, and their real cost"
+    ]
+   ],
+   "i": 8
+  },
+  {
+   "kind": "callout",
+   "variant": "quote",
+   "title": "One rule that governs the whole chapter",
+   "html": "Any argument gets settled by one question: what is the cheapest thing you can measure today that gives you the answer? If there is none, then the argument is still an opinion, and its place is not in an engineering meeting.",
+   "i": 9
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "The first layer · From scratch",
+   "i": 10
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h11",
+   "i": 11
+  },
+  {
+   "kind": "p",
+   "html": "One person tells you \"I am comfortable with an automatic car\", and another says \"the manual is cheaper and I control it\". Both arrive at the same place. The decision depends on the road: Cairo traffic or a motorway? a new driver or an experienced one? your own car or a rented one? There is no single right answer for the whole world, and there is a right answer for each case, and the answer changes when the case changes.",
+   "text": "One person tells you \"I am comfortable with an automatic car\", and another says \"the manual is cheaper and I control it\". Both arrive at the same place. The decision depends on the road: Cairo traffic or a motorway? a new driver or an experienced one? your own car or a rented one? There is no single right answer for the whole world, and there is a right answer for each case, and the answer changes when the case changes.",
+   "i": 12
+  },
+  {
+   "kind": "p",
+   "html": "On the web it is the same story, except people argue as if there were a single answer. \"The page comes from the server\" and \"a relational database\" and \"you must have types\" and \"the agent's code is not trustworthy\": every one of them is a true sentence in one case, and a wrong sentence in another. What changes is the case, and what proves the case is measurement.",
+   "text": "On the web it is the same story, except people argue as if there were a single answer. \"The page comes from the server\" and \"a relational database\" and \"you must have types\" and \"the agent's code is not trustworthy\": every one of them is a true sentence in one case, and a wrong sentence in another. What changes is the case, and what proves the case is measurement.",
+   "i": 13
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The term: a trade-off",
+   "id": "h14",
+   "i": 14
+  },
+  {
+   "kind": "p",
+   "html": "A trade-off means that every option takes something from you and gives you something. No option gives you everything and takes nothing; if someone told you that, then they do not understand the option or they are selling you something. A trade-off is not philosophical talk: it is a table with two columns, \"what it saves\" and \"what it costs\", and every cell in it has a number or evidence.",
+   "text": "A trade-off means that every option takes something from you and gives you something. No option gives you everything and takes nothing; if someone told you that, then they do not understand the option or they are selling you something. A trade-off is not philosophical talk: it is a table with two columns, \"what it saves\" and \"what it costs\", and every cell in it has a number or evidence.",
+   "i": 15
+  },
+  {
+   "kind": "p",
+   "html": "And when you put the two options in that table, two things happen. The first is that half the arguments disappear, because the two come out equal on one thing and different on another, so the discussion becomes about the thing that actually makes a difference. And the second is that what remains an argument becomes an argument about values: what you put ahead of what, and that is your decision and not the technology's.",
+   "text": "And when you put the two options in that table, two things happen. The first is that half the arguments disappear, because the two come out equal on one thing and different on another, so the discussion becomes about the thing that actually makes a difference. And the second is that what remains an argument becomes an argument about values: what you put ahead of what, and that is your decision and not the technology's.",
+   "i": 16
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Three questions that close any argument",
+   "id": "h17",
+   "i": 17
+  },
+  {
+   "kind": "p",
+   "html": "You do not need to be an expert to ask these questions, and you do not need to read ten articles. These three questions are enough in most discussions you will sit in:",
+   "text": "You do not need to be an expert to ask these questions, and you do not need to read ten articles. These three questions are enough in most discussions you will sit in:",
+   "i": 18
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "Why it is the one that settles it",
+    "How you get its answer"
+   ],
+   "rows": [
+    [
+     "who pays the cost?",
+     "every option has its cost on someone: the visitor, or the server, or the team, or whoever reads the code a year later",
+     "write the payer's name beside every option. If the name is the same for both, then the argument is not here"
+    ],
+    [
+     "when do they pay it?",
+     "a cost paid once at writing time, and a cost paid every time the visitor opens the page. The two are not the same thing",
+     "ask: does this number repeat every day or once a month? Repetition changes the decision"
+    ],
+    [
+     "what is the cheapest measurement available?",
+     "if there is a measurement taking a minute, then there is no reason to argue without a number",
+     "one command in the terminal, or opening the network tab, or measuring a time in the browser. Anything under ten minutes"
+    ]
+   ],
+   "i": 19
+  },
+  {
+   "kind": "p",
+   "html": "And the third question is the most important of them. Most arguments that take a whole meeting get settled by one command in the terminal. The problem is that this command does not get run, so people keep talking. In the next section you will see that command exactly, on one of the most famous arguments in the field.",
+   "text": "And the third question is the most important of them. Most arguments that take a whole meeting get settled by one command in the terminal. The problem is that this command does not get run, so people keep talking. In the next section you will see that command exactly, on one of the most famous arguments in the field.",
+   "i": 20
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "See for yourself: the first command in any argument",
+   "id": "h21",
+   "i": 21
+  },
+  {
+   "kind": "p",
+   "html": "Before any talk about \"the page is heavy\" or \"the server is slow\", take two numbers with one command: curl -s -o /dev/null -w \"%{size_download} %{time_total}\" https://example.com/. On my machine on 26 December 2026 it returned 577 bytes in 62 milliseconds, and the response code 200. That number alone says nothing, but it is the right beginning: I learned that the HTML itself is small, so if the page is heavy for the visitor, the weight comes from something else: images, or fonts, or a script.",
+   "text": "Before any talk about \"the page is heavy\" or \"the server is slow\", take two numbers with one command: curl -s -o /dev/null -w \"%{size_download} %{time_total}\" https://example.com/. On my machine on 26 December 2026 it returned 577 bytes in 62 milliseconds, and the response code 200. That number alone says nothing, but it is the right beginning: I learned that the HTML itself is small, so if the page is heavy for the visitor, the weight comes from something else: images, or fonts, or a script.",
+   "i": 22
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The difference between an argument of taste and an argument of measurement",
+   "id": "h23",
+   "i": 23
+  },
+  {
+   "kind": "p",
+   "html": "This table is the one you will use in every coming discussion. The last column is the important one: every kind of argument has a different response, and mixing the two is what makes meetings repeat themselves.",
+   "text": "This table is the one you will use in every coming discussion. The last column is the important one: every kind of argument has a different response, and mixing the two is what makes meetings repeat themselves.",
+   "i": 24
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The kind",
+    "Its sign",
+    "An example",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "an argument of taste",
+     "no number changes, and both sides repeat the same sentence in a different form",
+     "\"I am not comfortable with the shape of this code\"",
+     "ask for the criterion. If there is no criterion, close the discussion and decide by responsibility, and write down that it was a decision of taste"
+    ],
+    [
+     "an argument of measurement",
+     "there is a number that can be measured, and both sides accept the number as judge",
+     "\"do types save time or waste it?\"",
+     "run the experiment, write the number, the date and the method, and decide"
+    ],
+    [
+     "an argument of case",
+     "each side is right in a different case, and they are talking about two cases",
+     "\"the page from the server is faster\" and \"from the browser is cheaper\"",
+     "write the case: the kind of page, who the visitor is, and the size of the content. Then measure both cases"
+    ],
+    [
+     "an argument of interest",
+     "the side defending has taken money or fame from the option",
+     "\"this tool is better\" with no number",
+     "ask for the number from a third source. It is no fault that someone defends their tool, but the number has to come from outside"
+    ]
+   ],
+   "i": 25
+  },
+  {
+   "kind": "p",
+   "html": "Notice that three kinds out of four get resolved by measurement or by fixing the case. Only the fourth kind needs a senior person to decide. And that means most of the discussions you see do not need a manager, they need a command in the terminal and someone to write the result.",
+   "text": "Notice that three kinds out of four get resolved by measurement or by fixing the case. Only the fourth kind needs a senior person to decide. And that means most of the discussions you see do not need a manager, they need a command in the terminal and someone to write the result.",
+   "i": 26
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The mistake that repeats",
+   "html": "People confuse \"I tried it\" with \"I measured it\". Tried means you opened the page and felt it was faster. Measured means there is a number, a method, a date, and you can repeat it. The second is what closes the discussion.",
+   "i": 27
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h28",
+   "i": 28
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or evidence"
+   ],
+   "rows": [
+    [
+     "the technical argument is of two kinds",
+     "taste with no criterion, and measurement that both sides accept as judge"
+    ],
+    [
+     "every option is a trade-off",
+     "a table: what it saves, what it costs, and who pays"
+    ],
+    [
+     "the number needs a method and a date",
+     "577 bytes in 62 milliseconds, 26 December 2026"
+    ]
+   ],
+   "i": 29
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take the last technical argument in your work, and write it in one line: the two sides, and each one's sentence.",
+    "Identify its kind: taste, or measurement, or case, or interest.",
+    "If it is measurement, write the measurement that will settle it and its time. If it is under ten minutes, do it today.",
+    "If it is taste, close it with a written decision and responsibility by name.",
+    "Keep the decision in a file in the project: an unwritten decision comes back after a month with the same discussion."
+   ],
+   "i": 30
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Section sources:</b> real <code>curl</code> outputs on my machine on 26 December 2026 · the curl documentation for the <code>-w</code> and <code>-o</code> options · the MDN documentation for the meaning of the 200 response code · the detailed measurements in the coming sections all come from a real run on the same day.",
+   "i": 31
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h32",
+   "i": 32
+  },
+  {
+   "kind": "p",
+   "html": "A restaurant serving one dish. One time it prepares the dish in the kitchen and brings you a ready plate at the table: you eat straight away, but the kitchen carried all the work. And another time it brings you an empty plate with the pan and the oil, and you cook at the table: the table arrived faster, but you are waiting to eat, and the kitchen is at ease.",
+   "text": "A restaurant serving one dish. One time it prepares the dish in the kitchen and brings you a ready plate at the table: you eat straight away, but the kitchen carried all the work. And another time it brings you an empty plate with the pan and the oil, and you cook at the table: the table arrived faster, but you are waiting to eat, and the kitchen is at ease.",
+   "i": 33
+  },
+  {
+   "kind": "p",
+   "html": "On the web: the \"kitchen\" is the server, the \"table\" is the browser, and the \"food\" is the content the visitor wants. The first version is called a server-side rendered page, and the second is called a client-side rendered page. In 2026 most frameworks do both, and let you choose per page. The real difference is not in the tools, the difference is in who carries the drawing work, and when the visitor sees the content.",
+   "text": "On the web: the \"kitchen\" is the server, the \"table\" is the browser, and the \"food\" is the content the visitor wants. The first version is called a server-side rendered page, and the second is called a client-side rendered page. In 2026 most frameworks do both, and let you choose per page. The real difference is not in the tools, the difference is in who carries the drawing work, and when the visitor sees the content.",
+   "i": 34
+  },
+  {
+   "kind": "p",
+   "html": "And that difference has a price in both cases. When the kitchen prepares the dish, the server carries more work with every visitor, and the visitor receives something ready. And when the table cooks, the server finishes fast, and the visitor carries the work. There is no free option, there is an option where you choose who pays: the server, or the visitor.",
+   "text": "And that difference has a price in both cases. When the kitchen prepares the dish, the server carries more work with every visitor, and the visitor receives something ready. And when the table cooks, the server finishes fast, and the visitor carries the work. There is no free option, there is an option where you choose who pays: the server, or the visitor.",
+   "i": 35
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1 · The same content, twice",
+   "id": "h36",
+   "i": 36
+  },
+  {
+   "kind": "p",
+   "html": "For the comparison to be fair, the content has to be exactly one thing: 500 products, each with a name and a price. I made one data file, and then produced two versions from it: the server version puts the 500 products inside the HTML itself, and the browser version sends an empty shell and the data arrives after that.",
+   "text": "For the comparison to be fair, the content has to be exactly one thing: 500 products, each with a name and a price. I made one data file, and then produced two versions from it: the server version puts the 500 products inside the HTML itself, and the browser version sends an empty shell and the data arrives after that.",
+   "i": 37
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "wc -c ssr.html csr.html csr.js data.json\n 19604 ssr.html\n   270 csr.html\n   171 csr.js\n 24756 data.json",
+   "i": 38
+  },
+  {
+   "kind": "p",
+   "html": "Real sizes on my machine on 26 December 2026. The server version is one big file, and the browser version is four small and medium files.",
+   "text": "Real sizes on my machine on 26 December 2026. The server version is one big file, and the browser version is four small and medium files.",
+   "i": 39
+  },
+  {
+   "kind": "p",
+   "html": "The first observation: the server version is one file of 19604 bytes, and the browser version totals 25197 bytes spread over three files (270 + 171 + 24756). Meaning the browser version is not smaller, it is only smaller in the first file. The thing that arrives first is small, and the thing the visitor needs is big.",
+   "text": "The first observation: the server version is one file of 19604 bytes, and the browser version totals 25197 bytes spread over three files (270 + 171 + 24756). Meaning the browser version is not smaller, it is only smaller in the first file. The thing that arrives first is small, and the thing the visitor needs is big.",
+   "i": 40
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2 · Look at the shape the visitor sees",
+   "id": "h41",
+   "i": 41
+  },
+  {
+   "kind": "p",
+   "html": "The two versions show exactly the same thing: the same list, the same order, and the same prices. And the shot below is not evidence of the method, it is evidence that the look does not differ: the same thing the visitor sees, and however long you look at the picture you will not know whether the content was in the file or got generated afterwards. The shot below is from the server version, and the one after it from the browser version, and both from the same browser and the same size:",
+   "text": "The two versions show exactly the same thing: the same list, the same order, and the same prices. And the shot below is not evidence of the method, it is evidence that the look does not differ: the same thing the visitor sees, and however long you look at the picture you will not know whether the content was in the file or got generated afterwards. The shot below is from the server version, and the one after it from the browser version, and both from the same browser and the same size:",
+   "i": 42
+  },
+  {
+   "kind": "figure",
+   "src": "/chapters/ch29/ssr.png",
+   "alt": "The server version",
+   "caption": "A screenshot from the server version, 26 December 2026: the whole list is there in the HTML that reached the browser, and the browser made no extra request.",
+   "i": 43
+  },
+  {
+   "kind": "p",
+   "html": "And exactly the same shot is what appears from the browser version, after the content arrives: the same list, the same order, and the same prices, to the point that the two files produced from the two shots came out the same size in bytes. And that is what makes the argument hard: the visitor sees no difference. What differs happens in the moment between the request and the content appearing, and it does not show in a picture, it shows in a measurement.",
+   "text": "And exactly the same shot is what appears from the browser version, after the content arrives: the same list, the same order, and the same prices, to the point that the two files produced from the two shots came out the same size in bytes. And that is what makes the argument hard: the visitor sees no difference. What differs happens in the moment between the request and the content appearing, and it does not show in a picture, it shows in a measurement.",
+   "i": 44
+  },
+  {
+   "kind": "p",
+   "html": "And when you ask someone \"is this page fast or slow?\" while they look at the screen, they are judging the moment they saw the content, not the moment the request went out. And the difference between the two moments is the whole subject of this section: the number that matters is not the loading number, it is the number the visitor felt. That is why the two shots above will not settle the argument, however long you look at them: both reached the same shape, and the whole difference is in the road.",
+   "text": "And when you ask someone \"is this page fast or slow?\" while they look at the screen, they are judging the moment they saw the content, not the moment the request went out. And the difference between the two moments is the whole subject of this section: the number that matters is not the loading number, it is the number the visitor felt. That is why the two shots above will not settle the argument, however long you look at them: both reached the same shape, and the whole difference is in the road.",
+   "i": 45
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The two roads in one diagram",
+   "id": "h46",
+   "i": 46
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "",
+   "html": "Diagram · what happens in each version. The server version: a request → the server builds HTML holding the content → the browser receives 19604 bytes → it paints. No second request. The browser version: a request → the server sends 270 empty bytes → the browser downloads the script (171) → the script requests the data (24756) → the data arrives → the browser builds the list and paints.",
+   "i": 47
+  },
+  {
+   "kind": "p",
+   "html": "A diagram, not a screenshot: this is the order of steps every version walks through, written from the code I ran.",
+   "text": "A diagram, not a screenshot: this is the order of steps every version walks through, written from the code I ran.",
+   "i": 48
+  },
+  {
+   "kind": "p",
+   "html": "In the server version there is one step between the request and the paint. In the browser version there are three steps, and every step has its time: downloading the script, then requesting the data, then building. The total time is not a simple sum, because the browser does some things in parallel, but the rule is clear: every extra step on the network takes time, and that time grows with the visitor's distance from the server.",
+   "text": "In the server version there is one step between the request and the paint. In the browser version there are three steps, and every step has its time: downloading the script, then requesting the data, then building. The total time is not a simple sum, because the browser does some things in parallel, but the rule is clear: every extra step on the network takes time, and that time grows with the visitor's distance from the server.",
+   "i": 49
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3 · Measure the time on a slow network",
+   "id": "h50",
+   "i": 50
+  },
+  {
+   "kind": "p",
+   "html": "Measuring on a fast network shows nothing, because everything finishes in milliseconds. So to see the real difference, I ran the browser on a simulated network: 400 milliseconds of delay on every request, and 50 kilobytes a second, with the cache closed and a new browser session for each version. The number that matters here is not the loading time, it is the time at which the visitor actually sees the content:",
+   "text": "Measuring on a fast network shows nothing, because everything finishes in milliseconds. So to see the real difference, I ran the browser on a simulated network: 400 milliseconds of delay on every request, and 50 kilobytes a second, with the cache closed and a new browser session for each version. The number that matters here is not the loading time, it is the time at which the visitor actually sees the content:",
+   "i": 51
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The server version",
+    "The browser version",
+    "The difference"
+   ],
+   "rows": [
+    [
+     "the size of the HTML that arrived",
+     "19604 bytes",
+     "270 bytes",
+     "the server is 72 times bigger in the first file"
+    ],
+    [
+     "the total downloaded",
+     "19904 bytes",
+     "26866 bytes",
+     "the browser is about 7 kilobytes bigger"
+    ],
+    [
+     "the number of requests",
+     "1",
+     "3",
+     "two extra requests on the network"
+    ],
+    [
+     "the content appeared after",
+     "794 ms",
+     "1788 ms",
+     "the browser is 2.25 times slower"
+    ],
+    [
+     "the load event",
+     "795 ms",
+     "858 ms",
+     "the browser is 63 ms slower"
+    ]
+   ],
+   "i": 52
+  },
+  {
+   "kind": "p",
+   "html": "A real measurement in the browser, 26 December 2026, 400 milliseconds of delay and 50 kilobytes a second with the cache closed. \"The content appeared after\" means the moment the 500 products were actually in the page.",
+   "text": "A real measurement in the browser, 26 December 2026, 400 milliseconds of delay and 50 kilobytes a second with the cache closed. \"The content appeared after\" means the moment the 500 products were actually in the page.",
+   "i": 53
+  },
+  {
+   "kind": "p",
+   "html": "This table says something important, and it is the opposite of what usually gets said in the argument. The browser version won in one thing: the first file arrived much faster (270 bytes against 19604). And it lost in the other three: a bigger total, more requests, and the content appeared after 1788 milliseconds against 794. Meaning if the visitor wants to see the content, the server version gets it to them twice as fast in this case.",
+   "text": "This table says something important, and it is the opposite of what usually gets said in the argument. The browser version won in one thing: the first file arrived much faster (270 bytes against 19604). And it lost in the other three: a bigger total, more requests, and the content appeared after 1788 milliseconds against 794. Meaning if the visitor wants to see the content, the server version gets it to them twice as fast in this case.",
+   "i": 54
+  },
+  {
+   "kind": "callout",
+   "variant": "warn",
+   "title": "The number that gets said wrong",
+   "html": "Many people measure \"page speed\" by the load event. In the table above, load in the browser version is 858 milliseconds, and the difference is not big. But the content itself appeared after 1788. If you relied on load, you would think the difference is small, while the visitor is looking at an empty page for a whole second.",
+   "i": 55
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4 · The \"view source\" test",
+   "id": "h56",
+   "i": 56
+  },
+  {
+   "kind": "p",
+   "html": "This test is not a performance test, it is a source test: you ask the page itself \"where is your content?\" and you take the answer from the file that came back from the server, not from the screen. The difference between the two questions is what trips up a lot of people: the page can look complete on the screen while its content is not in the HTML, and then anything reading the HTML (a search engine, a link preview bot, or a tool taking a snapshot) will see an empty page. The command below measures exactly that, and returns one number: zero, or bigger than zero, with no opinion in it.",
+   "text": "This test is not a performance test, it is a source test: you ask the page itself \"where is your content?\" and you take the answer from the file that came back from the server, not from the screen. The difference between the two questions is what trips up a lot of people: the page can look complete on the screen while its content is not in the HTML, and then anything reading the HTML (a search engine, a link preview bot, or a tool taking a snapshot) will see an empty page. The command below measures exactly that, and returns one number: zero, or bigger than zero, with no opinion in it.",
+   "i": 57
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you see",
+    "What actually happens",
+    "The verdict"
+   ],
+   "rows": [
+    [
+     "the page complete in the browser",
+     "the content got generated after the script ran",
+     "not proof that the content is in the HTML"
+    ],
+    [
+     "grep -c returns more than zero",
+     "the content is there in the file that came back",
+     "this is the evidence that works in the argument"
+    ],
+    [
+     "grep -c returns zero",
+     "the file came back with no content",
+     "any reader of the HTML will see an empty page"
+    ]
+   ],
+   "i": 58
+  },
+  {
+   "kind": "p",
+   "html": "This table is not theory: it is the same two cases I measured above, with what happens in each case written in it, and what you can usefully say in a discussion.",
+   "text": "This table is not theory: it is the same two cases I measured above, with what happens in each case written in it, and what you can usefully say in a discussion.",
+   "i": 59
+  },
+  {
+   "kind": "p",
+   "html": "And notice something in this test: it measures the file that came back from the server, not the one the browser ended up with after the script ran. Meaning if the page gets generated in the browser, this command returns zero even when the visitor sees everything. The zero here does not mean the page is broken, it means the content is not in the place any reader of the HTML looks.",
+   "text": "And notice something in this test: it measures the file that came back from the server, not the one the browser ended up with after the script ran. Meaning if the page gets generated in the browser, this command returns zero even when the visitor sees everything. The zero here does not mean the page is broken, it means the content is not in the place any reader of the HTML looks.",
+   "i": 60
+  },
+  {
+   "kind": "p",
+   "html": "There is a test simpler than the whole measurement, and it reveals the difference in a second: request the HTML from the server and search it for a word that exists in the content. If the word is there, then the content arrived with the file. If it is not, then the content will get generated later:",
+   "text": "There is a test simpler than the whole measurement, and it reveals the difference in a second: request the HTML from the server and search it for a word that exists in the content. If the word is there, then the content arrived with the file. If it is not, then the content will get generated later:",
+   "i": 61
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -s http://127.0.0.1:8103/ssr.html | grep -c \"Product\"\n1\ncurl -s http://127.0.0.1:8103/csr.html | grep -c \"Product\"\n0",
+   "i": 62
+  },
+  {
+   "kind": "p",
+   "html": "A real output, 26 December 2026: the server version holds the content, and the browser version holds not one word of it.",
+   "text": "A real output, 26 December 2026: the server version holds the content, and the browser version holds not one word of it.",
+   "i": 63
+  },
+  {
+   "kind": "p",
+   "html": "This test is the one that matters when the reader of the page is not a human: a search engine, or a bot building a preview of the link, or an answer engine reading the page so it can quote it. All of them read the HTML that came back from the server, and do not run the script that builds the content. A browser page with no content in the HTML reaches them empty, even if the visitor saw it complete.",
+   "text": "This test is the one that matters when the reader of the page is not a human: a search engine, or a bot building a preview of the link, or an answer engine reading the page so it can quote it. All of them read the HTML that came back from the server, and do not run the script that builds the content. A browser page with no content in the HTML reaches them empty, even if the visitor saw it complete.",
+   "i": 64
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 5 · When each version wins",
+   "id": "h65",
+   "i": 65
+  },
+  {
+   "kind": "p",
+   "html": "No version wins in every case, and there is a version that wins in the case you know. The case gets fixed by two questions: how many times does the content change, and how far is the visitor from the server. The first decides who carries the drawing work, and the second decides the cost of every extra trip on the network.",
+   "text": "No version wins in every case, and there is a version that wins in the case you know. The case gets fixed by two questions: how many times does the content change, and how far is the visitor from the server. The first decides who carries the drawing work, and the second decides the cost of every extra trip on the network.",
+   "i": 66
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The version that wins",
+    "The reason in one line"
+   ],
+   "rows": [
+    [
+     "a shop, and its content changes once a day",
+     "the server",
+     "the content is stable, and the visitor sees it straight away"
+    ],
+    [
+     "a dashboard holding numbers that update every minute",
+     "the browser",
+     "the content changes faster than the requests, and the server will not keep up building it"
+    ],
+    [
+     "a public page that search indexes",
+     "the server",
+     "any reader of the HTML has to find the content inside the file"
+    ]
+   ],
+   "i": 67
+  },
+  {
+   "kind": "p",
+   "html": "These three cases come from the same measurement above, and the difference between them is in two questions only: the rate of change, and the distance of the visitor.",
+   "text": "These three cases come from the same measurement above, and the difference between them is in two questions only: the rate of change, and the distance of the visitor.",
+   "i": 68
+  },
+  {
+   "kind": "p",
+   "html": "After these numbers, the decision is not \"which is better\", the decision is \"what is the case\". This table states the case and what wins in it, and the reason from the measurement:",
+   "text": "After these numbers, the decision is not \"which is better\", the decision is \"what is the case\". This table states the case and what wins in it, and the reason from the measurement:",
+   "i": 69
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "What wins",
+    "Why"
+   ],
+   "rows": [
+    [
+     "a public page with stable content (an article, a product, an about page)",
+     "the server",
+     "the content arrives with the file, and search engines and automatic readers see it"
+    ],
+    [
+     "a dashboard behind a sign-in",
+     "the browser",
+     "no content needs to show in the source, and the navigation after that is fast"
+    ],
+    [
+     "an app with a lot of interaction after loading",
+     "both together",
+     "the first paint from the server, and the navigation in the browser after it"
+    ],
+    [
+     "content that changes every minute (prices, live results)",
+     "the browser after the first paint",
+     "the data has to update, and the first paint from the server shows the last known copy"
+    ],
+    [
+     "visitors on a slow network and old machines",
+     "the server",
+     "fewer requests, and the content arrives ready instead of the machine building it"
+    ]
+   ],
+   "i": 70
+  },
+  {
+   "kind": "p",
+   "html": "This table is not a substitute for the measurement, it is the result of the measurement in the case I measured. If your project differs in size or in the kind of visitors, the number changes, and the method is the same: make the two versions, measure the time the content appears, measure the total downloaded, and decide.",
+   "text": "This table is not a substitute for the measurement, it is the result of the measurement in the case I measured. If your project differs in size or in the kind of visitors, the number changes, and the method is the same: make the two versions, measure the time the content appears, measure the total downloaded, and decide.",
+   "i": 71
+  },
+  {
+   "kind": "p",
+   "html": "And there is a third thing that gets forgotten in the argument: who reads the page besides the visitor. The search engine, and the link preview bot in a chat, and the snapshot tool that makes an image for sharing, all of them read the HTML that came back from the server and do not run the script. If the content is not in the file, all of them see an empty page, and the visitor is the only one seeing everything.",
+   "text": "And there is a third thing that gets forgotten in the argument: who reads the page besides the visitor. The search engine, and the link preview bot in a chat, and the snapshot tool that makes an image for sharing, all of them read the HTML that came back from the server and do not run the script. If the content is not in the file, all of them see an empty page, and the visitor is the only one seeing everything.",
+   "i": 72
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "With an agent in 2026",
+   "id": "h73",
+   "i": 73
+  },
+  {
+   "kind": "p",
+   "html": "If you ask an agent \"make me a products page\", it will get you a working page in a minute. The problem is it will get it to you the way the tool it uses does it by default, and that in most cases is: an empty shell, and a script that fetches the data, and content generated in the browser. And the agent will not tell you that this happened, because it does not see it as wrong. It sees a page that opens and shows products, and its own test passed.",
+   "text": "If you ask an agent \"make me a products page\", it will get you a working page in a minute. The problem is it will get it to you the way the tool it uses does it by default, and that in most cases is: an empty shell, and a script that fetches the data, and content generated in the browser. And the agent will not tell you that this happened, because it does not see it as wrong. It sees a page that opens and shows products, and its own test passed.",
+   "i": 74
+  },
+  {
+   "kind": "p",
+   "html": "The only way to get it to do what you want is to put the criterion into the request itself, and put it in a form you can check with a command. The request that worked for me looked like this: \"the page has to have the content inside the HTML that comes back from the server, and I will check with a curl | grep command for a word that exists in the content. If the command returns zero, then the work is not what I asked for\". The criterion in the request changes the result more than any explanation of the idea.",
+   "text": "The only way to get it to do what you want is to put the criterion into the request itself, and put it in a form you can check with a command. The request that worked for me looked like this: \"the page has to have the content inside the HTML that comes back from the server, and I will check with a curl | grep command for a word that exists in the content. If the command returns zero, then the work is not what I asked for\". The criterion in the request changes the result more than any explanation of the idea.",
+   "i": 75
+  },
+  {
+   "kind": "p",
+   "html": "And after it finishes, the check is not by eye on the page. The page will look complete in both cases, the way the two screenshots above showed. The check is with these commands exactly:",
+   "text": "And after it finishes, the check is not by eye on the page. The page will look complete in both cases, the way the two screenshots above showed. The check is with these commands exactly:",
+   "i": 76
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "curl -s http://127.0.0.1:8103/ssr.html | grep -c \"Product\"      # 1 = the content is in the HTML\ncurl -s -o /dev/null -w \"%{size_download}\\n\" http://127.0.0.1:8103/ssr.html   # 19604\ncurl -s http://127.0.0.1:8103/csr.html | grep -c \"Product\"      # 0 = the content gets generated after that",
+   "i": 77
+  },
+  {
+   "kind": "p",
+   "html": "Real commands from the same experiment, 26 December 2026. The comments are written next to the command to say what to expect, and the actual output is above in step 4.",
+   "text": "Real commands from the same experiment, 26 December 2026. The comments are written next to the command to say what to expect, and the actual output is above in step 4.",
+   "i": 78
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Where the agent goes wrong, and how to check exactly",
+   "id": "h79",
+   "i": 79
+  },
+  {
+   "kind": "p",
+   "html": "These mistakes are not theory, they are repeated shapes of one mistake: the agent sees the page working in its own browser, and says done. And its check measures something other than what you wanted. This table turns each shape into a command:",
+   "text": "These mistakes are not theory, they are repeated shapes of one mistake: the agent sees the page working in its own browser, and says done. And its check measures something other than what you wanted. This table turns each shape into a command:",
+   "i": 80
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "How you know",
+    "The check"
+   ],
+   "rows": [
+    [
+     "it said \"I did server rendering\" while the script is still fetching the data",
+     "the page opens, but the content shows up a moment later",
+     "curl ... | grep for a word from the content: it has to return 1, not 0"
+    ],
+    [
+     "it put the content in the HTML, and still fetches it again in the browser",
+     "the data loads twice, and the bill goes up",
+     "open the network tab: the data request has to disappear, or be for an update and not for the first paint"
+    ],
+    [
+     "it forgot the loading state and the empty state",
+     "the page jumps or shifts after the content arrives",
+     "measure CLS in the browser; the jump shows up as a number, not as a feeling"
+    ],
+    [
+     "it mixed the two versions, and the content changed after the paint",
+     "messages in the console about a mismatch",
+     "open the console, and look at the warning messages before any verdict"
+    ],
+    [
+     "it said \"the difference is small\" while measuring load",
+     "the load event is close in both versions",
+     "measure the time the content appears, not the load event"
+    ]
+   ],
+   "i": 81
+  },
+  {
+   "kind": "callout",
+   "variant": "tip",
+   "title": "How to write the request that prevents the mistake",
+   "html": "Put in the criterion, put in the command you will check with, and put in the result you accept. Example: \"curl -s URL | grep -c \\\"Product\\\" has to return a number bigger than zero (put a word from your own content in place of Product), and the number of network requests after loading has to be 1\". The agent handles a specific condition far better than \"make it fast\".",
+   "i": 82
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h83",
+   "i": 83
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "the shape is not evidence of the method",
+     "two identical screenshots from two completely different versions"
+    ],
+    [
+     "a smaller first file is not faster",
+     "270 bytes against 19604, and the content appeared after 1788 against 794 ms"
+    ],
+    [
+     "the total grows with the splitting",
+     "25197 bytes in three files against 19604 in one"
+    ],
+    [
+     "the source test in one line",
+     "curl | grep -c returns 1 or 0"
+    ],
+    [
+     "the load event deceives",
+     "load 858 ms, and the content 1788 ms"
+    ]
+   ],
+   "i": 84
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take a page from your project, and run curl | grep on it for a word from its content. If it returns zero, then the content is being generated in the browser.",
+    "Measure the time the content appears, not the load event: open the page on a slow network, and record when the first important element appeared.",
+    "Count the requests in the network tab. If the content is in the HTML and still gets fetched again, ask the agent to remove the duplicate request.",
+    "If the page is public and its content matters for search or for previews, keep it generated on the server, and measure again after the change.",
+    "Write the decision in a file: where this page is generated, the number you based it on, and the date. That is what will prevent re-opening the argument a month from now."
+   ],
+   "i": 85
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> real measurements on my machine on 26 December 2026 (two pages with the same content, an automated browser with 400 milliseconds of delay and 50 kilobytes a second, the cache closed, and a new session for each version) · the <code>curl</code> and <code>grep</code> outputs from the same day · the MDN documentation for <code>fetch</code> and the page lifecycle · the web.dev documentation for the <code>load</code> event and the core web vitals.",
+   "i": 86
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · at work",
+   "i": 87
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h88",
+   "i": 88
+  },
+  {
+   "kind": "p",
+   "html": "Imagine two drawers. The first is a drawer divided into slots, every slot with a name and a type: a slot for the name, a slot for the phone, a slot for the date. Any sheet you put in has to fill the same slots, and there is no extra slot. The second is a drawer full of envelopes: every envelope holds what its owner wants, one holds the name and the phone, another holds the name and the city and the favourite colour, and there is no single shape for all of them.",
+   "text": "Imagine two drawers. The first is a drawer divided into slots, every slot with a name and a type: a slot for the name, a slot for the phone, a slot for the date. Any sheet you put in has to fill the same slots, and there is no extra slot. The second is a drawer full of envelopes: every envelope holds what its owner wants, one holds the name and the phone, another holds the name and the city and the favourite colour, and there is no single shape for all of them.",
+   "i": 89
+  },
+  {
+   "kind": "p",
+   "html": "The first drawer is the relational database: tables, fixed columns, rows, and rules that prevent an incomplete row. The second drawer is the document database: every record is a free document, usually written in JSON. You will hear these two words in every job interview, and each of them has an audience saying it is the right one.",
+   "text": "The first drawer is the relational database: tables, fixed columns, rows, and rules that prevent an incomplete row. The second drawer is the document database: every record is a free document, usually written in JSON. You will hear these two words in every job interview, and each of them has an audience saying it is the right one.",
+   "i": 90
+  },
+  {
+   "kind": "p",
+   "html": "The real difference is not in speed. The difference is in one question: who knows the shape of the data? In tables, the database itself knows it, and refuses any row that departs from the shape. In documents, the database does not know the shape, the code is what knows it, and if the code is wrong nothing will stop it.",
+   "text": "The real difference is not in speed. The difference is in one question: who knows the shape of the data? In tables, the database itself knows it, and refuses any row that departs from the shape. In documents, the database does not know the shape, the code is what knows it, and if the code is wrong nothing will stop it.",
+   "i": 91
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1 · The same data, in the two shapes",
+   "id": "h92",
+   "i": 92
+  },
+  {
+   "kind": "p",
+   "html": "I made 200000 records, each record with 6 fields: an id, a name, an email, a city, a number of orders, and a signup date. I put them once in a table inside a small relational database (SQLite, a single file on disk), and once in a text file, each line holding a complete JSON document. Exactly the same data, two different shapes:",
+   "text": "I made 200000 records, each record with 6 fields: an id, a name, an email, a city, a number of orders, and a signup date. I put them once in a table inside a small relational database (SQLite, a single file on disk), and once in a text file, each line holding a complete JSON document. Exactly the same data, two different shapes:",
+   "i": 93
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "ls -l v29.db docs.jsonl\n11464704 v29.db        # 200000 rows in one table, 6 columns\n22149020 docs.jsonl    # the same 200000 records, one JSON object per line",
+   "i": 94
+  },
+  {
+   "kind": "p",
+   "html": "Real sizes on my machine on 26 December 2026. Both files are in the same folder, and the same records.",
+   "text": "Real sizes on my machine on 26 December 2026. Both files are in the same folder, and the same records.",
+   "i": 95
+  },
+  {
+   "kind": "p",
+   "html": "The first number worth pausing on: the same data, and the text file is 1.9 times bigger. Not because documents are slow, but because the text repeats the name of every field with every record: the word email is written 200000 times, while in the table it is written once in the column definition. That is not a defect in documents, it is the price you pay for every record being able to hold fields of its own.",
+   "text": "The first number worth pausing on: the same data, and the text file is 1.9 times bigger. Not because documents are slow, but because the text repeats the name of every field with every record: the word email is written 200000 times, while in the table it is written once in the column definition. That is not a defect in documents, it is the price you pay for every record being able to hold fields of its own.",
+   "i": 96
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2 · The question asked in every argument: what are you reading?",
+   "id": "h97",
+   "i": 97
+  },
+  {
+   "kind": "p",
+   "html": "The practical question is not \"which is faster\", the question is: when I ask for one record by email, how many records does the database need to read? Before I made any index, I asked the database to tell me its plan, and ran the same query 7 times and took the median time:",
+   "text": "The practical question is not \"which is faster\", the question is: when I ask for one record by email, how many records does the database need to read? Before I made any index, I asked the database to tell me its plan, and ran the same query 7 times and took the median time:",
+   "i": 98
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?;\nSCAN users\n\n7 runs: median 6.942 ms   min 6.853 ms   max 7.403 ms",
+   "i": 99
+  },
+  {
+   "kind": "p",
+   "html": "A real output, 26 December 2026, 200000 rows, with no index on the email column.",
+   "text": "A real output, 26 December 2026, 200000 rows, with no index on the email column.",
+   "i": 100
+  },
+  {
+   "kind": "p",
+   "html": "The word SCAN is the whole story: it means \"I will read the whole table row by row until I find it\". All 200000 rows get read for one record. And I did the same thing on the document file: I read the lines from the start, turned each line from text into an object, and compared the email. The result was 265.271 ms on average (lowest 232.353 and highest 273.162 over 5 runs).",
+   "text": "The word SCAN is the whole story: it means \"I will read the whole table row by row until I find it\". All 200000 rows get read for one record. And I did the same thing on the document file: I read the lines from the start, turned each line from text into an object, and compared the email. The result was 265.271 ms on average (lowest 232.353 and highest 273.162 over 5 runs).",
+   "i": 101
+  },
+  {
+   "kind": "p",
+   "html": "The two numbers are not a fair comparison between the two technologies, and I have to say that plainly: reading a text file in Python involves turning text into an object, and that is extra work that does not exist in the database. The fair comparison is the thing the two have in common: both read everything. And when you read everything, the time grows with the number of records, and your server pays the bill with every visitor.",
+   "text": "The two numbers are not a fair comparison between the two technologies, and I have to say that plainly: reading a text file in Python involves turning text into an object, and that is extra work that does not exist in the database. The fair comparison is the thing the two have in common: both read everything. And when you read everything, the time grows with the number of records, and your server pays the bill with every visitor.",
+   "i": 102
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3 · The index: what changes, and what gets paid",
+   "id": "h103",
+   "i": 103
+  },
+  {
+   "kind": "p",
+   "html": "The index is an extra structure next to the table, ordered by the value of a particular column, and it reaches the row without reading the table. I made an index on the email column, asked for the plan again, and ran the same query 7 times:",
+   "text": "The index is an extra structure next to the table, ordered by the value of a particular column, and it reaches the row without reading the table. I made an index on the email column, asked for the plan again, and ran the same query 7 times:",
+   "i": 104
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "CREATE INDEX idx_users_email ON users(email);\n\nEXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?;\nSEARCH users USING INDEX idx_users_email (email=?)\n\n7 runs: median 0.0598 ms   min 0.0391 ms   max 0.1433 ms\n\ndb size: 11464704 -> 16957440 bytes   (index = 5492736 bytes = 5.2 MB)",
+   "i": 105
+  },
+  {
+   "kind": "p",
+   "html": "The same table, the same machine, the same day. The only difference is the CREATE INDEX statement.",
+   "text": "The same table, the same machine, the same day. The only difference is the CREATE INDEX statement.",
+   "i": 106
+  },
+  {
+   "kind": "p",
+   "html": "The time dropped from 6.94 ms to 0.06 ms, meaning about 116 times faster. And the word changed from SCAN to SEARCH, and that is what you look for in any code review: not that the query is fast, but that the database is not reading the whole table.",
+   "text": "The time dropped from 6.94 ms to 0.06 ms, meaning about 116 times faster. And the word changed from SCAN to SEARCH, and that is what you look for in any code review: not that the query is fast, but that the database is not reading the whole table.",
+   "i": 107
+  },
+  {
+   "kind": "p",
+   "html": "And the index is not free. The file grew from 11.46 MB to 16.96 MB, meaning the index itself is 5.2 MB, that is about half the size of the table, for one column. And every new insert now writes in two places: the table and the index. The index saves on reading and takes from writing. The practical rule: an index for the fields you filter or sort by a lot, and not an index for everything.",
+   "text": "And the index is not free. The file grew from 11.46 MB to 16.96 MB, meaning the index itself is 5.2 MB, that is about half the size of the table, for one column. And every new insert now writes in two places: the table and the index. The index saves on reading and takes from writing. The practical rule: an index for the fields you filter or sort by a lot, and not an index for everything.",
+   "i": 108
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4 · When documents actually win",
+   "id": "h109",
+   "i": 109
+  },
+  {
+   "kind": "p",
+   "html": "If the text file is bigger and slower at searching, why do people use it? Because there are things it does better than the table, and they all come back to one thing: the shape is not fixed.",
+   "text": "If the text file is bigger and slower at searching, why do people use it? Because there are things it does better than the table, and they all come back to one thing: the shape is not fixed.",
+   "i": 110
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The case",
+    "The shape that fits"
+   ],
+   "rows": [
+    [
+     "every record has the same fields, and the fields are known before you write a line of code",
+     "a table. The database will prevent the incomplete record without you writing any validation code."
+    ],
+    [
+     "the fields change every month, and every customer wants different fields",
+     "documents. Changing the shape needs no change to the table and no data migration."
+    ],
+    [
+     "the record itself is a tree: an order holding items, every item holding options",
+     "a document, because the tree gets stored as it is in one document instead of 3 joined tables."
+    ],
+    [
+     "you have reports and aggregation and comparison between customers",
+     "a table. GROUP BY and JOIN are the tables' original work."
+    ],
+    [
+     "you filter and sort on a particular field, and the records are in the millions",
+     "both, but with an index on that field. The shape is not what solves the problem here."
+    ]
+   ],
+   "i": 111
+  },
+  {
+   "kind": "p",
+   "html": "This table is a summary of the experiment above, not an opinion: every row in it is based on a measurement or on a constraint that exists in the database itself.",
+   "text": "This table is a summary of the experiment above, not an opinion: every row in it is based on a measurement or on a constraint that exists in the database itself.",
+   "i": 112
+  },
+  {
+   "kind": "p",
+   "html": "And the last thing, which is the one that hurts at work: \"documents\" does not mean \"without a shape\". It means the shape moved from the database to the code. And that means any mistake in the shape has nothing to stop it, it will reach the visitor. Tables stop you before the visitor, and documents make you find the mistake in production.",
+   "text": "And the last thing, which is the one that hurts at work: \"documents\" does not mean \"without a shape\". It means the shape moved from the database to the code. And that means any mistake in the shape has nothing to stop it, it will reach the visitor. Tables stop you before the visitor, and documents make you find the mistake in production.",
+   "i": 113
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "With an agent in 2026",
+   "id": "h114",
+   "i": 114
+  },
+  {
+   "kind": "p",
+   "html": "If you ask an agent \"store the customer data\", in most cases it will choose documents or a JSON column inside a table, and tell you it is \"flexible\". That choice is not wrong in itself, but it is a default choice from what the agent learned, not a choice based on your question. What stops it is putting the condition into the request, and putting it in a form measured by a command:",
+   "text": "If you ask an agent \"store the customer data\", in most cases it will choose documents or a JSON column inside a table, and tell you it is \"flexible\". That choice is not wrong in itself, but it is a default choice from what the agent learned, not a choice based on your question. What stops it is putting the condition into the request, and putting it in a form measured by a command:",
+   "i": 115
+  },
+  {
+   "kind": "p",
+   "html": "\"Any field I will filter or sort by has to have an index on it, and I will check with an EXPLAIN QUERY PLAN command: if the word SCAN shows up on a big table, the work is not accepted. And if the field is inside a JSON column, you have to tell me how it will be indexed, and I will look at the plan myself.\"",
+   "text": "\"Any field I will filter or sort by has to have an index on it, and I will check with an EXPLAIN QUERY PLAN command: if the word SCAN shows up on a big table, the work is not accepted. And if the field is inside a JSON column, you have to tell me how it will be indexed, and I will look at the plan myself.\"",
+   "i": 116
+  },
+  {
+   "kind": "p",
+   "html": "And after it finishes, the check is three commands, no talk:",
+   "text": "And after it finishes, the check is three commands, no talk:",
+   "i": 117
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "1) .schema users                       # the columns and their types, and the indexes\n2) EXPLAIN QUERY PLAN SELECT ... WHERE email=?;   # SEARCH, not SCAN\n3) SELECT count(*) FROM users;          # the number it measured on",
+   "i": 118
+  },
+  {
+   "kind": "p",
+   "html": "Three commands that check three different things: the shape, and the plan, and the size of the data the verdict was built on.",
+   "text": "Three commands that check three different things: the shape, and the plan, and the size of the data the verdict was built on.",
+   "i": 119
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Where the agent goes wrong, and how to check exactly",
+   "id": "h120",
+   "i": 120
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "How you know",
+    "The check"
+   ],
+   "rows": [
+    [
+     "it put an index on every column \"for safety\"",
+     "the file grew, and inserting got slower",
+     "ask for the number of indexes and the file size, and measure inserting 1000 rows before and after"
+    ],
+    [
+     "it put the fields you filter on inside a JSON column",
+     "the page opens, but the query takes time",
+     "EXPLAIN QUERY PLAN on that field: if it says SCAN, then it is not indexed"
+    ],
+    [
+     "it said \"flexible, needs no validation\"",
+     "a record missing a field got in without anyone noticing",
+     "try inserting a record missing a field, and see whether the database refused it or accepted it"
+    ],
+    [
+     "it measured on an empty database",
+     "everything is fast in the test, and slow for visitors",
+     "fill 200000 rows, and then measure again with the same command"
+    ],
+    [
+     "it changed the record shape and forgot the migration",
+     "the new code works, and the old code reads the same table",
+     "take a copy of the old data, and run the new code on it before deploying"
+    ]
+   ],
+   "i": 121
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h122",
+   "i": 122
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "the same data in the two shapes",
+     "11.46 MB of table against 22.15 MB of documents"
+    ],
+    [
+     "with no index, it reads everything",
+     "SCAN users, and the time 6.94 ms for one record"
+    ],
+    [
+     "the index changes the plan and the time",
+     "SEARCH ... USING INDEX, and the time 0.06 ms"
+    ],
+    [
+     "the index has a price",
+     "5.2 MB of space, and extra writing with every insert"
+    ],
+    [
+     "the shape is not speed",
+     "documents win when the shape changes, and tables in reports and rules"
+    ]
+   ],
+   "i": 123
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take one query from your project and run EXPLAIN QUERY PLAN on it. If SCAN shows up on a big table, you have work to do.",
+    "Make an index on the field you filter by, and measure the time before and after with the same command, and record the size before and after.",
+    "If you are using a JSON column, count the fields you filter on inside it. Any one of them needs an index, or has to come down into a normal column.",
+    "Write in the project file: the tables, and the indexes, and the reason. The review a month later starts from that file.",
+    "If the shape really does change every month, take documents, and put the validation in the code, and test it with an incomplete record."
+   ],
+   "i": 124
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> real measurements on my machine on 26 December 2026 (SQLite, 200000 rows, 7 runs for each query, and a JSON file with the same records) · the <code>EXPLAIN QUERY PLAN</code> and <code>CREATE INDEX</code> outputs from the same day · the SQLite documentation for the index and the query plan · the MongoDB documentation for indexes and documents.",
+   "i": 125
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer two · at work",
+   "i": 126
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h127",
+   "i": 127
+  },
+  {
+   "kind": "p",
+   "html": "The type is a note on the shape of the value: this is a number, this is text, this is an object holding a name and a price. The check happens before the code runs, not while it runs. Meaning the type catches the mistake while you are writing, before you even open the page.",
+   "text": "The type is a note on the shape of the value: this is a number, this is text, this is an object holding a name and a price. The check happens before the code runs, not while it runs. Meaning the type catches the mistake while you are writing, before you even open the page.",
+   "i": 128
+  },
+  {
+   "kind": "p",
+   "html": "Imagine a receptionist at the warehouse door: they look at the sheet before it goes in, and if it says the price is text instead of a number they refuse it. That receptionist will not know whether the price is right or wrong, they only make sure the shape is correct. Tests are something else: they run the code and look at the result. The type guards the shape, and the test guards the behaviour, and neither of them replaces the other.",
+   "text": "Imagine a receptionist at the warehouse door: they look at the sheet before it goes in, and if it says the price is text instead of a number they refuse it. That receptionist will not know whether the price is right or wrong, they only make sure the shape is correct. Tests are something else: they run the code and look at the result. The type guards the shape, and the test guards the behaviour, and neither of them replaces the other.",
+   "i": 129
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1 · A small project, and a working check",
+   "id": "h130",
+   "i": 130
+  },
+  {
+   "kind": "p",
+   "html": "The project is 6 small functions in one file: adding up prices, taking a percentage discount, formatting the price in pounds, the average, the tax, and clamping a quantity between a minimum and a maximum. And it has 7 tests that run these functions and compare the result to the expected one. And the check is two kinds: a type check (tsc) and tests (node --test). The baseline before any change:",
+   "text": "The project is 6 small functions in one file: adding up prices, taking a percentage discount, formatting the price in pounds, the average, the tax, and clamping a quantity between a minimum and a maximum. And it has 7 tests that run these functions and compare the result to the expected one. And the check is two kinds: a type check (tsc) and tests (node --test). The baseline before any change:",
+   "i": 131
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "npx tsc --noEmit                     # 0 errors\nnode --test test/cart.test.js        # pass 7   fail 0\n# full check (tsc --noEmit + tsc + tests): 0.72 s",
+   "i": 132
+  },
+  {
+   "kind": "p",
+   "html": "A real output, 26 December 2026, Node.js v22.24.0. The project is sound: not one type error, and every test passes.",
+   "text": "A real output, 26 December 2026, Node.js v22.24.0. The project is sound: not one type error, and every test passes.",
+   "i": 133
+  },
+  {
+   "kind": "p",
+   "html": "One small thing worth mentioning, because it repeats with every agent: the first run of the check failed before it checked anything, with error TS5011, because the config file did not tell the compiler where the source files are. That is not a defect in the types, it is a missing setting, and I added it (rootDir) and it worked. The difference matters: that error was in the setting, and all the errors that follow are in the code itself.",
+   "text": "One small thing worth mentioning, because it repeats with every agent: the first run of the check failed before it checked anything, with error TS5011, because the config file did not tell the compiler where the source files are. That is not a defect in the types, it is a missing setting, and I added it (rootDir) and it worked. The difference matters: that error was in the setting, and all the errors that follow are in the code itself.",
+   "i": 134
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2 · 10 deliberate changes, and who caught them",
+   "id": "h135",
+   "i": 135
+  },
+  {
+   "kind": "p",
+   "html": "The method is called mutation testing: you change one thing in the code, break it on purpose, and then see whether your check catches it. I made 10 changes, each one in a single line, and ran the check and the tests after each one, and put the file back the way it was at the end:",
+   "text": "The method is called mutation testing: you change one thing in the code, break it on purpose, and then see whether your check catches it. I made 10 changes, each one in a single line, and ran the check and the tests after each one, and put the file back the way it was at the end:",
+   "i": 136
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The change",
+    "The type check",
+    "The tests"
+   ],
+   "rows": [
+    [
+     "M1",
+     "the average returns text instead of a number",
+     "caught it · TS2322",
+     "passed"
+    ],
+    [
+     "M2",
+     "the item price is typed as text instead of a number",
+     "caught it · TS2322",
+     "passed"
+    ],
+    [
+     "M3",
+     "the price formatting shows one decimal instead of two",
+     "passed",
+     "caught it · 1 fail"
+    ],
+    [
+     "M4",
+     "the discount forgot to divide by 100",
+     "passed",
+     "caught it · 1 fail"
+    ],
+    [
+     "M5",
+     "the tax rounds down instead of to the nearest number",
+     "passed",
+     "caught it · 1 fail"
+    ],
+    [
+     "M6",
+     "a quantity above the maximum comes back unchanged",
+     "passed",
+     "caught it · 1 fail"
+    ],
+    [
+     "M7",
+     "a quantity below the minimum comes back unchanged",
+     "passed",
+     "passed"
+    ],
+    [
+     "M8",
+     "the sum skips the last item",
+     "passed",
+     "caught it · 1 fail"
+    ],
+    [
+     "M9",
+     "the sum sorts the caller's array in place",
+     "passed",
+     "passed"
+    ],
+    [
+     "M10",
+     "the formatting function is marked async and returns text",
+     "caught it · TS1064",
+     "caught it · 1 fail"
+    ]
+   ],
+   "i": 137
+  },
+  {
+   "kind": "p",
+   "html": "10 changes, each one applied on its own to a sound file, and the check and the tests ran after each one. These numbers are run outputs, not estimates.",
+   "text": "10 changes, each one applied on its own to a sound file, and the check and the tests ran after each one. These numbers are run outputs, not estimates.",
+   "i": 138
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3 · The tally: 2 and 5 and 1 and 2",
+   "id": "h139",
+   "i": 139
+  },
+  {
+   "kind": "p",
+   "html": "Of 10 changes: 2 were caught by the type check alone (M1 and M2), and 5 were caught by the tests alone (M3 and M4 and M5 and M6 and M8), and 1 was caught by both (M10), and 2 nobody caught (M7 and M9). Meaning 8 of 10 got caught, and 2 went through the whole check while breaking something real.",
+   "text": "Of 10 changes: 2 were caught by the type check alone (M1 and M2), and 5 were caught by the tests alone (M3 and M4 and M5 and M6 and M8), and 1 was caught by both (M10), and 2 nobody caught (M7 and M9). Meaning 8 of 10 got caught, and 2 went through the whole check while breaking something real.",
+   "i": 140
+  },
+  {
+   "kind": "p",
+   "html": "What the type check caught is the shape: a function returning text while it is written that it returns a number, or a field with the wrong type. And what the tests caught is the behaviour: a wrong number in the calculation, or a branch with no coverage. And that is what makes the argument \"types or tests\" a wrong argument from the start: each one sees something the other does not.",
+   "text": "What the type check caught is the shape: a function returning text while it is written that it returns a number, or a field with the wrong type. And what the tests caught is the behaviour: a wrong number in the calculation, or a branch with no coverage. And that is what makes the argument \"types or tests\" a wrong argument from the start: each one sees something the other does not.",
+   "i": 141
+  },
+  {
+   "kind": "p",
+   "html": "And the two that went through are the real lesson. M7 is a whole branch in the function (a quantity below the minimum) with no test for it, so the change went through with nobody noticing. M9 is the more dangerous one: the function sorts the caller's array in place. The sum came out right, so every test passed, and the types saw nothing wrong, because the shape was sound. What got wrecked was the caller's data, and nobody measured it. The fix is not a better tool, the fix is a test that says: after the call, the original array is as it was.",
+   "text": "And the two that went through are the real lesson. M7 is a whole branch in the function (a quantity below the minimum) with no test for it, so the change went through with nobody noticing. M9 is the more dangerous one: the function sorts the caller's array in place. The sum came out right, so every test passed, and the types saw nothing wrong, because the shape was sound. What got wrecked was the caller's data, and nobody measured it. The fix is not a better tool, the fix is a test that says: after the call, the original array is as it was.",
+   "i": 142
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4 · Where the cost actually is",
+   "id": "h143",
+   "i": 143
+  },
+  {
+   "kind": "p",
+   "html": "The cost is not in run time. The whole check, types and tests, took 0.72 seconds on 6 functions. The cost is in writing time: every new function has to think about the shape of the input and the output, and every new field has to be declared in two places (the type and the code). And in some cases the type gets more complicated than the code itself, and then people put any and cancel the whole benefit.",
+   "text": "The cost is not in run time. The whole check, types and tests, took 0.72 seconds on 6 functions. The cost is in writing time: every new function has to think about the shape of the input and the output, and every new field has to be declared in two places (the type and the code). And in some cases the type gets more complicated than the code itself, and then people put any and cancel the whole benefit.",
+   "i": 144
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The cost",
+    "What it buys"
+   ],
+   "rows": [
+    [
+     "the time spent writing types",
+     "the mistake shows up while you are writing, before you open the page and before the visitor sees it"
+    ],
+    [
+     "the check time (0.72 seconds here)",
+     "an automatic check on every edit, unlike a human review that takes time and does not repeat"
+    ],
+    [
+     "fuel spent reading errors (like TS5011)",
+     "set up right once, and after that the whole team gains the same protection"
+    ],
+    [
+     "any and @ts-ignore",
+     "saves you a minute today, and wipes the protection from that place forever"
+    ]
+   ],
+   "i": 145
+  },
+  {
+   "kind": "p",
+   "html": "And the rule that actually saves time: types on the boundaries only. The shape of what comes in from the network, and the shape of what goes out to the user, and the shapes of the stored data. Inside a single function, if the type annoys you, leave it; the big benefit is at the boundaries, not on every line.",
+   "text": "And the rule that actually saves time: types on the boundaries only. The shape of what comes in from the network, and the shape of what goes out to the user, and the shapes of the stored data. Inside a single function, if the type annoys you, leave it; the big benefit is at the boundaries, not on every line.",
+   "i": 146
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "With an agent in 2026",
+   "id": "h147",
+   "i": 147
+  },
+  {
+   "kind": "p",
+   "html": "The agent writes code that passes the check quickly, because the easiest way to pass the check is to cancel the check: any everywhere, or @ts-ignore above the line that makes the problem. And the code will run, and the check will say clean, and the protection is not there. What exposes that is two commands, not an opinion:",
+   "text": "The agent writes code that passes the check quickly, because the easiest way to pass the check is to cancel the check: any everywhere, or @ts-ignore above the line that makes the problem. And the code will run, and the check will say clean, and the protection is not there. What exposes that is two commands, not an opinion:",
+   "i": 148
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "grep -c ': any' src/*.ts          # 0 is the number you accept\ngrep -c '@ts-ignore' src/*.ts     # 0 as well\nnpx tsc --noEmit; echo \"exit $?\"  # 0 = clean",
+   "i": 149
+  },
+  {
+   "kind": "p",
+   "html": "Three commands that check the three things the check calls \"clean\" while it is not clean.",
+   "text": "Three commands that check the three things the check calls \"clean\" while it is not clean.",
+   "i": 150
+  },
+  {
+   "kind": "p",
+   "html": "And there is a test more important than the three: break something yourself. Change one line on purpose, and run the check. If it passes, then the check does not check that thing, and if it catches it, then the check works. That is the same thing I did in the table above, and it is the fastest way to know whether the agent made a real check or wrote down the names of checks.",
+   "text": "And there is a test more important than the three: break something yourself. Change one line on purpose, and run the check. If it passes, then the check does not check that thing, and if it catches it, then the check works. That is the same thing I did in the table above, and it is the fastest way to know whether the agent made a real check or wrote down the names of checks.",
+   "i": 151
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Where the agent goes wrong, and how to check exactly",
+   "id": "h152",
+   "i": 152
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "How you know",
+    "The check"
+   ],
+   "rows": [
+    [
+     "it wrote any everywhere so the check would pass",
+     "the check is clean, and the code falls over at the visitor",
+     "grep -c ': any' and it has to be zero"
+    ],
+    [
+     "it put @ts-ignore above the line with the mistake",
+     "the mistake disappeared from the report, and stayed in the code",
+     "grep -c '@ts-ignore', and look at every line yourself"
+    ],
+    [
+     "it said \"there are tests\" and they do not run",
+     "the test count in the report is zero, or the file is not there",
+     "run the tests yourself, and look at pass and fail as numbers"
+    ],
+    [
+     "it covered the easy case and left the branches",
+     "the table looks complete, and the coverage is short",
+     "run coverage, and look at the lines with no number on them"
+    ],
+    [
+     "it widened a generic type for no reason",
+     "the code got harder to read, and the check weaker",
+     "read the function: if you cannot state the shape of the input in one line, the type is over-complicated"
+    ]
+   ],
+   "i": 153
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h154",
+   "i": 154
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "the check working before the change",
+     "0 type errors, 7 of 7 tests, 0.72 seconds"
+    ],
+    [
+     "types alone are not enough",
+     "caught 3 of 10 changes"
+    ],
+    [
+     "tests alone are not enough",
+     "caught 6 of 10, and let two type errors through"
+    ],
+    [
+     "there are things nobody caught",
+     "a branch with no test, and a function changing the caller's data"
+    ],
+    [
+     "the check is easy to cancel",
+     "any and @ts-ignore make it say clean while it is not clean"
+    ]
+   ],
+   "i": 155
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Run grep -c ': any' and grep -c '@ts-ignore' on your project today. The number you find is the size of the protection that is not there.",
+    "Pick an important function, and change one line in it on purpose, and see whether the check and the tests catch it. Put the file back after that.",
+    "If the change goes through, write the test that catches it. That is the most useful test you will write in your day.",
+    "Put types on the boundaries: the data coming in from the network, and going out to the user, and the stored data.",
+    "Make the whole check one command anyone can run, and record its time. 0.72 seconds makes it run with every edit."
+   ],
+   "i": 156
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> a real run on my machine on 26 December 2026 (TypeScript 7.1.2, Node.js v22.24.0, 6 functions, 7 tests, 10 deliberate changes, and the file put back the way it was after each change) · the <code>tsc --noEmit</code> and <code>node --test</code> outputs copied as they appeared · the TypeScript documentation for the <code>strict</code> option and <code>--noEmit</code> · the Node.js documentation for the test runner · the recognised mutation testing practices in software engineering.",
+   "i": 157
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · under the hood",
+   "i": 158
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h159",
+   "i": 159
+  },
+  {
+   "kind": "p",
+   "html": "The agent does not know it is wrong. It writes text that resembles the code it has seen in millions of files, and that text passes most of the time because it resembles working solutions. But \"resembles a solution\" is not \"a solution\", and the difference between them does not show in the shape of the code, it shows in the result of the run.",
+   "text": "The agent does not know it is wrong. It writes text that resembles the code it has seen in millions of files, and that text passes most of the time because it resembles working solutions. But \"resembles a solution\" is not \"a solution\", and the difference between them does not show in the shape of the code, it shows in the result of the run.",
+   "i": 160
+  },
+  {
+   "kind": "p",
+   "html": "That is why the trust does not go in the agent, it goes in the check you ran with your own hands. And the check is not one thing, it is four things, and each one proves something and the other three are no substitute for it.",
+   "text": "That is why the trust does not go in the agent, it goes in the check you ran with your own hands. And the check is not one thing, it is four things, and each one proves something and the other three are no substitute for it.",
+   "i": 161
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1 · What actually reaches you is a difference, not code",
+   "id": "h162",
+   "i": 162
+  },
+  {
+   "kind": "p",
+   "html": "Any agent working on your project hands you back a change: lines added and lines removed. The thing you have to look at first is not the whole file, it is the diff, because the diff tells you what exactly got touched. I made a small experiment on a file holding 6 functions, changed one line and added one comment, and this is what showed up:",
+   "text": "Any agent working on your project hands you back a change: lines added and lines removed. The thing you have to look at first is not the whole file, it is the diff, because the diff tells you what exactly got touched. I made a small experiment on a file holding 6 functions, changed one line and added one comment, and this is what showed up:",
+   "i": 163
+  },
+  {
+   "kind": "code",
+   "lang": null,
+   "text": "git diff --stat\n cart.ts | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)\n\ngit diff --numstat\n2       1       cart.ts",
+   "i": 164
+  },
+  {
+   "kind": "p",
+   "html": "A real output, 26 December 2026, on a copy of the same file used in the previous section.",
+   "text": "A real output, 26 December 2026, on a copy of the same file used in the previous section.",
+   "i": 165
+  },
+  {
+   "kind": "p",
+   "html": "Two small numbers, and important ones: three lines got touched, one of them removed and two added. One of the two added is a comment and not code, and the other is a calculation line that changed. If you had looked at the whole file, you would have read 40 lines to find those two. The diff focuses your eye on what changed, and that is the first check: no unexpected change.",
+   "text": "Two small numbers, and important ones: three lines got touched, one of them removed and two added. One of the two added is a comment and not code, and the other is a calculation line that changed. If you had looked at the whole file, you would have read 40 lines to find those two. The diff focuses your eye on what changed, and that is the first check: no unexpected change.",
+   "i": 166
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2 · Four layers of proof, and what each one proves",
+   "id": "h167",
+   "i": 167
+  },
+  {
+   "kind": "p",
+   "html": "The argument over \"is this code right or not\" gets settled if you split it into four questions. Each question has a tool, and each tool has something it cannot see:",
+   "text": "The argument over \"is this code right or not\" gets settled if you split it into four questions. Each question has a tool, and each tool has something it cannot see:",
+   "i": 168
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The layer",
+    "What it proves",
+    "What it cannot see",
+    "The tool"
+   ],
+   "rows": [
+    [
+     "the shape",
+     "that the values moving through the code are of the right type",
+     "that the calculation is right, or that the behaviour is what was asked for",
+     "the type check (tsc)"
+    ],
+    [
+     "the behaviour",
+     "that the function returns the expected result in the cases that are written",
+     "the cases with no test on them",
+     "the tests (node --test)"
+    ],
+    [
+     "the effect",
+     "that what comes out of the real system is what you want",
+     "why it comes out that way, or what will happen a month from now",
+     "a command on the real system: curl, the query plan, the headers"
+    ],
+    [
+     "the intent",
+     "that the work is the thing you asked for, not something resembling it",
+     "no tool proves it, you are the one who proves it",
+     "reading the diff line by line, and one question: is this what I asked for?"
+    ]
+   ],
+   "i": 169
+  },
+  {
+   "kind": "p",
+   "html": "This table is a summary of the whole chapter: every argument above got settled by a tool from the first three, and the fourth is the one nobody does.",
+   "text": "This table is a summary of the whole chapter: every argument above got settled by a tool from the first three, and the fourth is the one nobody does.",
+   "i": 170
+  },
+  {
+   "kind": "p",
+   "html": "And in the previous section you have the evidence that the first three do not cover each other: 10 changes, the type check caught 3, and the tests caught 6, and 2 nobody caught. If you had stopped at \"the check is clean\", you would have signed off on a mistake that changes the caller's data, and it is a mistake with no trace in the shape and none in the result the test measures.",
+   "text": "And in the previous section you have the evidence that the first three do not cover each other: 10 changes, the type check caught 3, and the tests caught 6, and 2 nobody caught. If you had stopped at \"the check is clean\", you would have signed off on a mistake that changes the caller's data, and it is a mistake with no trace in the shape and none in the result the test measures.",
+   "i": 171
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3 · Why the fourth layer is the one that fails",
+   "id": "h172",
+   "i": 172
+  },
+  {
+   "kind": "p",
+   "html": "The fourth layer is the only one with no command. No tool says \"this code does what is in your head\". And that is why it is the place the strange mistakes get through: the work works, and the check is clean, and the tests passed, and the result is not what you asked for.",
+   "text": "The fourth layer is the only one with no command. No tool says \"this code does what is in your head\". And that is why it is the place the strange mistakes get through: the work works, and the check is clean, and the tests passed, and the result is not what you asked for.",
+   "i": 173
+  },
+  {
+   "kind": "p",
+   "html": "And in this very chapter there is an example of that kind: the measurement that came out of the cache instead of coming out of the network. The number was there, and the check was \"working\", and the result was right mathematically and not right in reality. What exposed it was not a tool, it was a question: what did this number actually measure?",
+   "text": "And in this very chapter there is an example of that kind: the measurement that came out of the cache instead of coming out of the network. The number was there, and the check was \"working\", and the result was right mathematically and not right in reality. What exposed it was not a tool, it was a question: what did this number actually measure?",
+   "i": 174
+  },
+  {
+   "kind": "p",
+   "html": "That question has a practical form you ask on every change, and it is three things: what changed (the diff), and what each check proved (the shape and the behaviour and the effect), and what I am still not sure about. Those three in one line become a real review, and any review without them becomes \"I looked at the code and it felt fine\".",
+   "text": "That question has a practical form you ask on every change, and it is three things: what changed (the diff), and what each check proved (the shape and the behaviour and the effect), and what I am still not sure about. Those three in one line become a real review, and any review without them becomes \"I looked at the code and it felt fine\".",
+   "i": 175
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4 · How to make the verdict live on after a month",
+   "id": "h176",
+   "i": 176
+  },
+  {
+   "kind": "p",
+   "html": "A verdict that is not written down gets forgotten, and turns into an opinion after two weeks. That is why every measurement in this chapter has the date and the command written next to it. The thing you record with any change from an agent is four lines only:",
+   "text": "A verdict that is not written down gets forgotten, and turns into an opinion after two weeks. That is why every measurement in this chapter has the date and the command written next to it. The thing you record with any change from an agent is four lines only:",
+   "i": 177
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "An example from this chapter"
+   ],
+   "rows": [
+    [
+     "the command",
+     "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?"
+    ],
+    [
+     "the output",
+     "SEARCH users USING INDEX idx_users_email (email=?)"
+    ],
+    [
+     "the date",
+     "26 December 2026"
+    ],
+    [
+     "what I am not sure about",
+     "this number is on 200000 rows on my machine; your count is different, so the time is different"
+    ]
+   ],
+   "i": 178
+  },
+  {
+   "kind": "p",
+   "html": "The last line is the one that prevents the biggest mistake in reviews: a number from one machine turning into a general rule. \"The index is 116 times faster\" is a correct sentence on this data, and not correct as a rule for every table in the world. The difference between the two is the fourth line.",
+   "text": "The last line is the one that prevents the biggest mistake in reviews: a number from one machine turning into a general rule. \"The index is 116 times faster\" is a correct sentence on this data, and not correct as a rule for every table in the world. The difference between the two is the fourth line.",
+   "i": 179
+  },
+  {
+   "kind": "p",
+   "html": "And there is a second benefit to the record: when someone asks two months later \"how did you measure this?\", the answer is in one place, and you do not need to remember. And that record is what lets the work pass between people without losing its reason.",
+   "text": "And there is a second benefit to the record: when someone asks two months later \"how did you measure this?\", the answer is in one place, and you do not need to remember. And that record is what lets the work pass between people without losing its reason.",
+   "i": 180
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Where the agent goes wrong, and how to check exactly",
+   "id": "h181",
+   "i": 181
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The mistake",
+    "How you know",
+    "The check"
+   ],
+   "rows": [
+    [
+     "it touched files that are not from your request",
+     "the diff holds more files than you asked for",
+     "git diff --stat: the file count has to match your request"
+    ],
+    [
+     "it changed old behaviour while fixing something new",
+     "something that was working started acting differently",
+     "read the diff line by line, and look at every removed line: why was it removed?"
+    ],
+    [
+     "it said \"I checked\" with no output",
+     "there is no command and no output in what it said",
+     "ask for the command and the output, and run it yourself"
+    ],
+    [
+     "it ran the check on a different copy of the code",
+     "the check is clean, and the change is still not saved",
+     "run the check after saving the change, and compare the file's time with the change"
+    ],
+    [
+     "it widened the work without saying",
+     "a lot of lines with nothing to do with the request",
+     "if the diff is bigger than the request, send it back and ask for the smaller work"
+    ]
+   ],
+   "i": 182
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h183",
+   "i": 183
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "what reaches you is a difference",
+     "3 lines touched in a file of 6 functions, and the --stat number says it in one line"
+    ],
+    [
+     "four layers, not one",
+     "shape and behaviour and effect and intent, and each one has a tool"
+    ],
+    [
+     "the automatic check is not enough",
+     "2 of 10 changes went through the types and the tests"
+    ],
+    [
+     "the intent has no command",
+     "it gets proven by reading the diff and asking: is this what I asked for?"
+    ],
+    [
+     "the verdict lives on if it is written",
+     "a command and an output and a date and the limits of the number, four lines"
+    ]
+   ],
+   "i": 184
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Before you read an agent's code, run git diff --stat. If the files are not the ones you asked for, go back before anything else.",
+    "Read every removed line in the diff. The removed line is the one that explains what got broken.",
+    "Run the check yourself, and ask for the output written down: a command and an output and a date.",
+    "Ask yourself the fourth question: is this what I asked for? If the answer is \"resembling it\", then the work is not finished.",
+    "Record the four lines in the merge request description. The review a month later will start from them."
+   ],
+   "i": 185
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> real <code>git diff</code> outputs on my machine on 26 December 2026 · the mutation testing results in 29.4 (10 changes, 3 by the types, 6 by the tests, 2 nobody caught) · the git documentation for <code>diff --stat</code> and <code>--numstat</code> · the TypeScript documentation for the <code>--noEmit</code> option · the Node.js documentation for the test runner · the code review practices in teams working with assistive tools.",
+   "i": 186
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · under the hood",
+   "i": 187
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The four side by side",
+   "id": "h188",
+   "i": 188
+  },
+  {
+   "kind": "p",
+   "html": "This table is not a summary of the chapter, it is the tool you take with you to tomorrow's meeting. Every row holds: the question that keeps coming back, the measurement that settles it, the number that came out on my machine, and who pays the cost in each choice.",
+   "text": "This table is not a summary of the chapter, it is the tool you take with you to tomorrow's meeting. Every row holds: the question that keeps coming back, the measurement that settles it, the number that came out on my machine, and who pays the cost in each choice.",
+   "i": 189
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The argument",
+    "The measurement that settles it",
+    "The number on my machine",
+    "Who pays"
+   ],
+   "rows": [
+    [
+     "server or browser",
+     "the time the content appears on a slow network",
+     "794 ms against 1788 ms",
+     "the browser version saves on the server and costs the visitor"
+    ],
+    [
+     "tables or documents",
+     "the query plan and the file size",
+     "6.94 ms against 0.06 ms after the index",
+     "the index saves on reading and takes from writing"
+    ],
+    [
+     "types or not",
+     "deliberate changes and who caught them",
+     "3 by the types, 6 by the tests, 2 nobody",
+     "types cost writing time and save fixing time"
+    ],
+    [
+     "the agent's code",
+     "a diff + a check you ran + the question of intent",
+     "3 lines in a file of 6 functions",
+     "the review costs time, and saving it costs more"
+    ]
+   ],
+   "i": 190
+  },
+  {
+   "kind": "p",
+   "html": "These numbers are from 26 December 2026 on my machine, and each one of them is in its own section with the details and the commands.",
+   "text": "These numbers are from 26 December 2026 on my machine, and each one of them is in its own section with the details and the commands.",
+   "i": 191
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A written decision, in the shape that works",
+   "id": "h192",
+   "i": 192
+  },
+  {
+   "kind": "p",
+   "html": "A decision written in minutes or in a ticket has a fixed shape, and that is what prevents the argument coming back a month later. Here is a real example built on the chapter's numbers, for a decision about a shop's products page:",
+   "text": "A decision written in minutes or in a ticket has a fixed shape, and that is what prevents the argument coming back a month later. Here is a real example built on the chapter's numbers, for a decision about a shop's products page:",
+   "i": 193
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "",
+   "html": "Diagram · the shape of the written decision. The decision: the products page will be generated on the server. The number we built on: the content appeared after 794 ms on the server, and 1788 ms in the browser, on a network of 400 ms and 50 kilobytes a second. The date: 26 December 2026. What I am not sure about: the measurement is on 500 products and on a simulated network, and needs repeating on real data. When we come back to discuss it: if the content starts changing more than once an hour, or if the number of products goes above ten thousand.",
+   "i": 194
+  },
+  {
+   "kind": "p",
+   "html": "A diagram, not a screenshot: this is the shape of the decision that gets written, and five lines only.",
+   "text": "A diagram, not a screenshot: this is the shape of the decision that gets written, and five lines only.",
+   "i": 195
+  },
+  {
+   "kind": "p",
+   "html": "The last line is the most important line in the decision, and it is the one most teams do not write. A decision without a condition for coming back turns into a taboo: someone tries to change it a year later, and people say \"we decided that a long time ago\" with nobody remembering why. And the condition prevents that: it says what, if it happens, makes this decision wrong.",
+   "text": "The last line is the most important line in the decision, and it is the one most teams do not write. A decision without a condition for coming back turns into a taboo: someone tries to change it a year later, and people say \"we decided that a long time ago\" with nobody remembering why. And the condition prevents that: it says what, if it happens, makes this decision wrong.",
+   "i": 196
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What gets said wrong about the four",
+   "id": "h197",
+   "i": 197
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The sentence",
+    "What is wrong in it"
+   ],
+   "rows": [
+    [
+     "\"the browser page is faster because its file is 270 bytes\"",
+     "the first file is smaller, and the total is bigger: 25197 bytes against 19604, and the content appeared after 1788 against 794"
+    ],
+    [
+     "\"the database is slow\"",
+     "the query with no index is the slow thing. The same table after the index dropped from 6.94 to 0.06 ms"
+    ],
+    [
+     "\"types do nothing\"",
+     "they caught 3 of 10 changes, and the tests caught 6, and there are 2 nobody caught. The numbers say each one catches something different"
+    ],
+    [
+     "\"the agent's code passed the check\"",
+     "the check passes easily if the protection was cancelled with any or @ts-ignore. Passing the check is not proof"
+    ],
+    [
+     "\"the tests cover everything\"",
+     "one branch in a function had no test, and the change in it went through with nobody noticing"
+    ]
+   ],
+   "i": 198
+  },
+  {
+   "kind": "p",
+   "html": "These sentences get said in real meetings every day, and every one of them has a number on the other side. You do not need to be an expert to answer, you need to have run the command once, and to have the output and the date.",
+   "text": "These sentences get said in real meetings every day, and every one of them has a number on the other side. You do not need to be an expert to answer, you need to have run the command once, and to have the output and the date.",
+   "i": 199
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h200",
+   "i": 200
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "the four are the same move",
+     "talk → measurement → number → written decision"
+    ],
+    [
+     "the decision has a fixed shape",
+     "a decision, a number, a date, what I am not sure about, the condition for coming back"
+    ],
+    [
+     "the condition for coming back is the most important line",
+     "without it the decision turns into a taboo after a year"
+    ],
+    [
+     "the common sentences have a number on the other side",
+     "five sentences in a table, and each one has an output from the chapter"
+    ]
+   ],
+   "i": 201
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take one decision from your team's decisions that keeps coming back, and write it in the five lines: a decision, a number, a date, what I am not sure about, the condition for coming back.",
+    "If there is no number, then the decision is still an opinion. Fix the measurement that takes ten minutes, and do it.",
+    "Fix the condition for coming back before you publish the decision, not after.",
+    "Put the table above in the review meeting, and have every side bring a command output, not an opinion.",
+    "Record the wrong sentences that get said where you work in one file. A month later you will find the same three sentences being said, and that is what makes the answer ready."
+   ],
+   "i": 202
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> every number in the table is from this chapter's own measurements (29.2 and 29.3 and 29.4 and 29.5), run on my machine on 26 December 2026 · the shape of the written decision is built on the recognised practice of documenting technical decisions (decision records) in software teams · the detailed commands for each number are in its own section.",
+   "i": 203
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · under the hood",
+   "i": 204
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first hour, in order",
+   "id": "h205",
+   "i": 205
+  },
+  {
+   "kind": "p",
+   "html": "This hour is not about learning something new, it is about putting a number on the biggest unknown in your project before you start any new work. Five steps, and each one has an output that gets written down:",
+   "text": "This hour is not about learning something new, it is about putting a number on the biggest unknown in your project before you start any new work. Five steps, and each one has an output that gets written down:",
+   "i": 206
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Minute 0 to 10:</b> open the most important page in your project, and run <code>curl -s URL | grep -c \"Product\"</code>, and put a word from your page's content in place of Product. Write down the number: zero or bigger than zero. That tells you where the page gets generated.",
+   "i": 207
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Minute 10 to 25:</b> open the same page in the browser on a slow network (400 ms of delay and 50 kilobytes a second in the developer tools). Record when the content appeared, not when the load event finished.",
+   "i": 208
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Minute 25 to 40:</b> take the biggest query in the project, and run the query plan on it. If the word <code>SCAN</code> shows up on a big table, write down the table's name and its row count.",
+   "i": 209
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Minute 40 to 50:</b> run <code>grep -c ': any'</code> and <code>grep -c '@ts-ignore'</code> on the source folder. Those two numbers are the size of the protection that is not there, and not an opinion.",
+   "i": 210
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Minute 50 to 60:</b> write the four numbers in one ticket with the date. Not in your head, and not in a chat message that gets lost.",
+   "i": 211
+  },
+  {
+   "kind": "p",
+   "html": "The output at the end of the hour: a ticket holding four numbers and a date. Not a report, and not a plan, and not a presentation. Four numbers are enough for the first technical argument after that to start from a number instead of an opinion.",
+   "text": "The output at the end of the hour: a ticket holding four numbers and a date. Not a report, and not a plan, and not a presentation. Four numbers are enough for the first technical argument after that to start from a number instead of an opinion.",
+   "i": 212
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you write in the ticket, in the shape that gets read",
+   "id": "h213",
+   "i": 213
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The line",
+    "An example from this chapter of ours",
+    "Why it is written that way"
+   ],
+   "rows": [
+    [
+     "the page and the URL",
+     "the products page, the full path",
+     "so anyone can repeat the same measurement a month later"
+    ],
+    [
+     "the first number",
+     "grep -c returned 1",
+     "it says the content is in the HTML, not in the browser"
+    ],
+    [
+     "the second number",
+     "the content appeared after 794 ms",
+     "that is what the visitor felt, not the load event"
+    ],
+    [
+     "the third number",
+     "SCAN on a table of 200000 rows",
+     "it says where the work is needed, with no guessing"
+    ],
+    [
+     "the fourth number",
+     "0 any in the important files",
+     "it says the size of the protection that actually exists"
+    ],
+    [
+     "the date",
+     "26 December 2026",
+     "a number without a date turns into a legend after a year"
+    ]
+   ],
+   "i": 214
+  },
+  {
+   "kind": "p",
+   "html": "The numbers in the example are from this chapter's own measurements, and the purpose is for the ticket to be repeatable, not impressive.",
+   "text": "The numbers in the example are from this chapter's own measurements, and the purpose is for the ticket to be repeatable, not impressive.",
+   "i": 215
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The three sentences you will hear the same day",
+   "id": "h216",
+   "i": 216
+  },
+  {
+   "kind": "p",
+   "html": "In the first argument after this hour, you will hear one of these three. Each one has a short answer, and you do not need to be aggressive to say it:",
+   "text": "In the first argument after this hour, you will hear one of these three. Each one has a short answer, and you do not need to be aggressive to say it:",
+   "i": 217
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you will hear",
+    "The short answer",
+    "Why that answer stops the argument"
+   ],
+   "rows": [
+    [
+     "\"we tried that before and it does not work\"",
+     "\"what size was the number you had on?\"",
+     "because the old experiment may have been on 100 rows, and the new measurement on 200000"
+    ],
+    [
+     "\"that tool is faster, everyone says so\"",
+     "\"on which page, and measuring what exactly?\"",
+     "because speed without a unit of measurement is not a number, it is an impression"
+    ],
+    [
+     "\"there is no time to measure, we will build it and see\"",
+     "\"this measurement is five minutes, and I did it, and the number is in the ticket\"",
+     "because the answer to \"there is no time\" is a number that exists, not an argument"
+    ]
+   ],
+   "i": 218
+  },
+  {
+   "kind": "p",
+   "html": "These answers do not win the argument with words, they win it because there is a number behind them that was actually run. If the number is not there, that answer becomes a louder voice, and people will feel you are arguing.",
+   "text": "These answers do not win the argument with words, they win it because there is a number behind them that was actually run. If the number is not there, that answer becomes a louder voice, and people will feel you are arguing.",
+   "i": 219
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What you measure in this hour, and what not now",
+   "id": "h220",
+   "i": 220
+  },
+  {
+   "kind": "p",
+   "html": "The first hour pins down the biggest unknown, it does not fix everything. There are things that get measured after that, and only one of them is worth measuring right now:",
+   "text": "The first hour pins down the biggest unknown, it does not fix everything. There are things that get measured after that, and only one of them is worth measuring right now:",
+   "i": 221
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "Now?",
+    "Why"
+   ],
+   "rows": [
+    [
+     "is the content in the HTML?",
+     "yes, ten minutes",
+     "it rules on the biggest decision in this chapter"
+    ],
+    [
+     "the time the content appears",
+     "yes, a quarter of an hour",
+     "the number the visitor actually feels"
+    ],
+    [
+     "the query plan",
+     "yes, ten minutes",
+     "it says where the work is needed in the database"
+    ],
+    [
+     "the count of any",
+     "yes, one minute",
+     "one number that says the size of the missing protection"
+    ],
+    [
+     "full test coverage",
+     "no",
+     "a week of work, and it does not change today's decision"
+    ],
+    [
+     "optimising images and fonts",
+     "no",
+     "after you know when the content arrives, not before it"
+    ]
+   ],
+   "i": 222
+  },
+  {
+   "kind": "p",
+   "html": "This order is based on what changes a decision, not on what takes less time. The things marked \"no\" get measured after the first four are written in the ticket.",
+   "text": "This order is based on what changes a decision, not on what takes less time. The things marked \"no\" get measured after the first four are written in the ticket.",
+   "i": 223
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five things not to do in the first week",
+   "id": "h224",
+   "i": 224
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not measure on your machine only",
+   "html": "Measuring on a fast laptop and a fast network makes everything look fine. The slow network is what makes the difference, and it is what the visitor has.",
+   "i": 225
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not put an index on everything",
+   "html": "The index takes space and slows inserting. Start with the field you filter by a lot, and measure before and after.",
+   "i": 226
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not turn everything into \"documents\"",
+   "html": "If the shape is fixed and there are reports, the table is simpler and faster, and the database itself prevents the mistake.",
+   "i": 227
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not accept an agent's code without a diff",
+   "html": "The whole file reads in half an hour, and the diff reads in five minutes, and the diff is where the danger is.",
+   "i": 228
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not measure once and close",
+   "html": "One measurement is a number, and three measurements are a range. If the numbers are close, the difference is not there, and if they are far apart, you have a real problem worth work.",
+   "i": 229
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not use someone else's number",
+   "html": "Your colleague's number on their project is not your number. The same command on your own data is the one that works, and anything else is an opinion dressed as a number. And if the number you have is from an article or a post, treat it as a question: how many rows was it measured on, and on which network, and with which tool.",
+   "i": 230
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Do not turn the measurement into an argument",
+   "html": "The measurement opens a decision, it does not close it. If the two numbers are close, the decision rests on something else: maintenance, and time, and who will still be working on the code a year from now.",
+   "i": 231
+  },
+  {
+   "kind": "p",
+   "html": "And if you have less than an hour a week, start with the first two steps only: curl | grep on the most important page, and the time the content appears on a slow network. Those two numbers rule on the biggest decision in this chapter, and the rest gets built on them after that. And the hour does not have to be a full hour the first time; if you did the two steps in ten minutes, then you did the thing that prevents the biggest argument in the project.",
+   "text": "And if you have less than an hour a week, start with the first two steps only: curl | grep on the most important page, and the time the content appears on a slow network. Those two numbers rule on the biggest decision in this chapter, and the rest gets built on them after that. And the hour does not have to be a full hour the first time; if you did the two steps in ten minutes, then you did the thing that prevents the biggest argument in the project.",
+   "i": 232
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h233",
+   "i": 233
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "one hour is enough",
+     "four measurements and four numbers, all with commands that exist in the chapter"
+    ],
+    [
+     "the output is a ticket, not a report",
+     "four numbers and a date, and two lines about the limits of the measurement"
+    ],
+    [
+     "the answer to the common sentences",
+     "one question that brings the argument back to the number instead of the opinion"
+    ],
+    [
+     "the first week has known mistakes",
+     "measuring on a fast machine, the extra index, and handing over an agent's work with no diff"
+    ]
+   ],
+   "i": 234
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Put this hour in your calendar next Monday, with a clear name: \"four numbers for the project\".",
+    "Run the five steps in order, and write the output in a ticket before the hour ends.",
+    "Send the ticket in the engineering chat, with no extra explanation. The numbers speak for themselves.",
+    "In the first argument, use the three answers, and let each answer end with a question that brings the other side back to the number.",
+    "Repeat this hour at the start of every month. The difference between one month and the next is your real work, not your opinion of it."
+   ],
+   "i": 235
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> the commands are all from these sections of the chapter (29.1 to 29.6), and run on my machine on 26 December 2026 · the slow network settings as in 29.2 (400 ms of delay, 50 kilobytes a second, the cache closed) · the browser tool documentation for the network tab and throttling · the practices of documenting measurements in product teams.",
+   "i": 236
+  },
+  {
+   "kind": "callout",
+   "variant": "layer",
+   "title": "",
+   "html": "Layer three · under the hood",
+   "i": 237
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The idea, in plain words",
+   "id": "h238",
+   "i": 238
+  },
+  {
+   "kind": "p",
+   "html": "Decisions at work get made before the measurement, not after it. The meeting settles the direction, and after that someone measures and agrees the number disagrees. And the one who measured at that point has two options: stay quiet and work on a decision they see as wrong, or say the number in the meeting and look as if they are opposing a person and not a decision.",
+   "text": "Decisions at work get made before the measurement, not after it. The meeting settles the direction, and after that someone measures and agrees the number disagrees. And the one who measured at that point has two options: stay quiet and work on a decision they see as wrong, or say the number in the meeting and look as if they are opposing a person and not a decision.",
+   "i": 239
+  },
+  {
+   "kind": "p",
+   "html": "The third option is the one that makes the difference: you say the number in a shape that lets the decision get changed if it needs changing, and you record it in a shape that keeps it there if the decision does not change. A number does not get its due by being loud, it gets it because it is written somewhere someone will read again.",
+   "text": "The third option is the one that makes the difference: you say the number in a shape that lets the decision get changed if it needs changing, and you record it in a shape that keeps it there if the decision does not change. A number does not get its due by being loud, it gets it because it is written somewhere someone will read again.",
+   "i": 240
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 1 · Write the difference in one line before any talking",
+   "id": "h241",
+   "i": 241
+  },
+  {
+   "kind": "p",
+   "html": "The first thing you do is not talk, it is write the difference between the decision and the number in one line. That line prevents the biggest mistake in the situation: going into the argument without being sure exactly what is in conflict with what.",
+   "text": "The first thing you do is not talk, it is write the difference between the decision and the number in one line. That line prevents the biggest mistake in the situation: going into the argument without being sure exactly what is in conflict with what.",
+   "i": 242
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The decision that was taken",
+    "The number that came out",
+    "The difference in one line"
+   ],
+   "rows": [
+    [
+     "\"the products page will be generated in the browser, faster and lighter\"",
+     "the content appeared after 1788 ms against 794 on the server",
+     "the decision rests on the size of the first file, and the number measures the time the content appears"
+    ],
+    [
+     "\"we do not need indexes, the tables are small\"",
+     "200000 rows, and the query 6.94 ms with no index",
+     "the decision rests on an estimate of size, and the number measures the real size"
+    ],
+    [
+     "\"types save time, we do not need more tests\"",
+     "the types caught 3 of 10, and the tests 6, and 2 nobody caught",
+     "the decision assumes the two replace each other, and the number says they do not replace each other"
+    ]
+   ],
+   "i": 243
+  },
+  {
+   "kind": "p",
+   "html": "The numbers are from the chapter's sections, and the decisions are examples of the shape they actually get taken in: a short sentence with no number.",
+   "text": "The numbers are from the chapter's sections, and the decisions are examples of the shape they actually get taken in: a short sentence with no number.",
+   "i": 244
+  },
+  {
+   "kind": "p",
+   "html": "Notice that the three rows hold the same story: the decision rests on a measurement of one thing, and the number measures another thing. Most arguments are not between a wrong number and a right number, they are between two numbers measuring two different things, and each side looking at its own number.",
+   "text": "Notice that the three rows hold the same story: the decision rests on a measurement of one thing, and the number measures another thing. Most arguments are not between a wrong number and a right number, they are between two numbers measuring two different things, and each side looking at its own number.",
+   "i": 245
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 2 · Three questions before you say anything",
+   "id": "h246",
+   "i": 246
+  },
+  {
+   "kind": "p",
+   "html": "Before the number comes out in a meeting, ask it three questions. If the answer to one of them is \"no\", the number is not evidence yet, it is an observation:",
+   "text": "Before the number comes out in a meeting, ask it three questions. If the answer to one of them is \"no\", the number is not evidence yet, it is an observation:",
+   "i": 247
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "When the answer is \"no\"",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "does the number concern the same case?",
+     "it was measured on 100 rows and the decision is about 200000, or on your machine and the decision is about visitors",
+     "you repeat the measurement on the case the decision is talking about before you say it"
+    ],
+    [
+     "is the difference bigger than the fluctuation?",
+     "794 against 858 ms: a difference that could be network fluctuation",
+     "you repeat the measurement, and state the range, not one number"
+    ],
+    [
+     "would the number change the decision if it were right?",
+     "the decision will change for other reasons: time, or team, or a commitment to a customer",
+     "you record it as an observation with a condition for coming back, and do not drain the argument on it"
+    ]
+   ],
+   "i": 248
+  },
+  {
+   "kind": "p",
+   "html": "These questions protect the number from you before you protect it from anyone else. A number on a similar case, or a difference within the fluctuation, gets said in a meeting once and loses, and after that it is hard to come back and say another number on the same subject.",
+   "text": "These questions protect the number from you before you protect it from anyone else. A number on a similar case, or a difference within the fluctuation, gets said in a meeting once and loses, and after that it is hard to come back and say another number on the same subject.",
+   "i": 249
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 3 · What the number is asking for exactly",
+   "id": "h250",
+   "i": 250
+  },
+  {
+   "kind": "p",
+   "html": "Not every number asks for the same thing. Before you speak, pin down the request: a change of decision, or a change of timing, or recording an observation. The three are different shapes of talking, and mixing them is what makes the argument get lost:",
+   "text": "Not every number asks for the same thing. Before you speak, pin down the request: a change of decision, or a change of timing, or recording an observation. The three are different shapes of talking, and mixing them is what makes the argument get lost:",
+   "i": 251
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The request",
+    "When you choose it",
+    "Its shape in speech"
+   ],
+   "rows": [
+    [
+     "a change of decision",
+     "the number concerns the same case, and the difference is big, and the decision would change if the number is right",
+     "\"this number changes the choice, and this is what I suggest we do\""
+    ],
+    [
+     "a change of timing",
+     "the decision is right, but it needs extra work before it can work",
+     "\"we are not changing the decision, we need two days to make the index first\""
+    ],
+    [
+     "recording an observation",
+     "the decision will not change now, and the number is worth staying written down",
+     "\"I am not asking for a change, but this number is recorded, and we go back to it if the case changes\""
+    ]
+   ],
+   "i": 252
+  },
+  {
+   "kind": "p",
+   "html": "The difference between the three is that the first asks for a new decision, and the second asks for time, and the third asks for the number to stay alive. And the third is the one most people forget, and it is the most useful of them: it protects the number without turning the meeting into a fight.",
+   "text": "The difference between the three is that the first asks for a new decision, and the second asks for time, and the third asks for the number to stay alive. And the third is the one most people forget, and it is the most useful of them: it protects the number without turning the meeting into a fight.",
+   "i": 253
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 4 · The order you say it in",
+   "id": "h254",
+   "i": 254
+  },
+  {
+   "kind": "p",
+   "html": "The order makes more difference than the words themselves. If you start with the number, you will hear \"you are opposing the decision\". If you start with the decision and end with the request, you will hear a question about the number. The order that works is four sentences:",
+   "text": "The order makes more difference than the words themselves. If you start with the number, you will hear \"you are opposing the decision\". If you start with the decision and end with the request, you will hear a question about the number. The order that works is four sentences:",
+   "i": 255
+  },
+  {
+   "kind": "callout",
+   "variant": "note",
+   "title": "",
+   "html": "Diagram · four sentences in order. 1. The decision as it is: \"we decided the products page gets generated in the browser.\" 2. The number that came out: \"I measured it today on 500 products and a network of 400 ms: the content appeared after 1788 ms, and on the server 794.\" 3. What changes and what does not: \"the first file is indeed smaller the way we said, what changes is the time the content appears.\" 4. The specific request: \"I am not asking to change the decision today, I am asking to record the number, and to come back to it if the content starts changing more than once an hour.\"",
+   "i": 256
+  },
+  {
+   "kind": "p",
+   "html": "A diagram, not a screenshot: this is the order of the sentences, written the way it gets said in a meeting and not in a report.",
+   "text": "A diagram, not a screenshot: this is the order of the sentences, written the way it gets said in a meeting and not in a report.",
+   "i": 257
+  },
+  {
+   "kind": "p",
+   "html": "The third sentence is the one that makes the difference from a quarrel: it tells the other side that their number is right as well, and that the two numbers measure two things. Without it, any new number arrives as an accusation that the person who decided did not understand.",
+   "text": "The third sentence is the one that makes the difference from a quarrel: it tells the other side that their number is right as well, and that the two numbers measure two things. Without it, any new number arrives as an accusation that the person who decided did not understand.",
+   "i": 258
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Step 5 · If the answer stays \"no\"",
+   "id": "h259",
+   "i": 259
+  },
+  {
+   "kind": "p",
+   "html": "If the answer stays no, the work is not finished, it just changes shape. What you do is three things, and all of them concern the number and not the person:",
+   "text": "If the answer stays no, the work is not finished, it just changes shape. What you do is three things, and all of them concern the number and not the person:",
+   "i": 260
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "What you do",
+    "How",
+    "Why"
+   ],
+   "rows": [
+    [
+     "you record the number and the date",
+     "in the same ticket holding the four numbers, with a line saying \"the decision was this, and the number this, and the date\"",
+     "a number that is not written disappears, and one that is written comes back on its own when someone asks"
+    ],
+    [
+     "you fix the monitoring signal",
+     "one number you measure every month, and if it passes a certain limit you come back to the subject",
+     "it prevents the repeated argument, and makes coming back rest on a condition and not on a mood"
+    ],
+    [
+     "you work on the decision that was taken",
+     "you carry it out properly, and do not leave work unfinished in order to oppose it",
+     "the number convinces through value, and value shows in the carrying out, not in the argument"
+    ]
+   ],
+   "i": 261
+  },
+  {
+   "kind": "p",
+   "html": "And the difference between \"I recorded it\" and \"I stayed quiet\": recording goes with carrying out the decision, and staying quiet goes with leaving the work unfinished. If the number was recorded and you carried out the decision properly, coming back to the subject a month later becomes easy, because what people hear is that this number was recorded a long time ago, not that you are opening an old argument from the start.",
+   "text": "And the difference between \"I recorded it\" and \"I stayed quiet\": recording goes with carrying out the decision, and staying quiet goes with leaving the work unfinished. If the number was recorded and you carried out the decision properly, coming back to the subject a month later becomes easy, because what people hear is that this number was recorded a long time ago, not that you are opening an old argument from the start.",
+   "i": 262
+  },
+  {
+   "kind": "p",
+   "html": "And the condition for coming back is the same line as in the written decision in 29.6: \"we come back to discuss it if this happens\". The difference is that here you are the one writing it after a decision was taken against your number, and at that point it is what protects you from becoming \"the person who always says we are wrong\".",
+   "text": "And the condition for coming back is the same line as in the written decision in 29.6: \"we come back to discuss it if this happens\". The difference is that here you are the one writing it after a decision was taken against your number, and at that point it is what protects you from becoming \"the person who always says we are wrong\".",
+   "i": 263
+  },
+  {
+   "kind": "p",
+   "html": "And there is only one case worth staying in opposition over: when the number concerns something that harms the visitor or breaks a law, like the content not being in the HTML so the search engine cannot see it, or data being sent to a server abroad without consent. Then the decision is not a performance decision, and the gain and loss is not on the server, and that is not this section's subject, it is the subject of the chapter before it.",
+   "text": "And there is only one case worth staying in opposition over: when the number concerns something that harms the visitor or breaks a law, like the content not being in the HTML so the search engine cannot see it, or data being sent to a server abroad without consent. Then the decision is not a performance decision, and the gain and loss is not on the server, and that is not this section's subject, it is the subject of the chapter before it.",
+   "i": 264
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The answers you will hear, and what to do",
+   "id": "h265",
+   "i": 265
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The answer",
+    "What it really means",
+    "What you do"
+   ],
+   "rows": [
+    [
+     "\"that number is on your machine\"",
+     "it needs repeating on the real case",
+     "you say right, and repeat it on the real data, and bring the other number"
+    ],
+    [
+     "\"we have no time right now\"",
+     "the decision will not change today",
+     "you record, and fix the monitoring signal, and carry out the decision that was taken"
+    ],
+    [
+     "\"we tried that before\"",
+     "there is an old experiment on a different size",
+     "you ask: on how many rows, and on which network? and compare with the new number"
+    ],
+    [
+     "\"all right, show me the number\"",
+     "that is the best answer you could hear",
+     "you open the ticket, and show the command and the output and the date, and let the number talk"
+    ]
+   ],
+   "i": 266
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What has to come out of this section",
+   "id": "h267",
+   "i": 267
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "The number or the evidence"
+   ],
+   "rows": [
+    [
+     "the argument is usually between two numbers, not a number and a mistake",
+     "the decision measures the file size, and the number measures the time the content appears"
+    ],
+    [
+     "three questions before speaking",
+     "the same case? is the difference bigger than the fluctuation? would it change the decision?"
+    ],
+    [
+     "the specific request before the argument",
+     "a change of decision, or of timing, or recording an observation"
+    ],
+    [
+     "the order is four sentences",
+     "the decision, the number, what changes, the request"
+    ],
+    [
+     "if the answer is \"no\"",
+     "you record, and fix a signal, and carry out the decision"
+    ]
+   ],
+   "i": 268
+  },
+  {
+   "kind": "ul",
+   "ordered": true,
+   "items": [
+    "Take one decision at your work that was taken with no number, and write the difference between it and any measurement you have in one line.",
+    "Ask the three questions about the number before you say it in any meeting.",
+    "Pin down your request: a change of decision, or of timing, or recording. If you cannot pin it down, do not speak yet.",
+    "Say the four sentences in order, and start with the decision as it is, not with the number.",
+    "If the answer is \"no\", write the number and the date and the condition for coming back in the same ticket, and fix the number you will watch every month."
+   ],
+   "i": 269
+  },
+  {
+   "kind": "sources",
+   "html": "<b>Sources for this section:</b> every number in the section is from the chapter's measurements (29.2 and 29.3 and 29.4), run on my machine on 26 December 2026 · the shape of the decision and the condition for coming back as in 29.6 · the recognised practice of documenting technical decisions (decision records) in software teams · the practice of reviewing numbers before presenting them in engineering meetings.",
+   "i": 270
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The source",
+    "The type",
+    "What it covers in the chapter"
+   ],
+   "rows": [
+    [
+     "two versions of the same page (server and browser)",
+     "measurement",
+     "29.2: the size and the time the content appears"
+    ],
+    [
+     "an automated browser on a simulated network (400 ms, 50 kB/s)",
+     "measurement",
+     "29.2: the real difference between the two versions"
+    ],
+    [
+     "curl and grep -c on the two versions",
+     "measurement",
+     "29.2: is the content in the HTML?"
+    ],
+    [
+     "curl -I on a public site",
+     "measurement",
+     "29.1: the headers and the response code"
+    ],
+    [
+     "SQLite, 200000 rows, with no index",
+     "measurement",
+     "29.3: SCAN and the time"
+    ],
+    [
+     "SQLite, the same table after CREATE INDEX",
+     "measurement",
+     "29.3: SEARCH and the index size"
+    ],
+    [
+     "a JSON file with the same 200000 records",
+     "measurement",
+     "29.3: the size and the search with no index"
+    ],
+    [
+     "10 deliberate changes on code with types and tests",
+     "measurement",
+     "29.4: who caught what"
+    ],
+    [
+     "git diff --stat and --numstat",
+     "measurement",
+     "29.5: the size of the change"
+    ],
+    [
+     "the MDN documentation for fetch and the page lifecycle",
+     "official documentation",
+     "29.2: loading and painting"
+    ],
+    [
+     "web.dev · the load event and the web vitals",
+     "official documentation",
+     "29.2: the difference between loading and the content appearing"
+    ],
+    [
+     "the SQLite documentation for the index and the query plan",
+     "official documentation",
+     "29.3: EXPLAIN QUERY PLAN"
+    ],
+    [
+     "the TypeScript documentation for strict and --noEmit",
+     "official documentation",
+     "29.4: the type check"
+    ],
+    [
+     "the Node.js documentation for the test runner",
+     "official documentation",
+     "29.4: running the tests and coverage"
+    ],
+    [
+     "the git documentation for diff",
+     "official documentation",
+     "29.5: reading the diff"
+    ]
+   ],
+   "i": 271
+  },
+  {
+   "kind": "p",
+   "html": "Every number in this table was measured on one machine on 26 December 2026, and the commands written in the chapter are the same ones that were run. All the numbers are on my machine, and the row count or the network size is written next to them, because the same number on another machine or other data will come out different.",
+   "text": "Every number in this table was measured on one machine on 26 December 2026, and the commands written in the chapter are the same ones that were run. All the numbers are on my machine, and the row count or the network size is written next to them, because the same number on another machine or other data will come out different.",
+   "i": 272
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What this chapter does not cover",
+   "id": "h273",
+   "i": 273
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Which framework is best",
+   "html": "The chapter compares two ways of building the same page, it does not weigh frameworks against each other. The weighing between frameworks changes every year, and the measurement in the chapter is what you weigh with, not the names.",
+   "i": 274
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Commercial database kinds",
+   "html": "The experiment is on SQLite and a JSON file. The big databases (Postgres, MySQL, managed document databases) have the same principle and different measurements, and need a real server, not a local experiment.",
+   "i": 275
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Load distribution and scaling",
+   "html": "The chapter measures one machine. Replication and backups and horizontal scaling are another subject, and do not get measured with one command on a laptop.",
+   "i": 276
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Advanced types in TypeScript",
+   "html": "The chapter covers types on the boundaries (the input and the output and the store). Generic and advanced types have their place, and they cost more writing time than they are worth in a small project.",
+   "i": 277
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's terms",
+   "id": "h278",
+   "i": 278
+  },
+  {
+   "kind": "table",
+   "variant": "terms",
+   "head": [
+    "The term",
+    "In English",
+    "In short"
+   ],
+   "rows": [
+    [
+     "خلاف قياس",
+     "measurable disagreement",
+     "an argument settled by an experiment and a number, not by an opinion"
+    ],
+    [
+     "صفحة متولدة على السيرفر",
+     "server-side rendering",
+     "the server sends HTML holding the complete content"
+    ],
+    [
+     "صفحة متولدة في المتصفح",
+     "client-side rendering",
+     "the server sends an empty shell, and the data comes after it"
+    ],
+    [
+     "حدث التحميل",
+     "load event",
+     "the moment the browser finished loading the files, and it does not mean the visitor saw the content"
+    ],
+    [
+     "زمن ظهور المحتوى",
+     "content time",
+     "the moment the visitor actually saw the content"
+    ],
+    [
+     "فهرس",
+     "index",
+     "an extra structure ordered by the value of a column, reaching the row without reading the table"
+    ],
+    [
+     "خطة الاستعلام",
+     "query plan",
+     "the road the database will take before it runs"
+    ],
+    [
+     "قراءة كاملة",
+     "scan",
+     "the database reading every row until it finds what was asked for"
+    ],
+    [
+     "قاعدة بيانات علائقية",
+     "relational database",
+     "tables with fixed columns, and the database prevents the incomplete row"
+    ],
+    [
+     "قاعدة بيانات مستندية",
+     "document database",
+     "every record is a free document, and the shape is the code's responsibility"
+    ],
+    [
+     "نوع",
+     "type",
+     "a note on the shape of the value, checked before running"
+    ],
+    [
+     "اختبار التغييرات",
+     "mutation testing",
+     "you break the code on purpose and see whether your check catches it"
+    ],
+    [
+     "فرق",
+     "diff",
+     "the lines added and the lines removed between two versions"
+    ]
+   ],
+   "i": 279
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's summary in ten rules",
+   "id": "h280",
+   "i": 280
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "#",
+    "The rule"
+   ],
+   "rows": [
+    [
+     "1",
+     "separate the argument of taste from the argument of measurement. The first has no solution, and the second gets settled by an experiment."
+    ],
+    [
+     "2",
+     "the shape is not proof of the method: two identical pages can be two completely different methods."
+    ],
+    [
+     "3",
+     "a smaller first file does not mean faster. Measure the time the content appears, not the load event."
+    ],
+    [
+     "4",
+     "the source test in one line: curl | grep -c returns a number bigger than zero, or zero."
+    ],
+    [
+     "5",
+     "with no index, the database reads everything. Ask for the query plan before any talk about speed."
+    ],
+    [
+     "6",
+     "the index saves on reading and takes from writing and space. Index the fields you filter by a lot."
+    ],
+    [
+     "7",
+     "\"documents\" does not mean \"without a shape\". The shape moves to the code, and the code does not stop you."
+    ],
+    [
+     "8",
+     "types guard the shape, and tests guard the behaviour, and neither of them catches the other."
+    ],
+    [
+     "9",
+     "if the check passes on code you broke yourself, then the check does not check that thing."
+    ],
+    [
+     "10",
+     "what reaches you from the agent is a diff, not code. Read the diff, and run the check, and ask: is this what I asked for?"
+    ]
+   ],
+   "i": 281
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The first two weeks in an existing project",
+   "id": "h282",
+   "i": 282
+  },
+  {
+   "kind": "p",
+   "html": "If the project is already running, this order starts with the thing that reveals the biggest unknown with the least work:",
+   "text": "If the project is already running, this order starts with the thing that reveals the biggest unknown with the least work:",
+   "i": 283
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 1:</b> pick one important page, and run <code>curl | grep</code> on it for a word from its content. Record the number (zero or bigger than zero).",
+   "i": 284
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 2:</b> measure the time the content appears for the same page on a slow network, and record it in the project file with the date.",
+   "i": 285
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 3:</b> take the biggest query in the project and run the query plan on it. If <code>SCAN</code> shows up on a big table, write it in the ticket.",
+   "i": 286
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 4:</b> make one index for the most important field, and measure the time and the size before and after.",
+   "i": 287
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 5:</b> run <code>grep -c ': any'</code> and <code>grep -c '@ts-ignore'</code>, and write down the two numbers. That is the size of the missing protection.",
+   "i": 288
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 6:</b> change one line in an important function on purpose, and see whether the check catches it. Put the file back.",
+   "i": 289
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Day 7:</b> write what got caught and what went through on one page. That is the first map of the project's real risks.",
+   "i": 290
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Week 2:</b> repeat the seven on the second page and the second query, and keep the measurement in one file. The decisions after that start from the file.",
+   "i": 291
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "The chapter's exercises",
+   "id": "h292",
+   "i": 292
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 1",
+   "html": "You have a page that opens, holding 30 products. Required: you find out whether the content is in the HTML that came back from the server or is generated in the browser. Write the command that answers it. The solution: curl -s URL | grep -c \"Product\", with a word from one of your product names in place of Product. If it returns zero, the content is not in the HTML. And you have to make sure the word really is in the content, otherwise the zero is not proof.",
+   "i": 293
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 2",
+   "html": "A table holding 100000 rows, and you have a query on the email that takes 4 ms. What do you do first before you say \"the database is slow\"? The solution: you run EXPLAIN QUERY PLAN. If SCAN shows up, the problem is not in the database, the problem is that there is no index. You make an index on the email and measure again.",
+   "i": 294
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 3",
+   "html": "An agent said \"the check is clean\". What are the first two commands you run yourself, and why? The solution: npx tsc --noEmit; echo $? and grep -c ': any' src/*.ts. The first says whether the check actually passed, and the second says whether it passed because the protection got cancelled.",
+   "i": 295
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 4",
+   "html": "Every test passed after a change, and you are suspicious. What is the fastest experiment that settles the doubt? The solution: change one line in the function you doubt on purpose, and run the tests. If they pass, then there is no test covering that line. Put the file back after that.",
+   "i": 296
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 5",
+   "html": "A small project, and the shape changes every month. Do you choose tables or documents? And what do you pay? The solution: documents, and the price is that the shape moves to the code, so you have to validate in the code and test it with an incomplete record. And if you end up with reports and aggregation, this shape will annoy you a year from now.",
+   "i": 297
+  },
+  {
+   "kind": "callout",
+   "variant": "card",
+   "title": "Exercise 6",
+   "html": "The diff coming back from an agent holds 4 files and you asked for one file. What do you do, in order? The solution: you ask why before you accept. If the change in the other three is not necessary, you send it back and ask for the smaller work, because every extra file is an unaccounted risk.",
+   "i": 298
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Test yourself",
+   "id": "h299",
+   "i": 299
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer"
+   ],
+   "rows": [
+    [
+     "why can two pages identical in shape be different in speed?",
+     "because the shape is a final result, and the difference is in the road: the number of requests and the time of every step"
+    ],
+    [
+     "what is the difference between load and the time the content appears?",
+     "load is the moment the files finished, and the content can appear a long time after it"
+    ],
+    [
+     "the meaning of SCAN in the query plan?",
+     "the database reads every row until it finds what was asked for"
+    ],
+    [
+     "what does the index cost?",
+     "space on disk, and extra writing with every insert"
+    ],
+    [
+     "when do you choose documents?",
+     "when the shape changes a lot or becomes a tree, and there are no reports and heavy aggregation"
+    ],
+    [
+     "what do types catch that the tests do not?",
+     "the shape of values: a wrong type, a missing field, a function returning other than what is written"
+    ],
+    [
+     "what do the tests catch that the types do not?",
+     "the behaviour: a wrong number in the calculation, a branch with no coverage"
+    ],
+    [
+     "what does nobody catch?",
+     "the intent: that the work is what you asked for, and the function changing the caller's data"
+    ]
+   ],
+   "i": 300
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to reproduce the chapter's numbers yourself",
+   "id": "h301",
+   "i": 301
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "The command"
+   ],
+   "rows": [
+    [
+     "the size of two versions",
+     "wc -c ssr.html csr.html csr.js data.json"
+    ],
+    [
+     "is the content in the HTML?",
+     "curl -s URL | grep -c \"Product\""
+    ],
+    [
+     "the query plan",
+     "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?"
+    ],
+    [
+     "the time of a query",
+     "run the same query 7 times and take the median"
+    ],
+    [
+     "the size of the index",
+     "the file size before CREATE INDEX and after it"
+    ],
+    [
+     "is the check clean?",
+     "npx tsc --noEmit; echo $?"
+    ],
+    [
+     "does the check actually check?",
+     "change a line on purpose, and run the check, and put the file back"
+    ],
+    [
+     "the size of the change",
+     "git diff --stat"
+    ]
+   ],
+   "i": 302
+  },
+  {
+   "kind": "p",
+   "html": "Every number in this chapter comes from one of these commands, and they all run on one machine in minutes. If your number is different, the difference itself is the information: a different row count, or a different machine, or a different network.",
+   "text": "Every number in this chapter comes from one of these commands, and they all run on one machine in minutes. If your number is different, the difference itself is the information: a different row count, or a different machine, or a different network.",
+   "i": 303
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Job interview questions",
+   "id": "h304",
+   "i": 304
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "What is expected of you to say"
+   ],
+   "rows": [
+    [
+     "when do you choose server generation and when browser generation?",
+     "not \"always this\". You say: it depends on the page, and on whether its content matters for search, and you measure the time the content appears before and after"
+    ],
+    [
+     "how do you know a query is slow?",
+     "the query plan first, and then the index, and then the measurement before and after"
+    ],
+    [
+     "when do you use a document database?",
+     "when the shape is free or a tree, and you state the price: the shape moves to the code, and the validation"
+    ],
+    [
+     "do types replace the tests?",
+     "no. You say they catch different things, and you give an example of each"
+    ],
+    [
+     "how do you review code an agent wrote?",
+     "the diff first, and then the check yourself, and then the question of intent: is this what I asked for?"
+    ],
+    [
+     "how do you prove your check checks?",
+     "you break the code on purpose and see it catch it, and put the file back"
+    ]
+   ],
+   "i": 305
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "What comes after this chapter",
+   "id": "h306",
+   "i": 306
+  },
+  {
+   "kind": "p",
+   "html": "This chapter put four arguments on one scale. What comes after it is not a new argument, it is the same scale on bigger things: deployment, and backups, and monitoring after launch. The scale is what stays with you: what is the cheapest thing you can measure today that tells you the answer?",
+   "text": "This chapter put four arguments on one scale. What comes after it is not a new argument, it is the same scale on bigger things: deployment, and backups, and monitoring after launch. The scale is what stays with you: what is the cheapest thing you can measure today that tells you the answer?",
+   "i": 307
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Four numbers to start with",
+   "id": "h308",
+   "i": 308
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The number",
+    "Where you get it",
+    "Why it matters"
+   ],
+   "rows": [
+    [
+     "the time the content appears",
+     "a measurement on a slow network",
+     "that is what the visitor feels, not the load event"
+    ],
+    [
+     "the query plan",
+     "EXPLAIN QUERY PLAN",
+     "SCAN means extra work that was not accounted for"
+    ],
+    [
+     "the count of any",
+     "grep -c ': any'",
+     "that is the size of the protection that is not there"
+    ],
+    [
+     "the number of changes your check caught",
+     "a deliberate change experiment",
+     "that is what says the check works or is just named a check"
+    ]
+   ],
+   "i": 309
+  },
+  {
+   "kind": "p",
+   "html": "These four are not performance numbers, they are trust numbers: each one tells you what you are actually sure about.",
+   "text": "These four are not performance numbers, they are trust numbers: each one tells you what you are actually sure about.",
+   "i": 310
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Five things before you leave the project",
+   "id": "h311",
+   "i": 311
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The thing",
+    "What it means",
+    "How you make sure"
+   ],
+   "rows": [
+    [
+     "a written decision for every page",
+     "where this page gets generated, and the number the decision was built on",
+     "open the file, and look at the date and the number"
+    ],
+    [
+     "justified indexes",
+     "every index has a query that uses it",
+     "run the query plan on the important queries"
+    ],
+    [
+     "one check with one command",
+     "types and tests together",
+     "run it on a clean copy, and measure its time"
+    ],
+    [
+     "at least one test for every mistake that happened",
+     "the mistake that went through now has a test",
+     "count the tests, and compare them with the month's mistakes"
+    ],
+    [
+     "a method for reviewing the agent's code",
+     "a diff, a check, a question of intent",
+     "try it on one change and see the result"
+    ]
+   ],
+   "i": 312
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "A thirty-day plan on your project",
+   "id": "h313",
+   "i": 313
+  },
+  {
+   "kind": "p",
+   "html": "This order starts with the thing that closes the biggest unknown with the least work, and every week leaves something written behind:",
+   "text": "This order starts with the thing that closes the biggest unknown with the least work, and every week leaves something written behind:",
+   "i": 314
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Week 1:</b> measure one page: is the content in the HTML? and the time it appears on a slow network? Write down the two numbers.",
+   "i": 315
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Week 2:</b> take the three biggest queries, and write down their plan, and make one index on the most important of them and measure before and after.",
+   "i": 316
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Week 3:</b> clean up the <code>any</code>: pick one file, and remove it gradually, and run the check after every step.",
+   "i": 317
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>Week 4:</b> make 5 deliberate changes on the most important function in the project, and write down who caught what. Write the missing tests.",
+   "i": 318
+  },
+  {
+   "kind": "rich",
+   "cls": "",
+   "html": "<b>The last day:</b> write the four numbers before and after on one page. The difference is your work this month.",
+   "i": 319
+  },
+  {
+   "kind": "p",
+   "html": "If the week goes by with no number written down, then nothing worth remembering happened in it. The plan is not about the tools, it is about the effect you can measure.",
+   "text": "If the week goes by with no number written down, then nothing worth remembering happened in it. The plan is not about the tools, it is about the effect you can measure.",
+   "i": 320
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to use this chapter with your team",
+   "id": "h321",
+   "i": 321
+  },
+  {
+   "kind": "p",
+   "html": "The most useful use of the chapter is for it to turn into four small tasks a month, each one with an owner and a written output: measuring one page (the content time number), and reviewing the indexes (a query plan and a row count), and cleaning up the types (the count of any before and after), and reviewing the agent's code (a diff, and a check that was run, and the line \"this is what we asked for\"). Every task leaves a number behind, and a team that has numbers talks less.",
+   "text": "The most useful use of the chapter is for it to turn into four small tasks a month, each one with an owner and a written output: measuring one page (the content time number), and reviewing the indexes (a query plan and a row count), and cleaning up the types (the count of any before and after), and reviewing the agent's code (a diff, and a check that was run, and the line \"this is what we asked for\"). Every task leaves a number behind, and a team that has numbers talks less.",
+   "i": 322
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "How to know you are ready for the chapter after this",
+   "id": "h323",
+   "i": 323
+  },
+  {
+   "kind": "p",
+   "html": "This chapter was about the arguments, and the one after it is about deployment and monitoring. Before you go into it, try answering three questions without opening any file. If you can answer all three, then this chapter really worked for you:",
+   "text": "This chapter was about the arguments, and the one after it is about deployment and monitoring. Before you go into it, try answering three questions without opening any file. If you can answer all three, then this chapter really worked for you:",
+   "i": 324
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The question",
+    "The answer that shows you understood"
+   ],
+   "rows": [
+    [
+     "where does the page you are working on get generated?",
+     "you can say it without opening it, because you ran a command on it once"
+    ],
+    [
+     "how does your biggest query travel?",
+     "you can say: SCAN or SEARCH, and on how many rows"
+    ],
+    [
+     "if an agent handed you a change right now, what would you do in order?",
+     "a diff, and then a check yourself, and then the question: is this what I asked for?"
+    ]
+   ],
+   "i": 325
+  },
+  {
+   "kind": "p",
+   "html": "These three are not information you memorise, they are actions you do in five minutes. Whoever knows how to do them stays able to work with any new tool, because the tools change and the question stays one.",
+   "text": "These three are not information you memorise, they are actions you do in five minutes. Whoever knows how to do them stays able to work with any new tool, because the tools change and the question stays one.",
+   "i": 326
+  },
+  {
+   "kind": "h",
+   "level": 2,
+   "text": "Index of the commands in the chapter",
+   "id": "h327",
+   "i": 327
+  },
+  {
+   "kind": "p",
+   "html": "Every command in this chapter, in one place, so you can come back to it without searching through the pages:",
+   "text": "Every command in this chapter, in one place, so you can come back to it without searching through the pages:",
+   "i": 328
+  },
+  {
+   "kind": "table",
+   "variant": null,
+   "head": [
+    "The command",
+    "What it measures",
+    "The section"
+   ],
+   "rows": [
+    [
+     "curl -s -o /dev/null -w \"%{size_download} %{time_total}\" URL",
+     "the size and the time and the response code",
+     "29.1"
+    ],
+    [
+     "curl -I URL",
+     "the headers and the response code",
+     "29.1"
+    ],
+    [
+     "wc -c ssr.html csr.html csr.js data.json",
+     "the size of each file",
+     "29.2"
+    ],
+    [
+     "curl -s URL | grep -c \"Product\"",
+     "is the content in the HTML?",
+     "29.2"
+    ],
+    [
+     "EXPLAIN QUERY PLAN SELECT ...",
+     "the query plan",
+     "29.3"
+    ],
+    [
+     "CREATE INDEX idx ON t(col)",
+     "the index and its effect",
+     "29.3"
+    ],
+    [
+     "npx tsc --noEmit; echo $?",
+     "the type check",
+     "29.4"
+    ],
+    [
+     "node --test test/cart.test.js",
+     "the tests",
+     "29.4"
+    ],
+    [
+     "grep -c ': any' src/*.ts",
+     "the cancelled protection",
+     "29.4 and 29.5"
+    ],
+    [
+     "git diff --stat",
+     "the size of the change and its files",
+     "29.5"
+    ],
+    [
+     "git diff --numstat",
+     "lines added and removed",
+     "29.5"
+    ],
+    [
+     "ls -l v29.db",
+     "the file size before the index and after it",
+     "29.3"
+    ]
+   ],
+   "i": 329
+  },
+  {
+   "kind": "p",
+   "html": "These commands were all run on my machine on 26 December 2026, and their outputs are in their sections. If you run them on your project, the numbers will differ, and the method is the same.",
+   "text": "These commands were all run on my machine on 26 December 2026, and their outputs are in their sections. If you run them on your project, the numbers will differ, and the method is the same.",
+   "i": 330
+  },
+  {
+   "kind": "p",
+   "html": "And how to reproduce the time measurement on a slow network yourself, with no extra tool: open the developer tools in the browser, and choose the network tab, and in the throttling list choose \"custom\", and put 400 ms of delay and a download speed of 50 kilobytes a second, and close the cache, and open the page in a new tab or a private window. What you measure is not the load event, it is the moment the content appears on the screen: the first moment you see the list complete. Record it, and repeat it three times, and take the middle number and not the highest or the lowest.",
+   "text": "And how to reproduce the time measurement on a slow network yourself, with no extra tool: open the developer tools in the browser, and choose the network tab, and in the throttling list choose \"custom\", and put 400 ms of delay and a download speed of 50 kilobytes a second, and close the cache, and open the page in a new tab or a private window. What you measure is not the load event, it is the moment the content appears on the screen: the first moment you see the list complete. Record it, and repeat it three times, and take the middle number and not the highest or the lowest.",
+   "i": 331
+  },
+  {
+   "kind": "p",
+   "html": "And if you cannot find the throttling list, there is another way with the same result: make the phone the network, and switch off the wi-fi and keep it on mobile data in a place where its network is weak. The idea is one: the visitor is not on the laptop's network, and the measurement has to travel on a network like theirs.",
+   "text": "And if you cannot find the throttling list, there is another way with the same result: make the phone the network, and switch off the wi-fi and keep it on mobile data in a place where its network is weak. The idea is one: the visitor is not on the laptop's network, and the measurement has to travel on a network like theirs.",
+   "i": 332
+  },
+  {
+   "kind": "callout",
+   "variant": "final",
+   "title": "The last line",
+   "html": "The big arguments in the field do not get settled by talking, they get settled by one question that keeps repeating: what is the cheapest thing I can measure today that tells me the answer? Whoever asks that question reaches a decision in half an hour, and whoever asks \"who is right?\" keeps going round the same argument for years.",
+   "i": 333
+  }
+ ],
+ "translated": true,
+ "lang": "en"
+}
