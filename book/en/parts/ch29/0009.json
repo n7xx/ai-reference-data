@@ -1,0 +1,56 @@
+{
+ "96": {
+  "kind": "p",
+  "html": "The first number worth pausing on: the same data, and the text file is 1.9 times bigger. Not because documents are slow, but because the text repeats the name of every field with every record: the word email is written 200000 times, while in the table it is written once in the column definition. That is not a defect in documents, it is the price you pay for every record being able to hold fields of its own."
+ },
+ "97": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 2 · The question asked in every argument: what are you reading?",
+  "id": "h97"
+ },
+ "98": {
+  "kind": "p",
+  "html": "The practical question is not \"which is faster\", the question is: when I ask for one record by email, how many records does the database need to read? Before I made any index, I asked the database to tell me its plan, and ran the same query 7 times and took the median time:"
+ },
+ "99": {
+  "kind": "code",
+  "lang": null,
+  "text": "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?;\nSCAN users\n\n7 runs: median 6.942 ms   min 6.853 ms   max 7.403 ms"
+ },
+ "100": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026, 200000 rows, with no index on the email column."
+ },
+ "101": {
+  "kind": "p",
+  "html": "The word SCAN is the whole story: it means \"I will read the whole table row by row until I find it\". All 200000 rows get read for one record. And I did the same thing on the document file: I read the lines from the start, turned each line from text into an object, and compared the email. The result was 265.271 ms on average (lowest 232.353 and highest 273.162 over 5 runs)."
+ },
+ "102": {
+  "kind": "p",
+  "html": "The two numbers are not a fair comparison between the two technologies, and I have to say that plainly: reading a text file in Python involves turning text into an object, and that is extra work that does not exist in the database. The fair comparison is the thing the two have in common: both read everything. And when you read everything, the time grows with the number of records, and your server pays the bill with every visitor."
+ },
+ "103": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 3 · The index: what changes, and what gets paid",
+  "id": "h103"
+ },
+ "104": {
+  "kind": "p",
+  "html": "The index is an extra structure next to the table, ordered by the value of a particular column, and it reaches the row without reading the table. I made an index on the email column, asked for the plan again, and ran the same query 7 times:"
+ },
+ "105": {
+  "kind": "code",
+  "lang": null,
+  "text": "CREATE INDEX idx_users_email ON users(email);\n\nEXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?;\nSEARCH users USING INDEX idx_users_email (email=?)\n\n7 runs: median 0.0598 ms   min 0.0391 ms   max 0.1433 ms\n\ndb size: 11464704 -> 16957440 bytes   (index = 5492736 bytes = 5.2 MB)"
+ },
+ "106": {
+  "kind": "p",
+  "html": "The same table, the same machine, the same day. The only difference is the CREATE INDEX statement."
+ },
+ "107": {
+  "kind": "p",
+  "html": "The time dropped from 6.94 ms to 0.06 ms, meaning about 116 times faster. And the word changed from SCAN to SEARCH, and that is what you look for in any code review: not that the query is fast, but that the database is not reading the whole table."
+ }
+}
