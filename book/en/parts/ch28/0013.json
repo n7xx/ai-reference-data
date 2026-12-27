@@ -1,0 +1,57 @@
+{
+ "144": {
+  "kind": "p",
+  "html": "The lockfile records the exact version of every package, with the file's fingerprint (integrity) that confirms the code downloaded is the same code downloaded before:"
+ },
+ "145": {
+  "kind": "code",
+  "lang": null,
+  "text": "node -e \"const l=require('./package-lock.json');\n  console.log(l.lockfileVersion);\n  console.log(l.packages['node_modules/express'].version);\n  console.log(l.packages['node_modules/express'].integrity.slice(0,28))\"\n\n3\n4.21.2\nsha512-28HqgMZAmih1Czt9ny7qr..."
+ },
+ "146": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026: lockfile version 3, the package's version fixed, and a sha512 fingerprint with it."
+ },
+ "147": {
+  "kind": "p",
+  "html": "The real benefit shows in the clean install command. npm ci is built on the lockfile, and refuses to run without it:"
+ },
+ "148": {
+  "kind": "code",
+  "lang": null,
+  "text": "npm ci\nnpm error code EUSAGE\nnpm error The `npm ci` command can only install with an existing\nnpm error package-lock.json or npm-shrinkwrap.json with lockfileVersion >= 1."
+ },
+ "149": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026: a project holding only package.json, with no lockfile."
+ },
+ "150": {
+  "kind": "p",
+  "html": "That refusal is not a fault, it is the protection. Meaning: no \"approximate\" install in the automatic run. Either the versions in the file, or nothing. And if someone opens the project a year later, npm ci gives them the exact same tree, not a new tree every time."
+ },
+ "151": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The difference that hurts",
+  "html": "npm install takes the lockfile and modifies it if it finds a better version. npm ci deletes and builds from the file as it is. The first is right while you are adding a package, and the second is the one that runs on the server. If you used the first on the server, every install could come out different."
+ },
+ "152": {
+  "kind": "h",
+  "level": 2,
+  "text": "Types: the check that comes before the browser",
+  "id": "h152"
+ },
+ "153": {
+  "kind": "p",
+  "html": "Types are a description of the shape of the data: is this field a number or a text. The benefit is that the check catches the mistake before the page even opens. I wrote a wrong line on purpose: I sent the price as text instead of a number:"
+ },
+ "154": {
+  "kind": "code",
+  "lang": null,
+  "text": "type Item={name:string;price:number};\nconst total=(xs:Item[]):number=>xs.reduce((s,x)=>s+x.price,0);\ntotal([{name:'coffee',price:120},{name:'tea',price:'60'}]);\n\nnpx tsc --noEmit --strict src/bad.ts\n\nsrc/bad.ts(3,56): error TS2322: Type 'string' is not assignable to type 'number'."
+ },
+ "155": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026: the check caught the line and the column, and named the error."
+ }
+}
