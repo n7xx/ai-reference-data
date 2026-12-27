@@ -1,0 +1,124 @@
+{
+ "152": {
+  "kind": "h",
+  "level": 3,
+  "text": "Server-side measurement: the same idea, another place",
+  "id": "h152"
+ },
+ "153": {
+  "kind": "figure",
+  "src": "/chapters/ch26/plausible.png",
+  "alt": "The page of an analytics tool with no cookies",
+  "caption": "Screenshot · 26 December 2026 · an analytics tool with no cookies and no personal data."
+ },
+ "154": {
+  "kind": "p",
+  "html": "When the event is generated from the server and not from the browser, it is called server-side. The benefit is that blocking and filtering in the browser do not affect it, and the loss is that you have become responsible for more data. I tried this path with one command on my machine, and this is the real result:"
+ },
+ "155": {
+  "kind": "code",
+  "lang": null,
+  "text": "POST https://www.google-analytics.com/mp/collect\n  ?measurement_id=G-DEMO12345&api_secret=bogus\n  {\"client_id\":\"test.1\",\"events\":[{\"name\":\"purchase\",\n   \"params\":{\"value\":250,\"currency\":\"EGP\"}}]}\n\nHTTP 204 · size 0 bytes · 0.077 s"
+ },
+ "156": {
+  "kind": "codecap",
+  "html": "A real response on 26 December 2026. 204 means \"received\", and it does not mean \"accepted\", and it does not mean the key is right."
+ },
+ "157": {
+  "kind": "p",
+  "html": "This is the most dangerous lesson in the section: the 204 response does not tell you the event got recorded. I then tried the validation path that tells you whether there is a problem or not, and it also answered with code 200 and a body holding an empty list of messages, meaning the shape of the data is sound. And with a phantom key, neither of them answered with an error."
+ },
+ "158": {
+  "kind": "table",
+  "head": [
+   "When to use server-side",
+   "Why"
+  ],
+  "rows": [
+   [
+    "purchases and subscriptions",
+    "the event has to be recorded even if the browser closed before it sent"
+   ],
+   [
+    "blocking eating a big share",
+    "when you find a big difference between your own log and the report"
+   ],
+   [
+    "sensitive data",
+    "you control what goes out, and remove what is not needed"
+   ]
+  ]
+ },
+ "159": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The counterpart",
+  "html": "When you move to server-side measurement, you have become the controller of more data, so you carry more obligation: what you store, how long you keep it, and who can read it. The real benefit is not getting around the blocking, the benefit is knowing exactly what goes out."
+ },
+ "160": {
+  "kind": "h",
+  "level": 2,
+  "text": "Experiments at work: before you start",
+  "id": "h160"
+ },
+ "161": {
+  "kind": "p",
+  "html": "The experiment written before you start saves you an argument after you finish. The file written beforehand (pre-registration) is not a bureaucratic procedure, it is what stops you from hunting for a result you like after you see the numbers."
+ },
+ "162": {
+  "kind": "table",
+  "head": [
+   "The item",
+   "What gets written in it"
+  ],
+  "rows": [
+   [
+    "the hypothesis",
+    "\"if we change such and such, such and such will happen, because of such and such\". One sentence, holding a reason."
+   ],
+   [
+    "the primary metric",
+    "one single number the decision is read on. The rest is information."
+   ],
+   [
+    "the protection criteria",
+    "numbers that must not deteriorate: page speed, error rate, the number of support requests. If one of them is hurt, the experiment stops even if the primary metric came out better."
+   ],
+   [
+    "the sample size and the duration",
+    "the number from the calculation, and the start and end dates. The end is not \"when we are happy\"."
+   ],
+   [
+    "the decision rule",
+    "what happens in every case: it came out better, it came out worse, there is no difference. \"No difference\" is a decision too."
+   ]
+  ]
+ },
+ "163": {
+  "kind": "aih",
+  "text": "Running an experiment: by hand, with the agent, and where it goes wrong"
+ },
+ "164": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r174",
+    "html": "<b>By hand</b>you write the file, compute the sample, make the split with a tool, stop at the date, and read once. If the numbers are not comfortable, the rule is that you leave it another week, but that gets written before, not after."
+   },
+   {
+    "id": "r175",
+    "html": "<b>With the agent in 2026</b>you let it write the split code, compute the size, and prepare the reading table. That is mechanical work very suited to the agent, on condition that the file is written first."
+   },
+   {
+    "id": "r176",
+    "html": "<b>Where it goes wrong, and how to check</b>the most dangerous mistake: it looks at the result and says \"significant, let us carry on\". The agent leans towards the ending that pleases, and reads the numbers every time they update. The check: you ask it \"show me the split, show me the number of visitors per group, and tell me whether we reached the size written in the file\". If there is no answer with these numbers, there is no result."
+   }
+  ]
+ },
+ "165": {
+  "kind": "h",
+  "level": 3,
+  "text": "Solved exercises",
+  "id": "h165"
+ }
+}

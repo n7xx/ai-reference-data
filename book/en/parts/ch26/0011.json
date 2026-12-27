@@ -1,0 +1,151 @@
+{
+ "138": {
+  "kind": "table",
+  "head": [
+   "The event name",
+   "When it gets recorded",
+   "The properties",
+   "Who uses it"
+  ],
+  "rows": [
+   [
+    "view_item",
+    "opening a product page",
+    "item_id · price · currency",
+    "measuring the funnel: how many looked"
+   ],
+   [
+    "add_to_cart",
+    "pressing \"add to cart\"",
+    "item_id · quantity · value",
+    "knowing where the leak is"
+   ],
+   [
+    "begin_checkout",
+    "opening the checkout page",
+    "value · currency · coupon",
+    "comparing payment methods"
+   ],
+   [
+    "purchase",
+    "after the payment is confirmed by the server",
+    "transaction_id · value · tax · items",
+    "revenue, and reconciling with the payment provider"
+   ],
+   [
+    "refund",
+    "after the refund is carried out",
+    "transaction_id · amount · reason",
+    "net revenue, and customer satisfaction"
+   ]
+  ]
+ },
+ "139": {
+  "kind": "p",
+  "html": "Three rules govern this table, and all of them save time later:"
+ },
+ "140": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "The name in English and lowercase, and the separators with an underscore. These names get written in code and read in reports, and spaces and capital letters make errors that do not show.",
+   "The event is recorded in the place that knows the truth. The purchase is recorded after the server's confirmation, not when the visitor presses the button. The button gets pressed twice, and the server confirms once.",
+   "Every event has a transaction_id property or a unique identifier. Without it, reloading the page makes another conversion, and the report shows you revenue that is not there."
+  ]
+ },
+ "141": {
+  "kind": "aih",
+  "text": "The one event, in three ways: by hand, with the agent, and where it goes wrong"
+ },
+ "142": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r150",
+    "html": "<b>By hand</b>you open the browser tools, go to the network tab, press the button yourself, and see the outgoing request. You open it and read the parameters, and confirm that the event name in the plan is the one that actually went out."
+   },
+   {
+    "id": "r151",
+    "html": "<b>With the agent in 2026</b>you describe the event in the request: \"add a <code>purchase</code> event after the server's confirmation, with such and such properties, and record it in the measurement plan file\". The agent writes the code in minutes, and reads the plan from the file instead of guessing."
+   },
+   {
+    "id": "r152",
+    "html": "<b>Where it goes wrong, and how to check</b>it puts the event in the easy place and not the right one: on the payment button instead of the server's confirmation, so every press gets counted. Or it swaps the event name for something \"cleaner\" of its own, so you lose the comparison with the past months. The check: you run the page yourself, catch the request, and compare its name and its properties with the plan line by line before you accept the work."
+   }
+  ]
+ },
+ "143": {
+  "kind": "h",
+  "level": 3,
+  "text": "Consent in 2026: not a banner and that is it",
+  "id": "h143"
+ },
+ "144": {
+  "kind": "figure",
+  "src": "/chapters/ch26/consent-mode.png",
+  "alt": "The page of the consent mode documentation in Google Analytics",
+  "caption": "Screenshot · 26 December 2026 · the consent mode documentation: when the visitor refuses, the tags send signals instead of cookies."
+ },
+ "145": {
+  "kind": "p",
+  "html": "Consent has become a technical layer, not a page. The big tools now receive a \"consent state\" and act on it, and the approach called consent mode makes the tag send signals without cookies when the visitor refuses. That reduces the data, and does not make it zero: the tool fills the gap with modeling, and modeling is not measurement."
+ },
+ "146": {
+  "kind": "p",
+  "html": "And in the other direction, there are tools that solve the matter from the start: analytics tools with no cookies at all. One of their scripts is 2841 bytes and came down in 81 milliseconds on my machine, against the big tool's script which came out 452119 bytes and came down in 115 milliseconds. These numbers are measured on 26 December 2026 from the same machine, and the difference between them is 159 times in size. That difference is not a detail: it is what decides whether the tool needs a banner in the first place, and it gives an idea of the page's cost."
+ },
+ "147": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "After you add the event: open the network, press the button, and confirm the request went out. No request means no event.",
+   "After you name it: compare the name with the plan. Any difference of a single letter makes a new event in the report.",
+   "After you set the properties: confirm the price is sent in the smallest unit, and that the currency is there. A price with no currency is a number that means nothing.",
+   "After you set up consent: test both cases. Accept and refuse, and compare the requests in the two cases. If the difference is zero, consent is not tied to the tag."
+  ]
+ },
+ "148": {
+  "kind": "h",
+  "level": 2,
+  "text": "People's rights: access and deletion",
+  "id": "h148"
+ },
+ "149": {
+  "kind": "p",
+  "html": "The laws in Egypt and Europe give the person two rights that get asked about a lot: to know what you hold about them, and to ask for it to be deleted. The six files above are not enough on their own; there has to be a path you walk the same day, or every request becomes a project of its own."
+ },
+ "150": {
+  "kind": "table",
+  "head": [
+   "The request",
+   "The steps",
+   "The repeated mistake"
+  ],
+  "rows": [
+   [
+    "give me a copy of my data",
+    "you verify the requester's identity, and collect from everywhere: the database, the tool, the email, and the logs",
+    "you pull from the users table only, and forget the tool and the email"
+   ],
+   [
+    "delete my data",
+    "you delete or anonymise, and stop sending to any tool, and record that the deletion happened and when",
+    "you delete from the table, and the backup and the tool still hold it"
+   ],
+   [
+    "stop emailing me",
+    "you separate marketing sending from the necessary account emails",
+    "you stop all the emails, and the client loses the payment notices"
+   ],
+   [
+    "my data is wrong, correct it",
+    "you correct, and record the request and the date, and tell any party that received the data",
+    "you correct in one place, and the report still pulls from another"
+   ]
+  ]
+ },
+ "151": {
+  "kind": "p",
+  "html": "And in the cases where you delete, one question saves trouble: does the deletion have to come before any report? If the report still pulls from an old copy, you deleted from one place, and the data is still there in another. Real deletion starts from the map of the places, not from one command in a database."
+ }
+}
