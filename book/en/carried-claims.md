@@ -51,3 +51,14 @@ These chapters were translated before this list existed. What follows is only wh
 | 31 | The chapter states it has no field survey and no study on real teams, and that the seven decisions and titles are common practice. | 31.3, limits | Not applicable: the chapter itself declares the limit. |
 | 31 | Handover examples (the order page at 127.0.0.1:8050, version demo-3, "Server total: 1450 EGP", 390 and 1280 px, the 200/200/200/404 request line) are copied from chapter 25's own runs of 26 December 2026. | 31.2, 31.5 | No: own measurement, already listed under chapter 25's numbers. |
 | 31 | The switch-cost arithmetic: three tasks in alternating order make six switches against three when grouped, and at seven minutes a switch the difference is 21 minutes a day. | 31.1, time section | No: a count on a declared assumption, and the chapter says so. |
+
+## Chapter 32 · The Terms You Will Hear in Your First Week
+
+| Ch | The claim | Where | Checkable publicly? |
+| --- | --- | --- | --- |
+| 32 | The chapter gathers "127 terms" in 11 places. | 32.0 | Internal: the numbering runs 1 to 127 across the term tables, so the count is self-consistent. |
+| 32 | The five log blocks (requests, console, CORS, POST, trace) are copied verbatim from chapter 25's run outputs on http://127.0.0.1:8050/order.html, 26 December 2026. | 32.1 log section | No: own measurement, already listed under chapter 25. |
+| 32 | Status code meanings (200, 404, 500) follow MDN's HTTP documentation. | 32.1, 32.4 sources | Yes: MDN's HTTP status page. |
+| 32 | CORS is enforced by the browser and fixed with an Access-Control-Allow-Origin header; the origin is protocol + domain + port. | 32.1 CORS block | Yes: MDN's CORS documentation. |
+| 32 | The chapter states it is not an official list, that no single body rules on work terms, and that companies differ in the names. | 32.3, limits | Not applicable: the chapter declares the limit. |
+| 32 | The pronunciation table is written approximately for everyday speech and is not a standard pronunciation. | 32.1 | Not applicable: the chapter declares it. |
