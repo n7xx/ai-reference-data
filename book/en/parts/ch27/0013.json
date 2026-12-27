@@ -1,0 +1,134 @@
+{
+ "162": {
+  "kind": "h",
+  "level": 2,
+  "text": "Who writes the test, and who approves",
+  "id": "h162"
+ },
+ "163": {
+  "kind": "p",
+  "html": "In teams that work well, the test gets written with the code, and gets reviewed by someone else. And the roles are clear so nobody assumes someone else will do it:"
+ },
+ "164": {
+  "kind": "table",
+  "head": [
+   "The role",
+   "What they are responsible for"
+  ],
+  "rows": [
+   [
+    "the one writing the code",
+    "the cases, the local run, and the evidence of the run in the request"
+   ],
+   [
+    "the reviewer",
+    "that the cases test the behaviour, and that they fail if the code changes"
+   ],
+   [
+    "the one maintaining the gate",
+    "that the check runs at the right time, and does not get removed for speed"
+   ],
+   [
+    "the product owner",
+    "the acceptance criteria, and the priority when the cases reveal a problem"
+   ]
+  ]
+ },
+ "165": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The role vacuum",
+  "html": "When nobody is responsible for the gate, the first crisis makes someone remove the slow cases \"temporarily\". Two months later the gate runs and passes everything, and nobody remembers when it started."
+ },
+ "166": {
+  "kind": "h",
+  "level": 2,
+  "text": "The test that lies: flakiness",
+  "id": "h166"
+ },
+ "167": {
+  "kind": "p",
+  "html": "A flaky test is one that passes once and fails once on the same code. That is the most dangerous kind at work, because it teaches the team to ignore red. When someone sees an unclear failure, they re-run. And when a green pass becomes a matter of luck, the gate loses its meaning."
+ },
+ "168": {
+  "kind": "table",
+  "head": [
+   "The cause",
+   "What it looks like in the code",
+   "The cure"
+  ],
+  "rows": [
+   [
+    "a fixed wait",
+    "wait a second and then loop on the button",
+    "wait for the condition itself, not the time"
+   ],
+   [
+    "the order of the tests",
+    "a test depending on data left by another test",
+    "every test makes its own data"
+   ],
+   [
+    "time and date",
+    "a test that fails at the end of the month or after midnight",
+    "make the date a fixed input"
+   ],
+   [
+    "the network",
+    "a test calling a real site on the internet",
+    "a fixed fake response instead of the call"
+   ],
+   [
+    "randomness",
+    "a random name or number breaking the expectation",
+    "randomness with a fixed seed"
+   ]
+  ]
+ },
+ "169": {
+  "kind": "p",
+  "html": "The shared cure is one line: the test has to be deterministic. The same input, the same environment, the same result, at any time and on any machine. A test needing \"re-run it\" is not a test, it is a sign that there is something in the code not under control."
+ },
+ "170": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "Worse than the bug",
+  "html": "A team used to repeated red walks past a real red without looking. Repeated failure is more expensive than the bug itself, because it breaks the habit that catches bugs."
+ },
+ "171": {
+  "kind": "h",
+  "level": 2,
+  "text": "Tests in an Arabic project: cases that get forgotten",
+  "id": "h171"
+ },
+ "172": {
+  "kind": "p",
+  "html": "In any project that speaks Arabic, there are cases that show up in production in the first week. These are not theory, they are differences you see with your eyes:"
+ },
+ "173": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "Arabic and Hindi numerals: the user types ١٢٣ or 123. If the code reads only one kind, the order comes back empty.",
+   "Mixed text: a product name holding an English word (iPhone 15) inside an Arabic sentence. The shape flips, and the number stops in the wrong place.",
+   "Hidden spaces: text pasted with a space at the start or the end. The comparison fails and the cause does not show.",
+   "The length of the text: a long Arabic name breaks a button on mobile. The width gets measured with the real text, not with an English sample.",
+   "The date: ١٢/٣/٢٠٢٧ is not 2027-03-12. The test has to fix the format that gets sent to the server."
+  ]
+ },
+ "174": {
+  "kind": "p",
+  "html": "These things get written as tests like anything else, and go into the same gate. The Arabic case is not \"an improvement later\", it is an input like any input."
+ },
+ "175": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "After you write a test: run it, and confirm it passes. No test gets handed over without a run.",
+   "After you name it: read the name on its own. If it does not say the behaviour, change it.",
+   "After you put it in CI: make a small change and push it, and see the gate actually ran. A setup that never ran once is not a setup.",
+   "After the first failure in CI: read the output from the top. Most first failures are in the setup, not in the code.",
+   "Before merging: confirm the command in CI is the same command you run by hand. If they differ, you are looking at one thing and measuring another."
+  ]
+ }
+}
