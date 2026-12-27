@@ -1,0 +1,131 @@
+{
+ "116": {
+  "kind": "p",
+  "html": "The least acceptable testing = five fixed steps, not \"I opened the page and it came up\". Call it the handover list and do it every time, and with time it will take you two minutes:"
+ },
+ "117": {
+  "kind": "table",
+  "head": [
+   "#",
+   "The step",
+   "What it proves"
+  ],
+  "rows": [
+   [
+    "1",
+    "the ordinary case",
+    "that the work exists at all"
+   ],
+   [
+    "2",
+    "the empty case",
+    "that the page will not break if there is no data"
+   ],
+   [
+    "3",
+    "the wrong case",
+    "that the error shows up with a message you can understand, not a white screen"
+   ],
+   [
+    "4",
+    "the retry case",
+    "that pressing twice does not create two records"
+   ],
+   [
+    "5",
+    "the automated command",
+    "that the build and the tests pass with no errors"
+   ]
+  ]
+ },
+ "118": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the command that has to pass before any handover\nnpm run build && npm test\n# if the project uses TypeScript\nnpx tsc --noEmit"
+ },
+ "119": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Write these five steps in a file in the project, and call it CHECKLIST.md.",
+   "Run them with your own hands, do not ask the agent \"did you try it?\".",
+   "If a step fails, do not hand over. Go back to the agent with the output of the failure itself (Q 8).",
+   "If the project is big, do the five on the part that changed only, not on the whole site."
+  ]
+ },
+ "120": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 17 · How do I get it to write the tests, and how do I make sure the test itself is right?",
+  "id": "h120"
+ },
+ "121": {
+  "kind": "p",
+  "html": "It happens when: the tests are all green, and there is a bug in production. The test is testing itself, not the code."
+ },
+ "122": {
+  "kind": "p",
+  "html": "The most dangerous thing about a test the agent writes is that it writes it after it knows the solution, so it can write a test that agrees with the mistake. Checking is easy and catches most cases: make the test fail on purpose."
+ },
+ "123": {
+  "kind": "diagram",
+  "label": "Testing the test in three moves",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Run it</b>it has to pass on the sound code",
+    "text": "1 · Run it it has to pass on the sound code"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Break the code</b>change one line in the logic",
+    "text": "2 · Break the code change one line in the logic"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Run it again</b>it has to fail, otherwise it is not testing anything",
+    "text": "3 · Run it again it has to fail, otherwise it is not testing anything"
+   },
+   {
+    "k": "dnote",
+    "html": "If the test stayed green while the code is broken, that test is decoration. Delete it or ask for a real one.",
+    "text": "If the test stayed green while the code is broken, that test is decoration. Delete it or ask for a real one."
+   }
+  ]
+ },
+ "124": {
+  "kind": "p",
+  "html": "And there are things you have to ask for inside the request itself, so they do not come later: template"
+ },
+ "125": {
+  "kind": "code",
+  "lang": null,
+  "text": "Write tests for this function. Required:\n- at least one success case.\n- an edge case: empty, zero, the longest possible text.\n- an error case: a wrong input, and you have to make sure the error that comes out is the expected one.\n- editing the original code so the test passes is forbidden."
+ },
+ "126": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Ask for the tests with the code, not after it. Once it is finished it defends its own work.",
+   "Do the breaking move: change a line in the logic, and run. If the test stays green, the test is doing nothing.",
+   "Read the name of every test. \"test1\" and \"works\" are not names, they are signs nobody thought about the case.",
+   "If the test needs an edit in the original code to pass, that is not a test, it is a disguised behaviour change."
+  ]
+ },
+ "127": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 18 · The test passed and I am still suspicious: what is happening?",
+  "id": "h127"
+ }
+}
