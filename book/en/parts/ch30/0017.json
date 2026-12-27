@@ -1,0 +1,93 @@
+{
+ "164": {
+  "kind": "p",
+  "html": "It happens when: you run two in the same folder, and one reads the other's file while it is being written, so the result is strange code nobody knows the origin of."
+ },
+ "165": {
+  "kind": "p",
+  "html": "What happens in order: interleaved edits on the same file, a lot of merge conflicts, tests that fail because of work that is not theirs, and a fix being made on old code. The most dangerous result is that you lose the ability to know who changed what."
+ },
+ "166": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The expected result"
+  ],
+  "rows": [
+   [
+    "the same folder, the same files",
+    "edits that get lost, and no clear record"
+   ],
+   [
+    "the same folder, separate files",
+    "usually works, but the tests get muddled"
+   ],
+   [
+    "separate branches, the same repo",
+    "safe, and the merge is the point of control"
+   ],
+   [
+    "separate copies (worktree) for each agent",
+    "the cleanest for real parallelism"
+   ]
+  ]
+ },
+ "167": {
+  "kind": "code",
+  "lang": null,
+  "text": "# a separate copy for each agent in the same repo\ngit worktree add ../proj-w1 -b agent/header\ngit worktree add ../proj-w2 -b agent/footer"
+ },
+ "168": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Never run two on the same folder. That is the one rule with no exception.",
+   "Use a branch for each agent, or a separate copy if the parallelism is real.",
+   "The tests run after the merge, not before it. Before the merge they say nothing about the final state.",
+   "If a conflict happens, you resolve it. Do not leave an agent to resolve a conflict with another agent's code."
+  ]
+ },
+ "169": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 25 · When does parallel make the work slower?",
+  "id": "h169"
+ },
+ "170": {
+  "kind": "p",
+  "html": "It happens when: you run five agents, and you spend the whole day reviewing and merging and fixing, and you finish slower than with one agent."
+ },
+ "171": {
+  "kind": "p",
+  "html": "Parallel wins when the work is genuinely independent. It loses in three known cases:"
+ },
+ "172": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "the work is coupled: every step needs the result of the one before it, so parallel becomes waiting.",
+   "the cost is in the review: every agent produces work that needs reviewing, and reviewing five is harder than writing one.",
+   "contradicting decisions: every agent takes a decision on shape or naming, and the result is a site with two moods."
+  ]
+ },
+ "173": {
+  "kind": "p",
+  "html": "A practical criterion: if you can write the definition of \"finished\" for each agent without consulting the other, parallel suits. If you need to coordinate, work in sequence."
+ },
+ "174": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Start with one agent. Add a second when you feel there is an independent part taking time.",
+   "The shared decisions (naming, style, folder structure) get taken before the run, not during it.",
+   "Count your review time into the plan. Five agents = five reviews.",
+   "If you find yourself coordinating more than producing, go back to one agent. That is not a step back, that is saving time."
+  ]
+ },
+ "175": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 26 · How do I review five agents' work in half an hour?",
+  "id": "h175"
+ }
+}
