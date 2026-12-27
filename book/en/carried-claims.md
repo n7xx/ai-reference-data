@@ -1,0 +1,34 @@
+# Claims carried from the Arabic without confirmation
+
+Every line here is a factual claim the English edition reproduces because the Arabic states it, and that I did not confirm against any source. Nothing on this list has been corrected. It exists so the author can decide what to fix in the Arabic edition.
+
+Columns: chapter · the claim as the Arabic states it · where it sits · whether I think it is checkable against a public source.
+
+## Chapters 1 to 28 (partial: recorded from the runs I did, not reconstructed)
+
+These chapters were translated before this list existed. What follows is only what I can still state with confidence; it is not a complete sweep of 1 to 28.
+
+| Ch | The claim | Where | Checkable publicly? |
+| --- | --- | --- | --- |
+| 19 | The live-internet numbers (DNS lookups, curl timings, certificate and CDN header values) are stated as measured on a named date with named tools. | 19.x measurement sections | No. Author's own measurements; the rule is to carry them, not re-measure. |
+| 28 | Page-weight medians and the distribution figures attributed to the Web Almanac (Page Weight 2020 and 2025). | 28.5 | Yes: the Web Almanac chapters are public. |
+| 28 | esbuild version 0.25.10, and the build output size and build time stated for it. | 28.1, 28.2 | Version yes (npm); sizes and times no (own measurement). |
+| 28 | The package counts and lockfile size from installing two different packages. | 28.3 | No: own measurement, and it moves with the registry. |
+
+## Chapter 29 · The Big Arguments in the Field
+
+| Ch | The claim | Where | Checkable publicly? |
+| --- | --- | --- | --- |
+| 29 | Byte sizes: 19604 ssr.html, 270 csr.html, 171 csr.js, 24756 data.json, measured 26 December 2026 on the author's machine. | 29.2 | No: own measurement. |
+| 29 | Timings on a simulated network (400 ms delay, 50 kB/s, cache closed): content appeared 794 ms server vs 1788 ms browser; load 795 vs 858 ms; totals 19904 vs 26866 bytes; 1 vs 3 requests. | 29.2 | No: own measurement. |
+| 29 | "The two files produced from the two screenshots came out the same size in bytes." | 29.2 | No: own claim about two files. |
+| 29 | SQLite with 200000 rows: SCAN plan, median 6.942 ms (min 6.853, max 7.403, 7 runs). | 29.3 | No: own measurement. |
+| 29 | Reading the JSON file: 265.271 ms average (232.353 to 273.162 over 5 runs). | 29.3 | No: own measurement. |
+| 29 | After CREATE INDEX: SEARCH plan, median 0.0598 ms (0.0391 to 0.1433, 7 runs); db 11464704 to 16957440 bytes, index 5492736 bytes = 5.2 MB; "about 116 times faster". | 29.3 | No: own measurement. |
+| 29 | "The text file is 1.9 times bigger" (11464704 vs 22149020 bytes). | 29.3 | No: own measurement. |
+| 29 | TypeScript 7.1.2. | 29.4 sources line | Yes: npm registry. Worth checking: TypeScript's published line as of the book's date looks lower than 7.x, so this may be a typo in the Arabic. |
+| 29 | Node.js v22.24.0. | 29.4, 29.5 | Yes: nodejs.org release list. |
+| 29 | 6 functions, 7 tests, full check 0.72 s, and the 10 mutation results (which change was caught by types, by tests, by both, by neither). | 29.4 | No: own measurement. |
+| 29 | The first check run failed with TS5011 because rootDir was missing. | 29.4 | Partly: TS5011 is a documented TypeScript error code. |
+| 29 | git diff --stat and --numstat output: 3 lines touched, 2 insertions, 1 deletion, in a file of 6 functions. | 29.5 | No: own measurement. |
+| 29 | Source titles cited: MDN (fetch, page lifecycle), web.dev (load event, core web vitals), SQLite (index, query plan), TypeScript (strict, --noEmit), Node.js (test runner), git (diff). | 29.2 to 29.5 sources lines | Yes: all public documentation; the titles as worded are close but not quoted exactly. |
