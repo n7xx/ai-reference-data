@@ -32,3 +32,13 @@ These chapters were translated before this list existed. What follows is only wh
 | 29 | The first check run failed with TS5011 because rootDir was missing. | 29.4 | Partly: TS5011 is a documented TypeScript error code. |
 | 29 | git diff --stat and --numstat output: 3 lines touched, 2 insertions, 1 deletion, in a file of 6 functions. | 29.5 | No: own measurement. |
 | 29 | Source titles cited: MDN (fetch, page lifecycle), web.dev (load event, core web vitals), SQLite (index, query plan), TypeScript (strict, --noEmit), Node.js (test runner), git (diff). | 29.2 to 29.5 sources lines | Yes: all public documentation; the titles as worded are close but not quoted exactly. |
+
+## Chapter 30 · How to Work with AI Every Day
+
+| Ch | The claim | Where | Checkable publicly? |
+| --- | --- | --- | --- |
+| 30 | "Grok Build" is the current name of Cursor, renamed 30 November 2026 after SpaceX bought it in August 2026; the terminal version is "Grok Build TUI", and from 7 December its mention is @Build. | 30.0, name-changes note | Yes in principle: press coverage and the vendor's own changelog. Nothing in this claim matches what I know of the tools, so it needs checking before print. |
+| 30 | "Devin Desktop" is the current name of Windsurf, renamed 2 June 2026 after Cognition absorbed it. | same note | Yes in principle: press coverage. |
+| 30 | Gemini CLI stopped serving personal accounts (Individual, AI Pro, Ultra) on 18 June 2026; Antigravity CLI replaces it, imports skills, MCP, agents and memory from the old install, and still serves enterprise accounts and API keys. | same note | Yes in principle: the vendor's announcements. |
+| 30 | Jules is read-only since 11 November 2026 and shuts down on 31 December 2026; Antigravity remote agents take its place. | same note | Yes in principle: the vendor's announcements. |
+| 30 | The tool list itself: Grok Build, Devin Desktop, Zed, VS Code with GitHub Copilot, Claude Code, Codex CLI, Antigravity CLI, Aider, Cline, cloud Codex, GitHub Copilot coding agent, Devin, Antigravity remote agents, Conductor, git worktree, CodeRabbit, Greptile, Copilot review, GitHub, GitLab, ChatGPT, Claude, Gemini, Perplexity, Copilot Chat. | 30.0, tools table | The names of established tools are checkable; the renames above are the part that needs care. |
