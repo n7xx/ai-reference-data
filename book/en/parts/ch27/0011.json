@@ -1,0 +1,70 @@
+{
+ "134": {
+  "kind": "p",
+  "html": "And in the names in this example there is something important: all of them start with the name of the part (total or discount), and then the behaviour. When someone sees a failure, the name alone tells them the story without opening the file."
+ },
+ "135": {
+  "kind": "h",
+  "level": 2,
+  "text": "Running automatically: from the command to the gate",
+  "id": "h135"
+ },
+ "136": {
+  "kind": "p",
+  "html": "A test run by hand runs when you remember, and one running automatically runs every time. The step between them is two lines in the continuous integration (CI) settings: a command that runs on every change, and its result that stops the merge if it fails."
+ },
+ "137": {
+  "kind": "code",
+  "lang": null,
+  "text": "name: test\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: '22' }\n      - run: node --test"
+ },
+ "138": {
+  "kind": "codecap",
+  "html": "A settings file with four parts: the name, when it runs, the environment, and the commands. The last command is the same command I ran by hand above."
+ },
+ "139": {
+  "kind": "figure",
+  "src": "/chapters/ch27/gh-actions.png",
+  "alt": "The GitHub Actions documentation page",
+  "caption": "Screenshot · 26 December 2026 · the getting-started page in the GitHub Actions documentation, holding the shape of the settings file above."
+ },
+ "140": {
+  "kind": "p",
+  "html": "And the most important thing about this gate is that it runs on a clean copy, not on your machine. Most \"it works on my machine\" shows up here: a library installed on your machine and not in the project, or an environment variable present on your machine and not in the repo. The gate catches it before the client does."
+ },
+ "141": {
+  "kind": "figure",
+  "src": "/chapters/ch27/node-test.png",
+  "alt": "The Node.js test runner documentation page",
+  "caption": "Screenshot · 26 December 2026 · the documentation of the built-in test runner in Node.js. The command I used in 27.1 is the same command written here."
+ },
+ "142": {
+  "kind": "h",
+  "level": 2,
+  "text": "The output reader: understanding a failure in ten seconds",
+  "id": "h142"
+ },
+ "143": {
+  "kind": "p",
+  "html": "There are two outputs for the same command: a short one and a detailed one. The short one says pass or not, and the detailed one says exactly where the problem is. This is a detailed output for a failing case, carried as it came out:"
+ },
+ "144": {
+  "kind": "code",
+  "lang": null,
+  "text": "node --test --test-reporter=spec\n\n✖ total: rejects negative quantity\n  AssertionError [ERR_ASSERTION]: Missing expected exception (RangeError).\n      at TestContext.<anonymous> (fail.test.js:5:10)\n  {\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    operator: 'throws',\n    diff: 'simple'\n  }"
+ },
+ "145": {
+  "kind": "codecap",
+  "html": "A real output, 26 December 2026. The two most important lines in it: the message, and the place."
+ },
+ "146": {
+  "kind": "p",
+  "html": "Read these four in order: the case's name, the message, the line number, and the operator. The operator says the kind of comparison that failed: throws means an error was expected and was not thrown, equal means the two values differ, and deepEqual means the two shapes differ. That kind is what points you to the cause in a second."
+ },
+ "147": {
+  "kind": "h",
+  "level": 2,
+  "text": "Test data: the factory",
+  "id": "h147"
+ }
+}
