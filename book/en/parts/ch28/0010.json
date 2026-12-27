@@ -1,0 +1,150 @@
+{
+ "108": {
+  "kind": "p",
+  "html": "This test takes five minutes, and answers one question: when a fault happens at 11 at night, do I know what to do, or will I be remembering?"
+ },
+ "109": {
+  "kind": "p",
+  "html": "If you tell an agent \"deploy\", it will run the command and finish. The problem is that \"deploy\" is a word with more than one meaning: deploy what? from which branch? to which environment? and does it build first or ship an old folder?"
+ },
+ "110": {
+  "kind": "p",
+  "html": "The agent answers the command you wrote, not the intent in your head. That is why the right request states the thing that gets confirmed after the deploy: \"deploy the version from the main branch, then tell me the response code and the file size from the direct link\"."
+ },
+ "111": {
+  "kind": "p",
+  "html": "And the most repeated mistake: the agent deploys a version with no build, because the dist folder is already there holding old files. The command that builds first (npm run build &amp;&amp; ...) prevents that mistake, and the command that copies with no build opens it."
+ },
+ "112": {
+  "kind": "h",
+  "level": 2,
+  "text": "Where it breaks, and how to check exactly",
+  "id": "h112"
+ },
+ "113": {
+  "kind": "table",
+  "head": [
+   "What happens",
+   "How you know",
+   "The check"
+  ],
+  "rows": [
+   [
+    "a file missing from the deploy",
+    "the page opens and the button does not work",
+    "open the network tab, and see whether every request answers 200 or one answers 404"
+   ],
+   [
+    "an old copy on the server",
+    "Content-Length does not match your file's size",
+    "compare the size with the number the build printed"
+   ],
+   [
+    "the wrong file type",
+    "Content-type is not text/javascript",
+    "look at the header, and the browser refuses to run the script"
+   ],
+   [
+    "you cannot go back",
+    "there is no version number in the ticket",
+    "write git log --oneline -1 before and after the deploy"
+   ],
+   [
+    "the visitor sees an old copy",
+    "no Cache-Control, or a long one",
+    "open in a private window, and look at the header from the server"
+   ]
+  ]
+ },
+ "114": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "The rule of the check after the deploy",
+  "html": "Three lines only: the response code 200, the size matching, and the version number written. Those three take a minute, and they prevent the most common kind of lying handover: \"I deployed it\" while it is not working."
+ },
+ "115": {
+  "kind": "h",
+  "level": 2,
+  "text": "What has to come out of this section",
+  "id": "h115"
+ },
+ "116": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The number or evidence"
+  ],
+  "rows": [
+   [
+    "uploading by hand forgets a file",
+    "the page 200 and the script 404 in the same upload"
+   ],
+   [
+    "a page that opens is not proof",
+    "the visitor's shot: a whole error page and the script missing"
+   ],
+   [
+    "the one command checks before it says done",
+    "\"shipped\" after the condition that dist/app.js exists"
+   ],
+   [
+    "the size gets confirmed from the header",
+    "Content-Length: 452 against 452 bytes built"
+   ],
+   [
+    "going back needs a number",
+    "a commit tied to the deploy, written in the ticket"
+   ]
+  ]
+ },
+ "117": {
+  "kind": "h",
+  "level": 2,
+  "text": "The difference in one table",
+  "id": "h117"
+ },
+ "118": {
+  "kind": "p",
+  "html": "If you take one table from this section, take this one. These six differences are the ones felt at work, not in the explanation:"
+ },
+ "119": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Uploading by hand",
+   "Shipping by command"
+  ],
+  "rows": [
+   [
+    "the steps",
+    "open, and repeated every time",
+    "written once in a file"
+   ],
+   [
+    "the check",
+    "none, or by eye",
+    "a condition that fails the command if a file is missing"
+   ],
+   [
+    "the files",
+    "the ones you remember",
+    "the ones the build produced"
+   ],
+   [
+    "going back",
+    "by memory, or by comparing files",
+    "by a known version number"
+   ],
+   [
+    "who can do it",
+    "whoever knows the place",
+    "anyone, including an agent"
+   ],
+   [
+    "the repeated error",
+    "a missing file or an old copy",
+    "forgetting the build before the copy"
+   ]
+  ]
+ }
+}
