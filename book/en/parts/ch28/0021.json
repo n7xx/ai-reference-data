@@ -1,0 +1,100 @@
+{
+ "240": {
+  "kind": "p",
+  "html": "The second case I saw in the first section with my own numbers: the old page transferred 90595 bytes and decompressed to 89995, and the new version transferred 803 and decompressed to 503. The two numbers are close here because the files are small, but the difference between them grows with big files, and what reaches the visitor is the first number."
+ },
+ "241": {
+  "kind": "h",
+  "level": 2,
+  "text": "How page speed gets measured",
+  "id": "h241"
+ },
+ "242": {
+  "kind": "p",
+  "html": "There is no single number for speed. There are three numbers published on web.dev, and every one measures something different:"
+ },
+ "243": {
+  "kind": "table",
+  "head": [
+   "The metric",
+   "What it means",
+   "The acceptable limit",
+   "When it breaks"
+  ],
+  "rows": [
+   [
+    "LCP",
+    "the time the largest element on the screen takes to appear",
+    "2.5 seconds or less",
+    "a big image or a heavy font loading late"
+   ],
+   [
+    "INP",
+    "the page's response time to a press or typing",
+    "200 milliseconds or less",
+    "a long script locking the interface"
+   ],
+   [
+    "CLS",
+    "how much the elements shift while you read",
+    "0.1 or less",
+    "an image with no fixed size, or a font loading after the text"
+   ]
+  ]
+ },
+ "244": {
+  "kind": "p",
+  "html": "Source: the Core Web Vitals page on web.dev. These limits are measured at the 75th percentile: meaning 75% of visits have to be inside the limit, not the average."
+ },
+ "245": {
+  "kind": "p",
+  "html": "And the 75th percentile condition is the most important part of the sentence. If you measure your page on your machine and it comes out 1.2 seconds, that is one number from one visit. The published metric talks about the distribution of real visits, and most of the people who struggle with the page are not the ones on a fast laptop."
+ },
+ "246": {
+  "kind": "h",
+  "level": 3,
+  "text": "The number that comes from the wrong machine",
+  "id": "h246"
+ },
+ "247": {
+  "kind": "p",
+  "html": "There is a case that repeats at work: someone measures the page on their laptop, a nice number comes out, and they say \"we are fine\". The number is not a lie, but it is the number of one visit on one machine. For it to be a measurement, it needs three things written with it:"
+ },
+ "248": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "Why",
+   "An example from the chapter"
+  ],
+  "rows": [
+   [
+    "the network",
+    "the time doubles with slowness",
+    "27 milliseconds on the laptop, 839 on a slow network"
+   ],
+   [
+    "the machine",
+    "the processor makes a difference in running the script",
+    "an ordinary phone, not a laptop"
+   ],
+   [
+    "the cache",
+    "a stored file does not download again",
+    "the first measurement came out zero bytes because of the cache"
+   ]
+  ]
+ },
+ "249": {
+  "kind": "p",
+  "html": "These three are the difference between a number and a measurement. And the difference is not cosmetic: a decision built on a number without them stays right only in its owner's head."
+ },
+ "250": {
+  "kind": "p",
+  "html": "If you ask an agent to \"improve the page's speed\", it will do one of two things: compress the images, or add a measurement package. Neither is wrong, but they may not be the problem. The images did not grow in six years, and the JavaScript grew 54%, so the right guess is that the problem is in the code."
+ },
+ "251": {
+  "kind": "p",
+  "html": "The request that makes the difference fixes the number to be measured: \"measure LCP before and after, tell me the transferred JavaScript size, and which network you measured on\". Without those three, the improvement may exist only in the talk."
+ }
+}
