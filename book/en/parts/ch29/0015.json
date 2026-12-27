@@ -1,0 +1,106 @@
+{
+ "168": {
+  "kind": "p",
+  "html": "The argument over \"is this code right or not\" gets settled if you split it into four questions. Each question has a tool, and each tool has something it cannot see:"
+ },
+ "169": {
+  "kind": "table",
+  "head": [
+   "The layer",
+   "What it proves",
+   "What it cannot see",
+   "The tool"
+  ],
+  "rows": [
+   [
+    "the shape",
+    "that the values moving through the code are of the right type",
+    "that the calculation is right, or that the behaviour is what was asked for",
+    "the type check (tsc)"
+   ],
+   [
+    "the behaviour",
+    "that the function returns the expected result in the cases that are written",
+    "the cases with no test on them",
+    "the tests (node --test)"
+   ],
+   [
+    "the effect",
+    "that what comes out of the real system is what you want",
+    "why it comes out that way, or what will happen a month from now",
+    "a command on the real system: curl, the query plan, the headers"
+   ],
+   [
+    "the intent",
+    "that the work is the thing you asked for, not something resembling it",
+    "no tool proves it, you are the one who proves it",
+    "reading the diff line by line, and one question: is this what I asked for?"
+   ]
+  ]
+ },
+ "170": {
+  "kind": "p",
+  "html": "This table is a summary of the whole chapter: every argument above got settled by a tool from the first three, and the fourth is the one nobody does."
+ },
+ "171": {
+  "kind": "p",
+  "html": "And in the previous section you have the evidence that the first three do not cover each other: 10 changes, the type check caught 3, and the tests caught 6, and 2 nobody caught. If you had stopped at \"the check is clean\", you would have signed off on a mistake that changes the caller's data, and it is a mistake with no trace in the shape and none in the result the test measures."
+ },
+ "172": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 3 · Why the fourth layer is the one that fails",
+  "id": "h172"
+ },
+ "173": {
+  "kind": "p",
+  "html": "The fourth layer is the only one with no command. No tool says \"this code does what is in your head\". And that is why it is the place the strange mistakes get through: the work works, and the check is clean, and the tests passed, and the result is not what you asked for."
+ },
+ "174": {
+  "kind": "p",
+  "html": "And in this very chapter there is an example of that kind: the measurement that came out of the cache instead of coming out of the network. The number was there, and the check was \"working\", and the result was right mathematically and not right in reality. What exposed it was not a tool, it was a question: what did this number actually measure?"
+ },
+ "175": {
+  "kind": "p",
+  "html": "That question has a practical form you ask on every change, and it is three things: what changed (the diff), and what each check proved (the shape and the behaviour and the effect), and what I am still not sure about. Those three in one line become a real review, and any review without them becomes \"I looked at the code and it felt fine\"."
+ },
+ "176": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 4 · How to make the verdict live on after a month",
+  "id": "h176"
+ },
+ "177": {
+  "kind": "p",
+  "html": "A verdict that is not written down gets forgotten, and turns into an opinion after two weeks. That is why every measurement in this chapter has the date and the command written next to it. The thing you record with any change from an agent is four lines only:"
+ },
+ "178": {
+  "kind": "table",
+  "head": [
+   "The line",
+   "An example from this chapter"
+  ],
+  "rows": [
+   [
+    "the command",
+    "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email=?"
+   ],
+   [
+    "the output",
+    "SEARCH users USING INDEX idx_users_email (email=?)"
+   ],
+   [
+    "the date",
+    "26 December 2026"
+   ],
+   [
+    "what I am not sure about",
+    "this number is on 200000 rows on my machine; your count is different, so the time is different"
+   ]
+  ]
+ },
+ "179": {
+  "kind": "p",
+  "html": "The last line is the one that prevents the biggest mistake in reviews: a number from one machine turning into a general rule. \"The index is 116 times faster\" is a correct sentence on this data, and not correct as a rule for every table in the world. The difference between the two is the fourth line."
+ }
+}
