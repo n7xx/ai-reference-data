@@ -1,0 +1,81 @@
+{
+ "84": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026: one command built the page, copied it, confirmed the script is there, and printed \"shipped\"."
+ },
+ "85": {
+  "kind": "p",
+  "html": "This command does three things in order: it builds, it copies the page, and it confirms the file being shipped is actually there. The third thing is what was missing in the upload by hand: a condition checked before the upload finishes, and if the file is not there the command fails and does not say \"done\"."
+ },
+ "86": {
+  "kind": "p",
+  "html": "And the practical difference is not that the command is faster. The difference is that the steps are now written in one place, and run in the same order every time, and nobody depends on remembering the file."
+ },
+ "87": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 10 · Open the response and look at the headers",
+  "id": "h87"
+ },
+ "88": {
+  "kind": "p",
+  "html": "After the upload, the first check is not the page, it is the response itself. The headers are data that comes with the file, and in them the server says the file's type, its size, and when it was modified:"
+ },
+ "89": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -I http://127.0.0.1:8102/app.js\n\nHTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.10.12\nContent-type: text/javascript\nContent-Length: 452\nLast-Modified: Sat, 26 Dec 2026 01:18:57 GMT"
+ },
+ "90": {
+  "kind": "p",
+  "html": "Real headers from the local server, 26 December 2026. Content-Length matches the size of the file I built exactly."
+ },
+ "91": {
+  "kind": "p",
+  "html": "In these headers there are three things worth looking at. 200 means the file is there. Content-type means the browser will understand it as a script, and if it is wrong the page breaks. And Content-Length has to match the size of the file you built; if it differs, then what is on the server is not what you think."
+ },
+ "92": {
+  "kind": "p",
+  "html": "And there is a header missing here, and it matters: there is no Cache-Control. Meaning this server does not tell the browser how long to store the file. Real production servers send that header, and if they do not, the browser guesses, and the guess sometimes makes the visitor see an old copy after you published a new one."
+ },
+ "93": {
+  "kind": "h",
+  "level": 3,
+  "text": "A local server is not a real server",
+  "id": "h93"
+ },
+ "94": {
+  "kind": "p",
+  "html": "All the numbers above are from a local server on my machine, and that is not a substitute for a real environment. The difference between them is four things, and every one of them changes the number:"
+ },
+ "95": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "On your machine",
+   "On a real server"
+  ],
+  "rows": [
+   [
+    "the connection",
+    "http on 127.0.0.1",
+    "https with a certificate and encryption"
+   ],
+   [
+    "compression",
+    "the local server does not compress",
+    "gzip or brotli compression set on the server"
+   ],
+   [
+    "caching",
+    "no Cache-Control",
+    "a header telling the browser how long to store it"
+   ],
+   [
+    "the distance",
+    "zero, the file is on the same machine",
+    "hundreds of kilometres, and possibly a distribution network in between"
+   ]
+  ]
+ }
+}
