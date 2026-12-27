@@ -1,0 +1,100 @@
+{
+ "224": {
+  "kind": "p",
+  "html": "The loop happens when the agent (Claude Code, for example) sees the failure and does not see the cause, so it changes something cosmetic and tries again. Its sign is that the attempts converge on the same solution, or that it says \"let me try another way\" without saying what it understood from the failure."
+ },
+ "225": {
+  "kind": "code",
+  "lang": null,
+  "text": "# stop the attempts, and ask for a diagnosis before any new edit\nStop. Do not edit any more code.\n1. What is the root cause of this failure? Quote the line from the output.\n2. State three hypotheses, ordered by how likely they are.\n3. Test the cheapest hypothesis with one command, and tell me the result.\n4. If it is still not clear, say \"I do not know\" and do not suggest an edit."
+ },
+ "226": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Fix a ceiling up front: \"if you fail three times, stop and explain\". The ceiling gets written in the request.",
+   "Ask for the root cause before any fourth attempt. Without a cause, the fourth attempt is the first one repeated.",
+   "If the output is long, ask it to read the last 20 lines only and say the real error.",
+   "If it keeps looping, the problem is usually that the information it needs is not in the context. Add it yourself."
+  ]
+ },
+ "227": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 34 · It broke code that was working",
+  "id": "h227"
+ },
+ "228": {
+  "kind": "p",
+  "html": "It happens when: the request was in one place, and the change touched another place, and something old stopped without anyone noticing."
+ },
+ "229": {
+  "kind": "p",
+  "html": "The causes in order: an edit in a shared function, a change in a name or a path, adding a condition that covers a case that was working, or deleting code that looks \"unused\" to the agent."
+ },
+ "230": {
+  "kind": "diagram",
+  "label": "The fastest road to knowing what broke",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Identify</b>the last version that was working",
+    "text": "1 · Identify the last version that was working"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Compare</b>the diff between it and the current one",
+    "text": "2 · Compare the diff between it and the current one"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Isolate</b>the smallest change responsible",
+    "text": "3 · Isolate the smallest change responsible"
+   },
+   {
+    "k": "dnote",
+    "html": "If the commits are small, isolating takes a minute. If one commit holds everything, isolating takes an hour. Small commits are the real insurance.",
+    "text": "If the commits are small, isolating takes a minute. If one commit holds everything, isolating takes an hour. Small commits are the real insurance."
+   }
+  ]
+ },
+ "231": {
+  "kind": "code",
+  "lang": null,
+  "text": "git log --oneline -10\ngit diff <the last working version>..HEAD --stat\ngit bisect start && git bisect bad && git bisect good <commit>"
+ },
+ "232": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Go back to the last working version first, and investigate after that.",
+   "Ask the agent: \"list every place that calls the function you edited, and make sure they still work\".",
+   "Add a test for the case that broke. Without a test, it will break again.",
+   "Ask for a small commit for every logical step. That is what makes isolating possible."
+  ]
+ },
+ "233": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 35 · It invented a library that does not exist",
+  "id": "h233"
+ },
+ "234": {
+  "kind": "p",
+  "html": "It happens when: it imports a package with a very logical name, and after installing you find it does not exist at all, or exists but does not do that."
+ },
+ "235": {
+  "kind": "p",
+  "html": "This is a known fault in the models: it completes an expected name pattern instead of checking. The danger is not in the mistake itself, the danger is that it writes a whole body of code built on an illusion, and sometimes it suggests installing a package that does not exist or cannot be trusted."
+ }
+}
