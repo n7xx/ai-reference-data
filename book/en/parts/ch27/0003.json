@@ -1,0 +1,67 @@
+{
+ "22": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 2 · The first run",
+  "id": "h22"
+ },
+ "23": {
+  "kind": "p",
+  "html": "I wrote six cases in another file: two lines in the cart, an empty cart, tax, a wrong input, a known discount code, and an unknown code. The run is one command with no library at all, because Node has a test runner built in:"
+ },
+ "24": {
+  "kind": "code",
+  "lang": null,
+  "text": "node --test\n\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 65.760089"
+ },
+ "25": {
+  "kind": "codecap",
+  "html": "A real output, 26 December 2026. Six cases, all of them passed, in 65.7 milliseconds. That number is the most important number in the section: fast tests are the ones that actually get run."
+ },
+ "26": {
+  "kind": "p",
+  "html": "Read the output well: it holds the number of cases, the number that passed, the number that failed, and the time. These numbers are what later becomes a gate in the handover: if fail is above zero, there is no handover."
+ },
+ "27": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 3 · Coverage: the lines that ran",
+  "id": "h27"
+ },
+ "28": {
+  "kind": "p",
+  "html": "Coverage tells you what share of the code ran while you were testing. I ran the same tests with the coverage option, and this is the output:"
+ },
+ "29": {
+  "kind": "code",
+  "lang": null,
+  "text": "node --test --experimental-test-coverage\n\n# file         | line % | branch % | funcs % | uncovered lines\n# -------------------------------------------------------------\n# cart.js      | 100.00 |    88.89 |  100.00 |\n# cart.test.js | 100.00 |   100.00 |  100.00 |\n# -------------------------------------------------------------\n# all files    | 100.00 |    94.12 |  100.00 |"
+ },
+ "30": {
+  "kind": "codecap",
+  "html": "The same run, with a coverage report, in 81.6 milliseconds. Every line ran, but one branch out of nine was not tried."
+ },
+ "31": {
+  "kind": "p",
+  "html": "Lines 100% and branches 88.89%. Meaning every line ran, but there is a possibility in the code that was not tried. If you look at the code you will find it: the SAVE20 discount code is there, and no test tries it. Coverage did not tell me there is a bug, it told me \"there is a spot you did not enter\". And that is the difference between a number that helps and a number that reassures for no reason."
+ },
+ "32": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 4 · A test that fails, and that is good news",
+  "id": "h32"
+ },
+ "33": {
+  "kind": "p",
+  "html": "I wrote a new case: a cart holding a negative quantity has to be refused. I ran it, and this is what came out:"
+ },
+ "34": {
+  "kind": "code",
+  "lang": null,
+  "text": "node --test fail.test.js\n\nnot ok 1 - total: rejects negative quantity\n  ---\n  duration_ms: 0.790447\n  location: '/workspace/book/lab/tests/fail.test.js:4:1'\n  failureType: 'testCodeFailure'\n  error: 'Missing expected exception (RangeError).'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  stack: |-\n    TestContext.<anonymous> (file:///.../fail.test.js:5:10)\n  ...\n# tests 1\n# pass 0\n# fail 1"
+ },
+ "35": {
+  "kind": "codecap",
+  "html": "A real output. The case failed because the code accepted the negative quantity and came out with a negative total instead of throwing an error."
+ }
+}
