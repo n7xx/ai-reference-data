@@ -1,0 +1,105 @@
+{
+ "60": {
+  "kind": "p",
+  "html": "And notice something in this test: it measures the file that came back from the server, not the one the browser ended up with after the script ran. Meaning if the page gets generated in the browser, this command returns zero even when the visitor sees everything. The zero here does not mean the page is broken, it means the content is not in the place any reader of the HTML looks."
+ },
+ "61": {
+  "kind": "p",
+  "html": "There is a test simpler than the whole measurement, and it reveals the difference in a second: request the HTML from the server and search it for a word that exists in the content. If the word is there, then the content arrived with the file. If it is not, then the content will get generated later:"
+ },
+ "62": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -s http://127.0.0.1:8103/ssr.html | grep -c \"Product\"\n1\ncurl -s http://127.0.0.1:8103/csr.html | grep -c \"Product\"\n0"
+ },
+ "63": {
+  "kind": "p",
+  "html": "A real output, 26 December 2026: the server version holds the content, and the browser version holds not one word of it."
+ },
+ "64": {
+  "kind": "p",
+  "html": "This test is the one that matters when the reader of the page is not a human: a search engine, or a bot building a preview of the link, or an answer engine reading the page so it can quote it. All of them read the HTML that came back from the server, and do not run the script that builds the content. A browser page with no content in the HTML reaches them empty, even if the visitor saw it complete."
+ },
+ "65": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 5 · When each version wins",
+  "id": "h65"
+ },
+ "66": {
+  "kind": "p",
+  "html": "No version wins in every case, and there is a version that wins in the case you know. The case gets fixed by two questions: how many times does the content change, and how far is the visitor from the server. The first decides who carries the drawing work, and the second decides the cost of every extra trip on the network."
+ },
+ "67": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The version that wins",
+   "The reason in one line"
+  ],
+  "rows": [
+   [
+    "a shop, and its content changes once a day",
+    "the server",
+    "the content is stable, and the visitor sees it straight away"
+   ],
+   [
+    "a dashboard holding numbers that update every minute",
+    "the browser",
+    "the content changes faster than the requests, and the server will not keep up building it"
+   ],
+   [
+    "a public page that search indexes",
+    "the server",
+    "any reader of the HTML has to find the content inside the file"
+   ]
+  ]
+ },
+ "68": {
+  "kind": "p",
+  "html": "These three cases come from the same measurement above, and the difference between them is in two questions only: the rate of change, and the distance of the visitor."
+ },
+ "69": {
+  "kind": "p",
+  "html": "After these numbers, the decision is not \"which is better\", the decision is \"what is the case\". This table states the case and what wins in it, and the reason from the measurement:"
+ },
+ "70": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "What wins",
+   "Why"
+  ],
+  "rows": [
+   [
+    "a public page with stable content (an article, a product, an about page)",
+    "the server",
+    "the content arrives with the file, and search engines and automatic readers see it"
+   ],
+   [
+    "a dashboard behind a sign-in",
+    "the browser",
+    "no content needs to show in the source, and the navigation after that is fast"
+   ],
+   [
+    "an app with a lot of interaction after loading",
+    "both together",
+    "the first paint from the server, and the navigation in the browser after it"
+   ],
+   [
+    "content that changes every minute (prices, live results)",
+    "the browser after the first paint",
+    "the data has to update, and the first paint from the server shows the last known copy"
+   ],
+   [
+    "visitors on a slow network and old machines",
+    "the server",
+    "fewer requests, and the content arrives ready instead of the machine building it"
+   ]
+  ]
+ },
+ "71": {
+  "kind": "p",
+  "html": "This table is not a substitute for the measurement, it is the result of the measurement in the case I measured. If your project differs in size or in the kind of visitors, the number changes, and the method is the same: make the two versions, measure the time the content appears, measure the total downloaded, and decide."
+ }
+}
