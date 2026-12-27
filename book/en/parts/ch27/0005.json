@@ -1,0 +1,159 @@
+{
+ "50": {
+  "kind": "p",
+  "html": "The lesson is not \"do not write slow cases\", the lesson is that you separate: the fast suite runs with every change, and the slow suite runs before merging or in continuous integration. This chapter keeps the test's value, because a test run once a week is no longer a gate."
+ },
+ "51": {
+  "kind": "h",
+  "level": 3,
+  "text": "A second function: the discount",
+  "id": "h51"
+ },
+ "52": {
+  "kind": "p",
+  "html": "The same way repeats with the discount function. The cases worth writing are not many, but every one has a reason:"
+ },
+ "53": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The expected",
+   "Why this case"
+  ],
+  "rows": [
+   [
+    "a known code (SAVE10)",
+    "a 10% discount",
+    "the ordinary path"
+   ],
+   [
+    "another code (SAVE20)",
+    "a 20% discount",
+    "the second branch, and this is the one coverage said was not tried"
+   ],
+   [
+    "an unknown code",
+    "the same total",
+    "the customer types anything, and the code must not throw an error"
+   ],
+   [
+    "a code in lowercase (save10)",
+    "a decision: accept or refuse",
+    "the case that reveals an unwritten design decision"
+   ]
+  ]
+ },
+ "54": {
+  "kind": "p",
+  "html": "The last case is the most important of them, because it is not about the code, it is about the decision: is the discount accepted in lowercase? If the product has not decided, this case will be a guess. And the moment you decide, the case becomes documentation of the decision, not just a test."
+ },
+ "55": {
+  "kind": "h",
+  "level": 3,
+  "text": "How many cases do I write?",
+  "id": "h55"
+ },
+ "56": {
+  "kind": "p",
+  "html": "The question that repeats: does everything need a test? No. The cases worth the time are the ones holding a chance of error, or the ones that hurt if wrong. This table helps you decide:"
+ },
+ "57": {
+  "kind": "table",
+  "head": [
+   "The kind of thing",
+   "Test?",
+   "Why"
+  ],
+  "rows": [
+   [
+    "money arithmetic, tax, discount",
+    "yes, and more than one case",
+    "an error in it turns into a problem with a customer"
+   ],
+   [
+    "permissions and who is allowed",
+    "yes, and starting from the locked door",
+    "the error does not show, and turns into a hole"
+   ],
+   [
+    "transforming data from one shape to another",
+    "yes",
+    "missing and odd fields break fast"
+   ],
+   [
+    "text, colour, or the order of an element",
+    "no, your eye is faster",
+    "the error is visible and comes back in a second"
+   ],
+   [
+    "a function calling a ready library",
+    "mostly no",
+    "you are testing someone else, and they have their own tests"
+   ],
+   [
+    "a whole path: a purchase or a signup",
+    "one whole case",
+    "it proves the parts talk to each other"
+   ]
+  ]
+ },
+ "58": {
+  "kind": "p",
+  "html": "And the rule that saves time: start with the thing whose error will stay hidden longest. A wrong calculation shows after a month, and a wrong colour shows in a second."
+ },
+ "59": {
+  "kind": "h",
+  "level": 3,
+  "text": "First-test mistakes",
+  "id": "h59"
+ },
+ "60": {
+  "kind": "p",
+  "html": "Five mistakes that repeat with everyone starting, and every one of them has a sign that reveals it:"
+ },
+ "61": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "The sign",
+   "The answer"
+  ],
+  "rows": [
+   [
+    "an assertion on something that does not matter",
+    "the case is green and there is no benefit in it",
+    "assert on the resulting number, not on its existence"
+   ],
+   [
+    "one assertion in a big case",
+    "the case passes while doing ten things",
+    "one case per behaviour"
+   ],
+   [
+    "the case depends on today's date",
+    "a sudden failure at the start of the month",
+    "pass the date as an input, do not read it from the system"
+   ],
+   [
+    "the case waits a fixed time",
+    "a failure on a slower machine",
+    "wait for the condition, not the duration"
+   ],
+   [
+    "the case changes shared data",
+    "it passes alone and fails with the suite",
+    "every case sets up its own data and clears it"
+   ]
+  ]
+ },
+ "62": {
+  "kind": "h",
+  "level": 3,
+  "text": "Edge cases: the list that gets forgotten",
+  "id": "h62"
+ },
+ "63": {
+  "kind": "p",
+  "html": "An edge case is the case that happens once in a thousand times, and it is the one that breaks in production. This list works for anything holding input from the user:"
+ }
+}

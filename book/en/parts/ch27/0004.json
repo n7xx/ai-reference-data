@@ -1,0 +1,105 @@
+{
+ "36": {
+  "kind": "p",
+  "html": "Pay attention to four things in the output, and every one of them tells you something different:"
+ },
+ "37": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "The case's name: total: rejects negative quantity. The name says the requirement, not the details.",
+   "The kind of failure: testCodeFailure. Meaning the code ran, and the result is not what was expected. Not an error in the test itself.",
+   "The message: Missing expected exception. The code was supposed to throw an error, and did not throw.",
+   "The place: the line number in the test file. That is what saves you the search."
+  ]
+ },
+ "38": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "What actually happened",
+  "html": "This is a real bug in the code, not in the test: the total function adds any quantity, even a negative one, so a cart with an item at 100 and a quantity of 1 comes to 100, and a quantity of −1 comes to −100. The test caught it in a second, and if it had reached a client it would have turned into an accounting problem."
+ },
+ "39": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 5 · Fix and re-run",
+  "id": "h39"
+ },
+ "40": {
+  "kind": "p",
+  "html": "The fix is one line: checking the quantity before adding. After the fix you run the same command, and see the number in the pass column went up, and fail became zero. No verbal confirmation, there is a number."
+ },
+ "41": {
+  "kind": "code",
+  "lang": null,
+  "text": "if (!Array.isArray(items)) throw new TypeError('items must be an array');\nfor (const it of items) {\n  if (!Number.isFinite(it.qty) || it.qty < 0) throw new RangeError('bad qty');\n}"
+ },
+ "42": {
+  "kind": "codecap",
+  "html": "The two lines that confirm the quantity is a positive number. Notice the check is done on the input, not on the result."
+ },
+ "43": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 6 · Time: why that number matters",
+  "id": "h43"
+ },
+ "44": {
+  "kind": "p",
+  "html": "Six tests in 65 milliseconds, and with coverage 81 milliseconds. Meaning running the suite is faster than reading the lines above. That time is what decides whether the tests get run or get left. A suite taking ten minutes nobody runs before every change, and a suite taking a second runs automatically every time."
+ },
+ "45": {
+  "kind": "table",
+  "head": [
+   "The kind of suite",
+   "The measured time",
+   "When it runs"
+  ],
+  "rows": [
+   [
+    "six tests for a small function",
+    "65.8 ms",
+    "with every change, without thinking"
+   ],
+   [
+    "the same suite with coverage",
+    "81.6 ms",
+    "before merging, and in continuous integration"
+   ]
+  ]
+ },
+ "46": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 7 · A slow test eats the suite",
+  "id": "h46"
+ },
+ "47": {
+  "kind": "p",
+  "html": "I added one case that waits 200 milliseconds (simulating a network call), and ran the suite again. The real result:"
+ },
+ "48": {
+  "kind": "table",
+  "head": [
+   "The case",
+   "The time",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "seven fast cases",
+    "65.8 ms",
+    "—"
+   ],
+   [
+    "the same + one case waiting 200 ms",
+    "344.5 ms",
+    "× 5 roughly"
+   ]
+  ]
+ },
+ "49": {
+  "kind": "codecap",
+  "html": "One slow case multiplied the time five times. A suite holding twenty cases like that takes seconds, and nobody runs it before every change."
+ }
+}
