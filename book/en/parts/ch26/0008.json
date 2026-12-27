@@ -1,0 +1,119 @@
+{
+ "96": {
+  "kind": "h",
+  "level": 3,
+  "text": "The net revenue: from 250 pounds to what is in your pocket",
+  "id": "h96"
+ },
+ "97": {
+  "kind": "p",
+  "html": "The book's price is 250 pounds, and you have a thousand orders. How many of them actually stay with you? I computed it on my machine with hypothetical rates (the payment provider's commission, the refund rate, and the chargeback rate), and the result was clearer than any talk:"
+ },
+ "98": {
+  "kind": "table",
+  "head": [
+   "The line",
+   "The amount",
+   "A note"
+  ],
+  "rows": [
+   [
+    "gross sales (1000 × 250)",
+    "250000 pounds",
+    "the number you are proud of"
+   ],
+   [
+    "the payment provider's commission (2.9% + 3 pounds)",
+    "−10250 pounds",
+    "4.1% of the gross"
+   ],
+   [
+    "refunds on 4% of the orders",
+    "−10000 pounds",
+    "money returned, and shipping cost lost"
+   ],
+   [
+    "chargebacks at 0.3% with a 100 pound fee",
+    "−300 pounds",
+    "the fee alone, apart from the amount withdrawn"
+   ],
+   [
+    "the net",
+    "229450 pounds",
+    "91.8% of the gross, meaning 229.45 pounds per order"
+   ]
+  ]
+ },
+ "99": {
+  "kind": "codecap",
+  "html": "A calculation with a script on my machine on 26 December 2026. The rates here are hypothetical for illustration, and the real numbers come out of your own payment provider's contract."
+ },
+ "100": {
+  "kind": "p",
+  "html": "When I computed the sensitivity, I found that the refund rate is what moves the number more than the commission: from 2% to 8%, the net moves from 93.8% to 87.8%. Meaning every point added to refunds eats into your profit more than any commission. That means watching refunds is not customer service, it is part of the arithmetic."
+ },
+ "101": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The mistake that repeats",
+  "html": "Computing revenue on the gross, and taking a decision on it. If the ad costs you 40 pounds per order, and the gross is 250, it looks very profitable. And the net is 229, and the ad is still 40, and the refund is still taking its share. A decision on the gross is a decision on a number you do not collect."
+ },
+ "102": {
+  "kind": "h",
+  "level": 3,
+  "text": "The conditions of consent: Article 7",
+  "id": "h102"
+ },
+ "103": {
+  "kind": "p",
+  "html": "Consent is not a document, it is an act with conditions. Article 7 of the European regulation sets them in four, and every one of them has a practical counterpart in the design:"
+ },
+ "104": {
+  "kind": "table",
+  "head": [
+   "The condition in the text",
+   "What it means on the screen you design"
+  ],
+  "rows": [
+   [
+    "\"the controller must be able to demonstrate that the data subject consented\"",
+    "you have to have a record: who, when, to what, and from which version of the text"
+   ],
+   [
+    "\"clearly distinguishable from other matters, intelligible and easily accessible\"",
+    "not buried in the terms of use, and no long legal sentence in its place"
+   ],
+   [
+    "\"withdraw consent at any time, and withdrawal as easy as giving it\"",
+    "if consent is one press, withdrawal is one press. Not an email to management"
+   ],
+   [
+    "\"account taken of the fact that consent does not make the service conditional on consent to unnecessary things\"",
+    "you are not allowed to say \"consent or you do not enter the site\" about advertising cookies"
+   ]
+  ]
+ },
+ "105": {
+  "kind": "p",
+  "html": "The fourth condition is what trips up most sites: a gate on the first page, a ready \"accept\" button, and \"settings\" opening another page holding fifty options. That consent is not free, and if it is not free then there is no lawful basis, and the whole report is built on numbers with no basis."
+ },
+ "106": {
+  "kind": "h",
+  "level": 3,
+  "text": "Step 8 · How do you know the payment succeeded",
+  "id": "h106"
+ },
+ "107": {
+  "kind": "p",
+  "html": "This question is the most important question in money. The response to the request says \"accepted\" or \"refused\", but the actual transfer of the money happens later, and comes back to you as a webhook: the payment provider's server calls your server and says \"this payment was paid\". And this webhook can be sent to you by someone who is not the provider. That is why every webhook arrives with a signature, and the signature is checked before anything."
+ },
+ "108": {
+  "kind": "p",
+  "html": "I did this check on my machine with a test key, and this is the real result:"
+ },
+ "109": {
+  "kind": "code",
+  "lang": null,
+  "text": "secret = \"whsec_test_123\"\nbody   = {\"id\":\"evt_1\",\"amount\":25000,\"status\":\"paid\"}\nsig    = hmac_sha256(secret, body)\n       = 992fc74f16c0dc2c80c951c2e400f000...\n\nverify body as-is   -> True\nverify tampered body -> False"
+ }
+}
