@@ -1,0 +1,135 @@
+{
+ "92": {
+  "kind": "diagram",
+  "label": "The safe refactor in three steps",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Secure</b>a test or a run scenario that proves the current behaviour",
+    "text": "1 · Secure a test or a run scenario that proves the current behaviour"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Change</b>the shape only, with no new behaviour",
+    "text": "2 · Change the shape only, with no new behaviour"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Prove</b>the same test passes as it is",
+    "text": "3 · Prove the same test passes as it is"
+   },
+   {
+    "k": "dnote",
+    "html": "If the test changed along with the refactor, then this is not a refactor, it is a behaviour change that hid.",
+    "text": "If the test changed along with the refactor, then this is not a refactor, it is a behaviour change that hid."
+   }
+  ]
+ },
+ "93": {
+  "kind": "code",
+  "lang": null,
+  "text": "Clean up the organisation of this function, with no change in behaviour.\nDo not change the names that are called from outside the file.\nBefore you start: write the test that will prove the behaviour is as it is.\nAfter you finish: the same test has to pass, and tell me its name."
+ },
+ "94": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Do not do a refactor and a new feature in the same request. Pick one.",
+   "Ask for a test before the change, and make sure it passes on the old code.",
+   "After the change, the same test has to pass with no edit. If it was edited, reject it.",
+   "If there are no tests in the project, write a run scenario with the steps, and run it before and after."
+  ]
+ },
+ "95": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 13 · When do I trust it and move on, and when do I review line by line?",
+  "id": "h95"
+ },
+ "96": {
+  "kind": "p",
+  "html": "It happens when: you spend half an hour reviewing a change in some text, or you let a change in permissions through on trust."
+ },
+ "97": {
+  "kind": "p",
+  "html": "Trust is not a quality in the tool, it is a decision fixed by the kind of change and the size of the damage if it is wrong. One table saves you the decision every time:"
+ },
+ "98": {
+  "kind": "table",
+  "head": [
+   "The kind of change",
+   "The review",
+   "Why"
+  ],
+  "rows": [
+   [
+    "text, style, the order of elements",
+    "a quick look",
+    "the mistake in it is visible and comes back in a second"
+   ],
+   [
+    "a new function in a user path",
+    "a full review + trying it yourself",
+    "the mistake reaches the user"
+   ],
+   [
+    "permissions, payment, customer data",
+    "line by line + a second reviewer",
+    "the mistake is not visible, and turns into money or a legal problem"
+   ],
+   [
+    "a database schema or a migration",
+    "line by line + a plan for going back",
+    "hard to undo after data was written"
+   ],
+   [
+    "deployment or CI configuration",
+    "line by line",
+    "the mistake blocks the deploy or opens a door"
+   ],
+   [
+    "new tests",
+    "read what they test",
+    "a test that tests itself = zero protection"
+   ]
+  ]
+ },
+ "99": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Classify the change before you open the file, and decide the level of review in five seconds.",
+   "Everything in the third and fourth rows: do not let it through on your own, even if you are the expert.",
+   "If you are not sure which row the change is in, take it at the highest level. Doubt in the review is cheaper than doubt at handover."
+  ]
+ },
+ "100": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 14 · It says \"done\" with no evidence: how do I deal with that?",
+  "id": "h100"
+ },
+ "101": {
+  "kind": "p",
+  "html": "It happens when: it hands over the task with the sentence \"the problem is fixed\", and you open the page and find it exactly as it was."
+ },
+ "102": {
+  "kind": "p",
+  "html": "\"Done\" is a sentence, not a state. The agent writes it because it is describing its intention, and it does not always check the result of the run. The fix is not to ask it \"are you sure?\" because the answer will be \"yes\" in most cases. The fix is to ask for evidence of a specific kind, and for that to be your standing habit:"
+ },
+ "103": {
+  "kind": "code",
+  "lang": null,
+  "text": "Instead of  \"are you sure it works?\"\nAsk       \"show me the output of the command you ran.\"\n          \"tell me the name of the test that passed, and its output.\"\n          \"display the full diff.\"\n          \"open the page and tell me what is showing on it right now.\""
+ }
+}
