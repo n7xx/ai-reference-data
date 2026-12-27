@@ -1,0 +1,87 @@
+{
+ "148": {
+  "kind": "p",
+  "html": "Most cases need data: a user, a cart, an order. If every case writes its data by hand, the moment the data's shape changes it gets fixed in twenty places. The answer is that you prepare one function that produces valid data, and every case takes from it what it needs:"
+ },
+ "149": {
+  "kind": "code",
+  "lang": null,
+  "text": "const makeItem = (over = {}) => ({ price: 100, qty: 1, ...over });\n\n// in the case\nconst items = [makeItem(), makeItem({ qty: 2 })];"
+ },
+ "150": {
+  "kind": "codecap",
+  "html": "One function, default values, and an override only as much as needed. This shape makes the case read only what matters to it."
+ },
+ "151": {
+  "kind": "p",
+  "html": "And there is an important rule in the data: every case sets up its own data, and does not depend on data left behind by another case. A case depending on another passes when run alone, and fails when the order changes, and most of the time wasted in projects goes on this kind."
+ },
+ "152": {
+  "kind": "h",
+  "level": 2,
+  "text": "The UI test: steps, not magic",
+  "id": "h152"
+ },
+ "153": {
+  "kind": "p",
+  "html": "A UI test runs with a real browser, and is done in four steps in every case: open, act, assert, clean. Any tool works in this same order, and the command you need in a Node project is:"
+ },
+ "154": {
+  "kind": "code",
+  "lang": null,
+  "text": "npx playwright test"
+ },
+ "155": {
+  "kind": "codecap",
+  "html": "One command that runs all the cases in a browser. The first time it needs the browser installed once, and the documentation explains that step."
+ },
+ "156": {
+  "kind": "figure",
+  "src": "/chapters/ch27/playwright.png",
+  "alt": "The Playwright documentation page",
+  "caption": "Screenshot · 26 December 2026 · the Playwright documentation, holding the steps of the first case in the browser."
+ },
+ "157": {
+  "kind": "p",
+  "html": "And in a UI test three rules prevent most of the pain: use text visible to the user instead of internal selectors, wait for the condition and not the time (waitFor instead of sleep), and make every case start from a clean state. The case that waits a second \"to be safe\" is the first thing that will fail on a faster machine."
+ },
+ "158": {
+  "kind": "h",
+  "level": 2,
+  "text": "Coverage as a gate: how to set it without harm",
+  "id": "h158"
+ },
+ "159": {
+  "kind": "p",
+  "html": "Coverage is an easy number to make a target, and when it becomes a target it corrupts. The way that helps is that you set it as a floor and not a ceiling:"
+ },
+ "160": {
+  "kind": "table",
+  "head": [
+   "The method",
+   "What it does",
+   "Its danger"
+  ],
+  "rows": [
+   [
+    "a minimum for the whole project",
+    "it prevents the big regression",
+    "it can be bypassed with one file holding trivial cases"
+   ],
+   [
+    "a minimum for the changed files",
+    "it makes the new change covered",
+    "it needs more setup, and it is annoying on small changes"
+   ],
+   [
+    "reviewing the number in the review",
+    "it makes people see it with no gate",
+    "it gets forgotten after two weeks"
+   ]
+  ]
+ },
+ "161": {
+  "kind": "p",
+  "html": "The practical recommendation: a low minimum for the whole project, and a human review of the diff in the sensitive files (money, permissions, data). The number protects against regression, and the eye protects against phantom coverage."
+ }
+}
