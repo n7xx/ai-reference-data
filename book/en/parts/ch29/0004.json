@@ -1,0 +1,61 @@
+{
+ "36": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 1 · The same content, twice",
+  "id": "h36"
+ },
+ "37": {
+  "kind": "p",
+  "html": "For the comparison to be fair, the content has to be exactly one thing: 500 products, each with a name and a price. I made one data file, and then produced two versions from it: the server version puts the 500 products inside the HTML itself, and the browser version sends an empty shell and the data arrives after that."
+ },
+ "38": {
+  "kind": "code",
+  "lang": null,
+  "text": "wc -c ssr.html csr.html csr.js data.json\n 19604 ssr.html\n   270 csr.html\n   171 csr.js\n 24756 data.json"
+ },
+ "39": {
+  "kind": "p",
+  "html": "Real sizes on my machine on 26 December 2026. The server version is one big file, and the browser version is four small and medium files."
+ },
+ "40": {
+  "kind": "p",
+  "html": "The first observation: the server version is one file of 19604 bytes, and the browser version totals 25197 bytes spread over three files (270 + 171 + 24756). Meaning the browser version is not smaller, it is only smaller in the first file. The thing that arrives first is small, and the thing the visitor needs is big."
+ },
+ "41": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 2 · Look at the shape the visitor sees",
+  "id": "h41"
+ },
+ "42": {
+  "kind": "p",
+  "html": "The two versions show exactly the same thing: the same list, the same order, and the same prices. And the shot below is not evidence of the method, it is evidence that the look does not differ: the same thing the visitor sees, and however long you look at the picture you will not know whether the content was in the file or got generated afterwards. The shot below is from the server version, and the one after it from the browser version, and both from the same browser and the same size:"
+ },
+ "43": {
+  "kind": "figure",
+  "src": "/chapters/ch29/ssr.png",
+  "alt": "The server version",
+  "caption": "A screenshot from the server version, 26 December 2026: the whole list is there in the HTML that reached the browser, and the browser made no extra request."
+ },
+ "44": {
+  "kind": "p",
+  "html": "And exactly the same shot is what appears from the browser version, after the content arrives: the same list, the same order, and the same prices, to the point that the two files produced from the two shots came out the same size in bytes. And that is what makes the argument hard: the visitor sees no difference. What differs happens in the moment between the request and the content appearing, and it does not show in a picture, it shows in a measurement."
+ },
+ "45": {
+  "kind": "p",
+  "html": "And when you ask someone \"is this page fast or slow?\" while they look at the screen, they are judging the moment they saw the content, not the moment the request went out. And the difference between the two moments is the whole subject of this section: the number that matters is not the loading number, it is the number the visitor felt. That is why the two shots above will not settle the argument, however long you look at them: both reached the same shape, and the whole difference is in the road."
+ },
+ "46": {
+  "kind": "h",
+  "level": 2,
+  "text": "The two roads in one diagram",
+  "id": "h46"
+ },
+ "47": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "",
+  "html": "Diagram · what happens in each version. The server version: a request → the server builds HTML holding the content → the browser receives 19604 bytes → it paints. No second request. The browser version: a request → the server sends 270 empty bytes → the browser downloads the script (171) → the script requests the data (24756) → the data arrives → the browser builds the list and paints."
+ }
+}
