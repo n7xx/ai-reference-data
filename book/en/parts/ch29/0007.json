@@ -1,0 +1,90 @@
+{
+ "72": {
+  "kind": "p",
+  "html": "And there is a third thing that gets forgotten in the argument: who reads the page besides the visitor. The search engine, and the link preview bot in a chat, and the snapshot tool that makes an image for sharing, all of them read the HTML that came back from the server and do not run the script. If the content is not in the file, all of them see an empty page, and the visitor is the only one seeing everything."
+ },
+ "73": {
+  "kind": "h",
+  "level": 2,
+  "text": "With an agent in 2026",
+  "id": "h73"
+ },
+ "74": {
+  "kind": "p",
+  "html": "If you ask an agent \"make me a products page\", it will get you a working page in a minute. The problem is it will get it to you the way the tool it uses does it by default, and that in most cases is: an empty shell, and a script that fetches the data, and content generated in the browser. And the agent will not tell you that this happened, because it does not see it as wrong. It sees a page that opens and shows products, and its own test passed."
+ },
+ "75": {
+  "kind": "p",
+  "html": "The only way to get it to do what you want is to put the criterion into the request itself, and put it in a form you can check with a command. The request that worked for me looked like this: \"the page has to have the content inside the HTML that comes back from the server, and I will check with a curl | grep command for a word that exists in the content. If the command returns zero, then the work is not what I asked for\". The criterion in the request changes the result more than any explanation of the idea."
+ },
+ "76": {
+  "kind": "p",
+  "html": "And after it finishes, the check is not by eye on the page. The page will look complete in both cases, the way the two screenshots above showed. The check is with these commands exactly:"
+ },
+ "77": {
+  "kind": "code",
+  "lang": null,
+  "text": "curl -s http://127.0.0.1:8103/ssr.html | grep -c \"Product\"      # 1 = the content is in the HTML\ncurl -s -o /dev/null -w \"%{size_download}\\n\" http://127.0.0.1:8103/ssr.html   # 19604\ncurl -s http://127.0.0.1:8103/csr.html | grep -c \"Product\"      # 0 = the content gets generated after that"
+ },
+ "78": {
+  "kind": "p",
+  "html": "Real commands from the same experiment, 26 December 2026. The comments are written next to the command to say what to expect, and the actual output is above in step 4."
+ },
+ "79": {
+  "kind": "h",
+  "level": 2,
+  "text": "Where the agent goes wrong, and how to check exactly",
+  "id": "h79"
+ },
+ "80": {
+  "kind": "p",
+  "html": "These mistakes are not theory, they are repeated shapes of one mistake: the agent sees the page working in its own browser, and says done. And its check measures something other than what you wanted. This table turns each shape into a command:"
+ },
+ "81": {
+  "kind": "table",
+  "head": [
+   "The mistake",
+   "How you know",
+   "The check"
+  ],
+  "rows": [
+   [
+    "it said \"I did server rendering\" while the script is still fetching the data",
+    "the page opens, but the content shows up a moment later",
+    "curl ... | grep for a word from the content: it has to return 1, not 0"
+   ],
+   [
+    "it put the content in the HTML, and still fetches it again in the browser",
+    "the data loads twice, and the bill goes up",
+    "open the network tab: the data request has to disappear, or be for an update and not for the first paint"
+   ],
+   [
+    "it forgot the loading state and the empty state",
+    "the page jumps or shifts after the content arrives",
+    "measure CLS in the browser; the jump shows up as a number, not as a feeling"
+   ],
+   [
+    "it mixed the two versions, and the content changed after the paint",
+    "messages in the console about a mismatch",
+    "open the console, and look at the warning messages before any verdict"
+   ],
+   [
+    "it said \"the difference is small\" while measuring load",
+    "the load event is close in both versions",
+    "measure the time the content appears, not the load event"
+   ]
+  ]
+ },
+ "82": {
+  "kind": "callout",
+  "variant": "tip",
+  "title": "How to write the request that prevents the mistake",
+  "html": "Put in the criterion, put in the command you will check with, and put in the result you accept. Example: \"curl -s URL | grep -c \\\"Product\\\" has to return a number bigger than zero (put a word from your own content in place of Product), and the number of network requests after loading has to be 1\". The agent handles a specific condition far better than \"make it fast\"."
+ },
+ "83": {
+  "kind": "h",
+  "level": 2,
+  "text": "What has to come out of this section",
+  "id": "h83"
+ }
+}
