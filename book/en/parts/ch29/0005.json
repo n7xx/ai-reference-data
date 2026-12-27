@@ -1,0 +1,114 @@
+{
+ "48": {
+  "kind": "p",
+  "html": "A diagram, not a screenshot: this is the order of steps every version walks through, written from the code I ran."
+ },
+ "49": {
+  "kind": "p",
+  "html": "In the server version there is one step between the request and the paint. In the browser version there are three steps, and every step has its time: downloading the script, then requesting the data, then building. The total time is not a simple sum, because the browser does some things in parallel, but the rule is clear: every extra step on the network takes time, and that time grows with the visitor's distance from the server."
+ },
+ "50": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 3 · Measure the time on a slow network",
+  "id": "h50"
+ },
+ "51": {
+  "kind": "p",
+  "html": "Measuring on a fast network shows nothing, because everything finishes in milliseconds. So to see the real difference, I ran the browser on a simulated network: 400 milliseconds of delay on every request, and 50 kilobytes a second, with the cache closed and a new browser session for each version. The number that matters here is not the loading time, it is the time at which the visitor actually sees the content:"
+ },
+ "52": {
+  "kind": "table",
+  "head": [
+   "The thing",
+   "The server version",
+   "The browser version",
+   "The difference"
+  ],
+  "rows": [
+   [
+    "the size of the HTML that arrived",
+    "19604 bytes",
+    "270 bytes",
+    "the server is 72 times bigger in the first file"
+   ],
+   [
+    "the total downloaded",
+    "19904 bytes",
+    "26866 bytes",
+    "the browser is about 7 kilobytes bigger"
+   ],
+   [
+    "the number of requests",
+    "1",
+    "3",
+    "two extra requests on the network"
+   ],
+   [
+    "the content appeared after",
+    "794 ms",
+    "1788 ms",
+    "the browser is 2.25 times slower"
+   ],
+   [
+    "the load event",
+    "795 ms",
+    "858 ms",
+    "the browser is 63 ms slower"
+   ]
+  ]
+ },
+ "53": {
+  "kind": "p",
+  "html": "A real measurement in the browser, 26 December 2026, 400 milliseconds of delay and 50 kilobytes a second with the cache closed. \"The content appeared after\" means the moment the 500 products were actually in the page."
+ },
+ "54": {
+  "kind": "p",
+  "html": "This table says something important, and it is the opposite of what usually gets said in the argument. The browser version won in one thing: the first file arrived much faster (270 bytes against 19604). And it lost in the other three: a bigger total, more requests, and the content appeared after 1788 milliseconds against 794. Meaning if the visitor wants to see the content, the server version gets it to them twice as fast in this case."
+ },
+ "55": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The number that gets said wrong",
+  "html": "Many people measure \"page speed\" by the load event. In the table above, load in the browser version is 858 milliseconds, and the difference is not big. But the content itself appeared after 1788. If you relied on load, you would think the difference is small, while the visitor is looking at an empty page for a whole second."
+ },
+ "56": {
+  "kind": "h",
+  "level": 2,
+  "text": "Step 4 · The \"view source\" test",
+  "id": "h56"
+ },
+ "57": {
+  "kind": "p",
+  "html": "This test is not a performance test, it is a source test: you ask the page itself \"where is your content?\" and you take the answer from the file that came back from the server, not from the screen. The difference between the two questions is what trips up a lot of people: the page can look complete on the screen while its content is not in the HTML, and then anything reading the HTML (a search engine, a link preview bot, or a tool taking a snapshot) will see an empty page. The command below measures exactly that, and returns one number: zero, or bigger than zero, with no opinion in it."
+ },
+ "58": {
+  "kind": "table",
+  "head": [
+   "What you see",
+   "What actually happens",
+   "The verdict"
+  ],
+  "rows": [
+   [
+    "the page complete in the browser",
+    "the content got generated after the script ran",
+    "not proof that the content is in the HTML"
+   ],
+   [
+    "grep -c returns more than zero",
+    "the content is there in the file that came back",
+    "this is the evidence that works in the argument"
+   ],
+   [
+    "grep -c returns zero",
+    "the file came back with no content",
+    "any reader of the HTML will see an empty page"
+   ]
+  ]
+ },
+ "59": {
+  "kind": "p",
+  "html": "This table is not theory: it is the same two cases I measured above, with what happens in each case written in it, and what you can usefully say in a discussion."
+ }
+}
