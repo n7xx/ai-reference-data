@@ -1,0 +1,131 @@
+{
+ "180": {
+  "kind": "callout",
+  "variant": "layer",
+  "title": "",
+  "html": "The second layer · At work"
+ },
+ "181": {
+  "kind": "h",
+  "level": 2,
+  "text": "The full payment cycle",
+  "id": "h181"
+ },
+ "182": {
+  "kind": "p",
+  "html": "Any payment goes through four stages, and the place of the error differs at every stage. Most people learning payments stop at the first stage, and then are surprised that the money is not in their accounts."
+ },
+ "183": {
+  "kind": "diagram",
+  "label": "Diagram",
+  "atoms": [
+   {
+    "k": "dbox",
+    "html": "<b>1 · Request</b>your server sends the amount and the currency to the payment provider",
+    "text": "1 · Request your server sends the amount and the currency to the payment provider"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>2 · Confirmation</b>the visitor pays on the provider's page, and a response comes back",
+    "text": "2 · Confirmation the visitor pays on the provider's page, and a response comes back"
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>3 · Webhook</b>the provider calls your server and says \"paid\"",
+    "text": "3 · Webhook the provider calls your server and says \"paid\""
+   },
+   {
+    "k": "arrow",
+    "html": "←",
+    "text": "←"
+   },
+   {
+    "k": "dbox",
+    "html": "<b>4 · Reconciliation</b>you compare your log with the provider's log every day",
+    "text": "4 · Reconciliation you compare your log with the provider's log every day"
+   },
+   {
+    "k": "dnote",
+    "html": "The third stage is the one that determines the truth. The response in the second stage can be lost on the network, and the webhook keeps trying to send until it reaches you.",
+    "text": "The third stage is the one that determines the truth. The response in the second stage can be lost on the network, and the webhook keeps trying to send until it reaches you."
+   }
+  ]
+ },
+ "184": {
+  "kind": "h",
+  "level": 3,
+  "text": "The idempotency key: the thing that stops a double charge",
+  "id": "h184"
+ },
+ "185": {
+  "kind": "p",
+  "html": "The visitor presses \"buy\", the network cuts, they press again. Without protection, you have two orders and two charges. The protection is called the idempotency key: a random string sent with the request, and the payment provider stores the first response, and if the same key comes again it returns the same response instead of carrying it out a second time. The Stripe documentation says the keys are removed after at least 24 hours, and that the key has to be random and long enough, and that they compare the parameters and return an error if they differ."
+ },
+ "186": {
+  "kind": "code",
+  "lang": null,
+  "text": "POST /v1/payment_intents\nIdempotency-Key: 8f14e45f-ceea-467f-a1d2-9c0d1e2b3a44\namount=25000&currency=egp&payment_method=pm_card_visa"
+ },
+ "187": {
+  "kind": "codecap",
+  "html": "The shape of the request exactly as described in the Stripe documentation. The key is generated on your side, stored with the order in your database, and reused if the same operation is repeated."
+ },
+ "188": {
+  "kind": "p",
+  "html": "The common mistake is that the key gets generated inside the code every time, so every attempt becomes a new operation. The key gets generated once at the start of the operation, gets stored, and gets sent as it is on every retry."
+ },
+ "189": {
+  "kind": "h",
+  "level": 3,
+  "text": "The daily reconciliation: the difference between \"accepted\" and \"arrived\"",
+  "id": "h189"
+ },
+ "190": {
+  "kind": "p",
+  "html": "Reconciliation is that you compare your log with the payment provider's log. It is done every day, with one line, and the goal is that you find the difference before the client does. The shape of the check:"
+ },
+ "191": {
+  "kind": "code",
+  "lang": null,
+  "text": "-- orders marked paid with no payment row\nSELECT o.id, o.amount, o.currency\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.id\nWHERE o.paid_at IS NOT NULL\n  AND p.provider_id IS NULL\n  AND o.paid_at > now() - interval '7 days';"
+ },
+ "192": {
+  "kind": "codecap",
+  "html": "This query is an example written here, not an output from a real database. Its purpose is to show you the shape: comparing two tables on an identifier, and filtering on the last week."
+ },
+ "193": {
+  "kind": "p",
+  "html": "Three possible results for the check, and every one has a response: an order on my side and not on the provider's (so I recorded a payment that did not happen), a payment on the provider's side and not on mine (so the webhook got lost or delayed), and a different amount (so there is a commission, or rounding, or a partial refund). These three have to be checked every day, because they grow if you leave them."
+ },
+ "194": {
+  "kind": "aih",
+  "text": "Payment: by hand, with the agent, and where it goes wrong"
+ },
+ "195": {
+  "kind": "rows",
+  "items": [
+   {
+    "id": "r215",
+    "html": "<b>By hand</b>you read the provider's documentation, start in a test environment, and test four cases: success, refusal, interruption, and a retry with the same key. And you see in every case what got written into your database."
+   },
+   {
+    "id": "r216",
+    "html": "<b>With the agent in 2026</b>you describe the whole cycle and let it write the handling: signature verification, key storage, event recording, and the order update. The agent is good at this work because it is pattern-like and written in the documentation."
+   },
+   {
+    "id": "r217",
+    "html": "<b>Where it goes wrong, and how to check</b>it treats the response to the request as proof of success, or updates the order in the webhook before verifying the signature, or builds the logic on the webhook arriving once. The check: you ask it \"if the same webhook arrives three times, what happens in the database?\" and you see the answer in the code, and you try it yourself by sending the same webhook twice."
+   }
+  ]
+ }
+}
