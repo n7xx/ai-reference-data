@@ -1,0 +1,95 @@
+{
+ "82": {
+  "kind": "code",
+  "lang": null,
+  "text": "5120 vs 4880  -> 51.20% · chi2 = 5.76 · p = 0.0164   BROKEN\n5050 vs 4950  -> 50.50% · chi2 = 1.00 · p = 0.3173   ok\n5010 vs 4990  -> 50.10% · chi2 = 0.04 · p = 0.8415   ok   ← correct"
+ },
+ "83": {
+  "kind": "codecap",
+  "html": "Numbers computed on my machine on the same day. The first row is a 4.8% difference in the split, and that is not chance, that is a fault in the split."
+ },
+ "84": {
+  "kind": "p",
+  "html": "The cause of a broken split is mostly something technical: a redirect happening before the script splits, or a slow page letting one version slip through, or a bot going to one version. What matters is that you check before you read, because this check throws the experiment away without wasting time analysing a void result."
+ },
+ "85": {
+  "kind": "h",
+  "level": 3,
+  "text": "Attribution: why the sum of the channels is bigger than the sales",
+  "id": "h85"
+ },
+ "86": {
+  "kind": "p",
+  "html": "If you ask \"where did this order come from?\", the answer is mostly not one channel. I computed a simple example: 100 orders, 70% of them saw an ad, and 50% of them opened an email, and 20% of them saw both:"
+ },
+ "87": {
+  "kind": "table",
+  "head": [
+   "The split",
+   "The count",
+   "The meaning"
+  ],
+  "rows": [
+   [
+    "ad only",
+    "50",
+    "the ad is what touched it"
+   ],
+   [
+    "email only",
+    "30",
+    "the email is what touched it"
+   ],
+   [
+    "both",
+    "20",
+    "saw the ad and then the email"
+   ],
+   [
+    "the sum of attribution if every channel takes every order it touched",
+    "120",
+    "120% of the 100 orders"
+   ]
+  ]
+ },
+ "88": {
+  "kind": "codecap",
+  "html": "A calculation on my machine on 26 December 2026. The orders are a hundred, and the total the channels will give themselves is a hundred and twenty."
+ },
+ "89": {
+  "kind": "p",
+  "html": "The excess is 20%, and that is not an arithmetic error, it is the nature of attribution. That is why when you find \"the ad brought 70 sales and the email 50\" while your total sales are 100, do not think someone is lying: you are counting the same order twice. The right decision takes the shared share into account, or uses an experiment comparing a group that saw the ad with a group that did not."
+ },
+ "90": {
+  "kind": "h",
+  "level": 2,
+  "text": "The money: payment is not a button",
+  "id": "h90"
+ },
+ "91": {
+  "kind": "p",
+  "html": "When you put a \"buy\" button with a payment provider under it, you are not taking money. You are sending a request, and the payment provider answers, and the money moves later. The difference between these steps is where most of the errors live. In the experiment I sent a real payment request to the Stripe interface without a key, and this is what came back:"
+ },
+ "92": {
+  "kind": "code",
+  "lang": null,
+  "text": "POST https://api.stripe.com/v1/payment_intents\n  amount=25000  currency=egp\n\nHTTP 401   elapsed 0.0719 s\n{\"error\":{\"message\":\"You did not provide an API key...\",\n          \"type\":\"invalid_request_error\"}}"
+ },
+ "93": {
+  "kind": "codecap",
+  "html": "A real response from the server on 26 December 2026. The number 25000 means 250 pounds, because amounts are sent in the currency's smallest unit: the piastre."
+ },
+ "94": {
+  "kind": "p",
+  "html": "The three things you have to understand from this response:"
+ },
+ "95": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "The server answers with a code, not with words. 401 means \"I do not know who you are\". The code is what gets read in your code, and the text is for the human.",
+   "The amount is in the smallest unit. 250 pounds = 25000 piastres. If you send 250, you are selling the book for 2.5 pounds, and nobody will notice except in the report at the end of the month.",
+   "The key is not in the browser. This request is made from your server, and the key goes into an environment variable. Any key that reaches the browser is a stolen key."
+  ]
+ }
+}
