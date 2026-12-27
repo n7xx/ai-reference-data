@@ -62,3 +62,12 @@ These chapters were translated before this list existed. What follows is only wh
 | 32 | CORS is enforced by the browser and fixed with an Access-Control-Allow-Origin header; the origin is protocol + domain + port. | 32.1 CORS block | Yes: MDN's CORS documentation. |
 | 32 | The chapter states it is not an official list, that no single body rules on work terms, and that companies differ in the names. | 32.3, limits | Not applicable: the chapter declares the limit. |
 | 32 | The pronunciation table is written approximately for everyday speech and is not a standard pronunciation. | 32.1 | Not applicable: the chapter declares it. |
+
+## Chapter 33 · How to Carry On from Here on Your Own
+
+| Ch | The claim | Where | Checkable publicly? |
+| --- | --- | --- | --- |
+| 33 | The loop's logs and accessibility tree lines (200/200/404/404 on order.html, app.js, missing-sample.png, favicon.ico; the six-element tree with required=false on the email) are copied from chapter 25's lab on 127.0.0.1:8050, 26 December 2026. | 33.1 | No: own measurement, already listed under chapter 25. |
+| 33 | The question examples are built on real error messages from chapter 25, among them "missingFunction is not defined" and a 400 response. | 33.1 | No: own run output. |
+| 33 | The four-week plan is built on that local project and not on following people who walked it; the chapter states it has no number for how long the plan takes to lead to work, and refuses to give one. | 33.2, limits | Not applicable: the chapter declares the limit. |
+| 33 | Six sources are recommended for carrying on: MDN, web.dev, OWASP Top 10, RFC 9110, the WCAG accessibility standards, and the documentation of whichever tool the reader uses. | 33.3 | Yes: all are public, and RFC 9110 is the current HTTP semantics RFC. |
