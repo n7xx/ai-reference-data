@@ -1,0 +1,101 @@
+{
+ "200": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Make it a rule: the agent opens a PR, and you are the one who merges. No automatic merging.",
+   "Ask for the evidence in the PR description. If it is not there, the PR is not ready for review.",
+   "Read the description first, and then the diff. The description tells you what you are going to find.",
+   "If the PR is too big, ask for it to be split. A big review becomes an approval with no reading."
+  ]
+ },
+ "201": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 30 · How do I read the diff quickly and find the danger?",
+  "id": "h201"
+ },
+ "202": {
+  "kind": "p",
+  "html": "It happens when: the diff is a thousand lines, so you read the first twenty and trust that the rest resembles them."
+ },
+ "203": {
+  "kind": "p",
+  "html": "The danger is not spread evenly. It circles in known things, so start with them before any other line:"
+ },
+ "204": {
+  "kind": "ul",
+  "ordered": false,
+  "items": [
+   "conditions: an if that got removed, or a condition added with no opposite case.",
+   "deletion: any - in a working file, especially in input validation.",
+   "permissions and authentication: any edit in the sign-in path or the roles.",
+   "swallowed errors: an empty catch, or a try with no handling.",
+   "configuration: a change in paths or keys or CORS."
+  ]
+ },
+ "205": {
+  "kind": "code",
+  "lang": null,
+  "text": "# the removed lines only\ngit diff -U0 | grep '^-' | grep -v '^---'\n# the conditions that got touched\ngit diff | grep -nE '^[+-].*(if|&&|\\|\\||return)'"
+ },
+ "206": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Read the removed before the added. The deletion is what breaks.",
+   "Search the diff for the words: auth · admin · password · token · payment. If they show up, read around them line by line.",
+   "If the diff is not understandable without context, open the whole file. The diff alone misleads.",
+   "Read the changed tests first: if the test changed along with the code, then a behaviour changed."
+  ]
+ },
+ "207": {
+  "kind": "h",
+  "level": 2,
+  "text": "Q 31 · What gets done automatically, and what do I have to look at myself?",
+  "id": "h207"
+ },
+ "208": {
+  "kind": "p",
+  "html": "It happens when: you automate everything, so you approve changes nobody looked at."
+ },
+ "209": {
+  "kind": "p",
+  "html": "Automation works well with the things that have one right answer. It fails with the things that need judgement. The difference:"
+ },
+ "210": {
+  "kind": "table",
+  "head": [
+   "Automatically",
+   "With your own eye"
+  ],
+  "rows": [
+   [
+    "the build and the tests and the style (lint)",
+    "does the change do what the customer asked for?"
+   ],
+   [
+    "package scanning for known vulnerabilities",
+    "is there a file outside the scope?"
+   ],
+   [
+    "the size of the diff and how it is split",
+    "permissions and payment and data"
+   ],
+   [
+    "deploying a staging version",
+    "the decision to merge and the final deploy"
+   ]
+  ]
+ },
+ "211": {
+  "kind": "ul",
+  "ordered": true,
+  "items": [
+   "Automate what has one right answer: build, test, style, package scanning.",
+   "Leave the decisions to yourself: merging, deploying, anything that touches money or permissions.",
+   "Any automation that approves with no reading, switch it off. Blind approval is worse than no automation.",
+   "Review the automation's own settings from time to time. They too change without you noticing."
+  ]
+ }
+}
