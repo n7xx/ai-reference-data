@@ -1,0 +1,144 @@
+{
+ "246": {
+  "kind": "h",
+  "level": 3,
+  "text": "5 · The test that skips itself",
+  "id": "h246"
+ },
+ "247": {
+  "kind": "p",
+  "html": "A case marked skip, or hung on a condition that never holds, so it shows in the report and does not run. The sign: the number of cases in the output is bigger than the number that passed and failed put together. The numbers have to match: cases = passed + failed + skipped + cancelled."
+ },
+ "248": {
+  "kind": "h",
+  "level": 3,
+  "text": "6 · The test that depends on the run order",
+  "id": "h248"
+ },
+ "249": {
+  "kind": "p",
+  "html": "A case assuming another case ran before it and changed the data. Alone it fails, and with the suite it passes. The sign: every case passes when run alone, and the whole suite fails."
+ },
+ "250": {
+  "kind": "h",
+  "level": 3,
+  "text": "7 · The slow test that gets removed",
+  "id": "h250"
+ },
+ "251": {
+  "kind": "p",
+  "html": "A case taking half a minute, so someone removes it from the automatic run \"for speed\". A month later nobody knows whether that thing works or not. The sign: the number of cases in the report is less than the number of cases in the files."
+ },
+ "252": {
+  "kind": "callout",
+  "variant": "warn",
+  "title": "The sign that reveals most of them",
+  "html": "In any run output, compare four numbers: the number of cases, the number that passed, the number that failed, and the number skipped. Any number not inside the count means cases that are not running. The command that shows you these numbers is the same one I ran in 27.1."
+ },
+ "253": {
+  "kind": "h",
+  "level": 2,
+  "text": "The fault table: the sign and the command",
+  "id": "h253"
+ },
+ "254": {
+  "kind": "table",
+  "head": [
+   "The sign",
+   "The likely cause",
+   "The checking command"
+  ],
+  "rows": [
+   [
+    "everything green from the first time",
+    "the test approves the code",
+    "git stash &amp;&amp; node --test &amp;&amp; git stash pop"
+   ],
+   [
+    "high coverage and few cases",
+    "lines running with no assertion",
+    "node --test --experimental-test-coverage"
+   ],
+   [
+    "a failure that appears and disappears",
+    "tied to time or to the network",
+    "node --test --test-rerun-failures 3"
+   ],
+   [
+    "fewer cases than expected",
+    "skipped cases, or missing ones",
+    "grep -rn \"skip\\|todo\" --include=*.test.js ."
+   ],
+   [
+    "they pass alone and fail together",
+    "run order or shared data",
+    "node --test --test-concurrency=1"
+   ],
+   [
+    "works on my machine and fails in CI",
+    "a different environment or a missing variable",
+    "git status --short &amp;&amp; node -v"
+   ],
+   [
+    "repeated merge conflicts",
+    "an old branch or shared files",
+    "git log --oneline --graph --all | head -20"
+   ],
+   [
+    "a file holding conflict markers",
+    "a stopped merge",
+    "grep -rn \"&lt;&lt;&lt;&lt;&lt;&lt;&lt;\" . --include=*.js"
+   ],
+   [
+    "tests taking minutes",
+    "cases building a whole environment",
+    "node --test --test-reporter=spec"
+   ],
+   [
+    "files untracked in git",
+    "you forgot to add them before the merge",
+    "git status --porcelain | grep '^??'"
+   ]
+  ]
+ },
+ "255": {
+  "kind": "callout",
+  "variant": "note",
+  "title": "About these commands",
+  "html": "All of them are reading or running, there is no command among them that deletes or uploads anything. The first command in the table hides your changes and runs the tests on the saved copy, and that is the fastest way to know whether the cases are testing the old code or not."
+ },
+ "256": {
+  "kind": "h",
+  "level": 2,
+  "text": "Verification before handover",
+  "id": "h256"
+ },
+ "257": {
+  "kind": "p",
+  "html": "Ten things done before any handover holding code. Every one gets confirmed by something seen, and the command or step is written beside it:"
+ },
+ "258": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "Testing",
+  "html": "1 · the suite passes fully, and the numbers match. 2 · there is at least one case that fails if the code changes. 3 · the coverage holds a branch and not only a line. 4 · no skipped cases without a written reason."
+ },
+ "259": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The code",
+  "html": "5 · the changed files are all inside the ticket's scope. 6 · no conflict markers in any file. 7 · no secrets or keys in the diff."
+ },
+ "260": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The work",
+  "html": "8 · the acceptance criteria are written, and compared line by line. 9 · the evidence is in the pull request. 10 · the one thing you are not sure about is written, not hidden."
+ },
+ "261": {
+  "kind": "callout",
+  "variant": "card",
+  "title": "The environment",
+  "html": "+1 · the same command as in CI was run by hand. +2 · the project builds from a clean copy. +3 · if there is a database migration, the rollback step is written."
+ }
+}
